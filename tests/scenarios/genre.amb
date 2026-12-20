@@ -1,0 +1,283 @@
+# ROCK-1 bank changes, tempo, FX, audio and storage.
+seed 0
+wait 3000
+# CLASSIC
+expect genre 0
+expect piece 0
+expect tempo 116
+expect fxlock 0
+press GLO
+wait 100
+turn PRESET 1
+wait 200
+release GLO
+wait 300
+# BLUES
+expect genre 1
+expect piece 0
+expect tempo 94
+expect fxlock 2097152
+shot genre_blues.png
+turn PRESET 1
+wait 200
+expect piece 1
+expect tempo 88
+tap GLO
+press SAVE
+wait 200
+release SAVE
+wait 500
+expect saved 2
+expect dirty 0
+press GLO
+turn PRESET 1
+release GLO
+wait 300
+# HARD
+expect genre 2
+expect piece 1
+expect tempo 122
+expect fxlock 0
+shot genre_hard.png
+press GLO
+turn PRESET 1
+release GLO
+wait 300
+# PUNK
+expect genre 3
+expect piece 1
+expect tempo 172
+expect fxlock 0
+shot genre_punk.png
+press GLO
+turn PRESET 1
+release GLO
+wait 300
+# GRUNGE
+expect genre 4
+expect tempo 96
+peakreset
+wait 2500
+expect peak_db_min -40
+press GLO
+turn PRESET 1
+release GLO
+wait 300
+# INDIE
+expect genre 5
+expect tempo 118
+peakreset
+wait 2500
+expect peak_db_min -40
+press GLO
+turn PRESET 1
+release GLO
+wait 300
+# ALT
+expect genre 6
+expect tempo 104
+peakreset
+wait 2500
+expect peak_db_min -40
+press GLO
+turn PRESET 1
+release GLO
+wait 300
+# GARAGE
+expect genre 7
+expect tempo 142
+peakreset
+wait 2500
+expect peak_db_min -40
+press GLO
+turn PRESET 1
+release GLO
+wait 300
+# SURF
+expect genre 8
+expect tempo 148
+peakreset
+wait 2500
+expect peak_db_min -40
+press GLO
+turn PRESET 1
+release GLO
+wait 300
+# PSYROCK
+expect genre 9
+expect tempo 98
+peakreset
+wait 2500
+expect peak_db_min -40
+press GLO
+turn PRESET 1
+release GLO
+wait 300
+# PROG
+expect genre 10
+expect tempo 126
+peakreset
+wait 2500
+expect peak_db_min -40
+press GLO
+turn PRESET 1
+release GLO
+wait 300
+# FUNKROK
+expect genre 11
+expect tempo 102
+peakreset
+wait 2500
+expect peak_db_min -40
+press GLO
+turn PRESET 1
+release GLO
+wait 300
+# SOUTH
+expect genre 12
+expect tempo 106
+peakreset
+wait 2500
+expect peak_db_min -40
+press GLO
+turn PRESET 1
+release GLO
+wait 300
+# FOLK
+expect genre 13
+expect tempo 92
+peakreset
+wait 2500
+expect peak_db_min -40
+press GLO
+turn PRESET 1
+release GLO
+wait 300
+# POST
+expect genre 14
+expect tempo 80
+peakreset
+wait 2500
+expect peak_db_min -40
+press GLO
+turn PRESET 1
+release GLO
+wait 300
+# SHOEGAZ
+expect genre 15
+expect tempo 114
+peakreset
+wait 2500
+expect peak_db_min -40
+press GLO
+turn PRESET 1
+release GLO
+wait 300
+# GLAM
+expect genre 16
+expect tempo 116
+peakreset
+wait 2500
+expect peak_db_min -40
+shot genre_glam.png
+press GLO
+turn PRESET 1
+release GLO
+wait 300
+# POPPUNK
+expect genre 17
+expect tempo 160
+peakreset
+wait 2500
+expect peak_db_min -40
+shot genre_poppunk.png
+press GLO
+turn PRESET 1
+release GLO
+wait 300
+# METAL
+expect genre 18
+expect tempo 144
+peakreset
+wait 2500
+expect peak_db_min -40
+shot genre_metal.png
+press GLO
+turn PRESET 1
+release GLO
+wait 300
+# THRASH
+expect genre 19
+expect tempo 176
+peakreset
+wait 2500
+expect peak_db_min -40
+shot genre_thrash.png
+press GLO
+turn PRESET 1
+release GLO
+wait 300
+# DOOM
+expect genre 20
+expect tempo 70
+peakreset
+wait 2500
+expect peak_db_min -40
+press GLO
+turn PRESET 1
+release GLO
+wait 300
+# STONER
+expect genre 21
+expect tempo 86
+peakreset
+wait 2500
+expect peak_db_min -40
+press GLO
+turn PRESET 1
+release GLO
+wait 300
+# CLASSIC
+expect genre 0
+expect fxlock 0
+expect piece 1
+tap GLO
+tap HOME
+wait 100
+spin K1 3
+wait 100
+expect tempo 113
+press GLO
+turn PRESET 1
+release GLO
+wait 200
+# BLUES
+expect genre 1
+press GLO
+turn PRESET -1
+release GLO
+wait 300
+# CLASSIC
+expect genre 0
+expect tempo 110
+press GLO
+turn PRESET 1
+release GLO
+wait 200
+tap GLO
+tap HOME
+wait 100
+spin K1 3
+wait 100
+expect tempo 113
+press GLO
+turn PRESET 1
+release GLO
+wait 200
+press GLO
+turn PRESET -1
+release GLO
+wait 300
+# BLUES
+expect genre 1
+expect tempo 88

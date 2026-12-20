@@ -1,0 +1,62 @@
+# the pieces: PRESETS picks one of ten (01 .. 10), each with its own settings and its own six drum
+# patterns; each remembers its changes while the power is on
+wait 500
+expect piece 0
+expect lane0 0x0541
+# 01's pad down (the Pad page: ENV): an edit, marked
+tap ENV
+spin K1 -10
+expect par0 38
+expect edited 1
+shot edited.png
+# the next piece: 02, its recipe (110 BPM, A Mixolydian, third pattern) and its patterns
+turn PRESET 1
+expect piece 1
+expect par5 110
+expect par2 74
+expect par71 9
+expect par48 2
+expect pool 0x6B5
+expect lane5 0x8000
+expect pats0_0 0x0101
+expect pats5_0 0x0541
+wait 8000
+shot piece02.png
+# and 03 (D Mixolydian, chorus)
+turn PRESET 1
+expect piece 2
+expect par1 35
+expect par72 4
+expect lane0 0x05c1
+wait 10000
+expect pad_level >5
+# back to 01: as it was left
+turn PRESET -2
+expect piece 0
+expect par0 38
+# a pattern edited in 01 stays 01's: 02's is untouched
+press SEQ
+wait 500
+release SEQ
+tapkey 4
+expect lane0 0x0545
+turn PRESET 1
+expect piece 1
+expect pats0_0 0x0101
+turn PRESET -1
+expect lane0 0x0545
+# ten of them, round and round: 10 is next to 01
+turn PRESET -1
+expect piece 9
+expect par5 117
+turn PRESET 1
+expect piece 0
+expect par0 38
+expect lane0 0x0545
+# none of it stored: power off and on, all as it was made
+reboot
+wait 300
+expect piece 0
+expect par0 48
+expect lane0 0x0541
+expect edited 0
