@@ -6,9 +6,21 @@ ROCK-1 plays drums, bass and keyboard while you play along. Choose one of 220 pi
 
 ![Guitar splash, firmware credits and the CLASSIC 01 chord chart](docs/img/rock-screen.png)
 
+## Downloads
+
+[ROCK-1 v0.7.0 release notes](https://github.com/youlsaion/ROCK-1/releases/tag/v0.7.0) · [SHA-256 checksums](https://github.com/youlsaion/ROCK-1/releases/download/v0.7.0/SHA256SUMS.txt)
+
+| Download | How to use it |
+|---|---|
+| [FM-1 installer](https://github.com/youlsaion/ROCK-1/releases/download/v0.7.0/ROCK-1-0.7.0-Install.html) | Open the downloaded HTML file in Chrome or Edge. The firmware is included. |
+| [Web emulator](https://github.com/youlsaion/ROCK-1/releases/download/v0.7.0/ROCK-1-0.7.0-Emulator.html) | Open the standalone HTML file and click **Switch on**. No hardware required. |
+| [Firmware package (.fwsc)](https://github.com/youlsaion/ROCK-1/releases/download/v0.7.0/ROCK-1-0.7.0.fwsc) | Choose this file if you already use a compatible FM-1 updater. |
+
+**M-VAVE FM-1 only.** Back up your pieces before flashing. Keep power and USB connected until the installer confirms the restart. See [installation and recovery](docs/MANUAL.md#1-installation-and-recovery).
+
 ## Start playing
 
-1. Try the [browser emulator or build the firmware](BUILDING.md). The maintainer has flashed and tested v0.7.0 on an FM-1. Back up your pieces before installing.
+1. Open the emulator or start your FM-1. The maintainer has flashed and tested v0.7.0 on an FM-1.
 2. Hold **GLO** and turn **PRESETS** to choose a genre. Turn **PRESETS** alone to select a piece. In the emulator, click **Switch on** and use the **Genre** menu.
 3. Start with **CLASSIC 01 · Backroad King**. Follow E, D, A and E on HOME. Press **PLAY** to stop or resume.
 4. Choose **09** or **10** for a generated progression. **SEL + HOME** toggles chord names and scale degrees. Tap **REC** to hold a chord for a solo and tap again to release it.
