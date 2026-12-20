@@ -1,0 +1,11 @@
+{
+  "what": "Play along with a three-piece rock band on the FM-1. Choose from 220 pieces in 22 styles, follow the live chord chart, edit drum patterns and switch between verse, chorus and fills while the keyboard and bass follow your changes.",
+  "author": "Nate Park",
+  "kinds": [
+    "groove"
+  ],
+  "image": "docs/card.png",
+  "color": "#FFD447",
+  "cheat": "https://github.com/youlsaion/ROCK-1/blob/main/docs/QUICK.md",
+  "sounds": "licensed: Felucca F1-F8 and Melodee F9-F24 via Kerem Kilic (Ellic Studio), GPL-3.0-only. DY patches from the Bobby Blues and Dave Benson collections, described by the hosts as public domain. Bank credits in the project notices."
+}

@@ -1,6 +1,6 @@
 # ROCK-1
 
-**Version 0.7.0** · M-VAVE FM-1 · Nate Park · I-ON Music Group
+**Version 0.7.1** · M-VAVE FM-1 · Nate Park · I-ON Music Group
 
 ROCK-1 generates a backing band with three tracks. Keyboard plays the harmony, Bass outlines the chord changes and Drums provides six independent lanes. The same engine runs in the browser emulator.
 
@@ -22,12 +22,12 @@ ROCK-1 generates a backing band with three tracks. Keyboard plays the harmony, B
 
 ## 1. Installation and recovery
 
-Back up anything you want to keep. Use only an FM-1 package from a trusted build. The maintainer flashed and tested version 0.7.0 on an FM-1. Flashing can still erase data or leave a unit unable to start.
+Back up anything you want to keep. Use only an FM-1 package from a trusted build. The maintainer flashed and tested version 0.7.1 on an FM-1. Flashing can still erase data or leave a unit unable to start.
 
 1. Connect the FM-1 directly with a USB data cable. Close other programs using its MIDI ports.
-2. Open **ROCK-1-0.7.0-Install.html** in Chrome or Edge. Check the version and allow MIDI access with SysEx when prompted.
+2. Open **ROCK-1-0.7.1-Install.html** in Chrome or Edge. Check the version and allow MIDI access with SysEx when prompted.
 3. Select **Install**. Keep the page open, the USB cable connected and the power stable throughout the write and restart.
-4. Wait for the installer to verify the running version. The release identity is `FM-1_7000700`.
+4. Wait for the installer to verify the running version. The firmware identity is `FM-1_821`. Check the version on startup as well.
 
 ### Recovering an FM-1 that won't start
 

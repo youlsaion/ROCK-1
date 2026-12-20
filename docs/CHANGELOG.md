@@ -1,5 +1,11 @@
 # ROCK-1 release notes
 
+## 0.7.1
+
+- Use FM-1_821 for the package and both USB identity replies. Check the boot screen for the version.
+- Recognize UC25HQ80 and P25Q80 chips in the application. Unknown chips retain the RAM-only fallback.
+- Tested on a physical FM-1 from stock V15 and custom firmware. Switching back to SLOOP 2.8.5 was successful. Both MIDI identity queries returned FM-1_821.
+
 ## 0.7.0
 
 - HOME shows the generated progression from the first chord. With Loop off it shows three upcoming changes. The next chord in variation mode is chosen before it plays.

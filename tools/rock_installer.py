@@ -28,14 +28,14 @@ def main():
     version = args.version
     if not re.fullmatch(r"\d{1,2}\.\d{1,2}\.\d{1,2}", version):
         parser.error("expected X.Y.Z")
-    product = "FM-1_7" + "".join(f"{int(n):02}" for n in version.split("."))
+    product = "FM-1_821"
     pkg = (args.build / f"amb-{version}.fwsc").read_bytes()
     app = (args.build / "amb.bin").read_bytes()
     loader = (args.build / "loader/ota.bin").read_bytes()
     if fm1_install.product_of(pkg) != product or fm1_install.LOADER_MARK not in pkg:
         raise SystemExit("Invalid FM-1 release identity or missing loader")
     labels = [row.split()[0] for row in SCORES.strip().splitlines()]
-    for label in [product, "ROCK-1", "I-ON Music Group", "youlsa@i-on.net", *labels]:
+    for label in [product, version, "ROCK-1", "I-ON Music Group", "youlsa@i-on.net", *labels]:
         if label.encode() not in app:
             raise SystemExit(f"Missing firmware label {label}")
     fm1pkg_make.SDK = args.sdk

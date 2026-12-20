@@ -143,7 +143,13 @@ RAMINL int fl_wait_ready(uint32_t max_us, uint32_t *took_us)
 
 /* ---- entry points: IRQs OFF, args/buffers in RAM ---- */
 
-static RAMFN uint32_t fl_jedec_ram(void)                 /* expect 0x856014 */
+/* Only the two known 1 MiB FM-1 parts. Read the JEDEC ID once. */
+static inline int fm1_flash_known(uint32_t id)
+{
+    return id == 0x856014u || id == 0xB36014u;
+}
+
+static RAMFN uint32_t fl_jedec_ram(void)
 {
     fl_saved_t s; uint32_t id;
     if (fl_enter(&s)) return 0;

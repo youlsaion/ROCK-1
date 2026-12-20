@@ -44,11 +44,11 @@ With the toolchain and SDK installed, run these commands from the repository roo
 ```sh
 mkdir -p build
 python3 tools/gen_pats.py
-sh build.sh --release 0.7.0
-python3 tools/rock_installer.py 0.7.0 --sdk "$HOME/fw-AC79_AIoT_SDK"
+sh build.sh --release 0.7.1
+python3 tools/rock_installer.py 0.7.1 --sdk "$HOME/fw-AC79_AIoT_SDK"
 ```
 
-The last command validates the app, loader and package against the SDK and creates `build/ROCK-1-0.7.0/` with the standalone installer, firmware and checksum. The internal `amb` filenames are inherited build conventions. Install only the packaged .fwsc or use the standalone installer.
+The last command validates the app, loader and package against the SDK and creates `build/ROCK-1-0.7.1/` with the standalone installer, firmware and checksum. The internal `amb` filenames are inherited build conventions. Install only the packaged .fwsc or use the standalone installer.
 
 ## Test and publish locally
 
@@ -56,7 +56,7 @@ The last command validates the app, loader and package against the SDK and creat
 cc -O2 -std=c99 -ffp-contract=off -DEN_HOST -Ifirmware/src/dsp tests/host/walk_test.c firmware/src/dsp/amb.c -lm -o build/walk
 build/walk
 python3 tools/manual_html.py
-python3 tools/make_pages_site.py 0.7.0 build/site
+python3 tools/make_pages_site.py 0.7.1 build/site
 ```
 
 The preview test covers both generated pieces in every genre and all seven loop settings. The optional site build requires both builds above and **replaces the contents of the output folder**. Serve it with `python3 -m http.server 8000 --directory build/site`. The wider inherited regression suite is in `tests/run_tests.sh`.
@@ -66,7 +66,7 @@ The preview test covers both generated pieces in every genre and all seven loop 
 From the site, or from the command line (needs `pip3 install mido python-rtmidi`):
 
 ```
-python3 tools/fm1_install.py build/amb-0.7.0.fwsc
+python3 tools/fm1_install.py build/amb-0.7.1.fwsc
 python3 tools/fm1_install.py --info          # identity of the connected FM-1
 ```
 

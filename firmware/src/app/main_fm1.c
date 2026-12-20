@@ -783,7 +783,7 @@ static void fm1_main(void)
     uint32_t last_frame = 0;
     {
         uint32_t f = irq_save();
-        flash_ok = FL_FAR(fl_jedec_ram)() == 0x856014u;
+        flash_ok = fm1_flash_known(FL_FAR(fl_jedec_ram)());
         if (flash_ok)
             FL_FAR(fl_resume_ram)();                      /* (an erase left suspended by a reset finishes) */   /* the expected 1 MiB part, else RAM only */
         irq_restore(f);
