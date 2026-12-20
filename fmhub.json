@@ -7,5 +7,6 @@
   "image": "docs/card.png",
   "color": "#FFD447",
   "cheat": "https://github.com/youlsaion/ROCK-1/blob/main/docs/QUICK.md",
-  "sounds": "licensed: Felucca F1-F8 and Melodee F9-F24 via Kerem Kilic (Ellic Studio), GPL-3.0-only. DY patches from the Bobby Blues and Dave Benson collections, described by the hosts as public domain. Bank credits in the project notices."
+  "sounds": "licensed: Felucca F1-F8 and Melodee F9-F24 via Kerem Kilic (Ellic Studio), GPL-3.0-only. DY patches from the Bobby Blues and Dave Benson collections, described by the hosts as public domain. Bank credits in the project notices.",
+  "verify": "hub-b083f115"
 }
