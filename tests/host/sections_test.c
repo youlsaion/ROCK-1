@@ -4,7 +4,12 @@
 #include <stdio.h>
 #include "amb.h"
 
-void en_midi_out(uint32_t st, uint32_t a, uint32_t b) { (void)st; (void)a; (void)b; }
+static int key_notes, key_attacks, single_attacks, bass_pc;
+void en_midi_out(uint32_t st, uint32_t a, uint32_t b)
+{
+    if (st == 0x92 && b) bass_pc = (int)a % 12;
+    if (st == 0x90 && b) ++key_notes;
+}
 
 static void clocks(int n)
 {
@@ -15,13 +20,20 @@ static void clocks(int n)
 
 static void bar(void)
 {
-    for (int i = 0; i < 16; i++) clocks(6);
+    key_attacks = single_attacks = 0;
+    for (int i = 0; i < 16; i++) {
+        key_notes = 0;
+        clocks(6);
+        key_attacks += key_notes > 0;
+        single_attacks += key_notes == 1;
+    }
 }
 
 int main(void)
 {
     static const int order[] = {0,1,2,3,1,2,3,4,5,3,6,7};
     static const int length[] = {4,8,4,8,8,1,3};
+    int arp = 0, rhythm = 0;
     en_init();
     for (int g = 0; g < EN_NGENRE; g++) {
         en_genre(g);
@@ -29,6 +41,7 @@ int main(void)
             int16_t params[P_NPARAMS];
             uint16_t pool;
             uint8_t prog[EN_PRG_LEN];
+            en_piece_slot(i);
             en_piece_g(g, i, params, &pool);
             en_piece_prog_g(g, i, prog);
             en_pool(pool);
@@ -39,6 +52,11 @@ int main(void)
             en_clock(EN_CLK_START);
             for (int b = 0; b < 14; b++) {
                 bar();
+                if (!b) {
+                    arp += single_attacks == 4;
+                    rhythm += !key_attacks;
+                    assert(!single_attacks || single_attacks == 4);
+                }
                 assert(en_part == (b < 4 ? PART_INTRO : PART_VERSE));
                 assert(en_part_next == PART_VERSE);
                 assert(en_part_bar == (b < 4 ? b+1 : (b-4)%8+1));
@@ -74,5 +92,41 @@ int main(void)
             clocks(0);
         }
     }
+    assert(arp == 23 && rhythm == 51);
+
+    /* A piece load does not restart the running transport. Try every
+     * sixteenth, including the last step used by SEL + PRESETS. */
+    en_genre(9);
+    en_piece_slot(0);
+    en_pool(EN_MODE_POOL[MODE_DORIAN]);
+    en_set(P_ROOT, 4);
+    en_set(P_BL_MODE, 6);
+    en_set(P_HUMAN, 0);
+    uint8_t intro[EN_PRG_LEN];
+    en_piece_prog_g(9, 0, intro);
+    en_clock(EN_CLK_START);
+    for (int offset = 0; offset < 16; ++offset) {
+        clocks(6 * offset);
+        en_prog(intro);
+        en_regrow();
+        clocks(0);
+        if (offset) clocks(6 * (16-offset));
+        for (int i = 0; i < 4; ++i) {
+            static const int roots[] = {4, 4, 9, 2};
+            uint8_t chart[EN_PRG_N] = {0};
+            int duration;
+            key_notes = 0;
+            bass_pc = -1;
+            clocks(6);
+            assert(bass_pc == roots[i] && key_notes > 0);
+            for (int j = 1; j < 16; j++) clocks(6);
+            assert(en_part == PART_INTRO && en_part_bar == i+1);
+            assert(en_part_chart(chart, &duration) == i && duration == 1);
+            assert(en_chord_root == roots[i]);
+        }
+        bar();
+        assert(en_part == PART_VERSE && en_part_bar == 1);
+    }
+    puts("All 16 live change offsets played all four Intro chords before Verse");
     puts("220 pieces passed opening, loop, manual cue and 64-bar form");
 }

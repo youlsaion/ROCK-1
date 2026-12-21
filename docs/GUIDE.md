@@ -4,17 +4,26 @@ Start with the master volume low. In the browser, click **Switch on** to enable 
 
 ## Start with Painted Sky
 
-Version 0.7.2 opens PSYROCK 01. Count four beats per bar. The factory Intro spends two bars on Em, then one on A and one on D. Verse begins on Em and repeats every eight bars. Watch **> VERSE** change to **LOOP**.
+Version 0.8.0 opens PSYROCK 01. Count four beats per bar. The factory Intro spends two bars on Em, then one on A and one on D. Verse begins on Em and repeats every eight bars. Watch **> VERSE** change to **LOOP**.
 
 ![Four sections of Painted Sky in Song Mode](img/rock-sections.png)
 
 Hold **SEL** and tap the seventh white key, **E4**, on HOME. Look for **SONG**. The band starts a fresh Intro at the next bar and stops after 64 bars. To return to the usual Intro and repeating Verse, use **SEL + E4** again.
 
+## Count in and change key
+
+1. On HOME, select BPM with FX closed. Press PLAY to stop the band.
+2. Hold SEL and tap F4 (white key 8) once from Off. Press PLAY, listen for four clicks and start on Em.
+3. Press SEL + OCT+ to move from E Dorian to F Dorian. Watch the chart change with the band. SEL + A4 (white key 10) returns to E Dorian.
+4. To start immediately next time, cycle SEL + F4 until the display reads OFF.
+
+![One bar of preparation and a live key change](img/rock-practice.png)
+
 ## Play along with Backroad King
 
 Hold **GLO** and turn **PRESETS** to CLASSIC. Release GLO and select 01. In the browser you can also choose CLASSIC in the Genre menu. Press **HOME** to see the chart.
 
-![Backroad King moving through four bars](img/rock-home.png)
+![Backroad King plays E, E, D and Bm before Verse starts on E](img/rock-intro.png)
 
 Wait for the four-bar Intro to finish. When HOME shows VERSE, count four beats on E, four on D, four on A and four on E. Watch the highlight move. The last and first bars both use E, so keep counting when the chart wraps. Hold **HOME** and turn **SELECT** to slow it down. Press **SEL + HOME** to see the same changes as degrees.
 

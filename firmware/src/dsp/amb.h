@@ -176,6 +176,8 @@ extern volatile float en_drift_bars;           /* bars to the next chord change 
 extern uint32_t en_c2_jobs, en_c2_lost;          /* chunks reverbed on the other core; times it was lost */
 void en_set(int param, int value);
 void en_pool(uint32_t pool);                   /* the scale, relative to the root (bit 0 always set) */
+void en_play_count(int bars);                /* local PLAY only, 0/1/2/4 bars */
+extern volatile uint8_t en_count_beat;         /* 1-based quarter, zero outside count-in */
 void en_play(int on);                          /* play / stop (the tails ring on) */
 void en_next(void);                            /* the next chord: on the next bar (now while resting) */
 void en_freeze(int on);
@@ -445,6 +447,7 @@ void en_piece(int i, int16_t *par, uint16_t *pool);
 /* genres: banks of ten pieces, each with its own recipes and drum patterns (the first, 0, is the original techno and acid
  * set; the others are factory sets, kept in RAM while the power is on). */
 const char *en_genre_name(int g);
+void en_piece_slot(int slot);               /* factory arrangement within the bank */
 void en_genre(int g);                          /* the genre playing: its chords move in its own habits (the first bank keeps the original walk) */
 const char *en_piece_name_g(int g, int i);
 void en_piece_g(int g, int i, int16_t *par, uint16_t *pool);

@@ -1,10 +1,10 @@
 # ROCK-1
 
-**Version 0.7.2** · M-VAVE FM-1 · Nate Park · I-ON Music Group
+**Version 0.8.0** · M-VAVE FM-1 · Nate Park · I-ON Music Group
 
 ROCK-1 generates a backing band with three tracks. Keyboard plays the harmony, Bass outlines the chord changes and Drums provides six independent lanes. The same engine runs in the browser emulator.
 
-![HOME during the first four sections of Painted Sky](img/rock-sections.png)
+![ROCK-1 v0.8.0 startup and Painted Sky on HOME](img/rock-screen.png)
 
 ## Contents
 
@@ -22,12 +22,12 @@ ROCK-1 generates a backing band with three tracks. Keyboard plays the harmony, B
 
 ## 1. Installation and recovery
 
-Back up anything you want to keep. Use only an FM-1 package from a trusted build. The maintainer flashed and tested version 0.7.2 on an FM-1. Flashing can still erase data or leave a unit unable to start.
+Back up anything you want to keep. Use only an FM-1 package from a trusted build. The maintainer tested version 0.7.2 on an FM-1. Version 0.8.0 has passed automated and emulator tests. Physical testing of 0.8.0 is pending. Flashing can still erase data or leave a unit unable to start.
 
 1. Connect the FM-1 directly with a USB data cable. Close other programs using its MIDI ports.
-2. Open the matching standalone installer from your [v0.7.2 build](../BUILDING.md) in Chrome or Edge. Check the version and allow MIDI access with SysEx when prompted.
+2. Open the [v0.8.0 standalone installer](https://github.com/youlsaion/ROCK-1/releases/download/v0.8.0/ROCK-1-0.8.0-Install.html) in Chrome or Edge. Check the version and allow MIDI access with SysEx when prompted.
 3. Select **Install**. Keep the page open, the USB cable connected and the power stable throughout the write and restart.
-4. Wait for the installer to confirm the device has restarted. The firmware identity is `FM-1_821`. This ID is shared with v0.7.1. Read the version on the startup screen.
+4. Wait for the installer to confirm the device has restarted. The firmware identity is `FM-1_821`. This ID is shared with v0.7.1 and v0.7.2. Read the version on the startup screen.
 
 ### Recovering an FM-1 that won't start
 
@@ -110,6 +110,27 @@ For a simple backbeat, put the snare on steps 5 and 13 and the kick on 1 and 9. 
 
 ## 6. Live performance
 
+### Count-in and transposition
+
+On HOME, select **BPM** and close the FX menu. Hold **SEL** to see the shortcuts.
+
+- **SEL + F4** (white key 8) cycles through Off, 1, 2 and 4 bars. Stop playback and press **PLAY** to hear four stick clicks per bar. The first beat is accented. Press PLAY during the count to cancel. The choice lasts until power-off. Power-on playback and external MIDI starts skip the count.
+- **SEL + OCT− / OCT+** changes the root in semitone steps. Chord names, keyboard, bass and scale follow. **SEL + A4** (white key 10) reverses the current sequence of steps. Loading another piece or editing Root on Global starts a new sequence. To keep the new key, store the piece on Global.
+
+![One-bar count-in and transposition from E to F and back](img/rock-practice.png)
+
+### How the band follows the chart
+
+The band adds a light snare pickup at four bars and a stronger snare and tom fill before a section change or at bar eight. The chorus starts with a cymbal accent. Set **Humanize** to zero on Feel to disable these additions.
+
+The bass approaches the upcoming root on the last beat or subdivision. Set **Move** to zero to bypass the new pickups.
+
+Keyboard voicing favors common tones and avoids low clusters. With Comp set to Auto, each piece has a fixed opening. Painted Sky starts with a full chord. Other pieces use two-note riffs, syncopated chords, a bass and drums lead-in or a broken chord. Busy Verse and Chorus figures leave space at the end of alternate bars.
+
+After a live piece change, the next downbeat starts bar one. In CLASSIC 01, the final Bm lasts a full bar before Verse begins on E.
+
+![Four complete Intro bars followed by Verse](img/rock-intro.png)
+
 ### Sections and Song Mode
 
 Playback starts with four bars of Intro and continues with Verse in a loop. HOME shows the current section, bar number, section length and next section. LOOP means the current section will repeat. The chord chart follows the band. Verse uses the saved progression or generated walk. The other sections use temporary changes in the current scale and leave the saved chart intact.
@@ -118,7 +139,7 @@ On HOME, hold **SEL** and tap a white key to switch at the next bar. Hold the ke
 
 | White key | Section | Bars | Band arrangement |
 |---|---|---|---|
-| 1 · F3 | Intro | 4 | Sparse roots, broken chords and a light beat |
+| 1 · F3 | Intro | 4 | A piece-specific keyboard entrance over sparse bass and drums |
 | 2 · G3 | Verse | 8 | The original groove and chord chart |
 | 3 · A3 | Pre-Chorus (PRE) | 4 | Rising bass, offbeat chords and a drum pickup |
 | 4 · B3 | Chorus | 8 | Driving bass, full chords and open hats |

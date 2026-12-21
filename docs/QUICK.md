@@ -1,6 +1,6 @@
 # ROCK-1 quick reference
 
-<!-- footer: ROCK-1 0.7.2 · I-ON Music Group · youlsa@i-on.net -->
+<!-- footer: ROCK-1 0.8.0 · I-ON Music Group · youlsa@i-on.net -->
 
 ## On HOME
 
@@ -19,8 +19,13 @@ Power-on selects PSYROCK 01, Painted Sky. Intro lasts four bars, then Verse repe
 | REC | Freeze or release the chord |
 | SEL + white keys 1–6 | Queue Intro, Verse, Pre-Chorus, Chorus, Bridge or Fill |
 | SEL + E4 (white key 7) | Toggle a 64-bar song that ends automatically after Outro |
+| SEL + F4 (white key 8) | Cycle count-in for the next PLAY start through Off, 1, 2 or 4 bars |
+| SEL + OCT− / OCT+ | Transpose the piece by one semitone on Tempo |
+| SEL + A4 (white key 10) | Undo the current sequence of transpose steps |
 | FX | Open or close the effects menu |
 | ARP | Play Keyboard or Bass on Jam |
+
+Use F4, A4 and the octave shortcuts on BPM with FX closed. Count-in defaults to Off. Press PLAY during the clicks to cancel. External MIDI starts skip the count.
 
 Tap a section key to keep playing it. Hold it for a temporary change. A manual cue exits Song Mode. On HOME, **SEL + PLAY** starts Smart DJ.
 

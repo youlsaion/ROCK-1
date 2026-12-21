@@ -1,5 +1,14 @@
 # ROCK-1 release notes
 
+## 0.8.0
+
+- On BPM, SEL + F4 selects a 1-, 2- or 4-bar count-in or switches it off. PLAY cancels the count. External MIDI starts stay immediate.
+- SEL + OCT− / OCT+ transposes the band and chart by semitones. SEL + A4 reverses the current transpose steps.
+- Each of the 220 pieces now has one of five Intro arrangements. Painted Sky begins with a chord. Only 23 pieces open with an arpeggio.
+- Drum fills lead into section changes. Bass pickups anticipate the next root, and keyboard voicings keep common tones and leave room for the bass.
+- Fixed a live piece change that could count a partial bar as bar one and skip the fourth Intro chord.
+- Automated tests covered all 220 pieces, 16 change positions within a bar and 7,392 chord previews. Physical testing of v0.8.0 is pending.
+
 ## 0.7.2
 
 - Power-on now selects PSYROCK 01, Painted Sky. Stored edits for that slot survive a restart.

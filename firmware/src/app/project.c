@@ -403,6 +403,7 @@ void project_apply(void)
     }
     en_prog(proj.prg);
     en_prog_kinds(proj.prk);
+    en_piece_slot(proj.piece);
     en_trim(proj.genre, proj.piece);
     if (!en_playing) en_song_mode(0);
 }

@@ -514,6 +514,8 @@ static struct {
     uint8_t scene_quant, scene_q;      /* a scene waits for the next bar (1) or comes at once (0); the one waiting: slot + 1 */
     uint8_t key_set, key_on, sec_last; /* the drop's key change (0 same, 1 +2, 2 +3, 3 +5, 4 +7); it is on; the section last seen */
     uint8_t viz;                       /* the visualizer on the SELECT dial (VZ_*) */
+    uint8_t count_bars;
+    int8_t transpose;
     uint8_t home_degrees;              /* SEL + HOME toggles chord names and degrees in the progression */
     uint8_t eu_n[EN_NLANE], eu_r[EN_NLANE];   /* the sequencer's Euclid tricks: each lane's hits and rotation, as last set */
     uint8_t flex_last;                 /* the Flex Beat pad pressed last (0..14) */
@@ -1649,6 +1651,7 @@ static void knob_set(int k, int v)
         if (p == P_PATTERN) en_set(p, v); /* cue even when the form moved on */
         return;
     }
+    if (p == P_ROOT) ui.transpose = 0;
     proj.par[p] = (int16_t)v;
     en_set(p, mood_val(p, v));
     if (en_par_global(p))
@@ -3417,6 +3420,7 @@ static void set_piece(int i)                    /* the piece playing kept as it 
     ui.dj_round = 0;                             /* (the auto-DJ's rounds and its ramp start over with the piece) */
     project_piece(i);
     ui.key_on = 0;                               /* (project_apply puts the key back) */
+    ui.transpose = 0;
     project_apply();
     mood_apply();
     en_seed(plat_ms());
@@ -3463,6 +3467,7 @@ static void genre_step(int d)
     project_set_genre(g);
     en_genre(g);
     ui.key_on = 0;
+    ui.transpose = 0;
     project_apply();
     mood_apply();
     en_seed(plat_ms());
@@ -3643,6 +3648,7 @@ static void piece_factory(void)                 /* Global, SAVE held: back to th
 {
     char t[12] = "FACTORY ";
     project_piece_factory();
+    ui.transpose = 0;
     project_apply();
     mood_apply();
     en_regrow();
@@ -3771,6 +3777,20 @@ static int fx_key_page(int key)                 /* the edit page of the effect a
     const int fx = KEY_FX[fx_bank][key];
     return fx_bank == 3 ? 20 : fx == FX_FLEX ? 19 : fx == FX_NONE ? 0 : fx_page_of(fx);
 }
+static void transpose_key(int step)
+{
+    int old = proj.par[P_ROOT], shift = step ? ui.transpose + step : 0;
+    int root = (old - ui.transpose + shift + 24) % 12;
+    char msg[18] = "TRANSPOSE ";
+    if (shift >= 12 || shift <= -12) shift = 0;
+    knob_set(P_ROOT, root);
+    ui.transpose = (int8_t)shift;
+    if (ui.key_on) en_set(P_ROOT, sound_root());
+    msg[10] = shift < 0 ? '-' : '+';
+    itoa_u((uint32_t)(shift < 0 ? -shift : shift), msg+11);
+    say(msg, EN_NOTE_NAME[sound_root()]);
+}
+
 static void shift_key(int key)                  /* a key pressed with SEL held */
 {
     char t[16];
@@ -3787,6 +3807,16 @@ static void shift_key(int key)                  /* a key pressed with SEL held *
             say(fx == FX_NONE ? "NO EFFECT" : fx == FX_FLEX ? FLEX_LABEL[FLEX_PAT[key]] : FX_LABEL[fx], "HAS NO SETTINGS");
         }
         return;
+    }
+    if (ui.view == V_TEMPO && !ui.fx_menu) {
+        if (key == WHITE_KEY[7]) {
+            if (en_count_beat) en_play(0);
+            ui.count_bars = ui.count_bars == 4 ? 0 : ui.count_bars ? ui.count_bars * 2 : 1;
+            say("COUNT IN", !ui.count_bars ? "OFF" : ui.count_bars == 1 ? "1 BAR" :
+                ui.count_bars == 2 ? "2 BARS" : "4 BARS");
+            return;
+        }
+        if (key == WHITE_KEY[9]) { transpose_key(0); return; }
     }
     if (key == WHITE_KEY[6] && !ui.fx_menu && ui.view != V_SEQ) {
         int on = !en_song;
@@ -4030,13 +4060,14 @@ static void button(int b)
             set_start();
             break;
         }
-        if (en_playing) {
+        if (en_playing || en_count_beat) {
             en_play(0);
             say("STOPPED", 0);
         } else {
             en_seed(plat_ms());
-            en_play(1);
-            say("PLAYING", 0);
+            en_play_count(ui.count_bars);
+            if (!ui.count_bars || en_ext) say("PLAYING", 0);
+            else ui.msg_until = ui.touch_until = 0;
         }
         break;
     case B_REC:
@@ -4912,6 +4943,10 @@ static void input(void)
             }
             if (i == B_SEL)
                 ui.shift_hint = 0;
+            if ((i == B_OCTDN || i == B_OCTUP) && (btn >> B_SEL & 1u) && ui.view == V_TEMPO && !ui.fx_menu) {
+                ui.btn_used |= m | 1u << B_SEL;
+                transpose_key(i == B_OCTUP ? 1 : -1);
+            }
             if ((i == B_OCTDN || i == B_OCTUP) && (btn >> B_SEL & 1u) && ui.view == V_SEQ) {
                 shift_lane(i == B_OCTUP);      /* shift: the lane cleared, or the piece's own */
                 ui.btn_used |= m | 1u << B_SEL;
@@ -6387,6 +6422,10 @@ static void draw_shift(void)
     static const char *const FXG[8] = {"ANY KEY   ITS SETTINGS", "PRESETS   PIECE, NEXT BAR", "ALGO      SOUND / KIT",
                                        "ENV       VOICE BY HAND", "SEQ       LINKS ON / OFF", "FX        EDIT PAGES",
                                        "GLO       REMOTE (BROWSER)", ""};
+    static const char *const HOME_KEYS[8] = {
+        "F3 - D4   SECTIONS 1-6", "E4        SONG MODE", "F4        COUNT IN",
+        "A4        RESET KEY", "OCT -/+   TRANSPOSE", "PLAY      SMART DJ",
+        "HOME      DEGREES", "PRESETS   PIECE, NEXT BAR"};
     static const char *const GEN[8] = {"F3 - D4   SECTIONS 1-6", "PRESETS   PIECE, NEXT BAR", "ALGO      SOUND / KIT",
                                        "ENV       VOICE BY HAND", "SEQ       LINKS ON / OFF", "FX        EDIT PAGES",
                                        "GLO       REMOTE (BROWSER)", "E4        SONG MODE"};
@@ -6395,7 +6434,7 @@ static void draw_shift(void)
                                       "SEQ          LINKS ON / OFF", "FX           EDIT PAGES"};
     static const char *const PERF[8] = {"OCT-     HOLD THIS GROOVE", "OCT+     MIX NEXT PHRASE", "PRESETS  PIECE, NEXT BAR",
                                         "ALGO     SOUND / KIT", "SEQ      LINKS ON / OFF", "FX       EDIT PAGES", "GLO      REMOTE (BROWSER)", "REC      CAPTURE (JAM)"};
-    const char *const *l = ui.view == V_PERF && !ui.fx_menu ? PERF : ui.view == V_SEQ ? SQ : ui.fx_menu && !ui.fx_page ? FXG : GEN;
+    const char *const *l = ui.view == V_TEMPO && !ui.fx_menu ? HOME_KEYS : ui.view == V_PERF && !ui.fx_menu ? PERF : ui.view == V_SEQ ? SQ : ui.fx_menu && !ui.fx_page ? FXG : GEN;
     int k;
     cv_text(4, 1, &FONT_XS, "SHIFT: SEL +", K_ACC);
     for (k = 0; k < 8; k++)
@@ -7500,6 +7539,23 @@ static void draw_zoom(int i)
         }
     }
 }
+static void draw_count(int beat)
+{
+    char t[] = "BAR 1/1";
+    t[4] += (beat-1)/4;
+    t[6] += ui.count_bars ? ui.count_bars-1 : 0;
+    text_c(120, 5, &FONT_M, "COUNT IN", K_TEXT);
+    text_c(120, 34, &FONT_B, t, K_PAD);
+    for (int j = 0; j < 4; j++) {
+        char digit[] = "1";
+        int active = j == ((beat-1) & 3);
+        digit[0] += j;
+        cv_rect(5+58*j, 59, 55, 62, active ? K_ACC : K_PANEL);
+        text_c(32+58*j, 70, &FONT_L, digit, active ? K_BG : K_TEXT);
+    }
+    text_c(120, 126, &FONT_XS, "PLAY TO CANCEL", K_DIM);
+}
+
 static void draw_main(void)
 {
     uint32_t h = hash(2166136261u, pool_abs() | (uint32_t)sound_root() << 12 | (uint32_t)en_frozen << 16 | proj.piece << 24 |
@@ -7707,6 +7763,8 @@ static void draw_main(void)
     const int part_pos = en_part_chart(walk, &duration);
     const int scripted = part_pos < 0 && en_prog_pos >= 0 && en_prg_get(proj.prg, EN_PRG_PLAY, 1) && pg_any(proj.prg);
     const int pos = part_pos >= 0 ? part_pos : scripted ? en_prog_pos : en_walk_view(walk);
+    const int beat = en_count_beat;
+    h = hash(h, beat | sound_root() << 7 | (uint32_t)proj.pool << 11);
     h = hash(h, en_part | en_part_bar << 4 | en_part_next << 8 | en_song << 12);
     const uint8_t *chart = scripted ? proj.prg : walk;
     h = hash(h, chord_pcs() | (uint32_t)en_chord_root << 12 | (uint32_t)proj.genre << 16);
@@ -7718,9 +7776,12 @@ static void draw_main(void)
     if (h == ui.sig[1]) return;
     ui.sig[1] = h;
     cv_begin(240, MAIN_H, K_BG);
-    draw_harmony(chart, pos, scripted, duration);
-    draw_meters();
-    draw_kit();
+    if (beat) draw_count(beat);
+    else {
+        draw_harmony(chart, pos, scripted, duration);
+        draw_meters();
+        draw_kit();
+    }
     cv_blit(0, MAIN_Y);
 }
 
@@ -7939,7 +8000,7 @@ static void leds(void)
     int g = group_of(ui.view == V_SEQ ? V_DRUMS : ui.view);
     if (g >= 0)
         b |= 1u << GROUP[g].btn;
-    if (en_playing)
+    if (en_playing || en_count_beat)
         b |= 1u << B_PLAY;
     if (en_frozen)
         b |= 1u << B_REC;
@@ -7954,6 +8015,7 @@ static void leds(void)
         const int target = ui.view == V_SEQ ? seq_pat() : en_pat_next;
         k |= 1u << WHITE_KEY[target % EN_NPAT];
         if (en_song) k |= 1u << WHITE_KEY[6];
+        if (ui.view == V_TEMPO && !ui.fx_menu && ui.count_bars) k |= 1u << WHITE_KEY[7];
         if (en_pat_now != target && (ui.frame / 8u) & 1u)
             k |= 1u << WHITE_KEY[en_pat_now % EN_NPAT];
         if (ui.view == V_SEQ)                    /* and the copy's targets */

@@ -1,6 +1,6 @@
 # ROCK-1
 
-**Rock backing tracks for the M-VAVE FM-1** · v0.7.2 · [Nate Park](mailto:youlsa@i-on.net) · I-ON Music Group
+**Rock backing tracks for the M-VAVE FM-1** · v0.8.0 · [Nate Park](mailto:youlsa@i-on.net) · I-ON Music Group
 
 ROCK-1 plays drums, bass and keyboard while you play along. Choose one of 220 pieces across 22 rock styles, follow the chord chart, then change the arrangement live. All three instruments are synthesized in real time. Bring your own guitar.
 
@@ -8,32 +8,40 @@ ROCK-1 plays drums, bass and keyboard while you play along. Choose one of 220 pi
 
 ## Hardware compatibility
 
-The maintainer installed and tested v0.7.2 on a physical FM-1. Versions 0.7.1 and 0.7.2 share the fixed USB and package identity `FM-1_821`. Check the boot screen for the version. The application recognizes the Puya P25Q80 and UC25HQ80 flash IDs. For v0.7.1 the maintainer tested installation from stock V15 and custom firmware, and a return to SLOOP 2.8.5. Both MIDI identity queries were verified on hardware. Testing on both flash chip variants has not been confirmed.
+**v0.8.0 has passed automated and emulator tests. It has not yet been tested on a physical FM-1.** The maintainer tested v0.7.2 on hardware. Versions 0.7.1, 0.7.2 and 0.8.0 share the fixed USB and package identity `FM-1_821`. Check the boot screen for the version. The application recognizes the Puya P25Q80 and UC25HQ80 flash IDs. For v0.7.1 the maintainer tested installation from stock V15 and custom firmware, and a return to SLOOP 2.8.5. Both MIDI identity queries were verified on hardware. Testing on both flash chip variants has not been confirmed.
 
 Back up your projects before switching firmware. Storage formats and sound assignments can differ between builds. A saved slot can override the factory arrangement, and restoring a factory slot erases its saved version. Do not assume projects from another firmware will load unchanged.
 
 ## Downloads
 
-Choose the installer to update an FM-1 or the emulator to play in a browser. Both include v0.7.2. To compile your own copy, follow the [build instructions](BUILDING.md).
+Choose the installer to update an FM-1 or the emulator to play in a browser. Both include v0.8.0. To compile your own copy, follow the [build instructions](BUILDING.md).
 
-[ROCK-1 v0.7.2 release notes](https://github.com/youlsaion/ROCK-1/releases/tag/v0.7.2) · [SHA-256 checksums](https://github.com/youlsaion/ROCK-1/releases/download/v0.7.2/SHA256SUMS.txt)
+[ROCK-1 v0.8.0 release notes](https://github.com/youlsaion/ROCK-1/releases/tag/v0.8.0) · [SHA-256 checksums](https://github.com/youlsaion/ROCK-1/releases/download/v0.8.0/SHA256SUMS.txt)
 
 | Download | How to use it |
 |---|---|
-| [FM-1 installer](https://github.com/youlsaion/ROCK-1/releases/download/v0.7.2/ROCK-1-0.7.2-Install.html) | Open the downloaded HTML file in Chrome or Edge. The firmware is included. |
-| [Web emulator](https://github.com/youlsaion/ROCK-1/releases/download/v0.7.2/ROCK-1-0.7.2-Emulator.html) | Open the standalone HTML file and click **Switch on**. No hardware required. |
-| [Firmware package (.fwsc)](https://github.com/youlsaion/ROCK-1/releases/download/v0.7.2/ROCK-1-0.7.2.fwsc) | Choose this file if you already use a compatible FM-1 updater. |
+| [FM-1 installer](https://github.com/youlsaion/ROCK-1/releases/download/v0.8.0/ROCK-1-0.8.0-Install.html) | Open the downloaded HTML file in Chrome or Edge. The firmware is included. |
+| [Web emulator](https://github.com/youlsaion/ROCK-1/releases/download/v0.8.0/ROCK-1-0.8.0-Emulator.html) | Open the standalone HTML file and click **Switch on**. No hardware required. |
+| [Firmware package (.fwsc)](https://github.com/youlsaion/ROCK-1/releases/download/v0.8.0/ROCK-1-0.8.0.fwsc) | Choose this file if you already use a compatible FM-1 updater. |
 
 **M-VAVE FM-1 only.** Back up your pieces before flashing. Keep power and USB connected until the installer confirms the restart. See [installation and recovery](docs/MANUAL.md#1-installation-and-recovery).
 
 ## Start playing
 
-1. Start your FM-1 or open the emulator and click **Switch on**. Version 0.7.2 opens **PSYROCK 01 · Painted Sky** at 104 BPM unless you saved a different tempo for that slot.
+1. Start your FM-1 or open the emulator and click **Switch on**. Version 0.8.0 opens **PSYROCK 01 · Painted Sky** at 104 BPM unless you saved a different tempo for that slot.
 2. Hold **GLO** and turn **PRESETS** to choose a genre. Turn **PRESETS** alone to select a piece. In the emulator, click **Switch on** and use the **Genre** menu.
 3. Follow the highlighted chord on HOME. The factory Painted Sky Intro goes **Em → Em → A → D**. Verse follows with **Em → A → Em → D**, two bars per chord. Press **PLAY** to stop or restart.
 4. Choose **09** or **10** for a generated Verse progression. **SEL + HOME** toggles chord names and scale degrees. Tap **REC** to hold a chord for a solo and tap again to release it.
 
 [First session](docs/GUIDE.md) · [Control reference](docs/QUICK.md) · [Manual](docs/MANUAL.md) · [All 220 pieces](docs/PIECES.md) · [Changes](docs/CHANGELOG.md)
+
+## Practice with v0.8.0
+
+On HOME, select **BPM** and close FX. Stop the band with **PLAY**. Hold **SEL** and tap **F4** once to choose a one-bar count-in. Press **PLAY** again and come in after four clicks. Use **SEL + OCT− / OCT+** to move the whole band down or up one semitone. **SEL + A4** returns to the key you started from.
+
+![Count-in, Painted Sky in E Dorian, one semitone higher in F Dorian and back in E](docs/img/rock-practice.png)
+
+Each piece has a [fixed keyboard entrance](docs/PIECES.md) with Comp set to Auto. Listen for the bass approaching the next chord, the keyboard keeping common notes and the drums leading into the next section. When you change pieces during playback, all four Intro bars now play before Verse.
 
 ## Playing live and using Song Mode
 
@@ -50,7 +58,7 @@ Playback starts with a four-bar Intro, then repeats Verse. On HOME, hold **SEL**
 
 ## Factory arrangements
 
-These are the starting tempo, kit and keyboard part for piece 01 in each bank. See the [manual](docs/MANUAL.md) for scales, progressions and tempo ranges.
+These are the starting tempo, kit and Verse keyboard part for piece 01 in each bank. See the [manual](docs/MANUAL.md) for scales, progressions and tempo ranges.
 
 | Genre | Style | BPM | Kit | Keyboard | Part |
 |---|---|---:|---|---|---|
