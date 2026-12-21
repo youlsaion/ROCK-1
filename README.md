@@ -14,15 +14,15 @@ Back up your projects before switching firmware. Storage formats and sound assig
 
 ## Downloads
 
-**This branch contains v0.7.2.** Follow the [build instructions](BUILDING.md) to try the section controls and Song Mode. The published v0.7.1 files below predate these features.
+Choose the installer to update an FM-1 or the emulator to play in a browser. Both include v0.7.2. To compile your own copy, follow the [build instructions](BUILDING.md).
 
-[ROCK-1 v0.7.1 release notes](https://github.com/youlsaion/ROCK-1/releases/tag/v0.7.1) · [SHA-256 checksums](https://github.com/youlsaion/ROCK-1/releases/download/v0.7.1/SHA256SUMS.txt)
+[ROCK-1 v0.7.2 release notes](https://github.com/youlsaion/ROCK-1/releases/tag/v0.7.2) · [SHA-256 checksums](https://github.com/youlsaion/ROCK-1/releases/download/v0.7.2/SHA256SUMS.txt)
 
 | Download | How to use it |
 |---|---|
-| [FM-1 installer](https://github.com/youlsaion/ROCK-1/releases/download/v0.7.1/ROCK-1-0.7.1-Install.html) | Open the downloaded HTML file in Chrome or Edge. The firmware is included. |
-| [Web emulator](https://github.com/youlsaion/ROCK-1/releases/download/v0.7.1/ROCK-1-0.7.1-Emulator.html) | Open the standalone HTML file and click **Switch on**. No hardware required. |
-| [Firmware package (.fwsc)](https://github.com/youlsaion/ROCK-1/releases/download/v0.7.1/ROCK-1-0.7.1.fwsc) | Choose this file if you already use a compatible FM-1 updater. |
+| [FM-1 installer](https://github.com/youlsaion/ROCK-1/releases/download/v0.7.2/ROCK-1-0.7.2-Install.html) | Open the downloaded HTML file in Chrome or Edge. The firmware is included. |
+| [Web emulator](https://github.com/youlsaion/ROCK-1/releases/download/v0.7.2/ROCK-1-0.7.2-Emulator.html) | Open the standalone HTML file and click **Switch on**. No hardware required. |
+| [Firmware package (.fwsc)](https://github.com/youlsaion/ROCK-1/releases/download/v0.7.2/ROCK-1-0.7.2.fwsc) | Choose this file if you already use a compatible FM-1 updater. |
 
 **M-VAVE FM-1 only.** Back up your pieces before flashing. Keep power and USB connected until the installer confirms the restart. See [installation and recovery](docs/MANUAL.md#1-installation-and-recovery).
 
