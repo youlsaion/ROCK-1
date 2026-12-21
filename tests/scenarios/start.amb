@@ -1,18 +1,32 @@
-# power-on: with a seed, a piece at random, its recipe nudged (seed 0, the tests' default: the first, exact)
-wait 300
+# Power-up is always Painted Sky, including with a nonzero seed.
+wait 3000
+expect genre 9
 expect piece 0
-expect tempo 116
+expect tempo 104
+expect playing 1
 seed 2
 reboot
-wait 300
-# piece 09 (CLASSIC, 114 BPM), nudged, with its own drum patterns (chorus)
-expect piece 8
-expect tempo >110
-expect tempo <118
-expect par48 3
-expect lane0 0x0741
-expect lane3 0x1454
-expect lane4 0x4101
+wait 3000
+expect genre 9
+expect piece 0
+expect tempo 104
 expect edited 0
 expect playing 1
 shot start.png
+# A stored PSYROCK arrangement survives reboot, even after changing slots.
+spin K1 3
+wait 100
+expect tempo 107
+tap GLO
+tap SAVE
+wait 600
+expect saved 1
+turn PRESET 1
+wait 300
+expect piece 1
+reboot
+wait 3000
+expect genre 9
+expect piece 0
+expect tempo 107
+expect saved 1

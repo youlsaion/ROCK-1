@@ -1,18 +1,20 @@
 # ROCK-1
 
-**Rock backing tracks for the M-VAVE FM-1** · v0.7.1 · [Nate Park](mailto:youlsa@i-on.net) · I-ON Music Group
+**Rock backing tracks for the M-VAVE FM-1** · v0.7.2 · [Nate Park](mailto:youlsa@i-on.net) · I-ON Music Group
 
 ROCK-1 plays drums, bass and keyboard while you play along. Choose one of 220 pieces across 22 rock styles, follow the chord chart, then change the arrangement live. All three instruments are synthesized in real time. Bring your own guitar.
 
-![Guitar splash, firmware credits and the CLASSIC 01 chord chart](docs/img/rock-screen.png)
+![Painted Sky on HOME during Intro, Verse, Pre-Chorus and Chorus](docs/img/rock-sections.png)
 
 ## Hardware compatibility
 
-Version 0.7.1 uses the fixed USB and package identity `FM-1_821`. Check the boot screen for the version. The application recognizes the Puya P25Q80 and UC25HQ80 flash IDs. The maintainer tested installation from stock V15 and custom firmware, and a return to SLOOP 2.8.5. Both MIDI identity queries were verified on hardware. Testing on both flash chip variants has not been confirmed.
+The maintainer installed and tested v0.7.2 on a physical FM-1. Versions 0.7.1 and 0.7.2 share the fixed USB and package identity `FM-1_821`. Check the boot screen for the version. The application recognizes the Puya P25Q80 and UC25HQ80 flash IDs. For v0.7.1 the maintainer tested installation from stock V15 and custom firmware, and a return to SLOOP 2.8.5. Both MIDI identity queries were verified on hardware. Testing on both flash chip variants has not been confirmed.
 
 Back up your projects before switching firmware. Storage formats and sound assignments can differ between builds. A saved slot can override the factory arrangement, and restoring a factory slot erases its saved version. Do not assume projects from another firmware will load unchanged.
 
 ## Downloads
+
+**This branch contains v0.7.2.** Follow the [build instructions](BUILDING.md) to try the section controls and Song Mode. The published v0.7.1 files below predate these features.
 
 [ROCK-1 v0.7.1 release notes](https://github.com/youlsaion/ROCK-1/releases/tag/v0.7.1) · [SHA-256 checksums](https://github.com/youlsaion/ROCK-1/releases/download/v0.7.1/SHA256SUMS.txt)
 
@@ -26,12 +28,25 @@ Back up your projects before switching firmware. Storage formats and sound assig
 
 ## Start playing
 
-1. Open the emulator or start your FM-1. The maintainer has flashed and tested v0.7.1 on an FM-1.
+1. Start your FM-1 or open the emulator and click **Switch on**. Version 0.7.2 opens **PSYROCK 01 · Painted Sky** at 104 BPM unless you saved a different tempo for that slot.
 2. Hold **GLO** and turn **PRESETS** to choose a genre. Turn **PRESETS** alone to select a piece. In the emulator, click **Switch on** and use the **Genre** menu.
-3. Start with **CLASSIC 01 · Backroad King**. Follow E, D, A and E on HOME. Press **PLAY** to stop or resume.
-4. Choose **09** or **10** for a generated progression. **SEL + HOME** toggles chord names and scale degrees. Tap **REC** to hold a chord for a solo and tap again to release it.
+3. Follow the highlighted chord on HOME. The factory Painted Sky Intro goes **Em → Em → A → D**. Verse follows with **Em → A → Em → D**, two bars per chord. Press **PLAY** to stop or restart.
+4. Choose **09** or **10** for a generated Verse progression. **SEL + HOME** toggles chord names and scale degrees. Tap **REC** to hold a chord for a solo and tap again to release it.
 
 [First session](docs/GUIDE.md) · [Control reference](docs/QUICK.md) · [Manual](docs/MANUAL.md) · [All 220 pieces](docs/PIECES.md) · [Changes](docs/CHANGELOG.md)
+
+## Playing live and using Song Mode
+
+Playback starts with a four-bar Intro, then repeats Verse. On HOME, hold **SEL** and tap white keys **1–6** for Intro, Verse, Pre-Chorus, Chorus, Bridge or Fill. The band switches together at the next bar. **SEL + E4** (white key 7) toggles a 64-bar Song Mode that ends automatically. See [Live performance](docs/MANUAL.md#6-live-performance) for the order and bar counts.
+
+| HOME display | Meaning |
+|---|---|
+| VERSE 03/08 | The band is playing bar 3 of 8 in Verse. |
+| > PRE | Pre-Chorus comes next. |
+| LOOP | This section repeats until you cue a change. |
+| SONG | The 64-bar arrangement is running. It stops after Outro. |
+
+![Painted Sky during Bridge, Fill and the final three bars of Outro](docs/img/rock-ending.png)
 
 ## Factory arrangements
 

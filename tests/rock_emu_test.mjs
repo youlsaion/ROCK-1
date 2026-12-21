@@ -18,6 +18,9 @@ function render(blocks) {
   return Math.sqrt(sum / (blocks * 2048));
 }
 render(220);
+assert.equal(e.web_genre(), 9, 'power-on selects PSYROCK');
+e.web_select_genre(0);
+render(8);
 const levels = [];
 for (let g = 0; g < 22; g++) {
   if (g) {

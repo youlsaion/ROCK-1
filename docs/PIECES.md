@@ -1,6 +1,6 @@
 # ROCK-1 · 220 Pieces
 
-Turn **PRESETS** to select a piece. Hold **GLO** while turning it to change genres. Slots 01–08 have editable progressions. Slots 09 and 10 generate chords. A stored piece takes priority over the factory arrangement in the same slot.
+Turn **PRESETS** to select a piece. Hold **GLO** while turning it to change genres. Power-on selects PSYROCK 01, Painted Sky. Each piece starts with Intro and continues into Verse. Slots 01–08 have editable Verse progressions. Slots 09 and 10 generate their Verse chords. A stored piece takes priority over the factory arrangement in the same slot.
 
 ## CLASSIC
 

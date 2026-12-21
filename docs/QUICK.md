@@ -1,12 +1,14 @@
 # ROCK-1 quick reference
 
-<!-- footer: ROCK-1 0.7.1 · I-ON Music Group · youlsa@i-on.net -->
+<!-- footer: ROCK-1 0.7.2 · I-ON Music Group · youlsa@i-on.net -->
 
 ## On HOME
 
+Power-on selects PSYROCK 01, Painted Sky. Intro lasts four bars, then Verse repeats. Read **03/08** as bar 3 of 8. **>** points to the next section. **LOOP** means the section repeats.
+
 | Control | Action |
 |---|---|
-| PLAY | Start or stop playback |
+| PLAY | Stop or restart playback |
 | GLO + PRESETS | Change genre |
 | PRESETS | Select piece 01–10 |
 | SEL + PRESETS | Queue a piece for the next bar |
@@ -15,9 +17,12 @@
 | EDIT | Advance the chord at the next bar |
 | Hold EDIT | Edit the progression |
 | REC | Freeze or release the chord |
-| SEL + white keys 1–6 | Queue intro, verse, build, chorus, variation or fill |
+| SEL + white keys 1–6 | Queue Intro, Verse, Pre-Chorus, Chorus, Bridge or Fill |
+| SEL + E4 (white key 7) | Toggle a 64-bar song that ends automatically after Outro |
 | FX | Open or close the effects menu |
 | ARP | Play Keyboard or Bass on Jam |
+
+Tap a section key to keep playing it. Hold it for a temporary change. A manual cue exits Song Mode. On HOME, **SEL + PLAY** starts Smart DJ.
 
 ## Edit and save
 

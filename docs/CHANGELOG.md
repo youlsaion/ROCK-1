@@ -1,5 +1,13 @@
 # ROCK-1 release notes
 
+## 0.7.2
+
+- Power-on now selects PSYROCK 01, Painted Sky. Stored edits for that slot survive a restart.
+- Playback opens with a four-bar Intro and repeats Verse. Cue Intro, Verse, Pre-Chorus, Chorus, Bridge or Fill with SEL and white keys 1–6. The rhythm section, keyboard and chord chart follow the cue together.
+- SEL + E4 on HOME toggles a 64-bar Song Mode with a three-bar Outro and automatic stop. Manual section cues leave Song Mode.
+- HOME shows the section, bar count, next section and active chords. The eight group tabs keep their positions as you turn SELECT.
+- The maintainer installed and tested v0.7.2 on an FM-1. The device returned FM-1_821 after restart. Automated tests covered the opening, manual cues and full song for all 220 pieces.
+
 ## 0.7.1
 
 - Use FM-1_821 for the package and both USB identity replies. Check the boot screen for the version.

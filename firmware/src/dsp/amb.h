@@ -42,6 +42,7 @@
 #define EN_NCMSND (12 + EN_NCMFM)      /* the counter-melody's sounds */
 #define EN_NCMSTYLE 10                 /* its styles */
 #define EN_NGENRE 22
+#define EN_GENRE_PSYROCK 9
 #define EN_NKIT EN_NGENRE               /* One acoustic kit per rock genre. */
 enum { EN_V_PAD, EN_V_DRONE, EN_V_ACID, EN_V_SAMPLE, EN_V_PLUCK };   /* the voices the keys can play (en_note) */
 
@@ -402,6 +403,11 @@ extern volatile uint8_t en_lane_src[EN_NLANE]; /* the pattern each lane plays no
 extern volatile uint8_t en_lane_pos[EN_NLANE]; /* each lane's step (its own length: P_LLEN + lane) */
 extern volatile float en_drum_glow[EN_NDRUM];
 extern volatile uint8_t en_pat_now, en_pat_next;
+enum { PART_INTRO, PART_VERSE, PART_PRE, PART_CHORUS, PART_BRIDGE, PART_FILL, PART_OUTRO, PART_END };
+extern volatile uint8_t en_part, en_part_bar, en_part_next, en_song;
+extern const uint8_t en_part_len[7];
+void en_song_mode(int on);
+int en_part_chart(uint8_t *degrees, int *duration);
 extern volatile int8_t en_dd_left;             /* drum drift: bars to the change (1: the fill bar), -1 none */
 extern volatile uint32_t en_dd_changes, en_dd_mutations;   /* changes made and mutations since start */      /* the pattern playing; the one waiting for the bar */
 extern volatile uint8_t en_mod[EN_NLANE][16];   /* a piece's step tricks: ratchet (bits 0-2: off, x2, x3, x4, x6, flam, swell x3, swell x4), push (3-5: n/12 of a step late), level (6-7: normal, ghost, soft, accent) */

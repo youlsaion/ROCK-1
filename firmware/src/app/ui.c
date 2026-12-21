@@ -30,8 +30,8 @@
  *   PLAY           play / stop         REC  FREEZE       EDIT  the next chord
  *   ALGORITHM      the mode            PRESETS  the piece (01 .. 10)
  *
- * Each piece has its own settings and six drum patterns. Power-on starts on a piece at random, as it was
- * stored, or its factory settings nudged a little if it never was (project_start). A store is written
+ * Each piece has its own settings and six drum patterns. Power-on loads PSYROCK 01
+ * from storage or its factory recipe (project_start). A store is written
  * at once (store_now: playing, the music hushes around the write); the theme, Tune and MIDI out two
  * seconds after a change. */
 #include "../dsp/fastmath.h"
@@ -857,6 +857,7 @@ static void mix_key(int k)
         tap_tempo();
     } else if (c == 25) {
         ui.dj_on = (uint8_t)!ui.dj_on;
+        if (ui.dj_on && en_song) en_song_mode(0);
         ui.dj_phase = 0;
         ui.dj_n = 0;
         ui.dj_round = 0;
@@ -1644,8 +1645,10 @@ static void knob_set(int k, int v)
         return;
     knob_range(k, &lo, &hi);
     v = v < lo ? lo : v > hi ? hi : v;
-    if (v == proj.par[p])
+    if (v == proj.par[p]) {
+        if (p == P_PATTERN) en_set(p, v); /* cue even when the form moved on */
         return;
+    }
     proj.par[p] = (int16_t)v;
     en_set(p, mood_val(p, v));
     if (en_par_global(p))
@@ -2651,6 +2654,7 @@ static void set_start(void)                     /* START SET */
     ui.fxs[EN_FXS_SD_ON] = 1;
     en_fxs(EN_FXS_SD_ON, 1);
     ui.set_dirty = 1;                            /* (Smart on: kept) */
+    if (en_song) en_song_mode(0);
     ui.dj_on = 1;
     ui.dj_piece = (uint8_t)!sm_song();
     ui.dj_phase = 0;
@@ -3442,7 +3446,7 @@ static void genre_fx(int g)
     ui.fx_lock &= ~(FXB(FX_VINYL) | FXB(FX_TAPE) | FXB(FX_PUMP) | FXB(FX_PHASER));
     for (i = 0; i < 12; i++)
         fxs_put(GENRE_FXS[i], EN_FXS_DEF[GENRE_FXS[i]]);
-    if (g == 9 || g == 15) ui.fx_lock |= FXB(FX_PHASER);
+    if (g == EN_GENRE_PSYROCK || g == 15) ui.fx_lock |= FXB(FX_PHASER);
     if (g == 1 || g == 7 || g == 12 || g == 21) {
         fxs_put(EN_FXS_TP_DRIVE, g == 21 ? 60 : 32);
         fxs_put(EN_FXS_TP_WOW, 8);
@@ -3717,13 +3721,11 @@ static void step_toggle(int s)                  /* a hit on or off: the lane's s
 }
 
 /* ------------------------------------------------------------- shift --- */
-static void pat_name(int i, char *t)            /* "PATTERN 3" */
+static const char *const PART_NAME[] = {"INTRO","VERSE","PRE","CHORUS","BRIDGE","FILL","OUTRO","END"};
+static void pat_name(int i, char *t)
 {
-    const char *p = "PATTERN ";
-    while (*p)
-        *t++ = *p++;
-    *t++ = (char)('1' + i);
-    *t = 0;
+    const char *p = PART_NAME[i];
+    while ((*t++ = *p++)) {}
 }
 
 /* the order the dial and SEL + FX walk the effects' pages in (their numbers stay: the scopes and the keys use them): Talk and Wah beside the phaser and flanger.
@@ -3786,10 +3788,21 @@ static void shift_key(int key)                  /* a key pressed with SEL held *
         }
         return;
     }
+    if (key == WHITE_KEY[6] && !ui.fx_menu && ui.view != V_SEQ) {
+        int on = !en_song;
+        ui.pat_rev = ui.pat_up = 0;
+        if (on) {
+            ui.dj_on = ui.dj_phase = ui.ss_out = ui.ss_done = 0;
+            en_freeze(0);
+        }
+        en_song_mode(on);
+        say(on ? "SONG MODE ON" : "SONG MODE OFF", en_playing ? "INTRO NEXT BAR" : "PRESS PLAY");
+        return;
+    }
     for (i = 0; i < EN_NPAT; i++)
         if (WHITE_KEY[i] == key) {               /* white 1-6: the pattern */
             if (!ui.pat_rev)
-                ui.pat_rev = (uint8_t)(proj.par[P_PATTERN] + 1);   /* (a tap keeps it; held, it plays only while down: the key's release says which) */
+                ui.pat_rev = (uint8_t)(en_pat_now + 1);   /* (a tap keeps it; held, it plays only while down: the key's release says which) */
             ui.pat_key = (int8_t)key;
             ui.pat_held = (uint8_t)i;
             ui.pat_up = 0;
@@ -3834,9 +3847,10 @@ static void shift_lane(int restore)             /* the sequencer: SEL + OCT-, th
 
 /* ------------------------------------------------------------ buttons --- */
 /* the tab chain along the bottom (imp_tabs), and the breadcrumb's names: a tab a voice or group, with its pages */
-static const struct { const char *name; char ltr; uint8_t first, n; } TB[8] = {
-    {"TEMPO", 'T', V_TEMPO, 1}, {"KEYBOARD", 'K', V_PAD, 5}, {"BASS", 'B', V_DRONE, 4},
-    {"DRUMS", 'R', V_DRUMS, 8}, {"SPACE", 'S', V_SPACE, 2}, {"MIX", 'M', V_MASTER, 2}, {"GLOBAL", 'G', V_GLOBAL, 2}, {"JAM", 'J', V_JAM, 1}};
+static const struct { const char *name; char abbr[5]; uint8_t first, n; } TB[8] = {
+    {"TEMPO", "BPM", V_TEMPO, 1}, {"KEYS", "KEYS", V_PAD, 5}, {"BASS", "BASS", V_DRONE, 4},
+    {"DRUMS", "DRM", V_DRUMS, 8}, {"SPACE", "FX", V_SPACE, 2}, {"MIX", "MIX", V_MASTER, 2},
+    {"GLOBAL", "GLO", V_GLOBAL, 2}, {"JAM", "JAM", V_JAM, 1}};
 static void set_view(int v)
 {
     int g;
@@ -4135,6 +4149,7 @@ static void pads_in(int on, int n, int v)
     case 13: say("FREEZE", en_frozen ? "OFF" : "ON"); en_freeze(!en_frozen); break;
     case 14:
         ui.dj_on = (uint8_t)!ui.dj_on;
+        if (ui.dj_on && en_song) en_song_mode(0);
         ui.dj_phase = 0;
         ui.dj_n = 0;
         ui.dj_round = 0;
@@ -5734,7 +5749,7 @@ static void cpu_line(char *c);
 static void draw_kit(void)                       /* right: the pattern playing, small */
 {
     int l, s, pos = en_drum_pos, pat = en_pat_now;
-    char t[12] = "PAT ";
+    char t[] = "00/00";
     for (l = 0; l < EN_NLANE; l++) {
         uint16_t bits = en_pats[pat][l];
         int g = q16(en_drum_glow[l]);
@@ -5747,25 +5762,15 @@ static void draw_kit(void)                       /* right: the pattern playing, 
                 cv_rect(x + 1, y + 1, 1, 2, cur ? K_DIM : K_LINE);
         }
     }
-    itoa_u((uint32_t)pat + 1u, t + 4);
-    cv_text(170, 55, &FONT_XS, t, K_TEXT);
-    {   /* under it, always: the load (CPU, XR; then C2, the other core's, and S1/S2 if the engine eases off) */
-        char c[40];
-        int n = 0;
-        cpu_line(c);
-        while (c[n] && !(c[n] == ' ' && c[n + 1] == 'C' && (c[n + 2] == '1' || c[n + 2] == '2')))
-            n++;
-        if (c[n]) {
-            c[n] = 0;
-            cv_text(170, 78, &FONT_XS, c + n + 1, K_DIM);
-        }
-        cv_text(170, 66, &FONT_XS, c, K_DIM);
-    }
-    if (en_pat_next != en_pat_now) {             /* the next, waiting for the bar */
-        char u[8] = "> ";
-        itoa_u((uint32_t)en_pat_next + 1u, u + 2);
-        cv_text(206, 55, &FONT_XS, u, K_ACC);
-    }
+    const int p = en_part, bar = en_part_bar, len = en_part_len[p], next = en_part_next;
+    t[0] += bar / 10;
+    t[1] += bar % 10;
+    t[4] += len;
+    cv_text(170, 56, &FONT_B, PART_NAME[p], K_ACC);
+    cv_text(170, 70, &FONT_XS, t, K_TEXT);
+    if (en_song) cv_text(207, 70, &FONT_XS, "SONG", K_ACC);
+    cv_text(170, 82, &FONT_XS, next == p ? "LOOP" : ">", K_DIM);
+    if (next != p) cv_text(180, 82, &FONT_XS, PART_NAME[next], K_PAD);
 }
 
 /* the sequencer: six lanes of sixteen steps, the lane the keys edit on a tinted band; the playhead a
@@ -6382,9 +6387,9 @@ static void draw_shift(void)
     static const char *const FXG[8] = {"ANY KEY   ITS SETTINGS", "PRESETS   PIECE, NEXT BAR", "ALGO      SOUND / KIT",
                                        "ENV       VOICE BY HAND", "SEQ       LINKS ON / OFF", "FX        EDIT PAGES",
                                        "GLO       REMOTE (BROWSER)", ""};
-    static const char *const GEN[8] = {"F3 - D4   PATTERN 1-6", "PRESETS   PIECE, NEXT BAR", "ALGO      SOUND / KIT",
+    static const char *const GEN[8] = {"F3 - D4   SECTIONS 1-6", "PRESETS   PIECE, NEXT BAR", "ALGO      SOUND / KIT",
                                        "ENV       VOICE BY HAND", "SEQ       LINKS ON / OFF", "FX        EDIT PAGES",
-                                       "GLO       REMOTE (BROWSER)", "REC       CAPTURE (JAM)"};
+                                       "GLO       REMOTE (BROWSER)", "E4        SONG MODE"};
     static const char *const SQ[8] = {"WHITE KEYS   PATTERN 1-6", "BLACK KEYS   COPY HERE TO 1-6", "OCT-         CLEAR THIS LANE",
                                       "OCT+         THE LANE'S OWN", "PRESETS      PIECE, NEXT BAR", "ALGO         KIT",
                                       "SEQ          LINKS ON / OFF", "FX           EDIT PAGES"};
@@ -7417,7 +7422,7 @@ static void cv_text2(int32_t x, int32_t y, const felucca_font_t *f, const char *
 static uint16_t view_color(void);
 /* HOME leaves the side meters and pattern visible. The chord has 126 pixels
  * across, and the progression has one or two rows of up to four slots. */
-static void draw_harmony(const uint8_t *b, int pos, int scripted)
+static void draw_harmony(const uint8_t *b, int pos, int scripted, int duration)
 {
     char name[16], label[16];
     const char *title = en_piece_name_g(proj.genre, proj.piece);
@@ -7457,7 +7462,7 @@ static void draw_harmony(const uint8_t *b, int pos, int scripted)
         cv_rect(x, y, width-2, height-2, active ? accent : K_PANEL);
         text_c(x + width/2 - 1, y + (height-2-font->h)/2 - (height > 23 ? 4 : 0), font, ch, fg);
         if (height > 23) {
-            int j, bars = scripted ? 1 << en_prg_get(b, 24+2*s, 2) : 1;
+            int j, bars = scripted ? 1 << en_prg_get(b, 24+2*s, 2) : duration;
             for (j = 0; j < bars; j++)
                 cv_rect(x + width/2 - bars*3 + j*6, y+34, 4, 2, active ? K_BG : K_DIM);
         }
@@ -7698,8 +7703,11 @@ static void draw_main(void)
         return;
     }
     uint8_t walk[EN_PRG_N] = {0};
-    const int scripted = en_prog_pos >= 0 && en_prg_get(proj.prg, EN_PRG_PLAY, 1) && pg_any(proj.prg);
-    const int pos = scripted ? en_prog_pos : en_walk_view(walk);
+    int duration = 1;
+    const int part_pos = en_part_chart(walk, &duration);
+    const int scripted = part_pos < 0 && en_prog_pos >= 0 && en_prg_get(proj.prg, EN_PRG_PLAY, 1) && pg_any(proj.prg);
+    const int pos = part_pos >= 0 ? part_pos : scripted ? en_prog_pos : en_walk_view(walk);
+    h = hash(h, en_part | en_part_bar << 4 | en_part_next << 8 | en_song << 12);
     const uint8_t *chart = scripted ? proj.prg : walk;
     h = hash(h, chord_pcs() | (uint32_t)en_chord_root << 12 | (uint32_t)proj.genre << 16);
     h = hash(h, (uint32_t)pos | (uint32_t)scripted << 8 | (uint32_t)ui.home_degrees << 9 |
@@ -7710,7 +7718,7 @@ static void draw_main(void)
     if (h == ui.sig[1]) return;
     ui.sig[1] = h;
     cv_begin(240, MAIN_H, K_BG);
-    draw_harmony(chart, pos, scripted);
+    draw_harmony(chart, pos, scripted, duration);
     draw_meters();
     draw_kit();
     cv_blit(0, MAIN_Y);
@@ -7731,31 +7739,24 @@ static uint16_t view_color(void)                /* the page's voice in its colou
     }
 }
 
-/* the accordion tabs (the Imp skin's knob strip): a chip a group of pages; the one you are in opens to its name and a pip a page */
+/* Eight fixed 30-pixel cells. The underline doubles as a page indicator. */
 static void imp_tabs(void)
 {
     const uint16_t col[8] = {K_TEXT, K_PAD, K_BASS, K_PULSE, K_FROST, K_DIM, K_TEXT, KC_MOVE};
     const int v = ui.view == V_SEQ ? V_DRUMS : ui.view >= V_PERF ? V_TEMPO : (int)ui.view;
-    int32_t x = 3;
     int i;
     for (i = 0; i < 8; i++) {
-        const int on = v >= TB[i].first && v < TB[i].first + TB[i].n;
-        if (on) {
-            const int32_t w = text_w(&FONT_XS, TB[i].name) + 9 + (TB[i].n > 1 ? TB[i].n * 5 + 1 : 0);
+        const int x = i * 30 + 1, page = v - TB[i].first, n = TB[i].n;
+        const int on = page >= 0 && page < n;
+        cv_rect(x, 12, 28, 10, on ? col[i] : K_PANEL);
+        text_c(x + 14, 10, &FONT_XS, TB[i].abbr, on ? K_BG : K_TEXT);
+        if (on && n > 1) {
+            const int step = 28 / n;
             int p;
-            char l[2] = {0, 0};
-            cv_round(x, 12, w, 12, 2, col[i]);
-            cv_text(x + 4, 13, &FONT_XS, TB[i].name, K_BG);
-            for (p = 0; TB[i].n > 1 && p < TB[i].n; p++)
-                cv_rect(x + w - 3 - (TB[i].n - p) * 5 + 1, 16, 3, 5, p == v - TB[i].first ? K_BG : mix(col[i], K_BG, 9));
-            (void)l;
-            x += w + 3;
+            for (p = 0; p < n; p++)
+                cv_rect(x + (29 - n * step) / 2 + p * step, 22, step - 1, 2, p == page ? col[i] : K_LINE);
         } else {
-            char l[2] = {TB[i].ltr, 0};
-            cv_rect(x, 12, 14, 12, K_PANEL);
-            cv_text(x + 4, 13, &FONT_XS, l, K_DIM);
-            cv_rect(x, 22, 14, 2, col[i]);
-            x += 17;
+            cv_rect(x, 22, 28, 2, col[i]);
         }
     }
 }
@@ -7950,8 +7951,10 @@ static void leds(void)
         b |= 1u << B_SEL;
         if (ui.fx_menu)
             b |= 1u << B_FX;
-        k |= 1u << WHITE_KEY[proj.par[P_PATTERN] % EN_NPAT];
-        if (en_pat_now != proj.par[P_PATTERN] && (ui.frame / 8u) & 1u)
+        const int target = ui.view == V_SEQ ? seq_pat() : en_pat_next;
+        k |= 1u << WHITE_KEY[target % EN_NPAT];
+        if (en_song) k |= 1u << WHITE_KEY[6];
+        if (en_pat_now != target && (ui.frame / 8u) & 1u)
             k |= 1u << WHITE_KEY[en_pat_now % EN_NPAT];
         if (ui.view == V_SEQ)                    /* and the copy's targets */
             for (i = 0; i < EN_NPAT; i++)
@@ -8624,6 +8627,7 @@ void ui_init(void)
         en_fm_set_dy(1);
     }
     settings_load();                             /* the effects' and performing settings as you left them */
+    genre_fx(proj.genre);
     voices_load();                               /* and the player's DX7 voices */
     mm_load();                                   /* and their MIDI map (0.16.11) */
     ui.sl_pos = (uint8_t)sl_find();              /* the set list: the slot of the piece playing (0xFF none) */

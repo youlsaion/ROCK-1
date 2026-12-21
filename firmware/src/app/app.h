@@ -41,7 +41,7 @@ extern project_t proj;
 /* Power-on: each piece as it was saved (Global, SAVE), or its recipe if never saved; a piece at
  * random, nudged a little if it was never saved. Nothing changes the flash but SAVE (and the theme,
  * Tune, MIDI out, which save themselves): the bank is written while stopped. */
-void project_start(uint32_t seed);       /* power-on (seed 0: the first piece, exact) */
+void project_start(uint32_t seed);       /* PSYROCK 01 at power-on, seed for performance variation */
 void project_apply(void);                /* every value to the engine (boot, a piece) */
 const char *piece_name(int i);           /* "01" .. "10" */
 void project_piece(int i);               /* the playing piece kept as it is, piece i taken up as it was left */

@@ -1,10 +1,10 @@
 # ROCK-1
 
-**Version 0.7.1** · M-VAVE FM-1 · Nate Park · I-ON Music Group
+**Version 0.7.2** · M-VAVE FM-1 · Nate Park · I-ON Music Group
 
 ROCK-1 generates a backing band with three tracks. Keyboard plays the harmony, Bass outlines the chord changes and Drums provides six independent lanes. The same engine runs in the browser emulator.
 
-![Startup and HOME on the FM-1](img/rock-screen.png)
+![HOME during the first four sections of Painted Sky](img/rock-sections.png)
 
 ## Contents
 
@@ -22,12 +22,12 @@ ROCK-1 generates a backing band with three tracks. Keyboard plays the harmony, B
 
 ## 1. Installation and recovery
 
-Back up anything you want to keep. Use only an FM-1 package from a trusted build. The maintainer flashed and tested version 0.7.1 on an FM-1. Flashing can still erase data or leave a unit unable to start.
+Back up anything you want to keep. Use only an FM-1 package from a trusted build. The maintainer flashed and tested version 0.7.2 on an FM-1. Flashing can still erase data or leave a unit unable to start.
 
 1. Connect the FM-1 directly with a USB data cable. Close other programs using its MIDI ports.
-2. Open **ROCK-1-0.7.1-Install.html** in Chrome or Edge. Check the version and allow MIDI access with SysEx when prompted.
+2. Open the matching standalone installer from your [v0.7.2 build](../BUILDING.md) in Chrome or Edge. Check the version and allow MIDI access with SysEx when prompted.
 3. Select **Install**. Keep the page open, the USB cable connected and the power stable throughout the write and restart.
-4. Wait for the installer to verify the running version. The firmware identity is `FM-1_821`. Check the version on startup as well.
+4. Wait for the installer to confirm the device has restarted. The firmware identity is `FM-1_821`. This ID is shared with v0.7.1. Read the version on the startup screen.
 
 ### Recovering an FM-1 that won't start
 
@@ -39,19 +39,23 @@ If the unit only appears as USB device `4C4A:8057`, consult the recovery notes i
 
 ## 2. Choosing a piece
 
+Power-on selects **PSYROCK 01 · Painted Sky**. Its factory arrangement uses E Dorian at 104 BPM. A saved arrangement in that slot takes priority.
+
 Hold **GLO** and turn **PRESETS** for the genre. Release GLO and turn PRESETS for the piece. **SEL + PRESETS** queues a change for the next bar. Each genre has ten slots and six drum patterns per piece.
 
-In the browser, click **Switch on** and wait for the boot sequence. Choose a genre from the menu or hold **O** while turning PRESETS. **PLAY** stops or resumes playback. Start at a low listening volume.
+In the browser, click **Switch on** and wait for the boot sequence. Choose a genre from the menu or hold **O** while turning PRESETS. **PLAY** stops playback or starts again from the beginning. Start at a low listening volume.
 
 Try CLASSIC 01 for a one-bar pulse or BLUES 01 for two bars per chord. The table at the end gives each bank’s scale and starting progression.
 
 ## 3. Reading and editing chords
 
-**HOME** shows the piece title, genre, current chord and progression. The highlighted cell follows playback. On a programmed chart of up to four slots, each small mark below a chord represents one bar. Longer charts use two rows. **SEL + HOME** switches between chord symbols and degrees.
+**HOME** shows the piece title, genre, current chord and progression. The highlighted cell follows playback. The panel beside the large chord shows the current section, bar count and next section. For example, **VERSE 03/08 > PRE** means bar 3 of Verse with Pre-Chorus next.
+
+Turn **SELECT** to move through the 25 pages. The fixed tabs show the active group. BPM opens tempo controls, KEYS covers keyboard and chords, BASS covers bass, DRM covers drums, FX covers space and dynamics, MIX opens the mixer, GLO covers global settings and the set list, and JAM opens live playing. On a programmed chart of up to four slots, each small mark below a chord represents one bar. Longer charts use two rows. **SEL + HOME** switches between chord symbols and degrees.
 
 ![Backroad King in E Mixolydian](img/rock-home.png)
 
-### Programmed and generated changes
+### Programmed and generated changes in Verse
 
 - **01–08** start with editable progressions. The chart wraps to the first slot at the end.
 - **09–10** use Walk. The engine prepares the whole two-, four- or eight-chord loop before the first change.
@@ -62,7 +66,7 @@ Tap **EDIT** to advance at the next bar or immediately while stopped. **REC** ho
 
 ### Write your own progression
 
-Hold **EDIT** or press **ENV** five times from HOME. Pick a slot with the first eight white keys. On a new Walk piece the editor can show the chords already heard, while HOME previews the upcoming ones.
+Cue Verse with **SEL + G3** to hear your edits. Hold **EDIT** or press **ENV** five times from HOME. Pick a slot with the first eight white keys. On a new Walk piece the editor can show the chords already heard, while HOME previews the upcoming ones.
 
 | Knob | Setting |
 |---|---|
@@ -106,7 +110,30 @@ For a simple backbeat, put the snare on steps 5 and 13 and the kick on 1 and 9. 
 
 ## 6. Live performance
 
-On HOME, hold **SEL** and use white keys 1–6 for intro, verse, build, chorus, variation and fill. The selected pattern enters on a bar boundary. Hold **HOME** and turn **SELECT** to adjust tempo.
+### Sections and Song Mode
+
+Playback starts with four bars of Intro and continues with Verse in a loop. HOME shows the current section, bar number, section length and next section. LOOP means the current section will repeat. The chord chart follows the band. Verse uses the saved progression or generated walk. The other sections use temporary changes in the current scale and leave the saved chart intact.
+
+On HOME, hold **SEL** and tap a white key to switch at the next bar. Hold the key for a temporary change. Picking a section manually exits Song Mode. A section chosen while stopped starts directly when you press PLAY.
+
+| White key | Section | Bars | Band arrangement |
+|---|---|---|---|
+| 1 · F3 | Intro | 4 | Sparse roots, broken chords and a light beat |
+| 2 · G3 | Verse | 8 | The original groove and chord chart |
+| 3 · A3 | Pre-Chorus (PRE) | 4 | Rising bass, offbeat chords and a drum pickup |
+| 4 · B3 | Chorus | 8 | Driving bass, full chords and open hats |
+| 5 · C4 | Bridge | 8 | Syncopated bass, split chords and tom accents |
+| 6 · D4 | Fill | 1 | Two keyboard hits and a drum turnaround |
+
+**SEL + E4** (white key 7) toggles Song Mode. While stopped, press PLAY to start. During playback the Intro starts on the next bar. With SONG visible, the form runs once and stops after 64 bars.
+
+Intro 4 → Verse 8 → Pre 4 → Chorus 8 → Verse 8 → Pre 4 → Chorus 8 → Bridge 8 → Fill 1 → Chorus 8 → Outro 3.
+
+![Bridge, Fill, Outro and the final chord on HOME](img/rock-ending.png)
+
+At 104 BPM the song lasts about 2 minutes 28 seconds. The last bar resolves to the home chord. END marks the end of the arrangement. Press PLAY to run it again.
+
+Switch Song Mode off to return to the default Intro and Verse. Hold **HOME** and turn **SELECT** to adjust tempo. Keyboard Comp set to Auto and Bass set to Riff follow the arrangement. Custom comping and independent bass figures can override it. **SEL + PLAY** still starts the Smart DJ set.
 
 **ARP** opens Jam. Play Keyboard or Bass with the keys in the current scale. Hold SEL while playing for accents. Return to HOME before using SEL and the white keys for arrangement changes.
 
@@ -128,7 +155,7 @@ Browser storage is separate from the FM-1 and from PERF-1. A different browser p
 
 ## 8. Factory progressions
 
-Tempo ranges cover the factory bank. Degrees and durations describe piece 01. Count degrees within the listed scale. For example, VII in E Mixolydian is D.
+Tempo ranges cover the factory bank. Degrees and durations describe the Verse of piece 01. Count degrees within the listed scale. For example, VII in E Mixolydian is D.
 
 | Genre | Style | BPM | Scale | Chord degrees | Bars per chord |
 |---|---|---:|---|---|---:|
@@ -158,6 +185,7 @@ Tempo ranges cover the factory bank. Degrees and durations describe piece 01. Co
 ## 9. Troubleshooting
 
 - **No sound in the browser.** Click Switch on, check PLAY and the output volume, then check the track mutes.
+- **A section keeps repeating.** LOOP is the default after Intro. Tap **SEL + E4** on HOME to run the complete song. A manually selected Fill repeats every bar until you cue another section.
 - **One chord keeps playing.** Release REC, check the programmed slot durations and inspect Hold slots. A one-slot programmed loop repeats a single chord.
 - **The title matches but the arrangement sounds different.** Check for an existing save in that slot before resetting anything.
 - **The installer cannot see the FM-1.** Check the data cable, close competing MIDI applications and grant SysEx access.

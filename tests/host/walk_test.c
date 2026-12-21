@@ -28,6 +28,7 @@ int main(void)
         en_pool(pool);
         en_prog(prog);
         en_regrow();
+        en_set(P_PATTERN, PART_VERSE); /* Generated changes belong to Verse. */
         en_render(buf, 128, 2048);
         assert(en_prog_pos < 0);
         for (int k = 0; k < 24; k++) {

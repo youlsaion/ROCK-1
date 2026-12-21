@@ -358,39 +358,25 @@ static void glob_load(void)                  /* the player's three: their object
     glob.magic = GLOB_MAGIC;
 }
 
-/* power-on: each piece as saved, or its recipe; a piece at random. One never saved is nudged: the
- * levels and the sound a few points either way, the tempo a little (the key, the mode and the switches
- * stay). A saved one starts as it was saved. Seed 0 (the tests'): the first piece, exact. */
+/* Start on Painted Sky, preserving any saved arrangement in PSYROCK 01. */
 void project_start(uint32_t seed)
 {
-    static const uint8_t NUDGE[] = {P_PAD, P_ACID, P_BASS, P_PULSE, P_NOISE, P_EVOLVE, P_DRIFT, P_MOTION, P_BRIGHT,
-                                    P_DETUNE, P_DR_CUT, P_DR_RES, P_DE_AMT, P_DL_DEPTH, P_AC_CUT, P_AC_RES,
-                                    P_AC_ENV, P_AC_DEC, P_AC_DENS, P_AC_MUT, P_ECHO, P_REVERB, P_SIZE, P_DRIVE};
-    uint32_t r = seed, i;
+    uint32_t i;
     memset(&proj, 0, sizeof proj);
     knd_load();
-    image_load(0);
+    image_load(0);                         /* import global settings from legacy bank headers */
     glob_load();
+    proj.genre = EN_GENRE_PSYROCK;
+    image_load(proj.genre);
+    en_genre(proj.genre);
     for (i = 0; i < P_NPARAMS; i++)
         proj.par[i] = en_param_info((int)i)->def;
     proj.par[P_TUNE] = clamp_par(P_TUNE, glob.tune);
     proj.par[P_MIDI] = clamp_par(P_MIDI, glob.midi);
     proj.par[P_THEME] = clamp_par(P_THEME, glob.theme);
     proj.leds = 1;
-#define NEXT() (r ^= r << 13, r ^= r >> 17, r ^= r << 5, r)
-    proj.piece = seed ? (uint8_t)(NEXT() % NPIECES) : 0u;
+    proj.piece = 0;
     take(proj.piece);
-    if (seed && !(saved >> proj.piece & 1u)) {
-        for (i = 0; i < sizeof NUDGE; i++) {
-            int p = NUDGE[i], v = proj.par[p];
-            if (v == 0 && p <= P_NOISE)
-                continue;                    /* a layer the piece leaves out stays out */
-            proj.par[p] = clamp_par(p, v + (int)(NEXT() % 17u) - 8);
-        }
-        proj.par[P_TEMPO] = clamp_par(P_TEMPO, proj.par[P_TEMPO] + (int)(NEXT() % 7u) - 3);
-        keep();
-    }
-#undef NEXT
     if (seed)
         en_seed(seed ^ seed >> 16);
 }
@@ -418,6 +404,7 @@ void project_apply(void)
     en_prog(proj.prg);
     en_prog_kinds(proj.prk);
     en_trim(proj.genre, proj.piece);
+    if (!en_playing) en_song_mode(0);
 }
 
 void project_piece(int i)

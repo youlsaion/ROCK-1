@@ -652,7 +652,7 @@ out:
 }
 
 /* ------------------------------------------------------------ commands --- */
-enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_SECTION, C_FX, C_MUTE, C_NOTE, C_HUSH, C_FXK, C_TRK, C_GATEPAT, C_FXS, C_FILLQ, C_DJSYNC, C_FLXH, C_SHED, C_USERVOICE, C_USERCLEAR, C_ACSTEP, C_ACCAP, C_CMCAP, C_INTRO, C_CMSTEP, C_PROG, C_PROG2, C_PROGK, C_MAP, C_DTAP, C_DEG, C_BEND };
+enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_SECTION, C_FX, C_MUTE, C_NOTE, C_HUSH, C_FXK, C_TRK, C_GATEPAT, C_FXS, C_FILLQ, C_DJSYNC, C_FLXH, C_SHED, C_USERVOICE, C_USERCLEAR, C_ACSTEP, C_ACCAP, C_CMCAP, C_INTRO, C_CMSTEP, C_PROG, C_PROG2, C_PROGK, C_MAP, C_DTAP, C_DEG, C_BEND, C_SONG };
 static uint8_t muted;                            /* remote: no sound, no MIDI (C_MUTE, after what's queued) */
 static uint8_t hush;                             /* a store while playing: fade out, hold, fade back in (C_HUSH) */
 static float hush_g = 1.0f;                      /* its gain, 0..1 */
@@ -671,6 +671,7 @@ static void post(uint32_t c, int a, int b)
 }
 void en_set(int p, int v) { post(C_SET, p, v); }
 void en_pool(uint32_t pool) { post(C_POOL, 0, (int)(pool & 0xFFFu)); }
+void en_song_mode(int on) { post(C_SONG, on, 0); }
 void en_play(int on) { post(C_PLAY, on, 0); }
 void en_next(void) { post(C_NEXT, 0, 0); }
 void en_freeze(int on) { post(C_FREEZE, on, 0); }
@@ -733,6 +734,24 @@ volatile uint8_t en_drum_pos;
 volatile uint8_t en_lane_pos[EN_NLANE];         /* and each lane's own (it may be shorter than the bar) */
 volatile float en_drum_glow[EN_NDRUM];
 volatile uint8_t en_pat_now, en_pat_next;
+volatile uint8_t en_part, en_part_next, en_part_bar, en_song;
+const uint8_t en_part_len[7] = {4,8,4,8,8,1,3};
+static const uint8_t form[] = {
+    PART_INTRO, PART_VERSE, PART_PRE, PART_CHORUS,
+    PART_VERSE, PART_PRE, PART_CHORUS, PART_BRIDGE, PART_FILL,
+    PART_CHORUS, PART_OUTRO, PART_END
+};
+static uint8_t form_i, opening, part_reset, part_cued;
+static volatile uint8_t part_degrees[4], part_count, part_pos, part_duration;
+
+int en_part_chart(uint8_t *degrees, int *duration)
+{
+    int i, n = part_count;
+    if (!n) return -1;
+    for (i = 0; i < n; i++) degrees[i] = part_degrees[i];
+    *duration = part_duration;
+    return part_pos;
+}
 volatile uint32_t en_bars;
 volatile float en_arc;
 volatile uint8_t en_pulse_rest;
@@ -1478,7 +1497,7 @@ int en_acid_preview(int st, int v)
 static void pad_retarget(void)                  /* the chord's tones to the four voices */
 {
     int from[4], to[4], i;
-    chord_nt = en_chord_kind(pool, par[P_ROOT], deg, pg_on && pg_kind[pg_i] ? pg_kind[pg_i] : par[P_CHORD], chord_pcs);   /* (the slot's own type, when it has one) */
+    chord_nt = en_chord_kind(pool, par[P_ROOT], deg, !part_count && pg_on && pg_kind[pg_i] ? pg_kind[pg_i] : par[P_CHORD], chord_pcs);   /* (the slot's own type, when it has one) */
     if (dom_on) {                               /* the dominant's third (the scale's seventh): a semitone up, as the scale has it now */
         const int nat = (par[P_ROOT] + steps[6] - 1) % 12;
         for (i = 0; i < chord_nt; i++)
@@ -1535,7 +1554,7 @@ static void bass_to(int pc)
 static float drift_left, drift_total, evolve;   /* evolve: Evolve, 0..1 */
 static uint8_t change_pending, fifth_done;
 static int hr_left;                             /* a harmonic rhythm: the chord's bars left after this one (the bar line counts; 0 otherwise) */
-static int hr_bars(void) { return pg_on ? 1 << pg_bars[pg_i] : hr_bars_v(par[P_DRIFT]); }   /* (a progression set by hand: its slot's bars) */
+static int hr_bars(void) { return part_count ? part_duration : pg_on ? 1 << pg_bars[pg_i] : hr_bars_v(par[P_DRIFT]); }   /* (a progression set by hand: its slot's bars) */
 
 static void drift_reset(void)
 {
@@ -1647,6 +1666,7 @@ static void prog_take(uint32_t lo, uint32_t hi) /* the progression from the page
             pg_len = (uint8_t)(s + 1);
     }
     pg_on = (uint8_t)((hi >> 16 & 1u) && pg_len);
+    if (part_count) { pg_i = 0; drift_unit = (uint8_t)unit; return; }
     if (was != pg_on) walk_ready = dh_n = 0;
     if (pg_i >= pg_len)
         pg_i = 0;
@@ -1726,7 +1746,7 @@ static void walk_prepare(void)
 {
     const int lp = par[P_CH_LOOP];
     int j, previous = deg_prev, cadence = cad_n;
-    if (pg_on || walk_ready || !nsteps) return;
+    if (part_count || pg_on || walk_ready || !nsteps) return;
     dh_ln = lp ? 2 << ((lp - 1) % 3) : 0;
     dh[0] = (uint8_t)deg;
     for (j = 1; j < (dh_ln ? dh_ln : 4); j++) {
@@ -1740,6 +1760,11 @@ static void walk_prepare(void)
 
 static void chord_change(void)                  /* to another degree: the genre's own moves first */
 {
+    if (part_count) {
+        part_pos = (uint8_t)((part_pos + 1) % part_count);
+        chord_to((part_degrees[part_pos] - 1) % nsteps);
+        return;
+    }
     if (pg_on) {                                /* the progression set by hand: its next slot (the drop: its first); an empty slot keeps the chord for its bars */
         pg_i = (uint8_t)(drop_tonic || pg_start ? 0 : (pg_i + 1) % pg_len);
         drop_tonic = pg_start = 0;
@@ -3020,9 +3045,92 @@ static int bl_fifth(void)                       /* the fifth above the root, sem
     }
     return pool >> (((chord_pcs[0] + 7 - par[P_ROOT]) % 12 + 12) % 12) & 1u ? 7 : 6;
 }
+/* Keep the verse as written. The other parts borrow the piece's degrees
+ * without modifying its saved progression, slot types or generative walk. */
+static void part_enter(int p)
+{
+    const int home = pg_on && pg_deg[0] ? pg_deg[0] : 1;
+    const int colour = pg_on && pg_deg[1] ? pg_deg[1] : ROCK[chord_genre].degree[1];
+    const int turn = pg_on && pg_deg[3] ? pg_deg[3] : ROCK[chord_genre].degree[3];
+    const int colour2 = colour == home ? 4 : colour;
+    const int end = turn == home ? 5 : turn;
+    const int contrast = pg_on && pg_deg[2] && pg_deg[2] != home ? pg_deg[2] : 6;
+    const uint8_t chart[][4] = {
+        {home, home, colour2, end}, {0}, {2, 4, contrast, 5},
+        {4, home, end == 5 ? contrast : end, 5}, {6, 3, colour2, 2}, {5}, {colour2, 5, home}
+    };
+    int i;
+    en_part = (uint8_t)p;
+    en_part_bar = 1;
+    part_reset = change_pending = drop_tonic = pg_start = pg_i = 0;
+    part_pos = part_count = 0;
+    walk_ready = dh_n = dh_i = hist_n = 0;
+    en_prog_pos = -1;
+    if (p == PART_VERSE) {
+        if (pg_on) {
+            en_prog_pos = 0;
+            chord_to((home - 1) % nsteps);
+        } else {
+            chord_to(0);
+            walk_prepare();
+        }
+    } else {
+        int n = p == PART_FILL ? 1 : p == PART_OUTRO ? 3 : 4;
+        part_duration = (uint8_t)(en_part_len[p] / n);
+        for (i = 0; i < n; i++)
+            part_degrees[i] = (uint8_t)((chart[p][i] - 1) % nsteps + 1);
+        part_count = (uint8_t)n;
+        chord_to(part_degrees[0] - 1);
+    }
+}
+
+static void play_stop(void);
+
+/* Called before the downbeat so no notes from a 65th bar can escape. */
+static int part_downbeat(void)
+{
+    if (part_reset) {
+        form_i = 0;
+        if (opening || en_song) pat_next = PART_INTRO;
+        part_enter(pat_next);
+    } else if (!opening && !en_song && pat_next != en_part) {
+        part_enter(pat_next);
+    } else if (en_part_bar < en_part_len[en_part]) {
+        en_part_bar++;
+    } else if (opening || en_song) {
+        int next = form[++form_i];
+        opening = 0;
+        if (next == PART_END) {
+            play_stop();
+            return 0;
+        }
+        pat_next = next == PART_OUTRO ? PART_INTRO : next;
+        part_enter(next);
+    } else {
+        en_part_bar = 1;
+    }
+    en_part_next = opening || en_song ? form[form_i + 1] : (uint8_t)pat_next;
+    return 1;
+}
+
+static uint16_t part_bass(int g)
+{
+    const uint16_t riff = ROCK[g].bass;
+    switch (en_part) {
+    case PART_INTRO: return en_part_bar <= 2 ? 0x0001 : 0x0101;
+    case PART_PRE: return (riff & 0x00ff) | 0x5501;
+    case PART_CHORUS: return riff | (ROCK[g].swing >= 25 ? 0x9999 : 0x5555);
+    case PART_BRIDGE: return 0x0481 | (riff & 0x3000);
+    case PART_FILL: return 0x5101;
+    case PART_OUTRO: return en_part_bar == 3 ? 1 : 0x0111;
+    default: return riff;
+    }
+}
+
 static void bl_step(int st, int32_t w)
 {
-    const int mode = par[P_BL_MODE], g = chord_genre;
+    const int setting = par[P_BL_MODE], g = chord_genre;
+    const int mode = en_part != PART_VERSE && (setting == 1 || setting == 2 || setting == 5) ? 6 : setting;
     int hit = 0, iv = 0, root;
     if (!mode || bass.play || par[P_DR_MAN] || !en_playing || !nsteps)
         return;
@@ -3036,7 +3144,7 @@ static void bl_step(int st, int32_t w)
     case 3: hit = !(st & 1); break;
     case 4: hit = (st & 3) == 2; break;
     case 5: hit = !(st & 3); break;
-    case 6: hit = ROCK[g].bass >> st & 1; break;
+    case 6: hit = part_bass(g) >> st & 1; break;
     default: hit = BL_FIG[(mode - 7) % EN_NBLFIG].mask >> st & 1; break;
     }
     if (drop_imp && st == 0)
@@ -3059,11 +3167,20 @@ static void bl_step(int st, int32_t w)
         bl_beat++;
         return;
     }
-    if (mode == 6)
-        iv = ROCK[g].iv[bl_beat & 3];
+    if (mode == 6) {
+        switch (en_part) {
+        case PART_INTRO: iv = st ? bl_fifth() : 0; break;
+        case PART_PRE: iv = st >= 14 ? 12 : st >= 10 ? bl_fifth() : 0; break;
+        case PART_CHORUS: iv = st == 12 ? 12 : st == 6 ? bl_fifth() : 0; break;
+        case PART_BRIDGE: iv = st == 7 ? bl_fifth() : st == 10 ? 12 : 0; break;
+        case PART_FILL: iv = st == 8 ? 12 : st == 12 ? bl_fifth() : 0; break;
+        case PART_OUTRO: iv = st == 4 ? bl_fifth() : 0; break;
+        default: iv = ROCK[g].iv[bl_beat & 3]; break;
+        }
+    }
     else if (mode > 6)
         iv = BL_FIG[(mode - 7) % EN_NBLFIG].iv[bl_beat & 3];
-    if (frand() * 100.0f < (float)par[P_BL_MOVE]) {   /* a move: the octave, the fifth, or the note below the root */
+    if ((st || en_part == PART_VERSE) && frand() * 100.0f < (float)par[P_BL_MOVE]) {   /* a move: the octave, the fifth, or the note below the root */
         const float r = frand();
         iv = r < 0.5f ? 12 : r < 0.8f ? bl_fifth() : bl_below(root) - root;
     }
@@ -3122,8 +3239,18 @@ static const uint16_t COMP_MASK[7] = {0x4444, 0x1111, 0x4949, 0x0041, 0x2448, 0x
 static uint8_t key_mask(int st)
 {
     int c = par[P_PAD_COMP];
-    if (!c)
-        return ROCK[chord_genre].keys[st];
+    if (!c) {
+        const rock_t *r = &ROCK[chord_genre];
+        switch (en_part) {
+        case PART_INTRO: return st & 3 ? 0 : (uint8_t)(1 << ((st >> 2) % 3));
+        case PART_PRE: return (0x4441 >> st & 1) ? 7 : 0;
+        case PART_CHORUS: return ((r->swing >= 25 ? 0x0909 : 0x1111) >> st & 1) ? 15 : r->keys[st];
+        case PART_BRIDGE: return st == 0 ? 5 : st == 7 || st == 12 ? 6 : 0;
+        case PART_FILL: return st == 0 || st == 8 ? 15 : 0;
+        case PART_OUTRO: return !st || (st == 8 && en_part_bar < 3) ? 15 : 0;
+        default: return r->keys[st];
+        }
+    }
     return c >= 2 && c <= 8 && (COMP_MASK[c - 2] >> st & 1) ? 15 : 0;
 }
 
@@ -3231,7 +3358,8 @@ static void tick(void)
             static const int8_t WR[4] = {8, 10, 9, 1};   /* 1/8, 1/16, 1/8T, 1/2 */
             wob_rate = (int8_t)((SECT[chord_genre].fl & SF_WOB) && sec == SEC_GROOVE && grv_bars >= 1u && grv_bars <= 8u ? WR[(bars * 3u + grv_bars) % 4u] : -1);
         }
-        dd_bar();                               /* drum drift: a fill coming, or a change now */
+        if (!opening && !en_song) dd_bar();
+        else dd_fill = 0;                               /* drum drift: a fill coming, or a change now */
         {   /* the acid's answer, Sync: Bar: this bar? (every 2nd .. 8th bar, or the bar before the drums change); Sync: Loop is decided where the line starts (acid_step) */
             const int rv = par[P_AC_RESP], ev = par[P_AC_EVERY];
             if (ac_resync_bar) {                /* the answer's settings changed: its count starts at this bar */
@@ -3250,12 +3378,13 @@ static void tick(void)
                 ac_ans_bar = en_acid_ans = (uint8_t)due;
             }
         }
-        if (par[P_CHAIN] > 0 && par[P_CHAIN] <= 9) {   /* the chain: this bar's pattern, whatever was asked */
+        if (!opening && !en_song && par[P_CHAIN] > 0 && par[P_CHAIN] <= 9) {   /* the chain: this bar's pattern, whatever was asked */
             const uint8_t *ch = CHAIN[par[P_CHAIN] - 1];
             pat_next = (int)ch[1 + chain_i % ch[0]] - 1;
             chain_i = (uint8_t)((chain_i + 1u) % ch[0]);
         }
         slice_perm = (uint8_t)(par[P_SLICE] == 9 ? (bars % 4u == 3u ? 1 + irand(8) : 0) : par[P_SLICE]);
+        if (!part_downbeat()) return;
         pat_now = pat_next;                     /* a new pattern: on the bar */
         for (l = 0; l < EN_NLANE; l++)          /* each lane's own source, from this bar */
             en_lane_src[l] = lane_src[l] = (uint8_t)(par[P_LSRC + l] ? par[P_LSRC + l] - 1 : pat_now);
@@ -3374,6 +3503,10 @@ static void tick(void)
             vel *= 1.0f - 0.2f * hm * frand();
             push += (int32_t)(frand() * hm * 0.12f * step_len);
         }
+        if (en_part == PART_OUTRO && sec == SEC_GROOVE) {
+            if (en_part_bar == 3) hit = !st && (l == L_KICK || l == L_OHAT);
+            else if (en_part_bar == 2 && st >= 12) hit = l == L_SNARE && st == 12;
+        }
         if (hit && (l == L_HAT || l == L_OHAT))
             lk_hat = 1;
         if (hit) {
@@ -3406,7 +3539,6 @@ static void tick(void)
             }
         }
     }
-    bl_step(st, loose(sw, 4.0f));
     en_drum_pos = (uint8_t)st;
     drop_imp = 0;
     if (st == 0 && change_pending && !en_frozen) {   /* chords move on the bar */
@@ -3415,6 +3547,7 @@ static void tick(void)
         if (!par[P_DD_EVERY] && (par[P_DD_CHANGE] || par[P_DD_MUTATE]) && dd_in < 0)
             dd_in = 2;                          /* drum drift with the chord: a fill next bar, the change after */
     }
+    bl_step(st, loose(sw, 4.0f));
     if (!par[P_PAD_MAN] && en_playing && key_mask(st)) {
         const int32_t w = loose(sw, 8.0f);
         const float pe = (st & 1 ? 0.7f : 1.0f) * (sec == SEC_BREAK ? 0.8f : 1.0f);
@@ -3928,8 +4061,7 @@ static void apply(int p, int v)
     case P_SWING: swing = (float)v * 0.005f; break;   /* the off sixteenths up to half a step late */
     case P_PATTERN:                              /* waits for the bar (now, while stopped) */
         pat_next = v;
-        if (!en_playing)
-            pat_now = v;
+        if (!en_playing) pat_now = v;
         drum_publish();
         break;
     case P_DRIFT:
@@ -4031,6 +4163,10 @@ static void pool_set(uint32_t p)
 
 static void regrow(void)                        /* a new piece: a fresh acid line, the home chord (or the progression's first), an empty progression loop */
 {
+    part_count = part_cued = form_i = 0;
+    opening = part_reset = 1;
+    pat_now = pat_next = PART_INTRO;
+    en_part_next = PART_VERSE;
     pg_i = pg_start = 0;
     deg = pg_on && pg_deg[0] ? (pg_deg[0] - 1) % (nsteps ? nsteps : 7) : 0;
     en_prog_pos = (int8_t)(pg_on ? 0 : -1);
@@ -4049,6 +4185,7 @@ static void regrow(void)                        /* a new piece: a fresh acid lin
     ac_pos = 0;
     sec = SEC_GROOVE;
     sec_req = 0;
+    part_enter(PART_INTRO);
     drum_publish();
     drift_reset();
     change_pending = 0;
@@ -4287,6 +4424,10 @@ void en_init(void)
     sec = SEC_GROOVE;
     sec_req = 0;
     pat_now = pat_next = 0;
+    en_song = part_count = part_cued = form_i = 0;
+    opening = part_reset = en_part_bar = 1;
+    en_part = PART_INTRO;
+    en_part_next = PART_VERSE;
     drum_publish();
     drift_reset();
     pl_decay = pl_decay_t;
@@ -4295,8 +4436,10 @@ void en_init(void)
 /* ------------------------------------------------------------ transport --- */
 static void clock_pulse(void)
 {
-    if (pulse == 0)
+    if (pulse == 0) {
         tick();
+        if (!en_playing) return;
+    }
     if (!en_ext)
         midi(0xF8, 0, 0);
     if (++pulse >= 6)
@@ -4313,6 +4456,10 @@ static void play_start(int from_top)
         ac_pos = 0;
         chain_i = 0;
         slice_perm = 0;
+        opening = !part_cued;
+        part_cued = 0;
+        part_reset = 1;
+        if (opening || en_song) pat_next = PART_INTRO;
         pat_now = pat_next;
         for (i = 0; i < EN_NLANE; i++)
             en_lane_src[i] = lane_src[i] = (uint8_t)(par[P_LSRC + i] ? par[P_LSRC + i] - 1 : pat_now);
@@ -5822,7 +5969,25 @@ static void drain(void)
         BARRIER();
         q_r++;
         switch (c >> 24) {
+        case C_SONG:
+            en_song = (uint8_t)a;
+            opening = part_reset = 1;
+            part_cued = form_i = 0;
+            pat_next = PART_INTRO;
+            en_part_next = en_playing ? PART_INTRO : PART_VERSE;
+            if (!en_playing) {
+                pat_now = PART_INTRO;
+                part_enter(PART_INTRO);
+            }
+            drum_publish();
+            break;
         case C_SET:
+            if (a == P_PATTERN && (unsigned)b < EN_NPAT) {
+                opening = en_song = 0;
+                part_cued = !en_playing;
+                en_part_next = (uint8_t)b;
+                if (!en_playing && nsteps) part_enter(b);
+            }
             if (a < P_NPARAMS)
                 apply(a, b);
             break;
