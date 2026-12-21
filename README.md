@@ -8,7 +8,7 @@ ROCK-1 plays drums, bass and keyboard while you play along. Choose one of 220 pi
 
 ## Hardware compatibility
 
-**v0.8.0 has passed automated and emulator tests. It has not yet been tested on a physical FM-1.** The maintainer tested v0.7.2 on hardware. Versions 0.7.1, 0.7.2 and 0.8.0 share the fixed USB and package identity `FM-1_821`. Check the boot screen for the version. The application recognizes the Puya P25Q80 and UC25HQ80 flash IDs. For v0.7.1 the maintainer tested installation from stock V15 and custom firmware, and a return to SLOOP 2.8.5. Both MIDI identity queries were verified on hardware. Testing on both flash chip variants has not been confirmed.
+**The maintainer tested ROCK-1 v0.8.0 on a physical M-VAVE FM-1.** This version also passed automated and emulator tests. Versions 0.7.1, 0.7.2 and 0.8.0 share the fixed USB and package identity `FM-1_821`. Check the boot screen for the version. The application recognizes the Puya P25Q80 and UC25HQ80 flash IDs. For v0.7.1 the maintainer tested installation from stock V15 and custom firmware, and a return to SLOOP 2.8.5. Both MIDI identity queries were verified on hardware. Testing on both flash chip variants has not been confirmed.
 
 Back up your projects before switching firmware. Storage formats and sound assignments can differ between builds. A saved slot can override the factory arrangement, and restoring a factory slot erases its saved version. Do not assume projects from another firmware will load unchanged.
 

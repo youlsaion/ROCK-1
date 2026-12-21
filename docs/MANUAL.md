@@ -22,7 +22,7 @@ ROCK-1 generates a backing band with three tracks. Keyboard plays the harmony, B
 
 ## 1. Installation and recovery
 
-Back up anything you want to keep. Use only an FM-1 package from a trusted build. The maintainer tested version 0.7.2 on an FM-1. Version 0.8.0 has passed automated and emulator tests. Physical testing of 0.8.0 is pending. Flashing can still erase data or leave a unit unable to start.
+Back up anything you want to keep. Use only an FM-1 package from a trusted build. The maintainer tested v0.8.0 on a physical M-VAVE FM-1. This version also passed automated and emulator tests. Flashing can still erase data or leave a unit unable to start.
 
 1. Connect the FM-1 directly with a USB data cable. Close other programs using its MIDI ports.
 2. Open the [v0.8.0 standalone installer](https://github.com/youlsaion/ROCK-1/releases/download/v0.8.0/ROCK-1-0.8.0-Install.html) in Chrome or Edge. Check the version and allow MIDI access with SysEx when prompted.
