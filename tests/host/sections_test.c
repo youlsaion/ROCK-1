@@ -31,8 +31,8 @@ static void bar(void)
 
 int main(void)
 {
-    static const int order[] = {0,1,2,3,1,2,3,4,5,3,6,7};
-    static const int length[] = {4,8,4,8,8,1,3};
+    static const int order[] = {0,1,2,3,1,2,3,7,4,5,3,6,8};
+    static const int length[] = {4,8,4,8,8,1,3,16};
     int arp = 0, rhythm = 0;
     en_init();
     for (int g = 0; g < EN_NGENRE; g++) {
@@ -68,7 +68,7 @@ int main(void)
             assert(en_part == PART_CHORUS && en_part_bar == 1);
             en_song_mode(1);
             en_clock(EN_CLK_START);
-            for (int s = 0; s < 11; s++) {
+            for (int s = 0; s < 12; s++) {
                 int p = order[s];
                 for (int b = 1; b <= length[p]; b++) {
                     uint8_t chart[EN_PRG_N] = {0};
@@ -76,18 +76,18 @@ int main(void)
                     bar();
                     assert(en_playing && en_part == p && en_part_bar == b);
                     assert(en_part_next == order[s+1]);
-                    assert(en_pat_now == (p == PART_OUTRO ? PART_INTRO : p));
+                    assert(en_pat_now == (p == PART_OUTRO ? PART_INTRO : p == PART_SOLO ? PART_VERSE : p));
                     int pos = en_part_chart(chart, &duration);
                     if (p == PART_VERSE) {
                         assert(pos == -1);
                         assert(i < 8 ? en_prog_pos >= 0 : en_prog_pos == -1);
                     } else {
-                        assert(duration && pos == (b-1)/duration && chart[pos]);
+                        assert(duration && pos == ((b-1)/duration)%4 && chart[pos]);
                     }
                 }
             }
             clocks(1);
-            assert(!en_playing && en_bars == 64*16);
+            assert(!en_playing && en_bars == 80*16);
             en_song_mode(0);
             clocks(0);
         }
@@ -127,6 +127,48 @@ int main(void)
         bar();
         assert(en_part == PART_VERSE && en_part_bar == 1);
     }
+    en_play(0);
+    clocks(0);
+    static const int ticks[] = {16,12,12,24,20,14};
+    for (int m = 0; m < 6; m++) {
+        en_band(BAND_METER, m);
+        en_band(BAND_SOLO, 1);
+        en_clock(EN_CLK_START);
+        for (int b = 0; b < 17; b++) {
+            for (int k = 0; k < ticks[m]; k++) {
+                clocks(6);
+                assert(en_part == PART_SOLO && en_part_bar == b%16+1);
+            }
+        }
+        en_set(P_PATTERN, PART_VERSE);
+        en_band(BAND_FEEL, 1);
+        en_band(BAND_CUE, LIVE_BREAK);
+        for (int k = 0; k < ticks[m]; k++) clocks(6);
+        assert(en_part == PART_VERSE && en_live == LIVE_BREAK && en_feel == 1);
+        en_band(BAND_FEEL, 2);
+        for (int k = 0; k < ticks[m]; k++) clocks(6);
+        assert(!en_live && en_feel == 2);
+        en_play(0);
+        clocks(0);
+    }
+    en_band(BAND_METER, 0);
+    en_band(BAND_FEEL, 0);
+    en_clock(EN_CLK_START);
+    for (int cue = LIVE_BREAK; cue <= LIVE_TRADE; ++cue) {
+        en_band(BAND_CUE, cue);
+        int n = cue == LIVE_DRUMS ? 4 : cue == LIVE_TRADE ? 8 : 1;
+        for (int b = n; b; --b) {
+            bass_pc = -1;
+            bar();
+            assert(en_live == cue && en_live_left == b);
+            if (cue == LIVE_BREAK || cue == LIVE_DRUMS) assert(!key_attacks && bass_pc < 0);
+            if (cue == LIVE_STOP) assert(key_attacks == 1 && bass_pc >= 0);
+            if (cue == LIVE_TRADE) assert((key_attacks > 0) == (b <= 4));
+        }
+        bar();
+        assert(!en_live);
+    }
+    puts("All six meters, looped solo, feel and live cues passed");
     puts("All 16 live change offsets played all four Intro chords before Verse");
-    puts("220 pieces passed opening, loop, manual cue and 64-bar form");
+    puts("220 pieces passed opening, loop, manual cue and 80-bar form");
 }

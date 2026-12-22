@@ -1,10 +1,10 @@
 # ROCK-1
 
-**Version 0.8.0** · M-VAVE FM-1 · Nate Park · I-ON Music Group
+**Version 0.9.0** · M-VAVE FM-1 · Nate Park · I-ON Music Group
 
 ROCK-1 generates a backing band with three tracks. Keyboard plays the harmony, Bass outlines the chord changes and Drums provides six independent lanes. The same engine runs in the browser emulator.
 
-![ROCK-1 v0.8.0 startup and Painted Sky on HOME](img/rock-screen.png)
+![ROCK-1 v0.9.0 startup and Painted Sky on HOME](img/rock-screen.png)
 
 ## Contents
 
@@ -22,10 +22,10 @@ ROCK-1 generates a backing band with three tracks. Keyboard plays the harmony, B
 
 ## 1. Installation and recovery
 
-Back up anything you want to keep. Use only an FM-1 package from a trusted build. The maintainer tested v0.8.0 on a physical M-VAVE FM-1. This version also passed automated and emulator tests. Flashing can still erase data or leave a unit unable to start.
+Back up anything you want to keep. Use only an FM-1 package from a trusted build. The maintainer tested the Live Band candidate (0.8.0-BAND) on a physical M-VAVE FM-1. The v0.9.0 release build passed automated and emulator tests. Flashing can still erase data or leave a unit unable to start.
 
 1. Connect the FM-1 directly with a USB data cable. Close other programs using its MIDI ports.
-2. Open the [v0.8.0 standalone installer](https://github.com/youlsaion/ROCK-1/releases/download/v0.8.0/ROCK-1-0.8.0-Install.html) in Chrome or Edge. Check the version and allow MIDI access with SysEx when prompted.
+2. Open the [v0.9.0 standalone installer](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.0/ROCK-1-0.9.0-Install.html) in Chrome or Edge. Check the version and allow MIDI access with SysEx when prompted.
 3. Select **Install**. Keep the page open, the USB cable connected and the power stable throughout the write and restart.
 4. Wait for the installer to confirm the device has restarted. The firmware identity is `FM-1_821`. This ID is shared with v0.7.1 and v0.7.2. Read the version on the startup screen.
 
@@ -114,10 +114,30 @@ For a simple backbeat, put the snare on steps 5 and 13 and the kick on 1 and 9. 
 
 On HOME, select **BPM** and close the FX menu. Hold **SEL** to see the shortcuts.
 
-- **SEL + F4** (white key 8) cycles through Off, 1, 2 and 4 bars. Stop playback and press **PLAY** to hear four stick clicks per bar. The first beat is accented. Press PLAY during the count to cancel. The choice lasts until power-off. Power-on playback and external MIDI starts skip the count.
+- **SEL + F4** (white key 8) cycles through Off, 1, 2 and 4 bars. Stop playback and press **PLAY** to hear the count for the selected meter. The first beat is accented. Press PLAY during the count to cancel. The choice lasts until power-off. Power-on playback and local PLAY default to one bar, with four clicks in 4/4. External MIDI starts skip the count.
 - **SEL + OCT− / OCT+** changes the root in semitone steps. Chord names, keyboard, bass and scale follow. **SEL + A4** (white key 10) reverses the current sequence of steps. Loading another piece or editing Root on Global starts a new sequence. To keep the new key, store the piece on Global.
 
 ![One-bar count-in and transposition from E to F and back](img/rock-practice.png)
+
+### Band dynamics and performance cues
+
+On HOME, select BPM with FX closed. Turn **K3** to change DYNAM from 0 to 100. **SEL + K3** still changes Motion. The displayed value is the base setting. Song Mode adds section offsets, starting 20 points lower in Intro and reaching 30 points above the base in the last Chorus. The five ranges begin at 0, 20, 40, 60 and 80. Attacks change on the next step, density on the beat and arrangement on the bar. Start at 50.
+
+![K3 dynamics, Solo, drum solo and a 6/8 count-in](img/rock-band.png)
+
+Hold SEL and tap a key. A cue takes effect at the next bar or on PLAY. The underlying song keeps moving during breaks, drum solos and trades. Repeat a pending cue to cancel it. Outro takes priority.
+
+| Key | Action |
+|---|---|
+| G4 | Leave Song Mode and loop a 16-bar Solo. Cue another section to exit. |
+| B4 | Rest for one bar. Effects can ring out. |
+| C5 | Play one ensemble hit and leave the rest of the bar open. |
+| D5 | Cycle normal, half-time and double-time patterns at the same BPM. |
+| E5 | Give the drums four bars. |
+| F5 | Trade fours. Play over bass and drums for four bars, then let Keyboard answer for four bars. |
+| G5 | While stopped, select 4/4, 3/4, 6/8, 12/8, 5/4 or 7/8. |
+
+Tempo counts quarter notes. Count-in clicks per bar are 4, 3, 2, 4, 5 and 7 respectively. In compound meters the stick marks dotted quarters. The 7/8 bass groups eighths as 2+2+3. Alternate meters use live accompaniment patterns. The saved sequencer stays at 16 steps and longer bars reuse steps 9–16 as needed. Dynamics, feel and meter are session settings.
 
 ### How the band follows the chart
 
@@ -135,7 +155,7 @@ After a live piece change, the next downbeat starts bar one. In CLASSIC 01, the 
 
 Playback starts with four bars of Intro and continues with Verse in a loop. HOME shows the current section, bar number, section length and next section. LOOP means the current section will repeat. The chord chart follows the band. Verse uses the saved progression or generated walk. The other sections use temporary changes in the current scale and leave the saved chart intact.
 
-On HOME, hold **SEL** and tap a white key to switch at the next bar. Hold the key for a temporary change. Picking a section manually exits Song Mode. A section chosen while stopped starts directly when you press PLAY.
+On HOME, hold **SEL** and tap a white key to switch at the next bar. Hold one of the first six keys for a temporary change. Picking a section manually exits Song Mode. A section chosen while stopped starts directly when you press PLAY.
 
 | White key | Section | Bars | Band arrangement |
 |---|---|---|---|
@@ -145,14 +165,15 @@ On HOME, hold **SEL** and tap a white key to switch at the next bar. Hold the ke
 | 4 · B3 | Chorus | 8 | Driving bass, full chords and open hats |
 | 5 · C4 | Bridge | 8 | Syncopated bass, split chords and tom accents |
 | 6 · D4 | Fill | 1 | Two keyboard hits and a drum turnaround |
+| 9 · G4 | Solo | 16 | Two passes through four chords. The keys leave space, then answer the guitar. |
 
-**SEL + E4** (white key 7) toggles Song Mode. While stopped, press PLAY to start. During playback the Intro starts on the next bar. With SONG visible, the form runs once and stops after 64 bars.
+**SEL + E4** (white key 7) toggles Song Mode. While stopped, press PLAY to start. During playback the Intro starts on the next bar. With SONG visible, the form runs once and stops after 80 bars.
 
-Intro 4 → Verse 8 → Pre 4 → Chorus 8 → Verse 8 → Pre 4 → Chorus 8 → Bridge 8 → Fill 1 → Chorus 8 → Outro 3.
+Intro 4 → Verse 8 → Pre 4 → Chorus 8 → Verse 8 → Pre 4 → Chorus 8 → Solo 16 → Bridge 8 → Fill 1 → Chorus 8 → Outro 3.
 
 ![Bridge, Fill, Outro and the final chord on HOME](img/rock-ending.png)
 
-At 104 BPM the song lasts about 2 minutes 28 seconds. The last bar resolves to the home chord. END marks the end of the arrangement. Press PLAY to run it again.
+At 104 BPM in 4/4 the song lasts about 3 minutes 5 seconds. Each genre has its own three-bar ending with a setup chord, a turnaround and coordinated final hits. The last bar resolves to the home chord. END marks the end of the arrangement. Press PLAY to run it again.
 
 Switch Song Mode off to return to the default Intro and Verse. Hold **HOME** and turn **SELECT** to adjust tempo. Keyboard Comp set to Auto and Bass set to Riff follow the arrangement. Custom comping and independent bass figures can override it. **SEL + PLAY** still starts the Smart DJ set.
 

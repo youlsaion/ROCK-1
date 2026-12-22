@@ -1,5 +1,16 @@
 # ROCK-1 release notes
 
+## 0.9.0 — Live Band
+
+- Power-on and local PLAY default to a one-bar count-in with four clicks in 4/4.
+- Turn K3 for Band Dynamics and hold SEL while turning it for Motion.
+- Song Mode adds a 16-bar guitar solo after the second Chorus. Genre-specific hits and chord choices shape the three-bar ending.
+- Cue a break, stop time, half or double time, a drum solo or trading fours from HOME.
+- Choose one of six meters while stopped. The count-in follows the meter.
+- The opening screen uses a new LCD-resolution guitar.
+
+The maintainer tested the Live Band candidate on a physical M-VAVE FM-1. The v0.9.0 build passed the installer checks, all 220 song arrangements, six meters, 16 live change positions and 7,392 chord previews.
+
 ## 0.8.0
 
 - On BPM, SEL + F4 selects a 1-, 2- or 4-bar count-in or switches it off. PLAY cancels the count. External MIDI starts stay immediate.

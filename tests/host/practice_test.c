@@ -64,6 +64,20 @@ int main(void)
         audio(256);
     }
 
+    static const int clicks[] = {4,3,2,4,5,7}, meter_steps[] = {16,12,12,24,20,14};
+    for (int m = 0; m < 6; m++) {
+        en_band(BAND_METER, m);
+        en_play_count(1);
+        for (int i = 1; i <= clicks[m]; ++i) {
+            audio(22050 * meter_steps[m] / (4 * clicks[m]));
+            assert(!en_playing && en_count_beat == i);
+        }
+        audio(1);
+        assert(en_playing && !en_count_beat);
+        en_play(0);
+        audio(256);
+    }
+    en_band(BAND_METER, 0);
     uint8_t chart[EN_PRG_LEN];
     en_genre(9);
     en_piece_prog_g(9,0,chart);

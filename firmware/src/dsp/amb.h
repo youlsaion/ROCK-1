@@ -176,7 +176,7 @@ extern volatile float en_drift_bars;           /* bars to the next chord change 
 extern uint32_t en_c2_jobs, en_c2_lost;          /* chunks reverbed on the other core; times it was lost */
 void en_set(int param, int value);
 void en_pool(uint32_t pool);                   /* the scale, relative to the root (bit 0 always set) */
-void en_play_count(int bars);                /* local PLAY only, 0/1/2/4 bars */
+void en_play_count(int bars);                /* local PLAY and startup, 0/1/2/4 bars */
 extern volatile uint8_t en_count_beat;         /* 1-based quarter, zero outside count-in */
 void en_play(int on);                          /* play / stop (the tails ring on) */
 void en_next(void);                            /* the next chord: on the next bar (now while resting) */
@@ -405,9 +405,14 @@ extern volatile uint8_t en_lane_src[EN_NLANE]; /* the pattern each lane plays no
 extern volatile uint8_t en_lane_pos[EN_NLANE]; /* each lane's step (its own length: P_LLEN + lane) */
 extern volatile float en_drum_glow[EN_NDRUM];
 extern volatile uint8_t en_pat_now, en_pat_next;
-enum { PART_INTRO, PART_VERSE, PART_PRE, PART_CHORUS, PART_BRIDGE, PART_FILL, PART_OUTRO, PART_END };
+enum { PART_INTRO, PART_VERSE, PART_PRE, PART_CHORUS, PART_BRIDGE, PART_FILL, PART_OUTRO, PART_SOLO, PART_END };
 extern volatile uint8_t en_part, en_part_bar, en_part_next, en_song;
-extern const uint8_t en_part_len[7];
+extern const uint8_t en_part_len[PART_END];
+enum { LIVE_NONE, LIVE_BREAK, LIVE_STOP, LIVE_DRUMS, LIVE_TRADE };
+enum { BAND_DYNAMIC, BAND_SOLO, BAND_CUE, BAND_FEEL, BAND_METER };
+extern volatile uint8_t en_meter, en_feel, en_live, en_live_left, en_live_queue;
+void en_band(int control, int value);
+int en_clicks(void);
 void en_song_mode(int on);
 int en_part_chart(uint8_t *degrees, int *duration);
 extern volatile int8_t en_dd_left;             /* drum drift: bars to the change (1: the fill bar), -1 none */

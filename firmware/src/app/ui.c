@@ -46,7 +46,7 @@ static const char *const VIEW_NAME[NVIEWS] = {"Tempo", "Keyboard", "Keys env", "
 enum { VZ_PLASMA, VZ_KALEIDO, VZ_BARS, VZ_FLUX, VZ_DISCO, VZ_LIFE, VZ_ORBIT, VZ_TRIP, VZ_THEORY, VZ_AUTO, VZ_N };   /* the visualizers (viz.c; TRIP and THEORY 0.16.10, THEORY not in AUTO's turn) */
 static const char *const VZ_NAME[VZ_N] = {"PLASMA", "KALEIDO", "BARS", "FLUX", "DISCO", "LIFE", "ORBIT", "TRIP", "THEORY", "AUTO"};
 /* the knobs of each page: a parameter, or one of these (the sequencer's: the lane's) */
-enum { K_LVL = 200, K_TUNE, K_DEC, K_MXT, K_MXL, K_MXP, K_MXS, K_GRT, K_GRD, K_GRS, K_GRA, K_ACT, K_ACD, K_STR, K_STP, K_STV, K_PCOND, K_ASTY, K_ASNO, K_ASOC, K_PSNO, K_PSLV, K_PGSL, K_PGCH, K_PGBR, K_PGPL, K_PGTY, K_SLSL, K_SLGN, K_SLPC, K_SLON, K_GENRE, K_NONE, K_FXF, K_FXC, K_FXT, K_FXW };   /* K_GENRE: the genre on Global; K_FX*: the FX menu's own knobs */
+enum { K_DYNAM = 199, K_LVL = 200, K_TUNE, K_DEC, K_MXT, K_MXL, K_MXP, K_MXS, K_GRT, K_GRD, K_GRS, K_GRA, K_ACT, K_ACD, K_STR, K_STP, K_STV, K_PCOND, K_ASTY, K_ASNO, K_ASOC, K_PSNO, K_PSLV, K_PGSL, K_PGCH, K_PGBR, K_PGPL, K_PGTY, K_SLSL, K_SLGN, K_SLPC, K_SLON, K_GENRE, K_NONE, K_FXF, K_FXC, K_FXT, K_FXW };   /* K_GENRE: the genre on Global; K_FX*: the FX menu's own knobs */
 static const char *const FXK_LABEL[4] = {"Filter", "Crush", "Throw", "Wash"};
 
 /* the FX edit pages (SEL + FX walks them; FX alone is the performing menu, or closes): each effect's settings on
@@ -245,7 +245,7 @@ static const struct {
 } GX_TGT[NTGT] = {{"NO DRUMS", 0xF0}, {"KEYS", 0x40}, {"BASS", 0x10}, {"SNARE", 0x04}, {"DRUMS", 0x0F},
                     {"HATS", 0x02}, {"KICK", 0x01}, {"ALL", 0xFF}, {"NO KICK", 0xFE}, {"KICK+BASS", 0x11}, {"TOM", 0x08}};
 static const uint8_t VIEW_KNOB[NVIEWS][4] = {
-    {P_TEMPO, P_EVOLVE, P_MOTION, P_DRIFT},
+    {P_TEMPO, P_EVOLVE, K_DYNAM, P_DRIFT},
     {P_PAD, P_BRIGHT, P_PADTONE, P_DETUNE},
     {P_PE_ATK, P_PE_HOLD, P_PE_REL, P_PE_REST},
     {P_PL_RATE, P_PL_DEPTH, P_PL_SHAPE, P_PL_DEST},
@@ -287,7 +287,7 @@ static const uint8_t VIEW_KNOB[NVIEWS][4] = {
     {K_FXF, K_FXF + 1, K_FXF + 2, K_FXF + 3},      /* the visualizers: the same */
 };
 static const char *const KNOB_LABEL[NVIEWS][4] = {
-    {"Tempo", "Evolve", "Motion", "Drift"},
+    {"Tempo", "Evolve", "Dynam", "Drift"},
     {"Level", "Bright", "Sound", "Detune"},
     {"Attack", "Hold", "Release", "Rest"},
     {"Rate", "Depth", "Shape", "Target"},
@@ -514,7 +514,7 @@ static struct {
     uint8_t scene_quant, scene_q;      /* a scene waits for the next bar (1) or comes at once (0); the one waiting: slot + 1 */
     uint8_t key_set, key_on, sec_last; /* the drop's key change (0 same, 1 +2, 2 +3, 3 +5, 4 +7); it is on; the section last seen */
     uint8_t viz;                       /* the visualizer on the SELECT dial (VZ_*) */
-    uint8_t count_bars;
+    uint8_t count_bars, dynamics, feel;
     int8_t transpose;
     uint8_t home_degrees;              /* SEL + HOME toggles chord names and degrees in the progression */
     uint8_t eu_n[EN_NLANE], eu_r[EN_NLANE];   /* the sequencer's Euclid tricks: each lane's hits and rotation, as last set */
@@ -1207,6 +1207,7 @@ static const char *pg_roman(int d, char *b)     /* and its degree, lower case wh
 static const char *const MXT_NAME[3] = {"Keyboard", "Bass", "Drums"};
 static int knob_get(int k)
 {
+    if (k == K_DYNAM) return ui.dynamics;
     int p = knob_par(k);
     if (k == K_MXT)
         return ui.mix_trk;
@@ -1263,6 +1264,7 @@ static int knob_get(int k)
 }
 static void knob_range(int k, int *lo, int *hi)
 {
+    if (k == K_DYNAM) { *lo = 0; *hi = 100; return; }
     int p = knob_par(k);
     if (k == K_MXT) {
         *lo = 0;
@@ -1323,6 +1325,7 @@ static void knob_range(int k, int *lo, int *hi)
 }
 static void knob_text(int k, char *b)
 {
+    if (k == K_DYNAM) { itoa_u(ui.dynamics, b); return; }
     int p = knob_par(k);
     if (k == K_MXT) {
         const char *s = MXT_NAME[ui.mix_trk % 3u];
@@ -1513,6 +1516,15 @@ static void ps_freeze(void)                     /* the pluck line held: deja vu'
 }
 static void knob_set(int k, int v)
 {
+    if (k == K_DYNAM) {
+        static const char *const labels[] = {"QUIET","LIGHT","NORMAL","DRIVE","FULL"};
+        char msg[16] = "DYNAM ";
+        ui.dynamics = (uint8_t)(v < 0 ? 0 : v > 100 ? 100 : v);
+        en_band(BAND_DYNAMIC, ui.dynamics);
+        itoa_u(ui.dynamics, msg+6);
+        say(msg, labels[ui.dynamics >= 80 ? 4 : ui.dynamics / 20]);
+        return;
+    }
     int lo, hi, p = knob_par(k);
     if (k == P_CM_LOCK && v && !proj.par[P_CM_LOCK]) {   /* freezing the pluck line: the loop's terms first */
         ps_freeze();
@@ -3727,7 +3739,8 @@ static void step_toggle(int s)                  /* a hit on or off: the lane's s
 }
 
 /* ------------------------------------------------------------- shift --- */
-static const char *const PART_NAME[] = {"INTRO","VERSE","PRE","CHORUS","BRIDGE","FILL","OUTRO","END"};
+static const char *const METER_NAME[] = {"4/4","3/4","6/8","12/8","5/4","7/8"};
+static const char *const PART_NAME[] = {"INTRO","VERSE","PRE","CHORUS","BRIDGE","FILL","OUTRO","SOLO","END"};
 static void pat_name(int i, char *t)
 {
     const char *p = PART_NAME[i];
@@ -3814,6 +3827,34 @@ static void shift_key(int key)                  /* a key pressed with SEL held *
             ui.count_bars = ui.count_bars == 4 ? 0 : ui.count_bars ? ui.count_bars * 2 : 1;
             say("COUNT IN", !ui.count_bars ? "OFF" : ui.count_bars == 1 ? "1 BAR" :
                 ui.count_bars == 2 ? "2 BARS" : "4 BARS");
+            return;
+        }
+        if (key == WHITE_KEY[8]) {
+            ui.pat_rev = ui.pat_up = 0;
+            en_band(BAND_SOLO, 1);
+            say("SOLO", en_playing ? "NEXT BAR" : "PRESS PLAY");
+            return;
+        }
+        if (key == WHITE_KEY[12]) {
+            static const char *const feel[] = {"NORMAL","HALF TIME","DOUBLE TIME"};
+            ui.feel = (ui.feel+1)%3;
+            en_band(BAND_FEEL, ui.feel);
+            say(feel[ui.feel], en_playing ? "NEXT BAR" : "ON PLAY");
+            return;
+        }
+        if (key == WHITE_KEY[15]) {
+            int m = (en_meter+1)%6;
+            if (en_playing || en_count_beat) say("STOP TO CHANGE", METER_NAME[en_meter]);
+            else { en_band(BAND_METER, m); say("METER", METER_NAME[m]); }
+            return;
+        }
+        if (key == WHITE_KEY[10] || key == WHITE_KEY[11] || key == WHITE_KEY[13] || key == WHITE_KEY[14]) {
+            static const char *const name[] = {"CANCEL","BREAK","STOP TIME","DRUM SOLO","TRADE 4S"};
+            int cue = key == WHITE_KEY[10] ? LIVE_BREAK : key == WHITE_KEY[11] ? LIVE_STOP :
+                      key == WHITE_KEY[13] ? LIVE_DRUMS : LIVE_TRADE;
+            if (en_live_queue == cue) cue = 0;
+            en_band(BAND_CUE, cue);
+            say(name[cue], !cue ? "CUE" : en_playing ? "NEXT BAR" : "ON PLAY");
             return;
         }
         if (key == WHITE_KEY[9]) { transpose_key(0); return; }
@@ -5351,6 +5392,15 @@ static void input(void)
                 ui.act_t = ui.turn_t = plat_ms();
                 continue;
             }
+            if (ui.view == V_TEMPO && !ui.fx_menu && i == 2 && (btn >> B_SEL & 1u)) {
+                char t[16];
+                ui.btn_used |= 1u << B_SEL;
+                turn(EN_K1 + 2, P_MOTION, e);
+                knob_text(P_MOTION, t);
+                say("MOTION", t);
+                ui.act_t = ui.turn_t = plat_ms();
+                continue;
+            }
             if (ui.view == V_TEMPO && i == 3 && (btn >> B_SEL & 1u)) {   /* SEL + Drift: the chord's time in bars (right) or in seconds (left), in any genre; the genre's own is kept as 0 */
                 const int def = en_genre_bars() ? 1 : 2, nw = e > 0 ? 1 : 2;
                 ui.btn_used |= 1u << B_SEL;
@@ -5800,10 +5850,19 @@ static void draw_kit(void)                       /* right: the pattern playing, 
     const int p = en_part, bar = en_part_bar, len = en_part_len[p], next = en_part_next;
     t[0] += bar / 10;
     t[1] += bar % 10;
-    t[4] += len;
-    cv_text(170, 56, &FONT_B, PART_NAME[p], K_ACC);
+    t[3] += len / 10;
+    t[4] += len % 10;
+    static const char *const live[] = {"","BREAK","STOP","DRUMS","TRADE"};
+    cv_text(170, 56, &FONT_B, en_live ? live[en_live] : PART_NAME[p], K_ACC);
     cv_text(170, 70, &FONT_XS, t, K_TEXT);
     if (en_song) cv_text(207, 70, &FONT_XS, "SONG", K_ACC);
+    else if (en_meter) cv_text(207, 70, &FONT_XS, METER_NAME[en_meter], K_ACC);
+    else if (ui.feel) cv_text(207, 70, &FONT_XS, ui.feel == 1 ? "HALF" : "DBL", K_ACC);
+    if (en_live_queue) {
+        cv_text(170, 82, &FONT_XS, ">", K_DIM);
+        cv_text(180, 82, &FONT_XS, live[en_live_queue], K_PAD);
+        return;
+    }
     cv_text(170, 82, &FONT_XS, next == p ? "LOOP" : ">", K_DIM);
     if (next != p) cv_text(180, 82, &FONT_XS, PART_NAME[next], K_PAD);
 }
@@ -5884,7 +5943,7 @@ static int help_lines(int b, const char *l[HELP_LINES])
     int n = 0;
 #define L(t) (l[n++] = (t))
     switch (b) {
-    case B_HOME: L("TEMPO"); L("TEMPO, EVOLVE, MOTION, DRIFT"); L("+ SELECT: TEMPO"); break;
+    case B_HOME: L("TEMPO"); L("TEMPO, EVOLVE, DYNAM, DRIFT"); L("+ SELECT: TEMPO"); break;
     case B_ENV: L("KEYBOARD: ENV, LFO,"); L("THEN THE CHORDS"); L("SEL + ENV ON A VOICE'S"); L("PAGE: PLAY IT BY HAND"); break;
     case B_ARP: L("JAM WITH THE KEYS"); L("KEYBOARD OR BASS"); L("SEL + KEY: ACCENT"); break;
     case B_LFO: L("THE BASS; AGAIN: ITS"); L("ENVELOPE, THEN ITS LFO"); L("SEL + ENV: BY HAND"); L("SEL + ALGO: ITS SOUND"); break;
@@ -6423,9 +6482,9 @@ static void draw_shift(void)
                                        "ENV       VOICE BY HAND", "SEQ       LINKS ON / OFF", "FX        EDIT PAGES",
                                        "GLO       REMOTE (BROWSER)", ""};
     static const char *const HOME_KEYS[8] = {
-        "F3 - D4   SECTIONS 1-6", "E4        SONG MODE", "F4        COUNT IN",
-        "A4        RESET KEY", "OCT -/+   TRANSPOSE", "PLAY      SMART DJ",
-        "HOME      DEGREES", "PRESETS   PIECE, NEXT BAR"};
+        "F3-D4 SECTIONS   E4 SONG", "F4 COUNT IN   G4 SOLO", "A4 RESET   OCT +/- KEY",
+        "B4 BREAK   C5 STOP TIME", "D5 HALF / DOUBLE TIME", "E5 DRUM SOLO   F5 TRADE",
+        "G5 METER WHEN STOPPED", "K3 MOTION   PRESETS PIECE"};
     static const char *const GEN[8] = {"F3 - D4   SECTIONS 1-6", "PRESETS   PIECE, NEXT BAR", "ALGO      SOUND / KIT",
                                        "ENV       VOICE BY HAND", "SEQ       LINKS ON / OFF", "FX        EDIT PAGES",
                                        "GLO       REMOTE (BROWSER)", "E4        SONG MODE"};
@@ -7542,16 +7601,17 @@ static void draw_zoom(int i)
 static void draw_count(int beat)
 {
     char t[] = "BAR 1/1";
-    t[4] += (beat-1)/4;
+    int clicks = en_clicks(), width = 232/clicks;
+    t[4] += (beat-1)/clicks;
     t[6] += ui.count_bars ? ui.count_bars-1 : 0;
     text_c(120, 5, &FONT_M, "COUNT IN", K_TEXT);
     text_c(120, 34, &FONT_B, t, K_PAD);
-    for (int j = 0; j < 4; j++) {
+    for (int j = 0; j < clicks; j++) {
         char digit[] = "1";
-        int active = j == ((beat-1) & 3);
+        int active = j == ((beat-1) % clicks);
         digit[0] += j;
-        cv_rect(5+58*j, 59, 55, 62, active ? K_ACC : K_PANEL);
-        text_c(32+58*j, 70, &FONT_L, digit, active ? K_BG : K_TEXT);
+        cv_rect(5+width*j, 59, width-3, 62, active ? K_ACC : K_PANEL);
+        text_c(4+width*j+width/2, 70, &FONT_L, digit, active ? K_BG : K_TEXT);
     }
     text_c(120, 126, &FONT_XS, "PLAY TO CANCEL", K_DIM);
 }
@@ -7765,7 +7825,7 @@ static void draw_main(void)
     const int pos = part_pos >= 0 ? part_pos : scripted ? en_prog_pos : en_walk_view(walk);
     const int beat = en_count_beat;
     h = hash(h, beat | sound_root() << 7 | (uint32_t)proj.pool << 11);
-    h = hash(h, en_part | en_part_bar << 4 | en_part_next << 8 | en_song << 12);
+    h = hash(h, en_part | en_part_bar << 4 | en_part_next << 9 | en_song << 13 | en_live << 14 | en_live_queue << 17 | en_meter << 20 | ui.feel << 23);
     const uint8_t *chart = scripted ? proj.prg : walk;
     h = hash(h, chord_pcs() | (uint32_t)en_chord_root << 12 | (uint32_t)proj.genre << 16);
     h = hash(h, (uint32_t)pos | (uint32_t)scripted << 8 | (uint32_t)ui.home_degrees << 9 |
@@ -8013,7 +8073,7 @@ static void leds(void)
         if (ui.fx_menu)
             b |= 1u << B_FX;
         const int target = ui.view == V_SEQ ? seq_pat() : en_pat_next;
-        k |= 1u << WHITE_KEY[target % EN_NPAT];
+        k |= 1u << WHITE_KEY[ui.view == V_TEMPO && en_part_next == PART_SOLO ? 8 : target % EN_NPAT];
         if (en_song) k |= 1u << WHITE_KEY[6];
         if (ui.view == V_TEMPO && !ui.fx_menu && ui.count_bars) k |= 1u << WHITE_KEY[7];
         if (en_pat_now != target && (ui.frame / 8u) & 1u)
@@ -8517,7 +8577,7 @@ static void autosave(void)
         quiet_write(2);                          /* playing: the theme, Tune, MIDI out (faded) */
 }
 
-/* I-ON electric guitar. One pixel sprite for the LCD and browser icon. */
+/* Small guitar for the HOME header and browser icon. */
 static const char *const MASCOT[23] = {
     "....................HH.",
     "..................HHYYH",
@@ -8568,14 +8628,23 @@ static uint16_t mascot_color(char ch)
     }
 }
 
-static void splash_mascot(int hop, int blink)    /* the mascot, hopped up hop pixels, its eyes shut when blinking */
+#include "splash_guitar.h"
+
+static void splash_mascot(int hop, int blink)
 {
-    int x, y;
+    const uint16_t *p = splash_guitar;
+    int y = 16 - hop;
     cv_begin(240, 108, K_BG);
-    for (y = 0; y < 23; y++)
-        for (x = 0; x < 23; x++)
-            if (MASCOT[y][x] != '.')
-                cv_rect(120 - 23 * 2 + x * 4, 108 - 23 * 4 + y * 4 - hop, 4, 4, mascot_color(blink && MASCOT[y][x] == 'Y' ? 'K' : MASCOT[y][x]));
+    while (p < splash_guitar + sizeof(splash_guitar) / sizeof(*p)) {
+        int x = 74 + *p++;
+        int count = *p++;
+        for (int i = 0; i < count; i++) {
+            uint16_t color = *p++;
+            if (color != RGB(16, 12, 8))
+                cv_pset(x + i, y, blink && color == RGB(255, 212, 71) ? mascot_color('K') : color);
+        }
+        y++;
+    }
     cv_blit(0, 0);
 }
 
@@ -8665,6 +8734,8 @@ void ui_init(void)
         en_mute(0);
     memset(&rm, 0, sizeof rm);
     memset(&ui, 0, sizeof ui);
+    ui.dynamics = 50;
+    ui.count_bars = 1;
     rs_state = 0;
     ui.pat_key = -1;                             /* (no pattern key held) */
     ui.gr_all = 50;
@@ -8703,7 +8774,7 @@ void ui_init(void)
     } else {
         lcd_fill(0, 0, 240, 240, K_BG);
         if (!en_playing)
-            en_play(1);                          /* it plays from the start */
+            en_play_count(ui.count_bars);
     }
 }
 
@@ -8722,7 +8793,7 @@ void ui_frame(void)
         ui.shift_keys = ui.keys;
         lcd_fill(0, 0, 240, 240, K_BG);
         if (!en_playing)
-            en_play(1);
+            en_play_count(ui.count_bars);
     }
     if (ui.theme != (uint8_t)proj.par[P_THEME]) {    /* a new theme: everything again */
         ui.theme = (uint8_t)proj.par[P_THEME];
