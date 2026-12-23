@@ -1,0 +1,52 @@
+name: Publish ROCK-1 web emulator
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [docs/ROCK-1-Cheatsheet.pdf]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rock-1-pages
+  cancel-in-progress: false
+
+jobs:
+  package:
+    if: github.event_name != 'release' || !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: |
+            docs/ROCK-1-Cheatsheet.pdf
+            tools/pages_release.py
+          sparse-checkout-cone-mode: false
+      - name: Verify the latest stable release and assemble Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/pages_release.py
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: build/pages
+
+  deploy:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish verified site
+        id: deployment
+        uses: actions/deploy-pages@v4

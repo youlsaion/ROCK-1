@@ -50,6 +50,16 @@ python3 tools/rock_installer.py 0.9.1 --sdk "$HOME/fw-AC79_AIoT_SDK"
 
 The last command validates the app, loader and package against the SDK and creates `build/ROCK-1-0.9.1/` with the standalone installer, firmware and checksum. The internal `amb` filenames are inherited build conventions. Install only the packaged .fwsc or use the standalone installer.
 
+## Publish the emulator and cheat sheet
+
+Upload all assets to a draft release before publishing a stable `vX.Y.Z` tag. Include the standalone `ROCK-1-X.Y.Z-Emulator.html` and `SHA256SUMS.txt` with standard SHA-256 lines (hex digest, two spaces, filename). Mark the release as Latest.
+
+The [Pages workflow](.github/workflows/pages.yml) fetches the latest stable release and compares the emulator with both the checksum file and GitHub's asset digest. It publishes the verified HTML at [the emulator URL](https://youlsaion.github.io/ROCK-1/emu/) and the current [cheat sheet](https://youlsaion.github.io/ROCK-1/cheatsheet.pdf). A failed check leaves the last deployment online. Keep GitHub Pages set to GitHub Actions.
+
+After correcting an asset, promoting a prerelease or publishing with another workflow's default GitHub token, run **Actions → Publish ROCK-1 web emulator → Run workflow** on main if no run started. Check the deployment before announcing the update.
+
+To revise the A4 sheet, install ReportLab and run `python3 tools/rock_cheatsheet.py` from the repository root. Inspect the PDF in `output/pdf/`, copy it to `docs/ROCK-1-Cheatsheet.pdf` and commit both files. A change to that PDF on main also deploys the site.
+
 ## Test and publish locally
 
 ```sh

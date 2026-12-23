@@ -4,6 +4,8 @@
 
 **[Play ROCK-1 in your browser](https://youlsaion.github.io/ROCK-1/emu/)** · Click **Switch on** to hear the band. No hardware or download required.
 
+**[One-page cheat sheet (PDF)](https://youlsaion.github.io/ROCK-1/cheatsheet.pdf)** · Print the white-key map, song structure, live shortcuts and MIDI footswitch controls on one A4 sheet.
+
 ROCK-1 plays drums, bass and keyboard while you play along. Choose one of 220 pieces across 22 rock styles, follow the chord chart, then change the arrangement live. All three instruments are synthesized in real time. Bring your own guitar.
 
 <p align="center">
