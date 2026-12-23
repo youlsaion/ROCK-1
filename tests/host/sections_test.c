@@ -44,6 +44,12 @@ int main(void)
             en_piece_slot(i);
             en_piece_g(g, i, params, &pool);
             en_piece_prog_g(g, i, prog);
+            int scale[12];
+            assert(en_scale(pool,scale) == 7);
+            for (int k=0;k<EN_PRG_N;k++) {
+                int d=en_prg_get(prog,3*k,3)-1;
+                if (d>=0) assert((scale[(d+4)%7]-scale[d]+12)%12 != 6);
+            }
             en_pool(pool);
             en_set(P_ROOT, params[P_ROOT]);
             en_set(P_BL_MODE, params[P_BL_MODE]);
@@ -76,6 +82,10 @@ int main(void)
                     bar();
                     assert(en_playing && en_part == p && en_part_bar == b);
                     assert(en_part_next == order[s+1]);
+                    int root = (en_chord_root - params[P_ROOT] + 12)%12;
+                    int step = 0;
+                    while (step < 7 && scale[step] != root) step++;
+                    assert(step < 7 && (scale[(step+4)%7]-root+12)%12 != 6);
                     assert(en_pat_now == (p == PART_OUTRO ? PART_INTRO : p == PART_SOLO ? PART_VERSE : p));
                     int pos = en_part_chart(chart, &duration);
                     if (p == PART_VERSE) {
@@ -168,6 +178,25 @@ int main(void)
         bar();
         assert(!en_live);
     }
+    en_song_mode(1);
+    en_clock(EN_CLK_START);
+    for (int b=0;b<60;b++) bar();
+    assert(en_part == PART_SOLO && en_part_bar == 16);
+    en_band(BAND_EXTEND,1);
+    for (int b=1;b<=16;b++) {
+        bar();
+        assert(en_song && en_part == PART_SOLO && en_part_bar == b);
+    }
+    bar();
+    assert(en_song && en_part == PART_BRIDGE && en_part_bar == 1);
+    en_band(BAND_ENDING,1);
+    for (int b=1;b<=3;b++) {
+        bar();
+        assert(en_part == PART_OUTRO && en_part_bar == b);
+    }
+    clocks(1);
+    assert(!en_playing);
+    puts("Factory harmony, 16-bar solo extension, Bridge return and requested ending passed");
     puts("All six meters, looped solo, feel and live cues passed");
     puts("All 16 live change offsets played all four Intro chords before Verse");
     puts("220 pieces passed opening, loop, manual cue and 80-bar form");

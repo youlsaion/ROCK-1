@@ -1,5 +1,14 @@
 # ROCK-1 release notes
 
+## 0.9.1 — Band feel and MIDI foot control
+
+- Give each genre its own timing and articulation. Rotate drum fills, vary bass approaches and refine factory chord choices, especially in pieces 04 and 08.
+- Add Fuzz and Upright bass, refine Finger and Bridge and preserve the previous bass slot mappings.
+- Refine keyboard touch, Suitcase tremolo, rotary organ movement, tape drift and acoustic drum transients.
+- Add [MIDI foot control](MANUAL.md#midi-foot-controllers) for transport, sections, fills, breaks, solo extensions, endings and expression.
+
+The maintainer tested the development build (0.9.0-dev) on an M-VAVE FM-1. The device reported FM-1_821 after reboot. The versioned release was rebuilt and checked against all 220 arrangements and 7,392 chord previews. Controller tests used simulated MIDI messages. A physical foot controller has not been verified.
+
 ## 0.9.0 — Live Band
 
 - Power-on and local PLAY default to a one-bar count-in with four clicks in 4/4.

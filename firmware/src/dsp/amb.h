@@ -34,7 +34,7 @@
 #define EN_NSTYLE 5                    /* the old styles (before 1.0.27): a stored piece's is turned into sounds
                                         * and a kit (en_style_sounds); they were kits 0..4 */
 #define EN_NSOUND 24                   /* Keyboard */
-#define EN_NBASS 8
+#define EN_NBASS 10
 #define EN_NACID 31                    /* the acid's (more: supersaws, CZs, minis) */
 #define EN_NFMFACT 30                  /* the DX7 voices of fm6.inc built in */
 #define EN_NUSER 16                     /* and the ones the player loads (SysEx, en_user_voice), after them */
@@ -409,7 +409,8 @@ enum { PART_INTRO, PART_VERSE, PART_PRE, PART_CHORUS, PART_BRIDGE, PART_FILL, PA
 extern volatile uint8_t en_part, en_part_bar, en_part_next, en_song;
 extern const uint8_t en_part_len[PART_END];
 enum { LIVE_NONE, LIVE_BREAK, LIVE_STOP, LIVE_DRUMS, LIVE_TRADE };
-enum { BAND_DYNAMIC, BAND_SOLO, BAND_CUE, BAND_FEEL, BAND_METER };
+enum { BAND_DYNAMIC, BAND_SOLO, BAND_CUE, BAND_FEEL, BAND_METER, BAND_ENDING, BAND_EXTEND };
+extern volatile uint8_t en_extend, en_ending;
 extern volatile uint8_t en_meter, en_feel, en_live, en_live_left, en_live_queue;
 void en_band(int control, int value);
 int en_clicks(void);

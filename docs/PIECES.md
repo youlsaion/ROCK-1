@@ -4,6 +4,10 @@ Turn **PRESETS** to select a piece. Hold **GLO** while turning it to change genr
 
 With Keyboard Comp set to Auto, each slot has a repeatable four-bar Intro. The first bar opens with a two-note riff on 59 pieces, bass and drums alone on 51, a full chord on 49, syncopated chords on 38 and an arpeggio on 23. A manual Comp pattern overrides these keyboard parts.
 
+## Listening guide
+
+Compare **BLUES 02 · Busted Slide** with **STONER 02 · Cactus Fuzz** to hear the difference between Upright and Fuzz bass. Try **FUNKROK 01 · Grease Trap** for short, percussive bass notes. In each genre, compare slots 04 and 08 with 01 to hear the revised changes. A saved slot can mask these factory settings.
+
 ## CLASSIC
 
 | No. | Title | Intro | No. | Title | Intro |

@@ -111,7 +111,7 @@ static const uint8_t XMIX_BARS[5] = {0, 4, 8, 16, 32};
 static const char *const SMPM_NAME[4] = {"ALL", "DRUMS", "SYNTHS", "BY KEY"};                   /* the SAMPLE page: what a run plays, or a key a sound */
 static const char *const SMPG_NAME[4] = {"0.5 S", "1 S", "2 S", "4 S"};
 static const uint16_t SMP_GAP_MS[4] = {500, 1000, 2000, 4000};
-static const char *const MIN_NAME[5] = {"SCALE", "PADS", "M:S", "MPK", "SMC"};   /* (SMC: an M-VAVE SMC-Mixer, 2026-11-14) */
+static const char *const MIN_NAME[6] = {"SCALE", "PADS", "M:S", "MPK", "SMC", "FOOT"};   /* (SMC: an M-VAVE SMC-Mixer, 2026-11-14) */
 static const char *const CC_NAME[4] = {"OFF", "IN", "OUT", "IN+OUT"};
 static const char *const FT_NAME[5] = {"LOW", "HIGH", "BAND", "NOTCH", "PEAK"};
 static const char *const AFA_NAME[4] = {"OFF", "GENTLE", "MEDIUM", "WILD"};   /* AUTO FX (0.16.8): how much, how often, how long, which */
@@ -197,7 +197,7 @@ static const struct {
     {"USB & MIDI", 63, 0, {{"Level", KN_NAME, 12, USBL_NAME, 2}, {"MIDI out", KN_PAR, P_MIDI, 0, 0}, {"MIDI map", KN_NAME, 18, EN_MAP_NAME, EN_NMAP},
                            {"Audio", KN_NAME, 28, USBA_NAME, 5}}},   /* (0.16.25) Audio: the USB audio's layout (Mix, Parts, Parts 2, Parts 3, Set; the global record's) */   /* (Scanlines on SCREEN, 0.16.1) */   /* the cable: the USB audio's level (the knob's, or fixed), MIDI out (it was Global's); the screen's scanlines; and where MIDI out's parts go (GM, or a sampler's own layout) */
     {"SET", 63, 0, {{"Rounds", KN_NAME, 15, ROUNDS_NAME, 4}, {"Ramp", KN_NAME, 16, RAMP_NAME, 5}, {"Intro", KN_NAME, 17, INTRO_NAME, 5}, {"Mix", KN_NAME, 24, XMIX_NAME, 5}}},   /* the set: rounds a piece, the tempo's climb, the intro; the mix into the next piece (0.16.1) */
-    {"MIDI IN", 63, 0, {{"Notes", KN_NAME, 20, MIN_NAME, 5}, {"Channel", KN_NAME, 19, MCH_NAME, 17}, {"USB host", KN_NAME, 21, ONOFF_NAME, 2}, {"Knob CCs", KN_NAME, 22, CC_NAME, 4}}},   /* MIDI in's notes: the scale (as before), or PADS (a pad controller plays PERF: pads_in); the channel listened to; the USB port as the host of a USB-MIDI device (not kept: every power-on is a device) */
+    {"MIDI IN", 63, 0, {{"Notes", KN_NAME, 20, MIN_NAME, 6}, {"Channel", KN_NAME, 19, MCH_NAME, 17}, {"USB host", KN_NAME, 21, ONOFF_NAME, 2}, {"Knob CCs", KN_NAME, 22, CC_NAME, 4}}},   /* MIDI in's notes: the scale (as before), or PADS (a pad controller plays PERF: pads_in); the channel listened to; the USB port as the host of a USB-MIDI device (not kept: every power-on is a device) */
     {"FILTERS", FX_SPARE14, 0, {{"Keys", KN_NAME, EN_FXS_FT_PAD, FT_NAME, 5}, {"Bass", KN_NAME, EN_FXS_FT_BASS, FT_NAME, 5}, {"", KN_NONE, 0, 0, 0}, {"", KN_NONE, 0, 0, 0}}},   /* the synths' filter types (0.15.15; a spare effect bit: nothing held) */
     {"FILTER", FX_TFILT, 0, {{"Type", KN_NAME, EN_FXS_TF_TYPE, FT_NAME, 5}, {"Cutoff", KN_PLAIN, EN_FXS_TF_CUT, 0, 0}, {"Reso", KN_PLAIN, EN_FXS_TF_RESO, 0, 0},
                              {"Targets", KN_NAME, EN_FXS_TF_TGT, EN_PT_NAME, EN_NPT}}},   /* (0.15.19) the punch-ins on tracks: a multimode filter on the tracks chosen */
@@ -526,6 +526,8 @@ static struct {
     uint8_t fm_dy;                               /* the Settings page's Voices: 1, the DY set stands in for the DX voices (kept in set_t.usb's bit 1) */
     uint8_t scan;                                /* Scanlines: every other screen row darker (set_t.usb's bit 2) */
     uint8_t midi_map;                            /* MIDI out's map (EN_MAP_*: GM, Model:Samples, MPC Sample, SP-404; set_t.usb's bits 12-14) */
+    uint32_t pedal_at[4];
+    uint8_t pedal_down, pedal_used;
     uint8_t min_pads, min_ch;                    /* MIDI in: 1, a pad controller's notes play PERF (pads_in; set_t.usb's bit 15); 2, a Model:Samples' channels do (ms_in;
                                                   * set_t.viz's bit 3); 3, an Akai MPK mini (mpk_*; bit 6); the channel listened to, 0 all (set_t.uiv[11]) */
     uint8_t cc_mode;                             /* the FX knobs as CCs (0.15.22): bit 0 in, bit 1 out (set_t.viz's bits 4-5) */
@@ -1036,6 +1038,8 @@ static void fxp_set(int k, int v)
             break;
         }
         if (FXP_UI(k)) {
+            if (FXP_CTL(k).idx == 19 || FXP_CTL(k).idx == 20)
+                ui.pedal_down = ui.pedal_used = 0;
             *uiv(FXP_CTL(k).idx) = (uint8_t)v;
             if (FXP_CTL(k).idx == 12)
                 en_usb_fixed = (uint8_t)v;       /* the engine renders the USB audio at unity when a computer is recording */
@@ -4620,6 +4624,64 @@ static void smc_cc(int cc, int v)
         }
     }
 }
+/* Momentary switches on CC80..83. Direct triggers CC102..109 also
+ * support controllers that cannot send a release. Learned maps win. */
+static void foot_action(unsigned action)
+{
+    switch (action) {
+    case 0:
+        if (en_playing || en_count_beat) { en_play(0); say("STOPPED", 0); }
+        else { en_seed(plat_ms()); en_play_count(ui.count_bars); ui.msg_until = 0; }
+        break;
+    case 1: en_fill_next(); say("FILL", "NEXT BAR"); break;
+    case 2: case 6:
+        ui.pat_rev = ui.pat_up = 0;
+        en_set(P_PATTERN, action == 2 ? PART_CHORUS : PART_VERSE);
+        say(action == 2 ? "CHORUS" : "VERSE", en_playing ? "NEXT BAR" : "ON PLAY");
+        break;
+    case 3:
+        ui.pat_rev = ui.pat_up = 0;
+        en_band(BAND_SOLO, 1);
+        say("SOLO", en_playing ? "NEXT BAR" : "ON PLAY");
+        break;
+    case 4:
+        if (en_playing && en_part != PART_OUTRO) {
+            en_band(BAND_ENDING, 1);
+            say("ENDING", "NEXT BAR");
+        }
+        break;
+    case 5: en_band(BAND_CUE, LIVE_BREAK); say("BREAK", "ONE BAR"); break;
+    case 7:
+        if (en_song && en_part == PART_SOLO && !en_ending) {
+            en_band(BAND_EXTEND, 1);
+            say("SOLO", "+16 BARS");
+        } else say("EXTEND", "IN SONG SOLO");
+        break;
+    }
+}
+static void foot_cc(unsigned cc, unsigned value)
+{
+    if (cc == 11) {
+        int amount = (int)((value * 100 + 63) / 127);
+        if (amount != ui.dynamics) knob_set(K_DYNAM, amount);
+    } else if (cc >= 102 && cc <= 109) {
+        if (value >= 64) foot_action(cc-102);
+    } else if (cc >= 80 && cc <= 83) {
+        unsigned i = cc-80, bit = 1u << i;
+        if (value >= 64) {
+            if (!(ui.pedal_down & bit)) {
+                ui.pedal_at[i] = plat_ms();
+                ui.pedal_down |= bit;
+            }
+        } else if (ui.pedal_down & bit) {
+            if (!(ui.pedal_used & bit))
+                foot_action(i + (plat_ms() - ui.pedal_at[i] >= 600u ? 4 : 0));
+            ui.pedal_down &= ~bit;
+            ui.pedal_used &= ~bit;
+        }
+    } else if (cc == 121 || cc == 123) ui.pedal_down = ui.pedal_used = 0;
+}
+
 static void midi_in(void)
 {
     uint32_t pkt;
@@ -4639,6 +4701,8 @@ static void midi_in(void)
                 say("FREEZE", v >= 64u ? "ON" : "OFF");
                 en_freeze(v >= 64u);
             }
+        } else if (ui.min_pads == 5 && (st & 0xF0u) == 0xB0u) {
+            if (ch_ok) foot_cc(n, v);
         } else if (ui.min_pads == 4 && (st & 0xF0u) == 0xB0u) {
             if (ch_ok)
                 smc_cc((int)n, (int)v);
@@ -5230,6 +5294,15 @@ static void input(void)
     if (btn || keys || ch)
         ui.act_t = plat_ms();
     midi_in();
+    if (ui.min_pads == 5 && ui.pedal_down) {
+        for (unsigned i = 0; i < 4; ++i) {
+            unsigned bit = 1u << i;
+            if ((ui.pedal_down & bit) && !(ui.pedal_used & bit) && plat_ms() - ui.pedal_at[i] >= 600u) {
+                ui.pedal_used |= bit;
+                foot_action(i+4);
+            }
+        }
+    }
     cc_out();
     if ((btn >> B_SEQ & 1u) && !ui.seq_held && ui.view != V_SEQ && plat_ms() - ui.down_t[B_SEQ] >= SEQ_HOLD) {
         ui.seq_held = 1;                       /* SEQ held: the sequencer */
@@ -5863,7 +5936,7 @@ static void draw_kit(void)                       /* right: the pattern playing, 
         cv_text(180, 82, &FONT_XS, live[en_live_queue], K_PAD);
         return;
     }
-    cv_text(170, 82, &FONT_XS, next == p ? "LOOP" : ">", K_DIM);
+    cv_text(170, 82, &FONT_XS, en_extend ? "+16" : next == p ? "LOOP" : ">", K_DIM);
     if (next != p) cv_text(180, 82, &FONT_XS, PART_NAME[next], K_PAD);
 }
 
@@ -6185,6 +6258,8 @@ static void draw_fxedit(void)
                 plat_usb_host_diag(t);
                 cv_text(64, 92, &FONT_XS, t, K_TEXT);
             }
+            if (ui.min_pads == 5 && hs != 3)
+                cv_text(4, 96, &FONT_XS, "CC80-83 SWITCHES   CC11 DYNAM", K_ACC);
             cv_text(4, 116, &FONT_XS, "USB HOST NEEDS A POWERED HUB; ITS", K_DIM);
             cv_text(4, 128, &FONT_XS, "COMPUTER USB IS OFF WHILE IT'S ON.", K_DIM);
         } else {
@@ -7825,7 +7900,7 @@ static void draw_main(void)
     const int pos = part_pos >= 0 ? part_pos : scripted ? en_prog_pos : en_walk_view(walk);
     const int beat = en_count_beat;
     h = hash(h, beat | sound_root() << 7 | (uint32_t)proj.pool << 11);
-    h = hash(h, en_part | en_part_bar << 4 | en_part_next << 9 | en_song << 13 | en_live << 14 | en_live_queue << 17 | en_meter << 20 | ui.feel << 23);
+    h = hash(h, en_part | en_part_bar << 4 | en_part_next << 9 | en_song << 13 | en_live << 14 | en_live_queue << 17 | en_meter << 20 | ui.feel << 23 | en_extend << 25);
     const uint8_t *chart = scripted ? proj.prg : walk;
     h = hash(h, chord_pcs() | (uint32_t)en_chord_root << 12 | (uint32_t)proj.genre << 16);
     h = hash(h, (uint32_t)pos | (uint32_t)scripted << 8 | (uint32_t)ui.home_degrees << 9 |
@@ -8454,8 +8529,8 @@ static void settings_save(void)
     s.gx_tgt = ui.gx_tgt;
     s.pm_tgt = ui.pm_tgt;
     s.gx_pat = ui.gx_pat;
-    s.usb = (uint16_t)(ui.usb_fixed | (!ui.fm_dy) << 1 | ui.scan << 2 |   /* (bit 1: the DX set chosen; DY is the default since 0.14.21, so older settings read as DY) */ (ui.dj_rounds & 7) << 3 | (ui.dj_ramp & 7) << 6 | (ui.intro & 7) << 9 | (ui.midi_map & 7) << 12 | (ui.min_pads == 1) << 15);
-    s.viz = (uint8_t)((ui.viz >= VZ_TRIP ? 7u : ui.viz) | (ui.min_pads == 2 || ui.min_pads == 4) << 3 | (ui.cc_mode & 3) << 4 | (ui.min_pads == 3 || ui.min_pads == 4) << 6 | ui.home_degrees << 7);   /* (bits 3-6 free before 0.15.22: older records read 0) */
+    s.usb = (uint16_t)(ui.usb_fixed | (!ui.fm_dy) << 1 | ui.scan << 2 |   /* (bit 1: the DX set chosen; DY is the default since 0.14.21, so older settings read as DY) */ (ui.dj_rounds & 7) << 3 | (ui.dj_ramp & 7) << 6 | (ui.intro & 7) << 9 | (ui.midi_map & 7) << 12 | (ui.min_pads == 1 || ui.min_pads == 5) << 15);
+    s.viz = (uint8_t)((ui.viz >= VZ_TRIP ? 7u : ui.viz) | (ui.min_pads == 2 || ui.min_pads == 4 || ui.min_pads == 5) << 3 | (ui.cc_mode & 3) << 4 | (ui.min_pads == 3 || ui.min_pads == 4) << 6 | ui.home_degrees << 7);   /* (bits 3-6 free before 0.15.22: older records read 0) */
     if (plat_store_save(OBJ_SET, &s, sizeof s) == 0) {
         set_disk = s;
         set_have = 1;
@@ -8521,7 +8596,7 @@ static void settings_load(void)
                 else if (FXP[p].c[c].idx == 19)
                     fxp_set(k, (s.uiv[11] & 0x1Fu) <= 16u ? s.uiv[11] & 0x1Fu : 0);
                 else if (FXP[p].c[c].idx == 20)
-                    fxp_set(k, (s.viz >> 6 & 1u) ? ((s.viz >> 3 & 1u) ? 4 : 3) : (s.viz >> 3 & 1u) ? 2 : s.usb >> 15 & 1);   /* (SMC: both bits, 2026-11-14) */   /* (M:S in set_t.viz's bit 3, 0.15.22; MPK bit 6, 0.15.23) */
+                    fxp_set(k, (s.usb & 0x8000u) && (s.viz & 8u) ? 5 : (s.viz >> 6 & 1u) ? ((s.viz >> 3 & 1u) ? 4 : 3) : (s.viz >> 3 & 1u) ? 2 : s.usb >> 15 & 1);   /* (SMC: both bits, 2026-11-14) */   /* (M:S in set_t.viz's bit 3, 0.15.22; MPK bit 6, 0.15.23) */
                 else if (FXP[p].c[c].idx == 22)
                     fxp_set(k, s.viz >> 4 & 3u);
             } else if (kind == KN_TGT) {

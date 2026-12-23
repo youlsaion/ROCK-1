@@ -55,6 +55,8 @@ class Amb extends AudioWorkletProcessor {
       this.port.postMessage({ type: "ready", genres });
     } else if (!this.ex) {
       return;
+    } else if (m.type === "foot") {
+      this.ex.web_foot_cc(m.channel, m.cc, m.value);
     } else if (m.type === "buttons") {
       this.ex.web_buttons(m.mask >>> 0);
     } else if (m.type === "genre") {

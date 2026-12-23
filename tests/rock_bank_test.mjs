@@ -8,7 +8,7 @@ const e = instance.exports;
 const mem = Buffer.from(e.memory.buffer);
 const {names: {genres: names, pieces: titles}, params} = JSON.parse(readFileSync("build/params.json"));
 const bass = params.find(p => p.t?.includes("Finger"));
-assert.deepEqual(bass.t, ["Finger", "Flats", "Pick", "Hard Pick", "Muted", "Amp Grit", "Bridge", "Deep"]);
+assert.deepEqual(bass.t, ["Finger", "Flats", "Pick", "Hard Pick", "Muted", "Amp Grit", "Bridge", "Deep", "Fuzz", "Upright"]);
 const tones = new Set();
 const keys = params.find(p => p.t?.includes("Grand"));
 const comp = params.find(p => p.n === "Comp");
@@ -74,6 +74,6 @@ for (let g = 0; g < 22; g++) {
 }
 console.log("220 pieces, 1320 patterns,", patterns.size, "distinct grids");
 
-assert.equal(tones.size, 8);
+assert.equal(tones.size, 10);
 
 assert.equal(keyboardSlots.size, 24);

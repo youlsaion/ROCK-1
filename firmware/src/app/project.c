@@ -78,6 +78,8 @@ static void recipe(int i, slot_t *s)
 static int bass_slot(int p, int v)
 {
     static const uint8_t replacement[] = {7,1,4,3,0,5,2,6,4,2,0,6,5,7,3,1};
+    /* Stored codes 8..23 belong to old synths. New strings use 24 and 25. */
+    if (p == P_DR_INST && (v == 24 || v == 25)) return v - 16;
     return p == P_DR_INST && v >= 8 && v < 24 ? replacement[v - 8] : v;
 }
 
@@ -167,7 +169,8 @@ static void pack_slot(const slot_t *s, int i)
         for (l = 0; l < EN_NLANE; l++)
             wr16(rec + 2 + 2 * (p * EN_NLANE + l), s->pats[p][l]);
     for (p = 0; p < P_NPARAMS; p++) {
-        const int v = s->par[p] - en_param_info(p)->lo;
+        int v = s->par[p] - en_param_info(p)->lo;
+        if (p == P_DR_INST && v >= 8) v += 16;
         rec[REC_PAR + p] = (uint8_t)(v < 0 ? 0 : v > 255 ? 255 : v);
     }
     for (l = 0; l < EN_NLANE; l++)

@@ -52,6 +52,12 @@ __attribute__((used, visibility("default"))) void web_boot(void)
     boot();
 }
 __attribute__((used, visibility("default"))) void web_seed(uint32_t s) { host_seed = s; }   /* before web_boot */
+/* Same opt-in FOOT profile and channel filtering as the device. */
+__attribute__((used, visibility("default"))) void web_foot_cc(unsigned channel, unsigned cc, unsigned value)
+{
+    if (ui.min_pads == 5 && channel < 16 && cc < 128 && value < 128 && mi_w-mi_r < MQ)
+        min_q[mi_w++ % MQ] = 11u | ((0xb0u+channel)<<8) | (cc<<16) | (value<<24);
+}
 __attribute__((used, visibility("default"))) void web_buttons(uint32_t m) { held_btn = m; }
 __attribute__((used, visibility("default"))) void web_keys(uint32_t m) { held_keys = m; }
 __attribute__((used, visibility("default"))) void web_enc(int role, int32_t n)

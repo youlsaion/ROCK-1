@@ -1,6 +1,6 @@
 # ROCK-1 quick reference
 
-<!-- footer: ROCK-1 0.9.0 · I-ON Music Group · youlsa@i-on.net -->
+<!-- footer: ROCK-1 0.9.1 · I-ON Music Group · youlsa@i-on.net -->
 
 ## On HOME
 
@@ -51,3 +51,16 @@ Tap a section key to keep playing it. Hold one of keys 1–6 for a temporary cha
 | GLO then SAVE | Store the current piece on Global |
 
 **Check the page before pressing SAVE.** Outside Global, SAVE controls the arrangement. Holding SEL and SAVE together on Global for 1.5 seconds restores the current factory slot and discards the stored version.
+
+### MIDI pedals
+
+Hold HOME and select MIDI IN. Set Notes to FOOT. Use momentary switches with 127 on press and 0 on release. Hold for 600 ms for the second action.
+
+| CC | Tap | Hold |
+|---|---|---|
+| 80 | Play/Stop | Ending |
+| 81 | Fill | Break |
+| 82 | Chorus | Verse |
+| 83 | Loop Solo | Add 16 bars during the Song Mode solo |
+
+CC 11 controls Band Dynamics. See the [controller setup](MANUAL.md#midi-foot-controllers) for USB host and single-action switches.

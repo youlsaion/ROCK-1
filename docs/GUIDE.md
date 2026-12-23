@@ -4,7 +4,7 @@ Start with the master volume low. In the browser, click **Switch on** to enable 
 
 ## Start with Painted Sky
 
-Version 0.9.0 opens PSYROCK 01. Count four beats per bar. The factory Intro spends two bars on Em, then one on A and one on D. Verse begins on Em and repeats every eight bars. Watch **> VERSE** change to **LOOP**.
+Version 0.9.1 opens PSYROCK 01. Count four beats per bar. The factory Intro spends two bars on Em, then one on A and one on D. Verse begins on Em and repeats every eight bars. Watch **> VERSE** change to **LOOP**.
 
 ![Four sections of Painted Sky in Song Mode](img/rock-sections.png)
 
@@ -46,3 +46,14 @@ Select BLUES 09, Hard Luck. Read ahead on HOME before the first chord changes. W
 Check the genre and slot first. Open **GLO**, then tap **SAVE**. Wait for the stored confirmation before unplugging the FM-1. Browser saves stay in that browser. They do not automatically transfer to the hardware.
 
 [Quick reference](QUICK.md) · [Full manual](MANUAL.md) · [Piece list](PIECES.md)
+
+## Rehearse a longer solo with four footswitches
+
+Follow the [MIDI setup](MANUAL.md#midi-foot-controllers) and use momentary switches on CC 80–83. Start with the band stopped.
+
+1. Tap A to start. Come in after the count. Tap B to cue a fill and listen for the next downbeat.
+2. Tap C to cue Chorus. Hold C for at least 600 ms to return to Verse.
+3. On HOME, press **SEL + E4** to start Song Mode. After the second Chorus, wait for **SOLO**. Hold D until **+16 BARS** appears. Play through both passes and follow the band into Bridge.
+4. Hold A to finish early. Let the three-bar ending resolve. A quick tap on A stops playback immediately.
+
+For an open-ended jam, tap D instead. This exits Song Mode. Tap C when you want the band to leave the solo loop and play Chorus.

@@ -1,10 +1,10 @@
 # ROCK-1
 
-**Version 0.9.0** · M-VAVE FM-1 · Nate Park · I-ON Music Group
+**Version 0.9.1** · M-VAVE FM-1 · Nate Park · I-ON Music Group
 
 ROCK-1 generates a backing band with three tracks. Keyboard plays the harmony, Bass outlines the chord changes and Drums provides six independent lanes. The same engine runs in the browser emulator.
 
-![ROCK-1 v0.9.0 startup and Painted Sky on HOME](img/rock-screen.png)
+![ROCK-1 v0.9.1 startup and Painted Sky on HOME](img/rock-screen.png)
 
 ## Contents
 
@@ -22,10 +22,10 @@ ROCK-1 generates a backing band with three tracks. Keyboard plays the harmony, B
 
 ## 1. Installation and recovery
 
-Back up anything you want to keep. Use only an FM-1 package from a trusted build. The maintainer tested the Live Band candidate (0.8.0-BAND) on a physical M-VAVE FM-1. The v0.9.0 release build passed automated and emulator tests. Flashing can still erase data or leave a unit unable to start.
+Back up anything you want to keep. Use only an FM-1 package from a trusted build. The maintainer tested the v0.9.1 candidate (0.9.0-dev) on a physical M-VAVE FM-1. The v0.9.1 release build passed automated and emulator tests. Flashing can still erase data or leave a unit unable to start.
 
 1. Connect the FM-1 directly with a USB data cable. Close other programs using its MIDI ports.
-2. Open the [v0.9.0 standalone installer](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.0/ROCK-1-0.9.0-Install.html) in Chrome or Edge. Check the version and allow MIDI access with SysEx when prompted.
+2. Open the [v0.9.1 standalone installer](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.1/ROCK-1-0.9.1-Install.html) in Chrome or Edge. Check the version and allow MIDI access with SysEx when prompted.
 3. Select **Install**. Keep the page open, the USB cable connected and the power stable throughout the write and restart.
 4. Wait for the installer to confirm the device has restarted. The firmware identity is `FM-1_821`. This ID is shared with v0.7.1 and v0.7.2. Read the version on the startup screen.
 
@@ -86,7 +86,9 @@ Press **ENV** for Keyboard. Turn **SEL + ALGORITHM** to audition sounds. Repeate
 - **Organ** — Hammond, B3 Drive, B3 Gospel, B3 Perc, B3 Rotary, Combo Organ
 - **Mellotron** — Mello Str, Mello Flute, Mello Choir, Mello Brass, Mello Cello, Mello Orch
 
-Press **LFO** for Bass. Choose Finger, Flats, Pick, Hard Pick, Muted, Amp Grit, Bridge or Deep. Repeated presses open Bass env, Bass LFO and Bass line. Try Flats with Upright in BLUES or Hard Pick with B3 Drive in HARD.
+Listen for the pulse of Suitcase, the moving sound of B3 Rotary and the gentle pitch drift of the Mellotron family. Chord notes vary in strength and timing to bring out the upper voice.
+
+Press **LFO** for Bass. Choose Finger, Flats, Pick, Hard Pick, Muted, Amp Grit, Bridge, Deep, Fuzz or Upright. Repeated presses open Bass env, Bass LFO and Bass line. Try Upright bass with Grand in BLUES, Hard Pick with B3 Drive in HARD or Fuzz with Mello Str in STONER.
 
 The instruments use synthesis throughout. The organ and tape-keyboard names describe timbres. Factory bass parts start an octave down with zero LFO depth.
 
@@ -141,7 +143,7 @@ Tempo counts quarter notes. Count-in clicks per bar are 4, 3, 2, 4, 5 and 7 resp
 
 ### How the band follows the chart
 
-The band adds a light snare pickup at four bars and a stronger snare and tom fill before a section change or at bar eight. The chorus starts with a cymbal accent. Set **Humanize** to zero on Feel to disable these additions.
+The band adds a light snare pickup at four bars and a stronger snare and tom fill before a section change or at bar eight. Each genre cycles through eight variations drawn from a shared set of 16 fills. The chorus starts with a cymbal accent. Set **Humanize** to zero on Feel to disable these additions.
 
 The bass approaches the upcoming root on the last beat or subdivision. Set **Move** to zero to bypass the new pickups.
 
@@ -185,6 +187,25 @@ Outside Global, **SAVE** cues a breakdown. Press again for a build and drop, or 
 
 Press **HOME** again from Tempo for Perform. Hold GLO for the mix controls. Double-tap HOME to open the separate visualizers or hold HOME for settings.
 
+### MIDI foot controllers
+
+Hold **HOME** for settings and turn **SELECT** to **MIDI IN**. Set **Notes** (K1) to **FOOT** and choose **Channel** (K2) to match the pedal or select All. In the browser, also click **Connect MIDI**. A MIDI Learn assignment takes priority over a pedal command.
+
+For a class-compliant USB MIDI controller connected directly to the FM-1, use a powered hub and enable **USB host** (K3). Switch it off before connecting to a computer. The FM-1 starts in USB device mode after each power cycle.
+
+Configure four momentary switches to send 127 on press and 0 on release. A tap acts on release. Holding for 600 ms triggers the second action once and cancels the tap.
+
+| Switch | MIDI CC | Tap | Hold |
+|---|---|---|---|
+| A | 80 | Play, stop or cancel the count-in | Start the three-bar ending at the next bar |
+| B | 81 | Queue a fill | Cue a one-bar break |
+| C | 82 | Chorus | Verse |
+| D | 83 | Loop Solo | Extend the current Song Mode solo by 16 bars |
+
+To keep the automatic arrangement, let Song Mode reach Solo on its own and hold D during the solo. One extension can be pending at a time. After the extra 16 bars the band moves to Bridge. Tapping D instead leaves Song Mode and loops Solo until you cue another section. Tap C to go to Chorus or hold C to return to Verse.
+
+Use **CC 11** for an expression pedal. Its full travel controls Band Dynamics from 0 to 100. For switches that only send a press, send a value of 64 or higher on **CC 102–109** for Play/Stop, Fill, Chorus, Solo loop, Ending, Break, Verse and Extend respectively.
+
 ## 7. Storage and compatibility
 
 Open **GLO**, confirm the current genre and slot, then tap **SAVE**. Wait for the stored confirmation. A brief fade during a flash write is expected. Save edits before switching banks or powering off.
@@ -225,6 +246,10 @@ Tempo ranges cover the factory bank. Degrees and durations describe the Verse of
 | STONER | Stoner rock | 86–100 | Aeolian | 1–7–4–3 | 2 |
 
 ## 9. Troubleshooting
+
+- **A pedal responds only every other press.** Set it to momentary mode. Use 127 on press and 0 on release. For a controller that sends only one message, use CC 102–109.
+- **A pedal changes the wrong parameter.** Check the MIDI IN channel and any MIDI Learn assignments. A learned control takes priority.
+- **The solo keeps looping.** A tap on D starts a manual loop. Hold C to return to Verse. For a single extension, start Song Mode and hold D during its scheduled Solo.
 
 - **No sound in the browser.** Click Switch on, check PLAY and the output volume, then check the track mutes.
 - **A section keeps repeating.** LOOP is the default after Intro. Tap **SEL + E4** on HOME to run the complete song. A manually selected Fill repeats every bar until you cue another section.
