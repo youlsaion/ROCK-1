@@ -4,7 +4,9 @@
 
 ROCK-1 plays drums, bass and keyboard while you play along. Choose one of 220 pieces across 22 rock styles, follow the chord chart, then change the arrangement live. All three instruments are synthesized in real time. Bring your own guitar.
 
-![I-ON Music Group guitar, ROCK-1 title screen and Painted Sky on HOME](docs/img/rock-screen.png)
+<p align="center">
+  <img src="docs/img/midnight-stage.jpg" width="400" alt="ROCK-1 — a red guitar under stage lights with drums, an organ and a guitar amp">
+</p>
 
 ## New in v0.9.1
 
@@ -33,6 +35,8 @@ Choose the installer to update an FM-1 or the emulator to play in a browser. Bot
 **M-VAVE FM-1 only.** Back up your pieces before flashing. Keep power and USB connected until the installer confirms the restart. See [installation and recovery](docs/MANUAL.md#1-installation-and-recovery).
 
 ## Start playing
+
+![I-ON Music Group guitar, ROCK-1 title screen and Painted Sky on HOME](docs/img/rock-screen.png)
 
 1. Start your FM-1 or open the emulator and click **Switch on**. Version 0.9.1 opens **PSYROCK 01 · Painted Sky** at 104 BPM unless you saved a different tempo for that slot.
 2. Hold **GLO** and turn **PRESETS** to choose a genre. Turn **PRESETS** alone to select a piece. In the emulator, click **Switch on** and use the **Genre** menu.
