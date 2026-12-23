@@ -1,5 +1,6 @@
 {
-  "what": "Play along with 220 pieces in 22 rock styles. Shape the band with K3, trade fours or loop a guitar solo. Choose six meters and follow the chord chart through an 80-bar song with a genre-specific ending.",
+  "what": "A generative rock backing band that plays itself while you play guitar. Choose from 220 pieces in 22 rock styles with dynamic drums, expressive bass and vintage keyboards. Follow live chord changes, loop solos, play full songs and control the band with a MIDI footswitch.",
+  "play": "https://youlsaion.github.io/ROCK-1/emu/",
   "author": "Nate Park",
   "kinds": [
     "groove"

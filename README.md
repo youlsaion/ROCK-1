@@ -2,6 +2,8 @@
 
 **Rock backing tracks for the M-VAVE FM-1** · v0.9.1 · [Nate Park](mailto:youlsa@i-on.net) · I-ON Music Group
 
+**[Play ROCK-1 in your browser](https://youlsaion.github.io/ROCK-1/emu/)** · Click **Switch on** to hear the band. No hardware or download required.
+
 ROCK-1 plays drums, bass and keyboard while you play along. Choose one of 220 pieces across 22 rock styles, follow the chord chart, then change the arrangement live. All three instruments are synthesized in real time. Bring your own guitar.
 
 <p align="center">
