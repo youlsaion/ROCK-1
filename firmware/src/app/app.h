@@ -64,7 +64,10 @@ void ui_flush(void);                    /* before an update session: a store or 
 void ui_frame(void);
 void ui_input_only(void);
 int ui_remote(void);                   /* remote (SEL + GLO): the panel plays the browser over USB */
-extern uint32_t ui_splash_ms;            /* the RedtailWorks card's time at power-on (0: none) */
+#define UI_SIDE_B_MS 2295u
+#define UI_ROCK_TITLE_MS 1500u
+#define UI_SPLASH_MS (UI_SIDE_B_MS + UI_ROCK_TITLE_MS)
+extern uint32_t ui_splash_ms;            /* total boot card duration (0: skip both) */
 int ui_dirty(void);
 void ui_say(const char *a, const char *b);
 void ui_param_set(int p, int v);                 /* the editor: a parameter, as its knob sets it */

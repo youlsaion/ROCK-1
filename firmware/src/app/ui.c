@@ -476,7 +476,7 @@ static const theme_t *th = &THEMES[0];
 #define K_PULSE_T (th->pulse_t)
 #define K_FROST (th->frost)
 
-uint32_t ui_splash_ms = 3200u;           /* the boot cards: I-ON SIDE-B, then ROCK-1 (the host's tests set 0) */
+uint32_t ui_splash_ms = UI_SPLASH_MS;
 
 static struct {
     uint8_t view, last_dial;
@@ -8766,7 +8766,8 @@ static void draw_hyp(void)
 
 static void splash_tick(void)                    /* the ROCK-1 card's steps, filling in to the music */
 {
-    uint32_t t = plat_ms() - ui.boot_t, t1 = ui_splash_ms * 17u / 32u, n, k = 0, i;
+    uint32_t t = plat_ms() - ui.boot_t, n, k = 0, i;
+    uint32_t t1 = ui_splash_ms * UI_SIDE_B_MS / UI_SPLASH_MS;
     if (ui.splash == 1) {
         if (t < t1)
             return;

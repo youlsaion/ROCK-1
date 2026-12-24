@@ -46,7 +46,7 @@ The maintainer tested the Live Band candidate on a physical M-VAVE FM-1. The v0.
 ## 0.7.0
 
 - HOME shows the generated progression from the first chord. With Loop off it shows three upcoming changes. The next chord in variation mode is chosen before it plays.
-- The boot sequence shows the guitar, I-ON Music Group, youlsa@i-on.net and the PERF-1 base revision.
+- The boot sequence shows the guitar, the project credit (now I-ON SIDE-B), youlsa@i-on.net and the PERF-1 base revision.
 - The maintainer flashed and tested this build on the M-VAVE FM-1. Its firmware identity is `FM-1_7000700`.
 
 ## Earlier ROCK-1 development
