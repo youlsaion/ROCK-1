@@ -45,6 +45,7 @@ int main(void)
     assert(common >= 2);
 
     en_init();
+    en_song_mode(0); /* Check the practice groove without Song Mode's section dynamics. */
     en_set(P_TEMPO, 120);
     en_play_count(1);
     assert(audio(256) && en_count_beat == 1 && !en_playing);
@@ -118,5 +119,29 @@ int main(void)
     en_set(P_ROOT,5);
     audio(256);
     assert(en_chord_root == 10);
+    en_play(0);
+    audio(44100); /* allow external clock sync to expire */
+    assert(!en_ext);
+    en_song_mode(1);
+    en_play_count(1);
+    audio(81*88200 + 800);
+    assert(!en_playing && en_count_beat == 1);
+    for (int beat=2; beat<=4; ++beat) {
+        audio(22050);
+        assert(!en_playing && en_count_beat == beat);
+    }
+    audio(22050);
+    assert(en_playing && !en_count_beat && en_part == PART_INTRO && en_part_bar == 1);
+    en_band(BAND_SONG, SONG_REPEAT);
+    audio(80*88200);
+    assert(en_playing && !en_count_beat && en_part == PART_INTRO && en_part_bar == 1);
+    en_band(BAND_SONG, SONG_FULL);
+    en_band(BAND_COUNT, 2);
+    audio(81*88200);
+    assert(!en_playing && en_count_beat == 5);
+    en_play(0);
+    audio(2*88200);
+    assert(!en_playing && !en_count_beat);
+    puts("FULL count-in restart, continuous REPEAT and manual stop passed");
     puts("Count, cancel, external start, voicing, tom fill, bass pickup and transpose passed");
 }

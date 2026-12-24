@@ -176,6 +176,8 @@ void en_piece_g(int g, int i, int16_t *par, uint16_t *pool)
     par[P_DE_AMT] = 12;
     par[P_DL_DEPTH] = 0;
     par[P_BL_MODE] = i % 5 == 3 ? 2 : i % 5 == 4 ? (r->swing >= 30 ? 5 : 1) : 6;
+    if (g == EN_GENRE_BLUES && (par[P_DR_INST] == 9 || par[P_BL_MODE] == 2))
+        par[P_BL_MODE] = 5; /* Upright and the former kick-following slots use Walk. */
     par[P_BL_LEN] = r->bpm >= 145 ? 32 : r->bpm < 90 ? 80 : 53;
     par[P_BL_MOVE] = 12;
     par[P_PADTONE] = r->tones[i % 3];
@@ -200,6 +202,10 @@ static int stable_degree(int degree, int mode)
     return (unsigned)mode < sizeof(dim) && degree == dim[mode] ? sub[mode] : degree;
 }
 
+/* Original BLUES 04 and 08 material. The first supplies the quick
+ * change, the second the turnaround. Keep the editable eight-slot format. */
+static const uint8_t blues04[] = {1,4,1,1,4,4,1,5};
+static const uint8_t blues08[] = {1,1,4,4,5,4,1,5};
 void en_piece_prog_g(int g, int i, uint8_t *b)
 {
     const rock_t *r = score(g);
@@ -228,15 +234,15 @@ void en_piece_prog_g(int g, int i, uint8_t *b)
             en_prg_put(b,3*s,3,verse[r-ROCK][slot]);
             en_prg_put(b,24+2*s,2,1);
         }
-        if (g == 1) {
-            static const uint8_t blues[2][8] = {{1,4,1,1,4,4,1,5},{1,1,4,4,5,4,1,5}};
-            for (s=0;s<8;s++) {
-                en_prg_put(b,3*s,3,blues[i==7][s]);
-                en_prg_put(b,24+2*s,2,0);
-            }
+    }
+    if (g == EN_GENRE_BLUES) {
+        /* Stretch the first four slots, returning home before the turnaround. */
+        for (s=0; s<8; ++s) {
+            en_prg_put(b,3*s,3,s == 3 ? blues04[6] : blues08[s]);
+            en_prg_put(b,24+2*s,2,s < 4);
         }
     }
-    en_prg_put(b, EN_PRG_PLAY, 1, i < 8); /* 09 and 10 use the generative chord walk */
+    en_prg_put(b, EN_PRG_PLAY, 1, g == EN_GENRE_BLUES || i < 8);
 }
 
 void en_piece_pats_g(int g, int i, uint16_t pats[EN_NPAT][EN_NLANE])
@@ -710,7 +716,7 @@ out:
 }
 
 /* ------------------------------------------------------------ commands --- */
-enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_SECTION, C_FX, C_MUTE, C_NOTE, C_HUSH, C_FXK, C_TRK, C_GATEPAT, C_FXS, C_FILLQ, C_DJSYNC, C_FLXH, C_SHED, C_USERVOICE, C_USERCLEAR, C_ACSTEP, C_ACCAP, C_CMCAP, C_INTRO, C_CMSTEP, C_PROG, C_PROG2, C_PROGK, C_MAP, C_DTAP, C_DEG, C_BEND, C_SONG, C_BAND };
+enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_SECTION, C_FX, C_MUTE, C_NOTE, C_HUSH, C_FXK, C_TRK, C_GATEPAT, C_FXS, C_FILLQ, C_DJSYNC, C_FLXH, C_SHED, C_USERVOICE, C_USERCLEAR, C_ACSTEP, C_ACCAP, C_CMCAP, C_INTRO, C_CMSTEP, C_PROG, C_PROG2, C_PROGK, C_MAP, C_DTAP, C_DEG, C_BEND, C_SONG, C_BAND, C_LOAD_PARAM };
 static uint8_t muted;                            /* remote: no sound, no MIDI (C_MUTE, after what's queued) */
 static uint8_t hush;                             /* a store while playing: fade out, hold, fade back in (C_HUSH) */
 static float hush_g = 1.0f;                      /* its gain, 0..1 */
@@ -728,13 +734,30 @@ static void post(uint32_t c, int a, int b)
     q_w = w + 1;
 }
 void en_set(int p, int v) { post(C_SET, p, v); }
+/* The stored pattern is data, not a request to leave the song arrangement. */
+void en_load_params(const int16_t *values)
+{
+    for (int i = 0; i < P_NPARAMS; ++i)
+        post(C_LOAD_PARAM, i, values[i]);
+}
 void en_pool(uint32_t pool) { post(C_POOL, 0, (int)(pool & 0xFFFu)); }
 void en_band(int control, int value) { post(C_BAND, control, value); }
 void en_song_mode(int on) { post(C_SONG, on, 0); }
 void en_play(int on) { post(C_PLAY, on, 0); }
 void en_play_count(int bars) { post(C_PLAY, 1, bars == 1 || bars == 2 || bars == 4 ? bars : 0); }
 volatile uint8_t en_count_beat;
-static uint8_t count_total;
+static uint8_t count_total, repeat_count;
+static volatile uint8_t stop_after_outro;
+volatile uint8_t en_song_pick;
+int en_repeats_after_outro(void)
+{
+    return en_playing && !stop_after_outro && !en_ext && en_song_pick <= SONG_REPEAT;
+}
+static int fixed_loop(void) { return en_song_pick >= SONG_VERSE && en_song_pick <= SONG_SOLO; }
+static int loop_part(void)
+{
+    return en_song_pick == SONG_SOLO ? PART_SOLO : en_song_pick == SONG_CHORUS ? PART_CHORUS : PART_VERSE;
+}
 static float count_left, stick_phase, stick_env;
 void en_next(void) { post(C_NEXT, 0, 0); }
 void en_freeze(int on) { post(C_FREEZE, on, 0); }
@@ -798,7 +821,7 @@ volatile uint8_t en_lane_pos[EN_NLANE];         /* and each lane's own (it may b
 volatile float en_drum_glow[EN_NDRUM];
 volatile uint8_t en_pat_now, en_pat_next;
 volatile uint8_t en_part, en_part_next, en_part_bar, en_song;
-const uint8_t en_part_len[PART_END] = {4,8,4,8,8,1,3,16};
+static const uint8_t part_len[PART_END] = {4,8,4,8,8,1,3,16};
 static const uint8_t form[] = {
     PART_INTRO, PART_VERSE, PART_PRE, PART_CHORUS,
     PART_VERSE, PART_PRE, PART_CHORUS, PART_SOLO, PART_BRIDGE, PART_FILL,
@@ -806,15 +829,31 @@ static const uint8_t form[] = {
 };
 volatile uint8_t en_extend, en_ending;
 static uint8_t form_i, opening, part_reset, part_cued;
-static volatile uint8_t part_degrees[4], part_count, part_pos, part_duration;
+static int blues_round(int p)
+{
+    return chord_genre == EN_GENRE_BLUES && (p == PART_VERSE || p == PART_CHORUS || p == PART_SOLO);
+}
+int en_part_length(int p) { return blues_round(p) ? 12 : part_len[p]; }
+
+/* Six complete rounds fit the existing 80 bars. Pre and Bridge remain
+ * available as manual cues. Keep the same form index for early endings. */
+static int next_form_index(void)
+{
+    int i = form_i + 1;
+    if (chord_genre == EN_GENRE_BLUES && (form[i] == PART_PRE || form[i] == PART_BRIDGE)) ++i;
+    return i;
+}
+static volatile uint8_t part_degrees[12], part_count, part_pos, part_duration;
 
 int en_part_chart(uint8_t *degrees, int *duration)
 {
     int i, n = part_count;
     if (!n) return -1;
-    for (i = 0; i < n; i++) degrees[i] = part_degrees[i];
+    int pos = part_pos, start = n > EN_PRG_N ? pos / 4 * 4 : 0;
+    if (n > EN_PRG_N) n = 4;
+    for (i = 0; i < n; i++) degrees[i] = part_degrees[start+i];
     *duration = part_duration;
-    return part_pos;
+    return pos-start;
 }
 volatile uint32_t en_bars;
 volatile float en_arc;
@@ -1562,10 +1601,23 @@ int en_acid_preview(int st, int v)
     return acid_note(acid_src(n, len, v / 5), v);
 }
 
+/* Transpose the existing Mixolydian tonic seventh shape for the
+ * BLUES subdominant and dominant, in both playback and HOME previews. */
+static int band_chord(int degree, int kind, int *pcs)
+{
+    int root = par[P_ROOT];
+    if (chord_genre == EN_GENRE_BLUES && pool == EN_MODE_POOL[MODE_MIXOLYDIAN] &&
+        kind == EN_CH_7TH && (degree == 3 || degree == 4)) {
+        root = (root + steps[degree]) % 12;
+        degree = 0;
+    }
+    return en_chord_kind(pool, root, degree, kind, pcs);
+}
+
 static void pad_retarget(void)                  /* the chord's tones to the four voices */
 {
     int from[4], to[4], i;
-    chord_nt = en_chord_kind(pool, par[P_ROOT], deg, !part_count && pg_on && pg_kind[pg_i] ? pg_kind[pg_i] : par[P_CHORD], chord_pcs);   /* (the slot's own type, when it has one) */
+    chord_nt = band_chord(deg, !part_count && pg_on && pg_kind[pg_i] ? pg_kind[pg_i] : par[P_CHORD], chord_pcs);   /* (the slot's own type, when it has one) */
     if (dom_on) {                               /* the dominant's third (the scale's seventh): a semitone up, as the scale has it now */
         const int nat = (par[P_ROOT] + steps[6] - 1) % 12;
         for (i = 0; i < chord_nt; i++)
@@ -1667,7 +1719,7 @@ static void dom_apply(void)                     /* the dominant in minor: the se
 }
 int en_prog_chord(int d, int kind, int *pcs)     /* a degree's chord as chord_change would play it, of a slot's type (0 the piece's: the Progression page) */
 {
-    const int n = en_chord_kind(pool, par[P_ROOT], d, kind ? kind : par[P_CHORD], pcs);
+    const int n = band_chord(d, kind ? kind : par[P_CHORD], pcs);
     if (nsteps == 7 && CHT[chord_genre].dom && d % 7 == 4 && deg_nat(6) - deg_nat(4) == 3 && deg_nat(6) < 11) {   /* the cadence's V in minor: its raised seventh */
         const int lt = (par[P_ROOT] + deg_nat(6)) % 12;
         int k;
@@ -2150,7 +2202,7 @@ static void acid_step(int32_t wait)             /* a sixteenth of the acid line 
 enum { L_KICK, L_SNARE, L_CLAP, L_HAT, L_OHAT, L_PERC };
 enum { SEC_GROOVE = EN_SEC_GROOVE, SEC_BREAK = EN_SEC_BREAK, SEC_BUILD = EN_SEC_BUILD };
 static int sec, sec_bars, sec_req, pat_now, pat_next;   /* sec_bars: a build's bars left; sec_req: cmd + 1 */
-static uint32_t bars;                           /* bars played (the drone's envelope counts them) */
+static uint32_t sixteenth, bars;                           /* bars played (the drone's envelope counts them) */
 static uint8_t fill_hold;
 static uint8_t riser_cut;                         /* the drop: the build's riser is cut at once (its high-pass was thinning the first kick) */
 static uint8_t fill_q, fill_bar, dj_sync, drop_imp;   /* a fill asked for the next bar; this bar's; the DJ follows the chords; the drop's impact is due */
@@ -3187,6 +3239,12 @@ static int part_degree(int p, int slot)
         {home, home, colour2, end}, {0}, {2, 4, contrast, 5},
         {4, home, end == 5 ? contrast : end, 5}, {6, 3, colour2, 2}, {5}, {colour2, 5, home}
     };
+    if (chord_genre == EN_GENRE_BLUES && p != PART_VERSE && p != PART_OUTRO) {
+        /* Reuse the quick change and the last four bars of Porch Light. */
+        int bar = p == PART_PRE ? slot + 8 : p == PART_FILL ? 8 : slot;
+        int d = bar >= 8 ? blues08[bar-4] : blues04[bar == 7 ? 6 : bar];
+        return arranged_degree(d, 1);
+    }
     if (p == PART_OUTRO) {
         const ending_t *e = &endings[chord_genre];
         int degree = slot == 0 ? e->setup : slot == 1 ? e->turn : home;
@@ -3219,7 +3277,8 @@ static void part_enter(int p)
         }
     } else {
         int n = p == PART_FILL ? 1 : p == PART_OUTRO ? 3 : 4;
-        part_duration = p == PART_SOLO ? 2 : (uint8_t)(en_part_len[p] / n);
+        if (blues_round(p)) n = 12;
+        part_duration = p == PART_SOLO && n == 4 ? 2 : (uint8_t)(en_part_length(p) / n);
         for (i = 0; i < n; i++)
             part_degrees[i] = (uint8_t)part_degree(p, i);
         part_count = (uint8_t)n;
@@ -3239,7 +3298,7 @@ static int part_downbeat(void)
         form_i = sizeof(form) - 2;
         pat_next = PART_INTRO;
         part_enter(PART_OUTRO);
-    } else if (en_extend && en_song && en_part == PART_SOLO && en_part_bar == en_part_len[PART_SOLO]) {
+    } else if (en_extend && en_song && en_part == PART_SOLO && en_part_bar == en_part_length(PART_SOLO)) {
         en_extend = 0;
         part_enter(PART_SOLO);
     } else if (part_reset) {
@@ -3248,27 +3307,46 @@ static int part_downbeat(void)
         part_enter(opening || en_song ? PART_INTRO : target);
     } else if (!opening && !en_song && target != en_part) {
         part_enter(target);
-    } else if (en_part_bar < en_part_len[en_part]) {
+    } else if (en_part_bar < en_part_length(en_part)) {
         en_part_bar++;
     } else if (opening || en_song) {
-        int next = form[++form_i];
+        form_i = (uint8_t)next_form_index();
+        int next = form[form_i];
         opening = 0;
         if (next == PART_END) {
-            play_stop();
-            return 0;
+            /* Never restart a requested ending or drive an external clock. */
+            --form_i; /* leave a valid Outro index if transport is continued */
+            if (!en_repeats_after_outro()) {
+                en_song = en_song_pick <= SONG_REPEAT;
+                play_stop();
+                return 0;
+            }
+            if (en_song_pick == SONG_FULL && repeat_count) {
+                play_stop();
+                intro_t = 0;
+                count_total = (uint8_t)(en_clicks() * repeat_count);
+                count_left = 0;
+                en_count_beat = 0;
+                return 0;
+            }
+            /* Continuous repeat, or count disabled: reuse this downbeat. */
+            form_i = 0;
+            bars = sixteenth = 0;
+            next = PART_INTRO;
         }
         pat_next = next == PART_OUTRO ? PART_INTRO : next == PART_SOLO ? PART_VERSE : next;
         part_enter(next);
     } else {
         en_part_bar = 1;
     }
-    en_part_next = en_extend ? PART_SOLO : opening || en_song ? form[form_i + 1] : solo_loop ? PART_SOLO : (uint8_t)pat_next;
+    en_part_next = en_extend ? PART_SOLO : opening || en_song ? form[next_form_index()] : solo_loop ? PART_SOLO : (uint8_t)pat_next;
     return 1;
 }
 
 static uint16_t part_bass(int g)
 {
     const uint16_t riff = ROCK[g].bass;
+    if (blues_round(en_part)) return riff;
     switch (en_part) {
     case PART_INTRO: return en_part_bar <= 2 ? 0x0001 : 0x0101;
     case PART_PRE: return (riff & 0x00ff) | 0x5501;
@@ -3314,7 +3392,7 @@ static void bl_step(int st, int32_t w)
 {
     bl_touch = BL_NORMAL;
     const int setting = par[P_BL_MODE], g = chord_genre;
-    const int mode = en_part != PART_VERSE && (setting == 1 || setting == 2 || setting == 5) ? 6 : setting;
+    const int mode = !blues_round(en_part) && en_part != PART_VERSE && (setting == 1 || setting == 2 || setting == 5) ? 6 : setting;
     int hit = 0, iv = 0, root;
     if (!mode || bass.play || par[P_DR_MAN] || !en_playing || !nsteps)
         return;
@@ -3324,7 +3402,7 @@ static void bl_step(int st, int32_t w)
         return;
     if (silent_step() || en_live == LIVE_DRUMS) return;
     if (en_live == LIVE_STOP || (en_part == PART_OUTRO && en_part_bar > 1) ||
-        en_meter || en_part == PART_SOLO || density < 40 || en_feel || guitar_space()) {
+        en_meter || (en_part == PART_SOLO && !blues_round(en_part)) || density < 40 || en_feel || guitar_space()) {
         int on = en_live == LIVE_STOP ? !st :
             en_part == PART_OUTRO && en_part_bar > 1 ? end_hit(st) :
             density < 20 || guitar_space() ? !st :
@@ -3363,7 +3441,7 @@ static void bl_step(int st, int32_t w)
     case 6: hit = part_bass(g) >> st & 1; break;
     default: hit = BL_FIG[(mode - 7) % EN_NBLFIG].mask >> st & 1; break;
     }
-    if (en_part == PART_CHORUS && (en_part_bar & 3) == 0 && st >= 8 && mode == 6)
+    if (g != EN_GENRE_BLUES && en_part == PART_CHORUS && (en_part_bar & 3) == 0 && st >= 8 && mode == 6)
         hit = endings[g].riff >> st & 1;
     if (par[P_HUMAN] && !en_live && en_part == PART_VERSE && mode <= 6) {
         if (st == 7 && !hit && (g == 11 || g == 1 || g == 12) && (en_part_bar & 1)) {
@@ -3373,7 +3451,8 @@ static void bl_step(int st, int32_t w)
         }
         if ((st & 3) == 2 && (g == 3 || g == 17 || g == 18 || g == 19)) bl_touch = BL_PALM;
     }
-    if (density >= 60 && en_part != PART_INTRO && (st == 10 || (density >= 80 && st == 6))) hit = 1;
+    if (density >= 60 && en_part != PART_INTRO && !(blues_round(en_part) && mode == 5) &&
+        (st == 10 || (density >= 80 && st == 6))) hit = 1;
     if (drop_imp && st == 0)
         hit = 1;
     if (!hit)
@@ -3395,7 +3474,8 @@ static void bl_step(int st, int32_t w)
         return;
     }
     if (mode == 6) {
-        switch (en_part) {
+        if (blues_round(en_part)) iv = ROCK[g].iv[bl_beat & 3];
+        else switch (en_part) {
         case PART_INTRO: iv = st ? bl_fifth() : 0; break;
         case PART_PRE: iv = st >= 14 ? 12 : st >= 10 ? bl_fifth() : 0; break;
         case PART_CHORUS: iv = st == 12 ? 12 : st == 6 ? bl_fifth() : 0; break;
@@ -3461,7 +3541,7 @@ static int32_t loose(int32_t sw, float ms)      /* the swing's delay and a littl
 }
 
 /* the grid: one call a sixteenth (MIDI clock: 6 ticks) */
-static uint32_t sixteenth;
+
 static int32_t step_t;                          /* samples into this sixteenth (the gate's clock) */
 static uint8_t rpt_arm;                         /* a beat repeat waiting for the next sixteenth: its rate + 1 */
 static uint8_t scat_arm, var_exit, rvs_arm;              /* a scatter waiting for the sixteenth; a brake or spin-back let go, leaving on the next */
@@ -3633,8 +3713,8 @@ static int upcoming_part(void)
     if (solo_loop || en_extend) return PART_SOLO;
     if (part_reset) return opening || en_song ? PART_INTRO : pat_next;
     if (opening || en_song)
-        return en_part_bar == en_part_len[en_part] ? form[form_i + 1] : en_part;
-    if (par[P_CHAIN] > 0 && par[P_CHAIN] <= 9) {
+        return en_part_bar == en_part_length(en_part) ? form[next_form_index()] : en_part;
+    if (!fixed_loop() && par[P_CHAIN] > 0 && par[P_CHAIN] <= 9) {
         const uint8_t *ch = CHAIN[par[P_CHAIN] - 1];
         return ch[1 + chain_i % ch[0]] - 1;
     }
@@ -3661,7 +3741,7 @@ static void choose_tail(void)
     int next = upcoming_part();
     tail_index = 0;
     if (!par[P_HUMAN] || en_live || en_part == PART_OUTRO || next == PART_END) return;
-    if (en_part == PART_FILL || (next != PART_FILL && (next != en_part || en_part_bar % 8 == 0))) {
+    if (en_part == PART_FILL || (next != PART_FILL && (next != en_part || en_part_bar % (blues_round(en_part) ? 12 : 8) == 0))) {
         const unsigned bank = TOUCH[chord_genre].fill;
         tail_index = 1 + tail_order[bank][(tail_cursor++ + chord_genre) & 7];
     }
@@ -3748,7 +3828,7 @@ static void tick(void)
             static const int8_t WR[4] = {8, 10, 9, 1};   /* 1/8, 1/16, 1/8T, 1/2 */
             wob_rate = (int8_t)((SECT[chord_genre].fl & SF_WOB) && sec == SEC_GROOVE && grv_bars >= 1u && grv_bars <= 8u ? WR[(bars * 3u + grv_bars) % 4u] : -1);
         }
-        if (!opening && !en_song) dd_bar();
+        if (!opening && !en_song && !fixed_loop()) dd_bar();
         else dd_fill = 0;                               /* drum drift: a fill coming, or a change now */
         {   /* the acid's answer, Sync: Bar: this bar? (every 2nd .. 8th bar, or the bar before the drums change); Sync: Loop is decided where the line starts (acid_step) */
             const int rv = par[P_AC_RESP], ev = par[P_AC_EVERY];
@@ -3768,7 +3848,7 @@ static void tick(void)
                 ac_ans_bar = en_acid_ans = (uint8_t)due;
             }
         }
-        if (!opening && !en_song && par[P_CHAIN] > 0 && par[P_CHAIN] <= 9) {   /* the chain: this bar's pattern, whatever was asked */
+        if (!opening && !en_song && !fixed_loop() && par[P_CHAIN] > 0 && par[P_CHAIN] <= 9) {   /* the chain: this bar's pattern, whatever was asked */
             const uint8_t *ch = CHAIN[par[P_CHAIN] - 1];
             pat_next = (int)ch[1 + chain_i % ch[0]] - 1;
             chain_i = (uint8_t)((chain_i + 1u) % ch[0]);
@@ -4607,7 +4687,14 @@ static void regrow(void)                        /* a new piece: a fresh acid lin
     ac_pos = 0;
     sec = SEC_GROOVE;
     sec_req = 0;
-    part_enter(PART_INTRO);
+    stop_after_outro = 0;
+    if (fixed_loop()) {
+        opening = 0;
+        solo_loop = en_song_pick == SONG_SOLO;
+        pat_now = pat_next = solo_loop ? PART_VERSE : loop_part();
+        en_part_next = (uint8_t)loop_part();
+        part_enter(loop_part());
+    } else part_enter(PART_INTRO);
     /* Preview the new chart now. A partial bar from the previous piece
      * must not consume bar one before the first full downbeat. */
     part_reset = 1;
@@ -4793,6 +4880,8 @@ static void quiet(void)
 static void master_dyn_reset(void);
 void en_init(void)
 {
+    en_playing = en_ext = play_wait = 0;
+    q_r = q_w = 0;
     count_cancel();
     int i, l;
     plate_init();
@@ -4860,7 +4949,11 @@ void en_init(void)
     en_extend = en_ending = 0;
     meter_step = en_meter = en_feel = feel_next = solo_loop = en_live = en_live_left = en_live_queue = 0;
     base_dynamic = intensity = density = arrangement = 50;
-    en_song = part_count = part_cued = form_i = 0;
+    en_song = 1;
+    en_song_pick = SONG_FULL;
+    repeat_count = 1;
+    stop_after_outro = 0;
+    part_count = part_cued = form_i = 0;
     opening = part_reset = en_part_bar = 1;
     en_part = PART_INTRO;
     en_part_next = PART_VERSE;
@@ -4893,7 +4986,12 @@ static void play_start(int from_top)
         ac_pos = 0;
         chain_i = 0;
         slice_perm = 0;
-        opening = !part_cued;
+        stop_after_outro = 0;
+        opening = !part_cued && !fixed_loop();
+        if (fixed_loop()) {
+            solo_loop = en_song_pick == SONG_SOLO;
+            pat_next = solo_loop ? PART_VERSE : loop_part();
+        }
         if (opening) solo_loop = 0;
         part_cued = 0;
         part_reset = 1;
@@ -6401,6 +6499,25 @@ static inline void fx_master(float *pl, float *pr)   /* one sample of the master
     *pr = r;
 }
 
+static void select_song(int pick)
+{
+    en_song_pick = (uint8_t)pick;
+    en_extend = en_ending = stop_after_outro = 0;
+    solo_loop = pick == SONG_SOLO;
+    en_song = pick == SONG_FULL || pick == SONG_REPEAT;
+    opening = !fixed_loop();
+    part_reset = 1;
+    part_cued = form_i = 0;
+    int target = opening ? PART_INTRO : loop_part();
+    pat_next = solo_loop ? PART_VERSE : target;
+    en_part_next = !en_playing && opening ? PART_VERSE : target;
+    if (!en_playing) {
+        pat_now = pat_next;
+        if (nsteps) part_enter(target);
+    }
+    drum_publish();
+}
+
 static void drain(void)
 {
     while (q_r != q_w) {
@@ -6411,7 +6528,15 @@ static void drain(void)
         switch (c >> 24) {
         case C_BAND:
             if (a == BAND_DYNAMIC && (unsigned)b <= 100) base_dynamic = b;
-            if (a == BAND_ENDING && en_playing && en_part != PART_OUTRO) {
+            if (a == BAND_COUNT && (b == 0 || b == 1 || b == 2 || b == 4)) repeat_count = (uint8_t)b;
+            if (a == BAND_SONG && (unsigned)b <= SONG_SOLO) {
+                if (en_song && b <= SONG_REPEAT && !stop_after_outro)
+                    en_song_pick = (uint8_t)b; /* keep the current bar */
+                else select_song(b);
+            }
+            if (a == BAND_ENDING && en_playing) {
+                stop_after_outro = 1;
+                if (en_part == PART_OUTRO) break;
                 en_ending = 1;
                 en_extend = 0;
                 en_part_next = PART_OUTRO;
@@ -6422,6 +6547,8 @@ static void drain(void)
             }
             if (a == BAND_SOLO) {
                 en_extend = en_ending = 0;
+                stop_after_outro = 0;
+                en_song_pick = SONG_MANUAL;
                 opening = en_song = 0;
                 solo_loop = 1;
                 part_cued = !en_playing;
@@ -6435,20 +6562,16 @@ static void drain(void)
             if (a == BAND_METER && !en_playing && !count_total && (unsigned)b < 6) en_meter = b;
             break;
         case C_SONG:
-            en_extend = en_ending = solo_loop = 0;
-            en_song = (uint8_t)a;
-            opening = part_reset = 1;
-            part_cued = form_i = 0;
-            pat_next = PART_INTRO;
-            en_part_next = en_playing ? PART_INTRO : PART_VERSE;
-            if (!en_playing) {
-                pat_now = PART_INTRO;
-                part_enter(PART_INTRO);
-            }
-            drum_publish();
+            select_song(a ? SONG_FULL : SONG_MANUAL);
+            break;
+        case C_LOAD_PARAM:
+            if (a < P_NPARAMS)
+                apply(a, b);
             break;
         case C_SET:
             if (a == P_PATTERN && (unsigned)b < EN_NPAT) {
+                en_song_pick = SONG_MANUAL;
+                stop_after_outro = 0;
                 en_extend = en_ending = opening = en_song = solo_loop = 0;
                 part_cued = !en_playing;
                 en_part_next = (uint8_t)b;
@@ -6461,6 +6584,7 @@ static void drain(void)
         case C_PLAY:
             if (a && !en_playing) {
                 intro_t = 0;                     /* the intro from the start */
+                repeat_count = (uint8_t)b;
                 if (b && !en_ext) {
                     count_cancel();
                     count_total = (uint8_t)(en_clicks() * b);
@@ -8108,6 +8232,7 @@ void en_render(int32_t *out, uint32_t n, uint32_t gain_q12)
         if (timed) {
             if (pulse_left <= 0.0f) {
                 RT(34, clock_pulse());
+                if (count_total) continue; /* arm the first click on this sample */
                 pulse_left += step_len * (1.0f / 6.0f);
             }
             if ((float)k > pulse_left)

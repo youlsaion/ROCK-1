@@ -1,28 +1,30 @@
 # ROCK-1 quick reference
 
-<!-- footer: ROCK-1 0.9.1 · I-ON SIDE-B · youlsa@i-on.net -->
+<!-- footer: ROCK-1 0.9.2 · I-ON SIDE-B · youlsa@i-on.net -->
 
 ## On HOME
 
 Select BPM and close FX to access the live controls.
 
-Power-on selects PSYROCK 01, Painted Sky. Intro lasts four bars, then Verse repeats. Read **03/08** as bar 3 of 8. **>** points to the next section. **LOOP** means the section repeats.
+ROCK-1 recalls the last genre and piece played and waits for **PLAY**. First use opens PSYROCK 01, Painted Sky. Choose a genre and piece or start with the current selection. **Song Mode is on by default.** FULL repeats the whole song with a count-in. REPEAT skips the count between passes. Use SEL + E4 for a four-bar Intro followed by a repeating Verse. BLUES uses twelve-bar Verse, Chorus and Solo sections. Read **03/08** as bar 3 of 8. **>** points to the next section. **LOOP** means the section repeats.
 
 | Control | Action |
 |---|---|
-| PLAY | Stop or restart playback |
+| PLAY | Start, stop or cancel the count-in |
 | GLO + PRESETS | Change genre |
 | PRESETS | Select piece 01–10 |
 | SEL + PRESETS | Queue a piece for the next bar |
-| HOME + SELECT | Adjust tempo |
+| K1 TEMPO / HOME + SELECT | Adjust tempo |
+| K2 KEY | Shift the band by semitones. SEL + A4 resets the key. |
+| K4 SONG | FULL (default), REPEAT, VERSE, CHORUS or SOLO |
 | SEL + HOME | Switch between chord names and degrees |
 | EDIT | Advance the chord at the next bar |
 | Hold EDIT | Edit the progression |
 | REC | Freeze or release the chord |
 | SEL + white keys 1–6 | Queue Intro, Verse, Pre-Chorus, Chorus, Bridge or Fill |
-| SEL + E4 (white key 7) | Toggle an 80-bar song that ends automatically after Outro |
+| SEL + E4 (white key 7) | Toggle Song Mode (on at power-up) |
 | K3 / SEL + K3 | Band dynamics / Motion |
-| SEL + G4 (9) | Loop a 16-bar guitar solo |
+| SEL + G4 (9) | Loop Solo (BLUES 12 bars, others 16) |
 | SEL + B4 (11) / C5 (12) | One bar of rest / one downbeat hit then rest |
 | SEL + D5 (13) | Cycle normal, half and double time |
 | SEL + E5 (14) / F5 (15) | Four bars of drums / trade fours with Keyboard |
@@ -33,7 +35,7 @@ Power-on selects PSYROCK 01, Painted Sky. Intro lasts four bars, then Verse repe
 | FX | Open or close the effects menu |
 | ARP | Play Keyboard or Bass on Jam |
 
-Use F4, A4 and the octave shortcuts on BPM with FX closed. Count-in defaults to one bar, four clicks in 4/4, including the first song at power-on. Press PLAY during the clicks to cancel. External MIDI starts skip the count.
+Use F4, A4 and the octave shortcuts on BPM with FX closed. Count-in defaults to one bar, four clicks in 4/4. Press PLAY during the clicks to cancel. External MIDI starts skip the count.
 
 Tap a section key to keep playing it. Hold one of keys 1–6 for a temporary change. A manual cue exits Song Mode. On HOME, **SEL + PLAY** starts Smart DJ.
 
@@ -61,6 +63,6 @@ Hold HOME and select MIDI IN. Set Notes to FOOT. Use momentary switches with 127
 | 80 | Play/Stop | Ending |
 | 81 | Fill | Break |
 | 82 | Chorus | Verse |
-| 83 | Loop Solo | Add 16 bars during the Song Mode solo |
+| 83 | Loop Solo | Repeat Solo once (BLUES 12 bars, others 16) |
 
 CC 11 controls Band Dynamics. See the [controller setup](MANUAL.md#midi-foot-controllers) for USB host and single-action switches.

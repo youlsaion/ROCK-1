@@ -23,6 +23,7 @@ int main(void)
         en_genre(g);
         en_piece_g(g, piece, par, &pool);
         en_piece_prog_g(g, piece, prog);
+        if (g == EN_GENRE_BLUES) en_prg_put(prog, EN_PRG_PLAY, 1, 0); /* opt into Walk */
         par[P_CH_LOOP] = lp;
         for (int p = 0; p < P_NPARAMS; p++) en_set(p, par[p]);
         en_pool(pool);

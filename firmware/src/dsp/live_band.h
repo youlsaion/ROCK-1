@@ -51,7 +51,7 @@ static int band_level(void)
     int x = base_dynamic;
     if (en_song) {
         x += bias[en_part];
-        if (en_part == PART_SOLO) x += (en_part_bar-1)*20/15;
+        if (en_part == PART_SOLO) x += (en_part_bar-1)*20/(en_part_length(PART_SOLO)-1);
         if (en_part == PART_CHORUS && en_part_next == PART_OUTRO) x += 10;
     }
     return x < 0 ? 0 : x > 100 ? 100 : x;

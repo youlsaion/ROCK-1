@@ -64,12 +64,12 @@ clip.rect(0, h-55, 188, 55)
 c.clipPath(clip, stroke=0)
 c.drawImage('assets/ion-side-b.png', -17, h-102, width=222, height=148)
 c.restoreState()
-label(94, 67, 'The musical side of I-ON Communications.', 9.8, 'M', navy, True, 180)
+label(94, 67, 'The other side of I-ON Communications.', 9.8, 'M', navy, True, 180)
 label(203, 44, 'ROCK-1', 34, 'C', '#FFFFFF')
 label(203, 61, 'M-VAVE FM-1    /    LIVE CHEAT SHEET', 9, 'B', ice)
 label(372, 23, 'START PLAYING', 11, 'C', ice)
-label(372, 41, 'Four clicks in 4/4, then four bars of Intro.', 11, 'B', '#FFFFFF', limit=214)
-label(372, 58, 'Verse repeats until you cue another section.', 10.5, 'M', '#FFFFFF', limit=214)
+label(372, 41, 'Choose a genre and piece. Press PLAY.', 11, 'B', '#FFFFFF', limit=214)
+label(372, 58, 'FULL counts in again. REPEAT skips the gap.', 10.5, 'M', '#FFFFFF', limit=214)
 heading(24, 96, 'WHITE KEYS   /   HOLD SEL', 400)
 label(346, 108, 'On HOME, select BPM and close FX.', 11, 'B', grey)
 keys = ['Intro','Verse','Pre','Chorus','Bridge','Fill','Song','Count','Solo','Reset','Break','Stop','Feel','Drums','Trade','Meter']
@@ -83,13 +83,14 @@ for i, (note, action) in enumerate(zip('F3 G3 A3 B3 C4 D4 E4 F4 G4 A4 B4 C5 D5 E
 label(24, 195, 'Keys 1–6', 11, 'B', red)
 label(75, 195, 'Tap to cue the next bar. Hold for a temporary change. A manual cue leaves Song Mode.', 11)
 heading(24, 213, 'SONG MODE   /   SEL + E4', 400)
-label(390, 225, '80 bars   •   Stops after Outro', 11, 'B', grey)
+label(390, 225, '80 bars   •   PLAY to stop', 11, 'B', grey)
 for i,(s,bars) in enumerate(zip('Intro Verse Pre Chorus Verse Pre Chorus Solo Bridge Fill Chorus Outro'.split(),[4,8,4,8,8,4,8,16,8,1,8,3])):
     x = 24+i*45.6
     box(x, 236, 44.5, 34, gold if i==7 else red if i in (3,6,10) else ink)
     color = ink if i==7 else paper
     label(x+22, 249, s, 11, 'B', color, True)
     label(x+22, 263, f'{bars} bar'+('s' if bars!=1 else ''), 9.5, 'M', color, True)
+label(24, 282, 'BLUES   Intro 4  /  Verse 12  /  Chorus 12  /  Verse 12  /  Chorus 12  /  Solo 12  /  Fill 1  /  Chorus 12  /  Outro 3', 10, 'B', grey)
 heading(24, 288, 'PLAY & TRANSPOSE')
 heading(307, 288, 'LIVE CUES   /   HOLD SEL')
 rows(24, 311, [
@@ -97,16 +98,16 @@ rows(24, 311, [
     ('GLO + PRESETS', 'Change genre'),
     ('PRESETS', 'Choose piece 01–10'),
     ('SEL + PRESETS', 'Queue a piece for the next bar'),
-    ('HOME + SELECT', 'Set tempo'),
+    ('K1 / K2', 'Tempo / Key in semitones'),
     ('K3 / SEL + K3', 'Band dynamics / Motion'),
     ('SEL + OCT− / OCT+', 'Down / up one semitone'),
     ('SEL + A4', 'Undo transpose steps'),
     ('SEL + HOME', 'Chord names / scale degrees'),
-    ('EDIT / REC', 'Next chord / hold or release')])
+    ('K4 SONG', 'Full, Repeat, Verse, Chorus, Solo')])
 rows(307, 311, [
-    ('E4   Song', 'Toggle Song Mode'),
+    ('E4   Song', 'Toggle Song Mode (default on)'),
     ('F4   Count', 'Off, 1, 2 or 4 bars'),
-    ('G4   Solo', 'Loop a 16-bar guitar solo'),
+    ('G4   Solo', 'Loop Solo (BLUES 12, others 16)'),
     ('B4   Break', 'Rest for one bar'),
     ('C5   Stop time', 'Hit beat one, then rest'),
     ('D5   Feel', 'Normal, half or double time'),
@@ -128,7 +129,7 @@ label(307, 546, 'Hold HOME. Select MIDI IN and set Notes to FOOT.', 11, 'B')
 label(307, 562, 'Momentary switches send 127 down and 0 up.', 10.8)
 for i,values in enumerate([('CC','TAP','HOLD 600 ms'),('A   80','Play / Stop','Three-bar ending'),
                            ('B   81','Fill','One-bar break'),('C   82','Chorus','Verse'),
-                           ('D   83','Loop Solo','Extend Song solo by 16 bars')]):
+                           ('D   83','Loop Solo','Repeat Song solo once')]):
     y = 571+i*18
     box(307, y, 264, 18, ink if not i else '#F3F1ED' if i%2 else '#FFFFFF')
     for j, v in enumerate(values):
@@ -152,7 +153,7 @@ label(85, 809, 'youlsaion.github.io/ROCK-1/emu/', 10.5, 'B', red)
 c.linkURL(link,(22,h-819,303,h-758),relative=0)
 label(358, 775, 'FULL MANUAL  /  GITHUB', 12, 'C', red)
 label(358, 793, 'Nate Park   /   I-ON SIDE-B', 11, 'B')
-label(358, 809, 'ROCK-1 v0.9.1    •    youlsa@i-on.net', 10.5, 'M', grey)
+label(358, 809, 'ROCK-1 v0.9.2    •    youlsa@i-on.net', 10.5, 'M', grey)
 c.linkURL('https://github.com/youlsaion/ROCK-1/blob/main/docs/MANUAL.md',
           (358,h-782,552,h-758),relative=0)
 c.save()

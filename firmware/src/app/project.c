@@ -35,7 +35,8 @@ static uint8_t pending, pending_glob;        /* the pieces; the player's three (
 #define SL_N 16                              /* the set list (0.15.21): sixteen pieces in order, kept with the player's three */
 typedef struct {
     uint32_t magic;
-    int16_t tune, midi, theme, rsv;
+    int16_t tune, midi, theme;
+    uint16_t last_played;                    /* formerly reserved, tagged slot number */
     uint8_t sl[SL_N];                        /* a slot: genre * NPIECES + piece + 1; 0 empty */
     uint8_t sl_on, sl_rsv[3];                /* Play: the auto-DJ and PRESETS go through the list */
 } glob_t;
@@ -361,16 +362,31 @@ static void glob_load(void)                  /* the player's three: their object
     glob.magic = GLOB_MAGIC;
 }
 
-/* Start on Painted Sky, preserving any saved arrangement in PSYROCK 01. */
+#define LAST_PLAYED_TAG 0x5200u
+static void remember_played(void)
+{
+    const uint16_t slot = LAST_PLAYED_TAG + proj.genre * NPIECES + proj.piece;
+    if (glob.last_played != slot) {
+        glob.last_played = slot;
+        pending_glob = 1;
+    }
+}
+
+/* Restore the slot, never the transport or unsaved edits. */
 void project_start(uint32_t seed)
 {
     uint32_t i;
     memset(&proj, 0, sizeof proj);
+    memset(&glob, 0, sizeof glob);
+    glob_from_old = pending_glob = 0;
     knd_load();
     image_load(0);                         /* import global settings from legacy bank headers */
     glob_load();
-    proj.genre = EN_GENRE_PSYROCK;
-    image_load(proj.genre);
+    unsigned slot = glob.last_played - LAST_PLAYED_TAG;
+    if (slot >= EN_NGENRE * NPIECES)
+        slot = EN_GENRE_PSYROCK * NPIECES;
+    proj.genre = (uint8_t)(slot / NPIECES);
+    if (proj.genre) image_load(proj.genre);
     en_genre(proj.genre);
     for (i = 0; i < P_NPARAMS; i++)
         proj.par[i] = en_param_info((int)i)->def;
@@ -378,7 +394,7 @@ void project_start(uint32_t seed)
     proj.par[P_MIDI] = clamp_par(P_MIDI, glob.midi);
     proj.par[P_THEME] = clamp_par(P_THEME, glob.theme);
     proj.leds = 1;
-    proj.piece = 0;
+    proj.piece = (uint8_t)(slot % NPIECES);
     take(proj.piece);
     if (seed)
         en_seed(seed ^ seed >> 16);
@@ -386,9 +402,7 @@ void project_start(uint32_t seed)
 
 void project_apply(void)
 {
-    int i;
-    for (i = 0; i < P_NPARAMS; i++)
-        en_set(i, proj.par[i]);
+    en_load_params(proj.par);
     en_pool(proj.pool);
     if (proj.par[P_AC_LOCK]) {               /* a frozen acid line: the piece's own (never an empty one: that is a line never stored) */
         int k, any = 0;
@@ -408,7 +422,7 @@ void project_apply(void)
     en_prog_kinds(proj.prk);
     en_piece_slot(proj.piece);
     en_trim(proj.genre, proj.piece);
-    if (!en_playing) en_song_mode(0);
+    if (!en_playing && en_song_pick == SONG_FULL) en_song_mode(1); /* reset the stopped preview to Intro */
 }
 
 void project_piece(int i)

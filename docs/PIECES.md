@@ -1,6 +1,6 @@
 # ROCK-1 · 220 Pieces
 
-Turn **PRESETS** to select a piece. Hold **GLO** while turning it to change genres. Power-on selects PSYROCK 01, Painted Sky. Each piece starts with Intro and continues into Verse. Slots 01–08 have editable Verse progressions. Slots 09 and 10 generate their Verse chords. A stored piece takes priority over the factory arrangement in the same slot.
+Turn **PRESETS** to select a piece. Hold **GLO** while turning it to change genres. Power-on recalls the last genre and piece played. First use opens PSYROCK 01, Painted Sky. Each piece starts with Intro and continues into Verse. Slots 01–08 have editable Verse progressions. Slots 09 and 10 generate their Verse chords except in BLUES. A stored piece takes priority over the factory arrangement in the same slot.
 
 With Keyboard Comp set to Auto, each slot has a repeatable four-bar Intro. The first bar opens with a two-note riff on 59 pieces, bass and drums alone on 51, a full chord on 49, syncopated chords on 38 and an arpeggio on 23. A manual Comp pattern overrides these keyboard parts.
 
@@ -19,6 +19,8 @@ Compare **BLUES 02 · Busted Slide** with **STONER 02 · Cactus Fuzz** to hear t
 | 05 | Lucky Fender | Chord | 10 | Radio Rebel | Chord |
 
 ## BLUES
+
+All ten factory slots use a twelve-bar Verse. The Chorus and Solo introduce a quick change in bar two. For walking bass, try 02, 04, 05, 08, 09 or 10. For the shuffle riff, try 01, 03, 06 or 07.
 
 | No. | Title | Intro | No. | Title | Intro |
 |---|---|---|---|---|---|

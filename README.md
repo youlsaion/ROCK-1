@@ -1,8 +1,8 @@
 # ROCK-1
 
-**Rock backing tracks for the M-VAVE FM-1** · v0.9.1 · [Nate Park](mailto:youlsa@i-on.net) · I-ON SIDE-B
+**Rock backing tracks for the M-VAVE FM-1** · v0.9.2 · [Nate Park](mailto:youlsa@i-on.net) · I-ON SIDE-B
 
-**[Play ROCK-1 in your browser](https://youlsaion.github.io/ROCK-1/emu/)** · Click **Switch on** to hear the band. No hardware or download required.
+**[Play ROCK-1 in your browser](https://youlsaion.github.io/ROCK-1/emu/)** · Click **Switch on**, choose a piece and press **PLAY**. No hardware or download required.
 
 **[One-page cheat sheet (PDF)](docs/ROCK-1-Cheatsheet.pdf)** · Print the white-key map, song structure, live shortcuts and MIDI footswitch controls on one A4 sheet.
 
@@ -12,48 +12,51 @@ ROCK-1 plays drums, bass and keyboard while you play along. Choose one of 220 pi
   <img src="docs/img/midnight-stage.jpg" width="400" alt="ROCK-1 — a red guitar under stage lights with drums, an organ and a guitar amp">
 </p>
 
-## New in v0.9.1
+## New in v0.9.2
 
-- **Play hands-free.** Set MIDI IN → Notes to **FOOT**. Tap switch B for a fill, hold it for a break, or hold A to bring the band to a three-bar ending. [Set up your pedals](docs/MANUAL.md#midi-foot-controllers).
-- **Take another 16 bars.** Let Song Mode reach Solo, then hold D. The band repeats the solo section once before moving to Bridge. A tap on D starts an open-ended solo loop instead.
-- **Hear the band change feel.** Try BLUES 02 for Upright bass, FUNKROK 01 for muted notes and STONER 02 for Fuzz. Listen for different snare placement, rotating fills and the way the bass leads into the next chord.
+- **Start when ready.** ROCK-1 opens the last piece you played and waits for PLAY. Browsing while stopped leaves the saved selection alone.
+- **Set up on HOME.** Turn K1 for tempo, K2 for key, K3 for band dynamics and K4 for playback mode. Changing a piece or genre keeps your mode.
+- **Practice another pass.** FULL counts in again after the ending. REPEAT goes straight to Intro. VERSE, CHORUS and SOLO loop one section.
+- **Try twelve-bar blues.** Compare the walking bass in BLUES 02 with the shuffle riff in BLUES 07. Chorus and Solo move to IV in bar two. [See the blues chart](docs/MANUAL.md#sections-and-song-mode).
 
 ## Hardware compatibility
 
-**The maintainer tested the v0.9.1 candidate (0.9.0-dev) on a physical M-VAVE FM-1.** The release build passed automated and emulator tests. Versions 0.7.1, 0.7.2, 0.8.0, 0.9.0 and 0.9.1 share the fixed USB and package identity `FM-1_821`. Check the boot screen for the version. The application recognizes the Puya P25Q80 and UC25HQ80 flash IDs. For v0.7.1 the maintainer tested installation from stock V15 and custom firmware, and a return to SLOOP 2.8.5. Both MIDI identity queries were verified on hardware. Testing on both flash chip variants has not been confirmed.
+**The maintainer tested the v0.9.2 candidate (0.9.1-sideb) on a physical M-VAVE FM-1.** The release build passed automated and emulator tests. Versions 0.7.1 through 0.9.2 share the fixed USB and package identity `FM-1_821`. Check the boot screen for the version. The application recognizes the Puya P25Q80 and UC25HQ80 flash IDs. For v0.7.1 the maintainer tested installation from stock V15 and custom firmware, and a return to SLOOP 2.8.5. Both MIDI identity queries were verified on hardware. Testing on both flash chip variants has not been confirmed.
 
 Back up your projects before switching firmware. Storage formats and sound assignments can differ between builds. A saved slot can override the factory arrangement, and restoring a factory slot erases its saved version. Do not assume projects from another firmware will load unchanged.
 
 ## Downloads
 
-Choose the installer to update an FM-1 or the emulator to play in a browser. Both include v0.9.1. To compile your own copy, follow the [build instructions](BUILDING.md).
+Choose the installer to update an FM-1 or the emulator to play in a browser. Both include v0.9.2. To compile your own copy, follow the [build instructions](BUILDING.md).
 
-[ROCK-1 v0.9.1 release notes](https://github.com/youlsaion/ROCK-1/releases/tag/v0.9.1) · [SHA-256 checksums](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.1/SHA256SUMS.txt)
+[ROCK-1 v0.9.2 release notes](https://github.com/youlsaion/ROCK-1/releases/tag/v0.9.2) · [SHA-256 checksums](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.2/SHA256SUMS.txt)
 
 | Download | How to use it |
 |---|---|
-| [FM-1 installer](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.1/ROCK-1-0.9.1-Install.html) | Open the downloaded HTML file in Chrome or Edge. The firmware is included. |
-| [Web emulator](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.1/ROCK-1-0.9.1-Emulator.html) | Open the standalone HTML file and click **Switch on**. No hardware required. |
-| [Firmware package (.fwsc)](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.1/ROCK-1-0.9.1.fwsc) | Choose this file if you already use a compatible FM-1 updater. |
+| [FM-1 installer](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.2/ROCK-1-0.9.2-Install.html) | Open the downloaded HTML file in Chrome or Edge. The firmware is included. |
+| [Web emulator](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.2/ROCK-1-0.9.2-Emulator.html) | Open the standalone HTML file and click **Switch on**. No hardware required. |
+| [Firmware package (.fwsc)](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.2/ROCK-1-0.9.2.fwsc) | Choose this file if you already use a compatible FM-1 updater. |
 
 **M-VAVE FM-1 only.** Back up your pieces before flashing. Keep power and USB connected until the installer confirms the restart. See [installation and recovery](docs/MANUAL.md#1-installation-and-recovery).
 
 ## Start playing
 
-The development build opens with I-ON SIDE-B and “The musical side of I-ON Communications.” The v0.9.1 release still shows the guitar.
+ROCK-1 opens with I-ON SIDE-B and “The other side of I-ON Communications.”
 
-![I-ON SIDE-B startup in the development build, ROCK-1 title screen and Painted Sky on HOME](docs/img/rock-screen.png)
+![I-ON SIDE-B startup, ROCK-1 title screen and Painted Sky on HOME](docs/img/rock-screen.png)
 
-1. Start your FM-1 or open the emulator and click **Switch on**. Version 0.9.1 opens **PSYROCK 01 · Painted Sky** at 104 BPM unless you saved a different tempo for that slot.
-2. Hold **GLO** and turn **PRESETS** to choose a genre. Turn **PRESETS** alone to select a piece. In the emulator, click **Switch on** and use the **Genre** menu.
-3. Follow the highlighted chord on HOME. The factory Painted Sky Intro goes **Em → Em → A → D**. Verse follows with **Em → A → Em → D**, two bars per chord. Press **PLAY** to stop or restart.
-4. Choose **09** or **10** for a generated Verse progression. **SEL + HOME** toggles chord names and scale degrees. Tap **REC** to hold a chord for a solo and tap again to release it.
+1. Start your FM-1 or open the emulator and click **Switch on**. ROCK-1 recalls the last genre and piece you played. First use opens **PSYROCK 01 · Painted Sky** at a factory tempo of 104 BPM.
+2. Hold **GLO** and turn **PRESETS** to choose a genre. Turn **PRESETS** alone to select a piece. In the emulator, use the **Genre** menu.
+3. Press **PLAY** to start the count-in, then follow the highlighted chord. The factory Painted Sky Intro goes **Em → Em → A → D**. Verse follows with **Em → A → Em → D**, two bars per chord. Press **PLAY** to stop or restart.
+4. Outside BLUES, choose **09** or **10** for a generated Verse progression. **SEL + HOME** toggles chord names and scale degrees. Tap **REC** to hold a chord for a solo and tap again to release it.
 
 [First session](docs/GUIDE.md) · [Control reference](docs/QUICK.md) · [Manual](docs/MANUAL.md) · [All 220 pieces](docs/PIECES.md) · [Changes](docs/CHANGELOG.md)
 
-## Practice with v0.9.1
+![Choosing a piece, counting in and playing the Intro](docs/img/rock-ready.png)
 
-On HOME, select **BPM** and close FX. Stop the band with **PLAY**. The band counts one bar before starting at power-on or when you press PLAY. Use **SEL + F4** to change it. Press **PLAY** again and come in after four clicks. Use **SEL + OCT− / OCT+** to move the whole band down or up one semitone. **SEL + A4** returns to the key you started from.
+## Practice with v0.9.2
+
+On HOME, select **BPM** and close FX. If the band is playing, stop it with **PLAY**. The default count-in is one bar. Use **SEL + F4** to change it. Press **PLAY** again and come in after four clicks. Use **SEL + OCT− / OCT+** to move the whole band down or up one semitone. **SEL + A4** returns to the key you started from.
 
 ![Count-in, Painted Sky in E Dorian, one semitone higher in F Dorian and back in E](docs/img/rock-practice.png)
 
@@ -63,18 +66,22 @@ Each piece has a [fixed keyboard entrance](docs/PIECES.md) with Comp set to Auto
 
 ![Band dynamics, a looping guitar solo, a drum solo and the 6/8 count-in](docs/img/rock-band.png)
 
-On BPM, turn **K3** for band dynamics or **SEL + K3** for Motion. Use **SEL + G4** for a looping 16-bar guitar solo. [Live controls](docs/QUICK.md#on-home) also cover breaks, drum solos, trading fours and meter changes.
+On BPM, turn **K3** for band dynamics or **SEL + K3** for Motion. Use **SEL + G4** for a looping guitar solo (12 bars in BLUES, 16 elsewhere). [Live controls](docs/QUICK.md#on-home) also cover breaks, drum solos, trading fours and meter changes.
 
-Playback starts with a four-bar Intro, then repeats Verse. On HOME, hold **SEL** and tap white keys **1–6** for Intro, Verse, Pre-Chorus, Chorus, Bridge or Fill. The band switches together at the next bar. **SEL + E4** (white key 7) toggles an 80-bar song with a 16-bar guitar solo after the second Chorus and a three-bar ending tailored to the genre. See [Live performance](docs/MANUAL.md#6-live-performance) for the order and bar counts.
+**FULL is the default.** Each pass lasts 80 bars plus the count-in. Press **PLAY** to stop or cancel the count. For a repeating Verse after the four-bar Intro, turn Song Mode off with **SEL + E4**.
+
+On HOME, hold **SEL** and tap white keys **1–6** for Intro, Verse, Pre-Chorus, Chorus, Bridge or Fill. The band switches together at the next bar. A manual section cue leaves Song Mode. BLUES uses twelve-bar Verse, Chorus and Solo sections with a quick change in Chorus and Solo. The standard form includes a 16-bar guitar solo after the second Chorus and a three-bar ending tailored to the genre. See [Live performance](docs/MANUAL.md#6-live-performance) for the order and bar counts.
 
 | HOME display | Meaning |
 |---|---|
 | VERSE 03/08 | The band is playing bar 3 of 8 in Verse. |
 | > PRE | Pre-Chorus comes next. |
 | LOOP | This section repeats until you cue a change. |
-| SONG | The 80-bar arrangement is running. It stops after Outro. |
+| SONG | The 80-bar arrangement is running. FULL counts in again after Outro. REPEAT goes straight to Intro. |
 
 ![Painted Sky during Bridge, Fill and the final three bars of Outro](docs/img/rock-ending.png)
+
+![BLUES 01 on bars 1, 5 and 9 of Verse and bar 2 of Chorus](docs/img/rock-blues.png)
 
 ## Factory arrangements
 
@@ -83,7 +90,7 @@ These are the starting tempo, kit and Verse keyboard part for piece 01 in each b
 | Genre | Style | BPM | Kit | Keyboard | Part |
 |---|---|---:|---|---|---|
 | CLASSIC | Classic rock | 116 | Maple | Hammond | Chord and high reply |
-| BLUES | Blues rock | 94 | Club | Upright | Shuffle with alternating lows |
+| BLUES | Blues rock | 94 | Club | Upright | 12-bar shuffle or walking bass |
 | HARD | Hard rock | 128 | Arena | B3 Drive | Strong chords and offbeats |
 | PUNK | Punk rock | 178 | Fast Birch | Rock Piano | Short outer notes |
 | GRUNGE | Grunge | 102 | Basement | Wurli | Low chords with space |
@@ -104,6 +111,14 @@ These are the starting tempo, kit and Verse keyboard part for piece 01 in each b
 | THRASH | Thrash metal | 182 | Speed | Rock Piano | Clipped riff |
 | DOOM | Doom metal | 76 | Doom | Mello Choir | Long low and high notes |
 | STONER | Stoner rock | 92 | Desert | Mello Cello | Low chords with a high reply |
+
+## I-ON SIDE-B
+
+**The other side of I-ON Communications.**
+
+We build things that have absolutely nothing to do with our day jobs. Music, instruments, gadgets, and whatever else catches our curiosity.
+
+Because not everything has to be business.
 
 ## Project
 

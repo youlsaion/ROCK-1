@@ -825,7 +825,7 @@ static void fm1_main(void)
 #if EN_CORE2
     en_core2_attach(fm1_core1_submit, fm1_core1_join, fm1_core1_fence, fm1_core1_alive);   /* the reverb runs on CPU1 while it is online */
 #endif
-    project_start(plat_seed());                     /* PSYROCK 01, saved or factory */
+    project_start(plat_seed());                     /* last played slot, saved or factory */
 #if FELUCCA_UAC
     uac_mode_set(project_usb_audio());              /* (0.16.25) the USB audio's layout as it was left (Mix, Parts, Parts 2, Parts 3, Set): before USB starts, so the host sees it at once */
 #endif

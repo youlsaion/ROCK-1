@@ -1,5 +1,15 @@
 # ROCK-1 release notes
 
+## 0.9.2 — Practice loops and twelve-bar blues
+
+- Introduce the I-ON SIDE-B startup screen and the new live cheat sheet.
+- The maintainer tested the 0.9.1-sideb candidate on a physical M-VAVE FM-1. The release package was rebuilt with the 0.9.2 version label. USB identity remains `FM-1_821`.
+
+- Use twelve-bar BLUES rounds with a quick change in Chorus and Solo. Keep the factory Walk or Riff bass through these sections and align the fills with the turnaround.
+- Recall the last genre and piece played. Browsing while stopped and cancelling a count-in leave the previous selection intact.
+- Start on HOME with playback stopped. Choose a genre and piece, then press PLAY for the count-in.
+- Map HOME to TEMPO, KEY, DYNAM and SONG. Default to FULL with a fresh count-in after Outro. REPEAT skips the count between passes. VERSE, CHORUS and SOLO loop one section. Use SEL + E4 for a repeating Verse after Intro. Changing genre or piece preserves the current mode during playback and while stopped, including changes queued with SEL + PRESETS.
+
 ## 0.9.1 — Band feel and MIDI foot control
 
 - Give each genre its own timing and articulation. Rotate drum fills, vary bass approaches and refine factory chord choices, especially in pieces 04 and 08.

@@ -1,10 +1,10 @@
 # ROCK-1
 
-**Version 0.9.1** · M-VAVE FM-1 · Nate Park · I-ON SIDE-B
+**Version 0.9.2** · M-VAVE FM-1 · Nate Park · I-ON SIDE-B
 
 ROCK-1 generates a backing band with three tracks. Keyboard plays the harmony, Bass outlines the chord changes and Drums provides six independent lanes. The same engine runs in the browser emulator.
 
-![I-ON SIDE-B startup in the development build and Painted Sky on HOME](img/rock-screen.png)
+![I-ON SIDE-B startup and Painted Sky on HOME](img/rock-screen.png)
 
 ## Contents
 
@@ -22,10 +22,10 @@ ROCK-1 generates a backing band with three tracks. Keyboard plays the harmony, B
 
 ## 1. Installation and recovery
 
-Back up anything you want to keep. Use only an FM-1 package from a trusted build. The maintainer tested the v0.9.1 candidate (0.9.0-dev) on a physical M-VAVE FM-1. The v0.9.1 release build passed automated and emulator tests. Flashing can still erase data or leave a unit unable to start.
+Back up anything you want to keep. Use only an FM-1 package from a trusted build. The maintainer tested the v0.9.2 candidate (0.9.1-sideb) on a physical M-VAVE FM-1. The v0.9.2 release build passed automated and emulator tests. Flashing can still erase data or leave a unit unable to start.
 
 1. Connect the FM-1 directly with a USB data cable. Close other programs using its MIDI ports.
-2. Open the [v0.9.1 standalone installer](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.1/ROCK-1-0.9.1-Install.html) in Chrome or Edge. Check the version and allow MIDI access with SysEx when prompted.
+2. Open the [v0.9.2 standalone installer](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.2/ROCK-1-0.9.2-Install.html) in Chrome or Edge. Check the version and allow MIDI access with SysEx when prompted.
 3. Select **Install**. Keep the page open, the USB cable connected and the power stable throughout the write and restart.
 4. Wait for the installer to confirm the device has restarted. The firmware identity is `FM-1_821`. This ID is shared with v0.7.1 and v0.7.2. Read the version on the startup screen.
 
@@ -39,13 +39,17 @@ If the unit only appears as USB device `4C4A:8057`, consult the recovery notes i
 
 ## 2. Choosing a piece
 
-Power-on selects **PSYROCK 01 · Painted Sky**. Its factory arrangement uses E Dorian at 104 BPM. A saved arrangement in that slot takes priority.
+ROCK-1 opens the last genre and piece you played and waits on HOME. On first use, it selects **PSYROCK 01 · Painted Sky** (E Dorian, 104 BPM). The animated prompt shows the controls for choosing a genre and piece. Press **PLAY** to start with the current selection. The prompt disappears when the count-in or playback begins and stays hidden until the next boot.
+
+Browsing while stopped or cancelling the count-in leaves the previous selection intact. Allow a few seconds without touching the controls for the automatic save before powering off. USB recording can delay the save. Playback starts from the beginning. Use SAVE separately to keep edits to the arrangement.
+
+![Choose a piece, count in and play](img/rock-ready.png)
 
 Hold **GLO** and turn **PRESETS** for the genre. Release GLO and turn PRESETS for the piece. **SEL + PRESETS** queues a change for the next bar. Each genre has ten slots and six drum patterns per piece.
 
 In the browser, click **Switch on** and wait for the boot sequence. Choose a genre from the menu or hold **O** while turning PRESETS. **PLAY** stops playback or starts again from the beginning. Start at a low listening volume.
 
-Try CLASSIC 01 for a one-bar pulse or BLUES 01 for two bars per chord. The table at the end gives each bank’s scale and starting progression.
+Try CLASSIC 01 for a one-bar pulse or BLUES 01 for a twelve-bar turnaround. The table at the end gives each bank’s scale and starting progression.
 
 ## 3. Reading and editing chords
 
@@ -58,7 +62,7 @@ Turn **SELECT** to move through the 25 pages. The fixed tabs show the active gro
 ### Programmed and generated changes in Verse
 
 - **01–08** start with editable progressions. The chart wraps to the first slot at the end.
-- **09–10** use Walk. The engine prepares the whole two-, four- or eight-chord loop before the first change.
+- **09–10** use Walk except in BLUES, where all ten factory pieces use an editable twelve-bar Verse. The engine prepares the whole two-, four- or eight-chord loop before the first change.
 - **Loop off** keeps the current chord on the left with the next three changes beside it.
 - **Variation (~)** permits a new choice on later passes. The next chord is committed in advance. Later cells can change.
 
@@ -116,7 +120,7 @@ For a simple backbeat, put the snare on steps 5 and 13 and the kick on 1 and 9. 
 
 On HOME, select **BPM** and close the FX menu. Hold **SEL** to see the shortcuts.
 
-- **SEL + F4** (white key 8) cycles through Off, 1, 2 and 4 bars. Stop playback and press **PLAY** to hear the count for the selected meter. The first beat is accented. Press PLAY during the count to cancel. The choice lasts until power-off. Power-on playback and local PLAY default to one bar, with four clicks in 4/4. External MIDI starts skip the count.
+- **SEL + F4** (white key 8) cycles through Off, 1, 2 and 4 bars. Stop playback and press **PLAY** to hear the count for the selected meter. The first beat is accented. Press PLAY during the count to cancel. The choice lasts until power-off. Local PLAY defaults to one bar, with four clicks in 4/4. External MIDI starts skip the count.
 - **SEL + OCT− / OCT+** changes the root in semitone steps. Chord names, keyboard, bass and scale follow. **SEL + A4** (white key 10) reverses the current sequence of steps. Loading another piece or editing Root on Global starts a new sequence. To keep the new key, store the piece on Global.
 
 ![One-bar count-in and transposition from E to F and back](img/rock-practice.png)
@@ -131,7 +135,7 @@ Hold SEL and tap a key. A cue takes effect at the next bar or on PLAY. The under
 
 | Key | Action |
 |---|---|
-| G4 | Leave Song Mode and loop a 16-bar Solo. Cue another section to exit. |
+| G4 | Leave Song Mode and loop a Solo (12 bars in BLUES, 16 elsewhere). Cue another section to exit. |
 | B4 | Rest for one bar. Effects can ring out. |
 | C5 | Play one ensemble hit and leave the rest of the bar open. |
 | D5 | Cycle normal, half-time and double-time patterns at the same BPM. |
@@ -155,7 +159,7 @@ After a live piece change, the next downbeat starts bar one. In CLASSIC 01, the 
 
 ### Sections and Song Mode
 
-Playback starts with four bars of Intro and continues with Verse in a loop. HOME shows the current section, bar number, section length and next section. LOOP means the current section will repeat. The chord chart follows the band. Verse uses the saved progression or generated walk. The other sections use temporary changes in the current scale and leave the saved chart intact.
+**Song Mode is on at power-up.** Select a genre and piece, then press **PLAY**. The default FULL mode plays the whole arrangement, counts in again and repeats. Changing genre or piece preserves the current mode, even during playback. This also applies to changes queued with **SEL + PRESETS**. HOME shows the current section, bar number, section length and next section. LOOP means the current section will repeat. The chord chart follows the band. Verse uses the saved progression or generated walk. The other sections use temporary changes in the current scale and leave the saved chart intact.
 
 On HOME, hold **SEL** and tap a white key to switch at the next bar. Hold one of the first six keys for a temporary change. Picking a section manually exits Song Mode. A section chosen while stopped starts directly when you press PLAY.
 
@@ -169,15 +173,29 @@ On HOME, hold **SEL** and tap a white key to switch at the next bar. Hold one of
 | 6 · D4 | Fill | 1 | Two keyboard hits and a drum turnaround |
 | 9 · G4 | Solo | 16 | Two passes through four chords. The keys leave space, then answer the guitar. |
 
-**SEL + E4** (white key 7) toggles Song Mode. While stopped, press PLAY to start. During playback the Intro starts on the next bar. With SONG visible, the form runs once and stops after 80 bars.
+**SEL + E4** (white key 7) toggles Song Mode. While stopped, press PLAY to start. During playback the Intro starts on the next bar. The SONG indicator marks the full 80-bar arrangement.
 
-Intro 4 → Verse 8 → Pre 4 → Chorus 8 → Verse 8 → Pre 4 → Chorus 8 → Solo 16 → Bridge 8 → Fill 1 → Chorus 8 → Outro 3.
+On HOME, K1 adjusts TEMPO, K2 transposes KEY by semitones, K3 adjusts DYNAM and K4 selects SONG. Use SEL + A4 to undo transposition.
+
+| K4 SONG | Playback |
+|---|---|
+| FULL | Default. Repeat the same piece with the selected count-in after each Outro. |
+| REPEAT | Count in on the initial PLAY only. Go directly from Outro to Intro. |
+| VERSE, CHORUS, SOLO | Start with the selected section or switch on the next bar. Loop that section. |
+
+Turn K4 between FULL and REPEAT without interrupting the current bar. A manual section cue displays MANUAL. Press PLAY to stop or cancel a count. A foot controller ending stops after Outro. External MIDI clock retains control of the transport. With count-in off, FULL also restarts immediately.
+
+Standard form: Intro 4 → Verse 8 → Pre 4 → Chorus 8 → Verse 8 → Pre 4 → Chorus 8 → Solo 16 → Bridge 8 → Fill 1 → Chorus 8 → Outro 3.
+
+![Tin Roof Blues with a quick change on bar two of Chorus](img/rock-blues.png)
+
+**BLUES** keeps the same 80-bar total. After the four-bar Intro, play Verse, Chorus, Verse, Chorus and Solo, each for twelve bars. A one-bar Fill leads to the last twelve-bar Chorus and a three-bar Outro. Pre and Bridge are available as manual cues. The Chorus and Solo use a quick change to IV in bar two. HOME shows these rounds in four-bar groups. On the factory Mixolydian setting, the three principal chords use dominant sevenths. Older saved slots keep their own Verse and Bass settings.
 
 ![Bridge, Fill, Outro and the final chord on HOME](img/rock-ending.png)
 
-At 104 BPM in 4/4 the song lasts about 3 minutes 5 seconds. Each genre has its own three-bar ending with a setup chord, a turnaround and coordinated final hits. The last bar resolves to the home chord. END marks the end of the arrangement. Press PLAY to run it again.
+At 104 BPM in 4/4 the song lasts about 3 minutes 5 seconds. Each genre has its own three-bar ending with a setup chord, a turnaround and coordinated final hits. The last bar resolves to the home chord. During Outro, HOME shows COUNT before a count-in, INTRO before a continuous repeat or END when playback will stop.
 
-Switch Song Mode off to return to the default Intro and Verse. Hold **HOME** and turn **SELECT** to adjust tempo. Keyboard Comp set to Auto and Bass set to Riff follow the arrangement. Custom comping and independent bass figures can override it. **SEL + PLAY** still starts the Smart DJ set.
+Switch Song Mode off for a four-bar Intro followed by a repeating Verse. Hold **HOME** and turn **SELECT** to adjust tempo. Keyboard Comp set to Auto and Bass set to Riff follow the arrangement. Custom comping and independent bass figures can override it. **SEL + PLAY** still starts the Smart DJ set.
 
 **ARP** opens Jam. Play Keyboard or Bass with the keys in the current scale. Hold SEL while playing for accents. Return to HOME before using SEL and the white keys for arrangement changes.
 
@@ -200,9 +218,9 @@ Configure four momentary switches to send 127 on press and 0 on release. A tap a
 | A | 80 | Play, stop or cancel the count-in | Start the three-bar ending at the next bar |
 | B | 81 | Queue a fill | Cue a one-bar break |
 | C | 82 | Chorus | Verse |
-| D | 83 | Loop Solo | Extend the current Song Mode solo by 16 bars |
+| D | 83 | Loop Solo | Repeat the current Solo once (BLUES 12 bars, others 16) |
 
-To keep the automatic arrangement, let Song Mode reach Solo on its own and hold D during the solo. One extension can be pending at a time. After the extra 16 bars the band moves to Bridge. Tapping D instead leaves Song Mode and loops Solo until you cue another section. Tap C to go to Chorus or hold C to return to Verse.
+To keep the automatic arrangement, let Song Mode reach Solo on its own and hold D during the solo. One extension can be pending at a time. After the extra solo the band moves to Bridge, or to Fill in BLUES. Tapping D instead leaves Song Mode and loops Solo until you cue another section. Tap C to go to Chorus or hold C to return to Verse.
 
 Use **CC 11** for an expression pedal. Its full travel controls Band Dynamics from 0 to 100. For switches that only send a press, send a value of 64 or higher on **CC 102–109** for Play/Stop, Fill, Chorus, Solo loop, Ending, Break, Verse and Extend respectively.
 
@@ -223,7 +241,7 @@ Tempo ranges cover the factory bank. Degrees and durations describe the Verse of
 | Genre | Style | BPM | Scale | Chord degrees | Bars per chord |
 |---|---|---:|---|---|---:|
 | CLASSIC | Classic rock | 110–124 | Mixolydian | 1–7–4–1 | 1 |
-| BLUES | Blues rock | 88–102 | Mixolydian | 1–4–5–4 | 2 |
+| BLUES | Blues rock | 88–102 | Mixolydian | 12-bar blues | 2 then 1 |
 | HARD | Hard rock | 122–136 | Aeolian | 1–7–6–4 | 1 |
 | PUNK | Punk rock | 172–186 | Ionian | 1–4–5–4 | 1 |
 | GRUNGE | Grunge | 96–110 | Aeolian | 1–3–6–4 | 2 |
@@ -252,7 +270,7 @@ Tempo ranges cover the factory bank. Degrees and durations describe the Verse of
 - **The solo keeps looping.** A tap on D starts a manual loop. Hold C to return to Verse. For a single extension, start Song Mode and hold D during its scheduled Solo.
 
 - **No sound in the browser.** Click Switch on, check PLAY and the output volume, then check the track mutes.
-- **A section keeps repeating.** LOOP is the default after Intro. Tap **SEL + E4** on HOME to run the complete song. A manually selected Fill repeats every bar until you cue another section.
+- **A section keeps repeating.** A manual section cue exits Song Mode. If SONG is off, tap **SEL + E4** on HOME to run the complete song. A manually selected Fill repeats every bar until you cue another section.
 - **One chord keeps playing.** Release REC, check the programmed slot durations and inspect Hold slots. A one-slot programmed loop repeats a single chord.
 - **The title matches but the arrangement sounds different.** Check for an existing save in that slot before resetting anything.
 - **The installer cannot see the FM-1.** Check the data cable, close competing MIDI applications and grant SysEx access.

@@ -16,10 +16,47 @@ static void tap(int n)
 }
 int main(void)
 {
+    web_boot();
+    run_ms(UI_SPLASH_MS + 3000);
+    assert(!ui.splash && ui.start_hint && en_song && !en_playing && !en_count_beat);
+    assert(view_knob(1) == K_KEY && view_knob(3) == K_SONG && en_song_pick == SONG_FULL);
+    int key = sound_root();
+    web_enc(EN_K2, 1);
+    run_ms(60);
+    assert(sound_root() == (key+1)%12);
+    transpose_key(0);
+    assert(sound_root() == key);
+    int genre = proj.genre;
+    web_select_genre((genre + 1) % EN_NGENRE);
+    run_ms(500);
+    assert(proj.genre != genre && en_song && !en_playing && !en_count_beat);
+    int piece = proj.piece;
+    web_enc(EN_PRESET, 1);
+    run_ms(500);
+    assert(proj.piece != piece && ui.start_hint && en_song && !en_playing && !en_count_beat);
+    web_buttons(1u << B_SEL);
+    run_ms(50);
+    web_keys(1u << WHITE_KEY[6]);
+    run_ms(50);
+    web_keys(0);
+    web_buttons(0);
+    run_ms(100);
+    assert(!en_song);
+    web_enc(EN_PRESET, 1);
+    run_ms(500);
+    assert(!en_song && !en_playing);
+    /* Start the controller checks from a fresh Painted Sky at 104 BPM. */
     ui_splash_ms = 0;
     boot();
+    run_ms(3000);
+    assert(proj.genre == genre && !proj.piece && ui.start_hint && !en_playing && !en_count_beat);
+    web_buttons(1u << B_PLAY);
+    run_ms(80);
+    web_buttons(0);
+    run_ms(80);
+    assert(!ui.start_hint && en_song && en_count_beat);
     run_ms(2600);
-    assert(en_playing);
+    assert(en_playing && en_song && en_part == PART_INTRO);
     int mode = K_FXP + 4*FXP_MIDIIN;
     for (int i = 0; i <= 5; i++) {
         fxp_set(mode,i);
@@ -47,7 +84,7 @@ int main(void)
     cc(11,64);
     assert(ui.dynamics == 50);
     tap(80);
-    assert(!en_playing);
+    assert(!en_playing && !ui.start_hint);
     tap(80);
     assert(en_count_beat);
     run_ms(2350);
@@ -77,5 +114,78 @@ int main(void)
     assert(en_count_beat);
     tap(102);
     assert(!en_playing && !en_count_beat);
+    /* Play the final slot, stop, then browse and cancel a different count. */
+    web_select_genre(EN_NGENRE-1);
+    run_ms(300);
+    web_enc(EN_PRESET, -1);
+    run_ms(300);
+    assert(proj.genre == EN_NGENRE-1 && proj.piece == NPIECES-1);
+    en_play(1);
+    run_ms(5500);
+    assert(en_playing);
+    en_play(0);
+    run_ms(300);
+    web_select_genre(0);
+    run_ms(300);
+    en_play_count(1);
+    run_ms(200);
+    assert(en_count_beat && !en_playing);
+    en_play(0);
+    run_ms(4000);
+    boot();
+    run_ms(500);
+    assert(proj.genre == EN_NGENRE-1 && proj.piece == NPIECES-1);
+    assert(ui.start_hint && en_song && !en_playing && !en_count_beat);
+    glob.last_played = LAST_PLAYED_TAG + EN_NGENRE*NPIECES;
+    project_globals();
+    assert(!project_flush_globals());
+    boot();
+    run_ms(500);
+    assert(proj.genre == EN_GENRE_PSYROCK && proj.piece == 0);
+    /* Changing a playing piece must not count as a manual section cue. */
+    en_play(1);
+    run_ms(250);
+    assert(en_playing && en_song);
+    web_enc(EN_PRESET, 1);
+    run_ms(100);
+    assert(proj.piece == 1 && en_playing && en_song);
+    web_select_genre(0);
+    run_ms(100);
+    assert(!proj.genre && en_playing && en_song);
+    web_buttons(1u << B_SEL);
+    run_ms(40);
+    web_enc(EN_PRESET, 1);
+    run_ms(40);
+    web_buttons(0);
+    assert(ui.piece_q == 3);
+    run_ms(4000);
+    assert(!ui.piece_q && proj.piece == 2 && en_playing && en_song);
+    for (int i = 0; i < 400 && en_part != PART_PRE; ++i) run_ms(100);
+    assert(en_song && en_part == PART_PRE);
+    en_set(P_PATTERN, PART_CHORUS);
+    run_ms(100);
+    assert(!en_song);
+    web_enc(EN_PRESET, 1);
+    run_ms(100);
+    assert(proj.piece == 3 && en_playing && !en_song);
+    ui_splash_ms = 0;
+    boot();
+    run_ms(100);
+    assert(en_song_pick == SONG_FULL && !en_playing);
+    web_enc(EN_K4, 1);
+    run_ms(100);
+    assert(en_song_pick == SONG_REPEAT);
+    en_play_count(1);
+    run_ms(3200);
+    assert(en_playing);
+    for (int mode = SONG_VERSE; mode <= SONG_SOLO; ++mode) {
+        web_enc(EN_K4, 1);
+        run_ms(4200);
+        int part = mode == SONG_VERSE ? PART_VERSE : mode == SONG_CHORUS ? PART_CHORUS : PART_SOLO;
+        assert(en_song_pick == mode && en_part == part && en_part_next == part);
+    }
+    web_enc(EN_K4, -4);
+    run_ms(4200);
+    assert(en_song_pick == SONG_FULL && en_song && en_part == PART_INTRO);
     puts("Foot CC, channel, held switches, ending, settings and all bass slots passed");
 }

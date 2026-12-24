@@ -149,7 +149,7 @@ export function pcSetDecode(buf) {
 // the set list's places as genre and piece (null: empty)
 export const pcSetPlaces = (list) => list.map((x) => (x ? { genre: Math.floor((x - 1) / 10), slot: (x - 1) % 10 } : null));
 
-// the player's record (OBJ_GLOB, project.c glob_t: magic, tune, midi, theme, rsv, sl[16], sl_on, sl_rsv[3] = zoom, mix, -) with a set's list, Play and Mix;
+// the player's record (OBJ_GLOB, project.c glob_t: magic, tune, midi, theme, last_played, sl[16], sl_on, sl_rsv[3] = zoom, mix, -) with a set's list, Play and Mix;
 // an empty one (or the old 12 bytes) takes the defaults given (tune, midi, theme)
 export const PC_GLOB_LEN = 32;
 export function pcGlobWith(glob, set, defs) {

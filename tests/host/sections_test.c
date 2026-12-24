@@ -5,9 +5,11 @@
 #include "amb.h"
 
 static int key_notes, key_attacks, single_attacks, bass_pc;
+static int first_bass;
 void en_midi_out(uint32_t st, uint32_t a, uint32_t b)
 {
     if (st == 0x92 && b) bass_pc = (int)a % 12;
+    if (st == 0x92 && b && first_bass < 0) first_bass = bass_pc;
     if (st == 0x90 && b) ++key_notes;
 }
 
@@ -21,6 +23,7 @@ static void clocks(int n)
 static void bar(void)
 {
     key_attacks = single_attacks = 0;
+    first_bass = -1;
     for (int i = 0; i < 16; i++) {
         key_notes = 0;
         clocks(6);
@@ -31,11 +34,16 @@ static void bar(void)
 
 int main(void)
 {
-    static const int order[] = {0,1,2,3,1,2,3,7,4,5,3,6,8};
+    static const int normal[] = {0,1,2,3,1,2,3,7,4,5,3,6,8};
     static const int length[] = {4,8,4,8,8,1,3,16};
     int arp = 0, rhythm = 0;
     en_init();
+    assert(en_song);
+    en_song_mode(0); /* Exercise the optional Verse loop before each full song. */
     for (int g = 0; g < EN_NGENRE; g++) {
+        static const int blues[] = {0,1,3,1,3,7,5,3,6,8};
+        int is_blues = g == EN_GENRE_BLUES;
+        const int *order = is_blues ? blues : normal;
         en_genre(g);
         for (int i = 0; i < EN_NPIECES; i++) {
             int16_t params[P_NPARAMS];
@@ -54,6 +62,10 @@ int main(void)
             en_set(P_ROOT, params[P_ROOT]);
             en_set(P_BL_MODE, params[P_BL_MODE]);
             en_prog(prog);
+            if (is_blues) {
+                en_set(P_BL_MODE,params[P_BL_MODE]);
+                en_set(P_CHORD,params[P_CHORD]);
+            }
             en_regrow();
             en_clock(EN_CLK_START);
             for (int b = 0; b < 14; b++) {
@@ -65,7 +77,7 @@ int main(void)
                 }
                 assert(en_part == (b < 4 ? PART_INTRO : PART_VERSE));
                 assert(en_part_next == PART_VERSE);
-                assert(en_part_bar == (b < 4 ? b+1 : (b-4)%8+1));
+                assert(en_part_bar == (b < 4 ? b+1 : (b-4)%(is_blues ? 12 : 8)+1));
             }
             en_set(P_PATTERN, PART_CHORUS);
             clocks(0);
@@ -74,15 +86,26 @@ int main(void)
             assert(en_part == PART_CHORUS && en_part_bar == 1);
             en_song_mode(1);
             en_clock(EN_CLK_START);
-            for (int s = 0; s < 12; s++) {
+            for (int s = 0; order[s] != PART_END; s++) {
                 int p = order[s];
-                for (int b = 1; b <= length[p]; b++) {
+                int round = is_blues && (p == PART_VERSE || p == PART_SOLO || p == PART_CHORUS);
+                int bars = round ? 12 : length[p];
+                assert(en_part_length(p) == bars);
+                for (int b = 1; b <= bars; b++) {
                     uint8_t chart[EN_PRG_N] = {0};
                     int duration = 0;
                     bar();
                     assert(en_playing && en_part == p && en_part_bar == b);
                     assert(en_part_next == order[s+1]);
                     int root = (en_chord_root - params[P_ROOT] + 12)%12;
+                    if (round) {
+                        assert(first_bass == en_chord_root);
+                        int iv = (b == 5 || b == 6 || b == 10 || (p != PART_VERSE && b == 2));
+                        assert(root == (iv ? 5 : b == 9 || b == 12 ? 7 : 0));
+                        int pcs[4];
+                        assert(en_prog_chord(iv ? 3 : root ? 4 : 0,0,pcs) == 4);
+                        assert((pcs[1]+12-pcs[0])%12 == 4 && (pcs[3]+12-pcs[0])%12 == 10);
+                    }
                     int step = 0;
                     while (step < 7 && scale[step] != root) step++;
                     assert(step < 7 && (scale[(step+4)%7]-root+12)%12 != 6);
@@ -90,9 +113,10 @@ int main(void)
                     int pos = en_part_chart(chart, &duration);
                     if (p == PART_VERSE) {
                         assert(pos == -1);
-                        assert(i < 8 ? en_prog_pos >= 0 : en_prog_pos == -1);
+                        assert(is_blues || i < 8 ? en_prog_pos >= 0 : en_prog_pos == -1);
                     } else {
                         assert(duration && pos == ((b-1)/duration)%4 && chart[pos]);
+                        if (round) assert(scale[chart[pos]-1] == root);
                     }
                 }
             }

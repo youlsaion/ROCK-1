@@ -42,6 +42,7 @@
 #define EN_NCMSND (12 + EN_NCMFM)      /* the counter-melody's sounds */
 #define EN_NCMSTYLE 10                 /* its styles */
 #define EN_NGENRE 22
+#define EN_GENRE_BLUES 1
 #define EN_GENRE_PSYROCK 9
 #define EN_NKIT EN_NGENRE               /* One acoustic kit per rock genre. */
 enum { EN_V_PAD, EN_V_DRONE, EN_V_ACID, EN_V_SAMPLE, EN_V_PLUCK };   /* the voices the keys can play (en_note) */
@@ -175,6 +176,7 @@ extern volatile float en_intro_k;              /* how far the intro is, 0..1 (1:
 extern volatile float en_drift_bars;           /* bars to the next chord change (the drift's), 99 when none is coming */
 extern uint32_t en_c2_jobs, en_c2_lost;          /* chunks reverbed on the other core; times it was lost */
 void en_set(int param, int value);
+void en_load_params(const int16_t *values); /* P_NPARAMS from a piece, without a manual section cue */
 void en_pool(uint32_t pool);                   /* the scale, relative to the root (bit 0 always set) */
 void en_play_count(int bars);                /* local PLAY and startup, 0/1/2/4 bars */
 extern volatile uint8_t en_count_beat;         /* 1-based quarter, zero outside count-in */
@@ -407,9 +409,12 @@ extern volatile float en_drum_glow[EN_NDRUM];
 extern volatile uint8_t en_pat_now, en_pat_next;
 enum { PART_INTRO, PART_VERSE, PART_PRE, PART_CHORUS, PART_BRIDGE, PART_FILL, PART_OUTRO, PART_SOLO, PART_END };
 extern volatile uint8_t en_part, en_part_bar, en_part_next, en_song;
-extern const uint8_t en_part_len[PART_END];
+int en_part_length(int part);
 enum { LIVE_NONE, LIVE_BREAK, LIVE_STOP, LIVE_DRUMS, LIVE_TRADE };
-enum { BAND_DYNAMIC, BAND_SOLO, BAND_CUE, BAND_FEEL, BAND_METER, BAND_ENDING, BAND_EXTEND };
+enum { BAND_DYNAMIC, BAND_SOLO, BAND_CUE, BAND_FEEL, BAND_METER, BAND_ENDING, BAND_EXTEND, BAND_SONG, BAND_COUNT };
+enum { SONG_FULL, SONG_REPEAT, SONG_VERSE, SONG_CHORUS, SONG_SOLO, SONG_MANUAL };
+extern volatile uint8_t en_song_pick;
+int en_repeats_after_outro(void);
 extern volatile uint8_t en_extend, en_ending;
 extern volatile uint8_t en_meter, en_feel, en_live, en_live_left, en_live_queue;
 void en_band(int control, int value);
