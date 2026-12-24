@@ -12,6 +12,10 @@ ROCK-1 plays drums, bass and keyboard while you play along. Choose one of 220 pi
   <img src="docs/img/midnight-stage.jpg" width="400" alt="ROCK-1 — a red guitar under stage lights with drums, an organ and a guitar amp">
 </p>
 
+**Unreleased navigation update.** The screenshots show the development build. VOX now has a permanent fourth tab between BASS and DRM. Turn **SELECT** one step past Bass line to open Vocal. Press **ARP** to open Jam. In the [v0.9.3 release](https://github.com/youlsaion/ROCK-1/releases/tag/v0.9.3), VOX shares the BASS tab and Jam has its own tab.
+
+![Moving from Bass line to Vocal to Drums with all eight tabs fixed](docs/img/rock-tabs.png)
+
 ## New in v0.9.3
 
 - **Hear a new lead in Verse.** VOX follows the chord chart with a wordless, synthesized melody. Try AAH, OOH and HUM. Connected notes glide, and longer notes develop a gentle vibrato.
@@ -23,7 +27,7 @@ ROCK-1 plays drums, bass and keyboard while you play along. Choose one of 220 pi
 
 ## Hardware compatibility
 
-The 0.9.2-VOX3 development build was installed on a physical M-VAVE FM-1. After reboot the device reported `FM-1_821` over USB. The v0.9.3 package was rebuilt and verified with automated tests. Versions 0.7.1 through 0.9.3 share the fixed USB and package identity `FM-1_821`. Check the boot screen for the version. The application recognizes the Puya P25Q80 and UC25HQ80 flash IDs. For v0.7.1 the maintainer tested installation from stock V15 and custom firmware, and a return to SLOOP 2.8.5. Both MIDI identity queries were verified on hardware. Testing on both flash chip variants has not been confirmed.
+The unreleased 0.9.3-tabs build was tested on a physical M-VAVE FM-1. After installation and reboot, the unit reported `FM-1_821` over USB. Versions 0.7.1 through 0.9.3 share the fixed USB and package identity `FM-1_821`. Check the boot screen for the version. The application recognizes the Puya P25Q80 and UC25HQ80 flash IDs. For v0.7.1 the maintainer tested installation from stock V15 and custom firmware, and a return to SLOOP 2.8.5. Both MIDI identity queries were verified on hardware. Testing on both flash chip variants has not been confirmed.
 
 Back up your projects before switching firmware. Storage formats and sound assignments can differ between builds. A saved slot can override the factory arrangement, and restoring a factory slot erases its saved version. Do not assume projects from another firmware will load unchanged.
 

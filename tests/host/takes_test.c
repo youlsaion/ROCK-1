@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include <assert.h>
 #include <stdio.h>
+#include <string.h>
 #include "../../web/emu/amb_web.c"
 
 static int32_t samples_tk[512];
@@ -86,6 +87,13 @@ int main(void)
     en_song_mode(1); run_ms(80);
     assert(ui.view==V_TEMPO);
     puts("SEL tap, hold, release, HOME, knob and late section cue passed");
+    /* The tab strip never swaps BASS for VOX. Jam remains accessible via ARP. */
+    const int first_page[] = {V_TEMPO,V_PAD,V_DRONE,V_CMEL,V_DRUMS,V_SPACE,V_MASTER,V_GLOBAL};
+    for (int i=0;i<8;i++) assert(TB[i].first == first_page[i]);
+    assert(TB[3].n==4 && !strcmp(TB[3].abbr,"VOX"));
+    web_buttons(1u << B_ARP); run_ms(80);
+    web_buttons(0); run_ms(80);
+    assert(ui.view==V_JAM);
     set_view(V_DRBASS);
     for (int i=0;i<4;i++) {
         web_enc(EN_SELECT,1); run_ms(100);
@@ -93,6 +101,8 @@ int main(void)
     }
     web_enc(EN_SELECT,1); run_ms(100);
     assert(ui.view == V_DRUMS);
+    for (int i=0;i<5;i++) { web_enc(EN_SELECT,-1); run_ms(100); }
+    assert(ui.view==V_DRBASS);
     en_band(BAND_SONG,SONG_VERSE);
     tk_block();
     unsigned a = trial(1);

@@ -1,5 +1,11 @@
 # ROCK-1 release notes
 
+## Unreleased
+
+- BASS and VOX now have separate fixed tabs. The underline tracks the current page within each group. Page titles align at the right edge.
+- Press **ARP** for Jam or turn **SELECT** past Set list. Jam keeps its page and controls without taking a tab.
+- The unreleased 0.9.3-tabs build was tested on a physical M-VAVE FM-1. After installation and reboot, the unit reported `FM-1_821` over USB.
+
 ## 0.9.3 — VOX and independent takes
 
 - **Hear a new lead in Verse.** VOX follows the chord chart with a wordless, synthesized melody. Try AAH, OOH and HUM. Connected notes glide, and longer notes develop a gentle vibrato.

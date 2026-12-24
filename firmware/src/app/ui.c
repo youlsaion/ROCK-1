@@ -3989,8 +3989,8 @@ static void shift_lane(int restore)             /* the sequencer: SEL + OCT-, th
 /* the tab chain along the bottom (imp_tabs), and the breadcrumb's names: a tab a voice or group, with its pages */
 static const struct { const char *name; char abbr[5]; uint8_t first, n; } TB[8] = {
     {"TEMPO", "BPM", V_TEMPO, 1}, {"KEYS", "KEYS", V_PAD, 5}, {"BASS", "BASS", V_DRONE, 4},
-    {"DRUMS", "DRM", V_DRUMS, 8}, {"SPACE", "FX", V_SPACE, 2}, {"MIX", "MIX", V_MASTER, 2},
-    {"GLOBAL", "GLO", V_GLOBAL, 2}, {"JAM", "JAM", V_JAM, 1}};
+    {"VOX", "VOX", V_CMEL, 4}, {"DRUMS", "DRM", V_DRUMS, 8}, {"SPACE", "FX", V_SPACE, 2}, {"MIX", "MIX", V_MASTER, 2},
+    {"GLOBAL", "GLO", V_GLOBAL, 2}};
 static void set_view(int v)
 {
     int g;
@@ -8093,6 +8093,7 @@ static void draw_main(void)
  * turned is drawn on a tint. Only redrawn when what it shows changes. */
 static uint16_t view_color(void)                /* the page's voice in its colour: the pad, the drone, the acid, the drums */
 {
+    if (is_take_page(ui.view)) return K_ACC;
     const int g = group_of(ui.view == V_SEQ ? V_DRUMS : ui.view);
     switch (g >= 0 ? GROUP[g].btn : -1) {
     case B_LFO: return K_BASS;
@@ -8106,15 +8107,14 @@ static uint16_t view_color(void)                /* the page's voice in its colou
 /* Eight fixed 30-pixel cells. The underline doubles as a page indicator. */
 static void imp_tabs(void)
 {
-    const uint16_t col[8] = {K_TEXT, K_PAD, K_BASS, K_PULSE, K_FROST, K_DIM, K_TEXT, KC_MOVE};
+    const uint16_t col[8] = {K_TEXT, K_PAD, K_BASS, K_ACC, K_PULSE, K_FROST, K_DIM, K_TEXT};
     const int v = ui.view == V_SEQ ? V_DRUMS : ui.view >= V_PERF ? V_TEMPO : (int)ui.view;
     int i;
     for (i = 0; i < 8; i++) {
-        const int vox = i == 2 && is_take_page(v);
-        const int x = i * 30 + 1, page = v - (vox ? V_CMEL : TB[i].first), n = vox ? 4 : TB[i].n;
+        const int x = i * 30 + 1, page = v - TB[i].first, n = TB[i].n;
         const int on = page >= 0 && page < n;
         cv_rect(x, 12, 28, 10, on ? col[i] : K_PANEL);
-        text_c(x + 14, 10, &FONT_XS, vox ? "VOX" : TB[i].abbr, on ? K_BG : K_TEXT);
+        text_c(x + 14, 10, &FONT_XS, TB[i].abbr, on ? K_BG : K_TEXT);
         if (on && n > 1) {
             const int step = 28 / n;
             int p;
@@ -8151,7 +8151,7 @@ static void draw_knobs(void)
         char t[24];
         int k;
         const int ndots = ui.fx_menu ? (ui.fx_page ? (st_pos(ui.fx_page) >= 0 ? ST_N : FX_N) : 4) : NDIAL;   /* the dots: the pages; in the FX menu the banks, in an effect's settings the edit pages */
-        int32_t xd = !ui.fx_menu && is_take_page(ui.view) ? 239 : 237 - ndots * 5, xt;
+        int32_t xd = ui.fx_menu ? 237 - ndots * 5 : 239, xt;
         if (ui.view == V_SEQ) {
             char u[24] = "SEQ: ";
             caps(u + 5, EN_LANE_NAME[ui.lane], (int)sizeof u - 5);

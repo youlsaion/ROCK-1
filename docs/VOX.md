@@ -2,11 +2,13 @@
 
 The V meter on HOME shows the new instrumental voice. Start a song and listen for it in Verse. Intro, Solo, Outro and live band cues leave space for the player. The AAH, OOH and HUM settings shape three vocal formants on a single synth voice. Connected notes glide briefly without a fresh attack. Longer vowels acquire a little vibrato, and a gap allows the voice to start again cleanly. There are no recordings, sung words or network calls.
 
+**Unreleased navigation update.** The screenshots show the development build. VOX now has a permanent fourth tab between BASS and DRM. Turn **SELECT** one step past Bass line to open Vocal. Press **ARP** to open Jam. In the [v0.9.3 release](https://github.com/youlsaion/ROCK-1/releases/tag/v0.9.3), VOX shares the BASS tab and Jam has its own tab. The four marks under VOX correspond to Vocal, Variation, Locks and Take IDs.
+
 ![Vocal, Variation, Locks and Take IDs](img/rock-vox.png)
 
 ## Quick mute
 
-Hold **SEL** alone for 0.8 seconds, then release when the VOX prompt appears. Repeat to turn the voice back on. In the browser, hold and release **N**. Using any key, button or encoder while holding SEL cancels the toggle, even after the prompt appears. This changes Vocal K4 directly, so muting does not start a new take. From SOLO the first tap mutes the voice and restores the backing. In ORIG select GEN or SESS first.
+Hold **SEL** alone for 0.8 seconds, then release when the VOX prompt appears. Repeat to turn the voice back on. In the browser, hold and release **N**. Using any key, button or encoder while holding SEL cancels the toggle, even after the prompt appears. This changes Vocal K4 directly, so muting does not start a new take. From SOLO the first hold and release mutes the voice and restores the backing. In ORIG select GEN or SESS first.
 
 ## Quick comparison
 
@@ -35,4 +37,4 @@ A take stores control values and seeds. It does not record audio or freeze the e
 
 ## Hardware checks
 
-The 0.9.2-VOX3 development build was installed on a physical M-VAVE FM-1. After reboot the device reported `FM-1_821` over USB. The v0.9.3 package was rebuilt and verified with automated tests. Check CPU and XR while playing dense arrangements with effects, then check USB audio, external clock, repeated count-ins and recall after power cycling. Back up existing pieces before testing. The new record occupies the retired acid line area within the existing bank layout. Older versions cannot preserve the new controls reliably when saving a piece again.
+The unreleased 0.9.3-tabs build was tested on a physical M-VAVE FM-1. After installation and reboot, the unit reported `FM-1_821` over USB. Check CPU and XR while playing dense arrangements with effects, then check USB audio, external clock, repeated count-ins and recall after power cycling. Back up existing pieces before testing. The new record occupies the retired acid line area within the existing bank layout. Older versions cannot preserve the new controls reliably when saving a piece again.

@@ -22,7 +22,7 @@ ROCK-1 has four tracks. VOX plays an optional, wordless lead. Keyboard plays the
 
 ## 1. Installation and recovery
 
-Back up anything you want to keep. Use only an FM-1 package from a trusted build. The 0.9.2-VOX3 development build was installed on a physical M-VAVE FM-1. After reboot the device reported `FM-1_821` over USB. The v0.9.3 package was rebuilt and verified with automated tests. Flashing can still erase data or leave a unit unable to start.
+Back up anything you want to keep. Use only an FM-1 package from a trusted build. The unreleased 0.9.3-tabs build was tested on a physical M-VAVE FM-1. After installation and reboot, the unit reported `FM-1_821` over USB. Flashing can still erase data or leave a unit unable to start.
 
 1. Connect the FM-1 directly with a USB data cable. Close other programs using its MIDI ports.
 2. Open the [v0.9.3 standalone installer](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.3/ROCK-1-0.9.3-Install.html) in Chrome or Edge. Check the version and allow MIDI access with SysEx when prompted.
@@ -55,7 +55,13 @@ Try CLASSIC 01 for a one-bar pulse or BLUES 01 for a twelve-bar turnaround. The 
 
 **HOME** shows the piece title, genre, current chord and progression. The highlighted cell follows playback. The panel beside the large chord shows the current section, bar count and next section. For example, **VERSE 03/08 > PRE** means bar 3 of Verse with Pre-Chorus next.
 
-Turn **SELECT** to move through the 29 pages. The fixed tabs show the active group. BPM opens tempo controls, KEYS covers keyboard and chords, BASS covers bass, VOX opens the vocal and take controls, DRM covers drums, FX covers space and dynamics, MIX opens the mixer, GLO covers global settings and the set list, and JAM opens live playing. On a programmed chart of up to four slots, each small mark below a chord represents one bar. Longer charts use two rows. **SEL + HOME** switches between chord symbols and degrees.
+Turn **SELECT** to move through the 29 pages. The eight fixed tabs in the development build are **BPM · KEYS · BASS · VOX · DRM · FX · MIX · GLO**. The underline marks the current page within a group. In v0.9.3, BASS and VOX share a tab and Jam has its own.
+
+![Bass line, Vocal and Drums with fixed tabs](img/rock-tabs.png)
+
+To reach VOX, turn SELECT one step past Bass line. Press **ARP** for Jam or turn SELECT past Set list. Jam has its own page title and no tab.
+
+On a programmed chart of up to four slots, each small mark below a chord represents one bar. Longer charts use two rows. **SEL + HOME** switches between chord symbols and degrees.
 
 ![Backroad King in E Mixolydian](img/rock-home.png)
 

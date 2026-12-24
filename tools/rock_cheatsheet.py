@@ -123,7 +123,7 @@ rows(24, 534, [('ENV / LFO', 'Keyboard / Bass'),
                ('Hold SEQ', 'Open drum sequencer'),
                ('OCT− / OCT+', 'Select a lane in the sequencer'),
                ('White keys', 'Toggle drum steps 1–16'),
-               ('After Bass line', 'SELECT to Vocal, K4 mute / solo')])
+               ('SELECT to VOX', 'Past Bass line • K4 mute / solo')])
 heading(307, 511, 'MIDI FOOT CONTROL')
 label(307, 546, 'Hold HOME. Select MIDI IN and set Notes to FOOT.', 11, 'B')
 label(307, 562, 'Momentary switches send 127 down and 0 up.', 10.8)
@@ -136,11 +136,16 @@ for i,values in enumerate([('CC','TAP','HOLD 600 ms'),('A   80','Play / Stop','T
         label([313,364,429][j], y+12.5, v, 10.6, 'B' if not j or not i else 'M',
               gold if not i else ink, limit=[48,62,141][j])
 label(307, 676, 'CC 11   Expression pedal controls Band Dynamics.', 10.8, 'B')
-box(24, 695, 547, 50, paper)
-box(24, 695, 4, 50, red)
-label(35, 714, 'SAVE A PIECE', 12, 'C', red)
-label(130, 714, 'Press GLO, check the slot on Global, then tap SAVE. Elsewhere SAVE cues a breakdown.', 10.8, 'B', limit=435)
-label(35, 733, 'On Global, holding SEL + SAVE for 1.5 seconds restores the factory slot and erases your saved version.', 11)
+for i, tab in enumerate('BPM KEYS BASS VOX DRM FX MIX GLO'.split()):
+    x = 24 + i*42
+    box(x, 684, 41, 16, gold if tab == 'VOX' else ink)
+    label(x+20.5, 695.5, tab, 10, 'B', ink if tab == 'VOX' else paper, True)
+label(367, 695.5, 'DEV   •   Fixed tabs     /     ARP opens Jam', 10.5, 'B', red, limit=204)
+box(24, 705, 547, 44, paper)
+box(24, 705, 4, 44, red)
+label(35, 721, 'SAVE A PIECE', 12, 'C', red)
+label(130, 721, 'Press GLO, check the slot on Global, then tap SAVE. Elsewhere SAVE cues a breakdown.', 10.8, 'B', limit=435)
+label(35, 740, 'On Global, holding SEL + SAVE for 1.5 seconds restores the factory slot and erases your saved version.', 11)
 link = 'https://youlsaion.github.io/ROCK-1/emu/'
 qr = QrCodeWidget(link, barBorder=2)
 size = qr.getBounds()[2]
@@ -153,7 +158,7 @@ label(85, 809, 'youlsaion.github.io/ROCK-1/emu/', 10.5, 'B', red)
 c.linkURL(link,(22,h-819,303,h-758),relative=0)
 label(358, 775, 'FULL MANUAL  /  GITHUB', 12, 'C', red)
 label(358, 793, 'Nate Park   /   I-ON SIDE-B', 11, 'B')
-label(358, 809, 'ROCK-1 v0.9.3    •    youlsa@i-on.net', 10.5, 'M', grey)
+label(358, 809, 'ROCK-1  0.9.3-tabs (dev)    •    youlsa@i-on.net', 10.5, 'M', grey)
 c.linkURL('https://github.com/youlsaion/ROCK-1/blob/main/docs/MANUAL.md',
           (358,h-782,552,h-758),relative=0)
 c.save()
