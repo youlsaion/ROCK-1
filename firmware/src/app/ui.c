@@ -476,7 +476,7 @@ static const theme_t *th = &THEMES[0];
 #define K_PULSE_T (th->pulse_t)
 #define K_FROST (th->frost)
 
-uint32_t ui_splash_ms = 3200u;           /* the boot cards: RedtailWorks, then HYP-1 (the host's tests set 0) */
+uint32_t ui_splash_ms = 3200u;           /* the boot cards: I-ON SIDE-B, then ROCK-1 (the host's tests set 0) */
 
 static struct {
     uint8_t view, last_dial;
@@ -630,7 +630,7 @@ static struct {
     uint8_t shift_hint;                /* SEL held alone: its hint shown this hold */
     uint8_t key_voice[NKEYS];          /* a key playing a voice: its EN_V_* + 1 (the note-off goes there) */
     uint8_t splash, theme;             /* the boot cards are up (2: the HYP-1 card); the theme drawn */
-    uint8_t splash_step;               /* the HYP-1 card's steps lit */
+    uint8_t splash_step;               /* the ROCK-1 card's steps lit */
     uint32_t boot_t, act_t;
     char msg[2][24];
     uint32_t msg_until;
@@ -8703,42 +8703,33 @@ static uint16_t mascot_color(char ch)
     }
 }
 
-#include "splash_guitar.h"
-
-static void splash_mascot(int hop, int blink)
-{
-    const uint16_t *p = splash_guitar;
-    int y = 16 - hop;
-    cv_begin(240, 108, K_BG);
-    while (p < splash_guitar + sizeof(splash_guitar) / sizeof(*p)) {
-        int x = 74 + *p++;
-        int count = *p++;
-        for (int i = 0; i < count; i++) {
-            uint16_t color = *p++;
-            if (color != RGB(16, 12, 8))
-                cv_pset(x + i, y, blink && color == RGB(255, 212, 71) ? mascot_color('K') : color);
-        }
-        y++;
-    }
-    cv_blit(0, 0);
-}
+#include "splash_side_b.h"
 
 static void draw_splash(void)
 {
-    int i;
-    lcd_fill(0, 0, 240, 240, K_BG);
-    splash_mascot(0, 0);
-    cv_begin(240, 132, K_BG);                    /* the name, the rings, and what's next */
-    text_c(120, 0, &FONT_M, "I-ON Music Group", RGB(242, 230, 196));
-    text_c(120, 37, &FONT_S, "youlsa@i-on.net", RGB(255, 143, 143));
-    for (i = 0; i < 9; i++)
-        cv_rect(48 + i * 16, 86, 12, 6, i & 1 ? RGB(224, 52, 79) : RGB(156, 29, 58));
-    cv_frame(40, 80, 160, 18, K_LINE);
-    text_c(120, 110, &FONT_XS, "PRESENTS", K_DIM);
+    const uint16_t navy = RGB(4, 23, 59), blue = RGB(133, 201, 246);
+    cv_begin(240, 108, side_b_colors[0]);
+    for (int y = 0; y < 84; ++y)
+        for (int x = 0; x < 120; ++x) {
+            uint8_t pair = side_b_logo[y][x];
+            cv_pset(2*x, y + 19, side_b_colors[pair >> 4]);
+            cv_pset(2*x + 1, y + 19, side_b_colors[pair & 15]);
+        }
+    cv_blit(0, 0);
+
+    cv_begin(240, 132, side_b_colors[0]);
+    text_c(120, 0, &FONT_S, "The musical side of", navy);
+    text_c(120, 19, &FONT_S, "I-ON Communications.", navy);
+    cv_rect(0, 52, 240, 80, navy);
+    cv_rect(0, 52, 240, 3, blue);
+    text_c(120, 65, &FONT_S, "youlsa@i-on.net", RGB(238, 248, 255));
+    for (int i = 0; i < 9; ++i)
+        cv_rect(52 + i * 16, 94, 8, 3, i & 1 ? blue : RGB(57, 106, 150));
+    text_c(120, 107, &FONT_XS, "PRESENTS", blue);
     cv_blit(0, 108);
 }
 
-/* the second card: ROCK-1, big 5 x 7 pixel letters (6 px a pixel), an orange shadow under the purple */
+/* Second card: ROCK-1 title and progress lights. */
 #define BIG_N 6
 #define BIG_PX 6
 static const uint8_t BIG_GLYPH[BIG_N][7] = {
@@ -8766,29 +8757,19 @@ static void draw_hyp(void)
     cv_blit(0, 6);
     cv_begin(240, 52, K_BG);                     /* (a canvas is at most 144 rows) */
     text_c(120, 0, &FONT_XS, EN_VERSION[0] == 'D' ? "FM-1 CUSTOM FIRMWARE" : "FM-1 CUSTOM FIRMWARE  //  " EN_VERSION, K_TEXT);
-    text_c(120, 16, &FONT_XS, "I-ON Music Group", RGB(255, 143, 143));
+    text_c(120, 16, &FONT_XS, "I-ON SIDE-B", RGB(255, 143, 143));
     text_c(120, 32, &FONT_XS, "(based on PERF-1 0.16.3+ / 3492f6a)", RGB(127, 109, 90));
     cv_blit(0, 120);
     for (c = 0; c < 16; c++)
         lcd_fill(8 + c * 14, SPLASH_STEP_Y, 11, 11, K_PANEL);
 }
 
-static void splash_tick(void)                    /* the HYP-1 card's steps, filling in to the music */
+static void splash_tick(void)                    /* the ROCK-1 card's steps, filling in to the music */
 {
     uint32_t t = plat_ms() - ui.boot_t, t1 = ui_splash_ms * 17u / 32u, n, k = 0, i;
     if (ui.splash == 1) {
-        static uint32_t last = 0xFFFFFFFFu;
-        if (t < t1) {                              /* the mascot hops twice, then blinks */
-            const int hop = t < t1 * 3u / 5u ? (int)(14.0f * fm_fabsf(fm_sinf(FM_PI * (float)t / (float)(t1 * 3u / 10u + 1u)))) : 0,
-                      blink = t > t1 * 3u / 4u && t < t1 * 7u / 8u;
-            const uint32_t s = (uint32_t)hop | (uint32_t)blink << 8;
-            if (s != last) {
-                last = s;
-                splash_mascot(hop, blink);
-            }
+        if (t < t1)
             return;
-        }
-        last = 0xFFFFFFFFu;
         ui.splash = 2;
         draw_hyp();
     }

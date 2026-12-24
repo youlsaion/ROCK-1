@@ -1,10 +1,10 @@
 # ROCK-1
 
-**Version 0.9.1** · M-VAVE FM-1 · Nate Park · I-ON Music Group
+**Version 0.9.1** · M-VAVE FM-1 · Nate Park · I-ON SIDE-B
 
 ROCK-1 generates a backing band with three tracks. Keyboard plays the harmony, Bass outlines the chord changes and Drums provides six independent lanes. The same engine runs in the browser emulator.
 
-![ROCK-1 v0.9.1 startup and Painted Sky on HOME](img/rock-screen.png)
+![I-ON SIDE-B startup in the development build and Painted Sky on HOME](img/rock-screen.png)
 
 ## Contents
 

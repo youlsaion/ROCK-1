@@ -1,10 +1,10 @@
 # ROCK-1
 
-**Rock backing tracks for the M-VAVE FM-1** · v0.9.1 · [Nate Park](mailto:youlsa@i-on.net) · I-ON Music Group
+**Rock backing tracks for the M-VAVE FM-1** · v0.9.1 · [Nate Park](mailto:youlsa@i-on.net) · I-ON SIDE-B
 
 **[Play ROCK-1 in your browser](https://youlsaion.github.io/ROCK-1/emu/)** · Click **Switch on** to hear the band. No hardware or download required.
 
-**[One-page cheat sheet (PDF)](https://youlsaion.github.io/ROCK-1/cheatsheet.pdf)** · Print the white-key map, song structure, live shortcuts and MIDI footswitch controls on one A4 sheet.
+**[One-page cheat sheet (PDF)](docs/ROCK-1-Cheatsheet.pdf)** · Print the white-key map, song structure, live shortcuts and MIDI footswitch controls on one A4 sheet.
 
 ROCK-1 plays drums, bass and keyboard while you play along. Choose one of 220 pieces across 22 rock styles, follow the chord chart, then change the arrangement live. All three instruments are synthesized in real time. Bring your own guitar.
 
@@ -40,7 +40,9 @@ Choose the installer to update an FM-1 or the emulator to play in a browser. Bot
 
 ## Start playing
 
-![I-ON Music Group guitar, ROCK-1 title screen and Painted Sky on HOME](docs/img/rock-screen.png)
+The development build opens with I-ON SIDE-B and “The musical side of I-ON Communications.” The v0.9.1 release still shows the guitar.
+
+![I-ON SIDE-B startup in the development build, ROCK-1 title screen and Painted Sky on HOME](docs/img/rock-screen.png)
 
 1. Start your FM-1 or open the emulator and click **Switch on**. Version 0.9.1 opens **PSYROCK 01 · Painted Sky** at 104 BPM unless you saved a different tempo for that slot.
 2. Hold **GLO** and turn **PRESETS** to choose a genre. Turn **PRESETS** alone to select a piece. In the emulator, click **Switch on** and use the **Genre** menu.

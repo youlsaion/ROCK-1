@@ -20,7 +20,7 @@ w, h = A4
 rl_config.useA85 = False
 c = Canvas(str(out), pagesize=A4, invariant=True)
 c.setTitle('ROCK-1 | Live cheat sheet for M-VAVE FM-1')
-c.setAuthor('Nate Park / I-ON Music Group')
+c.setAuthor('Nate Park / I-ON SIDE-B')
 ink, red, gold, paper, grey = '#211C20', '#B9263B', '#FFD447', '#FFF7E3', '#524A4D'
 
 
@@ -52,14 +52,24 @@ def rows(x, y, entries, col=99):
         label(x+col, top+12.6, action, 10.6, limit=260-col)
 
 
-box(0, 0, w, 76, ink)
-box(0, 76, w, 4, gold)
-label(24, 47, 'ROCK-1', 38, 'C', gold)
-label(24, 64, 'M-VAVE FM-1    /    LIVE CHEAT SHEET', 10, 'B', paper)
-label(231, 30, 'START PLAYING', 11, 'C', gold)
-label(231, 47, 'Four clicks in 4/4, then four bars of Intro.', 12, 'B', paper)
-label(231, 63, 'Verse repeats until you cue another section.', 11, 'M', paper)
-c.drawImage('docs/img/midnight-stage.jpg', w-81, h-70, width=64, height=64)
+navy = '#04173B'
+ice = '#8ACCF7'
+box(0, 0, w, 76, navy)
+box(0, 76, w, 4, ice)
+# Letterbox the unmodified 3:2 logo inside a white header panel.
+box(0, 0, 188, 76, '#FFFFFF')
+c.saveState()
+clip = c.beginPath()
+clip.rect(0, h-55, 188, 55)
+c.clipPath(clip, stroke=0)
+c.drawImage('assets/ion-side-b.png', -17, h-102, width=222, height=148)
+c.restoreState()
+label(94, 67, 'The musical side of I-ON Communications.', 9.8, 'M', navy, True, 180)
+label(203, 44, 'ROCK-1', 34, 'C', '#FFFFFF')
+label(203, 61, 'M-VAVE FM-1    /    LIVE CHEAT SHEET', 9, 'B', ice)
+label(372, 23, 'START PLAYING', 11, 'C', ice)
+label(372, 41, 'Four clicks in 4/4, then four bars of Intro.', 11, 'B', '#FFFFFF', limit=214)
+label(372, 58, 'Verse repeats until you cue another section.', 10.5, 'M', '#FFFFFF', limit=214)
 heading(24, 96, 'WHITE KEYS   /   HOLD SEL', 400)
 label(346, 108, 'On HOME, select BPM and close FX.', 11, 'B', grey)
 keys = ['Intro','Verse','Pre','Chorus','Bridge','Fill','Song','Count','Solo','Reset','Break','Stop','Feel','Drums','Trade','Meter']
@@ -141,7 +151,7 @@ label(85, 793, 'Scan or click to launch ROCK-1, then click Switch on.', 10.5)
 label(85, 809, 'youlsaion.github.io/ROCK-1/emu/', 10.5, 'B', red)
 c.linkURL(link,(22,h-819,303,h-758),relative=0)
 label(358, 775, 'FULL MANUAL  /  GITHUB', 12, 'C', red)
-label(358, 793, 'Nate Park   /   I-ON Music Group', 11, 'B')
+label(358, 793, 'Nate Park   /   I-ON SIDE-B', 11, 'B')
 label(358, 809, 'ROCK-1 v0.9.1    •    youlsa@i-on.net', 10.5, 'M', grey)
 c.linkURL('https://github.com/youlsaion/ROCK-1/blob/main/docs/MANUAL.md',
           (358,h-782,552,h-758),relative=0)

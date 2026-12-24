@@ -35,7 +35,7 @@ def main():
     if fm1_install.product_of(pkg) != product or fm1_install.LOADER_MARK not in pkg:
         raise SystemExit("Invalid FM-1 release identity or missing loader")
     labels = [row.split()[0] for row in SCORES.strip().splitlines()]
-    for label in [product, version, "ROCK-1", "I-ON Music Group", "youlsa@i-on.net", *labels]:
+    for label in [product, version, "ROCK-1", "I-ON SIDE-B", "youlsa@i-on.net", *labels]:
         if label.encode() not in app:
             raise SystemExit(f"Missing firmware label {label}")
     fm1pkg_make.SDK = args.sdk

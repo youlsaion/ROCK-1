@@ -1,6 +1,6 @@
 # ROCK-1 quick reference
 
-<!-- footer: ROCK-1 0.9.1 · I-ON Music Group · youlsa@i-on.net -->
+<!-- footer: ROCK-1 0.9.1 · I-ON SIDE-B · youlsa@i-on.net -->
 
 ## On HOME
 
