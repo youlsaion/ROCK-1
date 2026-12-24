@@ -1,6 +1,6 @@
 # ROCK-1 quick reference
 
-<!-- footer: ROCK-1 0.9.2 · I-ON SIDE-B · youlsa@i-on.net -->
+<!-- footer: ROCK-1 0.9.3 · I-ON SIDE-B · youlsa@i-on.net -->
 
 ## On HOME
 
@@ -10,6 +10,7 @@ ROCK-1 recalls the last genre and piece played and waits for **PLAY**. First use
 
 | Control | Action |
 |---|---|
+| Hold SEL alone for 0.8 s, then release | Mute or restore VOX. Use N in the browser. |
 | PLAY | Start, stop or cancel the count-in |
 | GLO + PRESETS | Change genre |
 | PRESETS | Select piece 01–10 |
@@ -45,6 +46,9 @@ Tap a section key to keep playing it. Hold one of keys 1–6 for a temporary cha
 |---|---|
 | ENV | Keyboard, Keys env, Keys LFO, Chords, Progression |
 | LFO | Bass, Bass env, Bass LFO, Bass line |
+| SELECT after Bass line | [Vocal, Variation, Locks, Take IDs](VOX.md) |
+| Vocal K1 / K2 | GEN, SESS or ORIG / AAH, OOH or HUM |
+| Vocal K3 / K4 | Level / ON, MUTE or SOLO |
 | SEQ | Drums, Links, Kit, Drum drift, Groove, Steps, Feel, Phrase |
 | SEL + ALGORITHM | Select the sound or drum kit on its page |
 | Hold SEQ | Enter the drum sequencer |

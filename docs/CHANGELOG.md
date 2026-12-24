@@ -1,5 +1,14 @@
 # ROCK-1 release notes
 
+## 0.9.3 — VOX and independent takes
+
+- **Hear a new lead in Verse.** VOX follows the chord chart with a wordless, synthesized melody. Try AAH, OOH and HUM. Connected notes glide, and longer notes develop a gentle vibrato.
+- **Make space for your guitar.** Hold **SEL** alone for **0.8 seconds**, then release to mute VOX. Repeat to bring it back. Use **N** in the browser. SEL combinations still work.
+- **Keep a take you like.** GEN picks a new unlocked take on PLAY and each full-song repeat. SESS keeps the vocal take while the backing varies slightly. ORIG restores the three-part arrangement.
+- **Control each track.** Turn SELECT past Bass line for Vocal, Variation, Locks and Take IDs. Lock individual takes and use Global → SAVE to store the piece. [Read the VOX guide](VOX.md).
+- The new touch variation affects drum accents, bass attack and keyboard touch. The keyboard eases back while the lead is audible.
+- The 0.9.2-VOX3 development build was installed on a physical M-VAVE FM-1. After reboot the device reported `FM-1_821` over USB. The v0.9.3 package was rebuilt and verified with automated tests.
+
 ## 0.9.2 — Practice loops and twelve-bar blues
 
 - Introduce the I-ON SIDE-B startup screen and the new live cheat sheet.

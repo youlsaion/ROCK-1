@@ -148,6 +148,14 @@ const en_param_t *en_param_info(int i);
 void en_param_text(int i, int v, char *buf);   /* the value as the screen shows it (10 bytes) */
 
 /* commands (main loop -> render) */
+/* Take controls are separate from the legacy parameter table and MIDI CCs.
+ * Track order throughout: voice, drums, bass, keys. */
+enum { TK_MODE, TK_TONE, TK_LEVEL, TK_MIX, TK_VAR, TK_LOCK = 8, TK_ID = 12, TK_N = 16 };
+enum { TK_ORIGINAL, TK_SESSION, TK_GENERATE };
+enum { TK_NORMAL, TK_MUTE, TK_SOLO };
+extern volatile uint16_t en_take_id[4];
+void en_take_set(int control, int value);
+void en_take_load(const uint16_t *controls);
 void en_init(void);
 /* The experimental second core: the plate reverb as a job another core can run (see render_chunk). submit runs
  * fn(ctx) there and returns 1, or returns 0 (run it here); join returns 1 when the job is done, 0 when that core was

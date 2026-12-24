@@ -39,6 +39,8 @@ int main(void)
     int arp = 0, rhythm = 0;
     en_init();
     assert(en_song);
+    const uint16_t gen[TK_N] = {TK_GENERATE,0,57,TK_NORMAL,75,25,30,25};
+    en_take_load(gen);
     en_song_mode(0); /* Exercise the optional Verse loop before each full song. */
     for (int g = 0; g < EN_NGENRE; g++) {
         static const int blues[] = {0,1,3,1,3,7,5,3,6,8};
@@ -86,6 +88,7 @@ int main(void)
             assert(en_part == PART_CHORUS && en_part_bar == 1);
             en_song_mode(1);
             en_clock(EN_CLK_START);
+            int voiced = 0;
             for (int s = 0; order[s] != PART_END; s++) {
                 int p = order[s];
                 int round = is_blues && (p == PART_VERSE || p == PART_SOLO || p == PART_CHORUS);
@@ -94,7 +97,11 @@ int main(void)
                 for (int b = 1; b <= bars; b++) {
                     uint8_t chart[EN_PRG_N] = {0};
                     int duration = 0;
+                    int before = en_cm_count;
                     bar();
+                    if (p == PART_INTRO || p == PART_OUTRO || p == PART_SOLO)
+                        assert(en_cm_count == before);
+                    else if (en_cm_count != before) voiced++;
                     assert(en_playing && en_part == p && en_part_bar == b);
                     assert(en_part_next == order[s+1]);
                     int root = (en_chord_root - params[P_ROOT] + 12)%12;
@@ -122,6 +129,7 @@ int main(void)
             }
             clocks(1);
             assert(!en_playing && en_bars == 80*16);
+            assert(voiced && en_take_id[0]);
             en_song_mode(0);
             clocks(0);
         }

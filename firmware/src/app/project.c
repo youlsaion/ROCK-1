@@ -98,6 +98,45 @@ static int pool_ok(uint32_t p)               /* the root and at least two more n
     return (p & 1u) && !(p >> 12) && n >= 3;
 }
 
+/* The retired acid recorder has 18 bytes per slot. Tagged, range checked
+ * and never passed to the acid decoder. The HYP3 offsets stay unchanged. */
+static uint16_t take_controls[TK_N];
+static int take_limit(int i)
+{
+    return i >= TK_ID ? 9999 : i >= TK_LOCK ? 1 :
+           i == TK_MODE || i == TK_TONE || i == TK_MIX ? 2 : 100;
+}
+static void take_read(const uint8_t *b)
+{
+    static const uint16_t defaults[TK_N] = {TK_GENERATE,0,57,TK_NORMAL,75,25,30,25};
+    int ok = b[0] == 0xD7 && b[1] == 0x51 && b[9] < 48;
+    for (int j = 0; j < 8; j++) {
+        take_controls[j] = j < 3 ? b[2+j] : j == 3 ? b[9] >> 4 : b[1+j];
+        if (take_controls[j] > take_limit(j)) ok = 0;
+    }
+    for (int j = 0; j < 4; j++) {
+        take_controls[TK_LOCK+j] = b[9] >> j & 1;
+        take_controls[TK_ID+j] = b[10+2*j] | b[11+2*j] << 8;
+        if (take_controls[TK_ID+j] > 9999) ok = 0;
+    }
+    if (!ok) memcpy(take_controls,defaults,sizeof defaults);
+}
+static void take_write(uint8_t *b, int saving)
+{
+    b[0] = 0xD7; b[1] = 0x51;
+    for (int j = 0; j < 3; j++) b[2+j] = (uint8_t)take_controls[j];
+    b[9] = (uint8_t)(take_controls[TK_MIX] << 4);
+    for (int j = 0; j < 4; j++) {
+        int hold = saving || take_controls[TK_LOCK+j] || !take_controls[TK_VAR+j] ||
+                   (!j && take_controls[TK_MODE] == TK_SESSION);
+        uint16_t id = hold ? en_take_id[j] : 0;
+        b[5+j] = (uint8_t)take_controls[TK_VAR+j];
+        b[9] |= (uint8_t)(take_controls[TK_LOCK+j] << j);
+        b[10+2*j] = (uint8_t)id;
+        b[11+2*j] = (uint8_t)(id >> 8);
+    }
+}
+
 static void take(int i)                      /* piece i's slot into play (its patterns too), the globals kept */
 {
     const slot_t *s = &proj.slot[i];
@@ -113,13 +152,15 @@ static void take(int i)                      /* piece i's slot into play (its pa
     for (l = 0; l < EN_NLANE; l++)
         for (p = 0; p < 16; p++)
             en_mod[l][p] = s->mod[l][p];
-    memcpy(proj.acl, s->acl, sizeof proj.acl);
+    take_read(s->acl);
+    proj.par[P_AC_LOCK] = proj.par[P_CM_LOCK] = 0;
+    memset(proj.acl, 0, sizeof proj.acl);
     memcpy(proj.cml, s->cml, sizeof proj.cml);
     memcpy(proj.prg, s->prg, sizeof proj.prg);
     memcpy(proj.prk, s->prk, sizeof proj.prk);
 }
 
-static void keep(void)                       /* the piece playing, into its slot */
+static void keep(int saving)                       /* the piece playing, into its slot */
 {
     slot_t *s = &proj.slot[proj.piece];
     int p, l;
@@ -132,8 +173,7 @@ static void keep(void)                       /* the piece playing, into its slot
     for (l = 0; l < EN_NLANE; l++)
         for (p = 0; p < 16; p++)
             s->mod[l][p] = en_mod[l][p];
-    if (proj.par[P_AC_LOCK])
-        en_acid_pack(s->acl);                 /* a frozen line: as it is now; a free one is not kept (a new one grows with the piece) */
+    take_write(s->acl,saving || project_saved(proj.piece));
     if (proj.par[P_CM_LOCK])
         en_pluck_pack(s->cml);
     memcpy(s->prg, proj.prg, sizeof s->prg);
@@ -403,6 +443,7 @@ void project_start(uint32_t seed)
 void project_apply(void)
 {
     en_load_params(proj.par);
+    en_take_load(take_controls);
     en_pool(proj.pool);
     if (proj.par[P_AC_LOCK]) {               /* a frozen acid line: the piece's own (never an empty one: that is a line never stored) */
         int k, any = 0;
@@ -427,7 +468,7 @@ void project_apply(void)
 
 void project_piece(int i)
 {
-    keep();
+    keep(0);
     proj.piece = (uint8_t)((i % NPIECES + NPIECES) % NPIECES);
     take(proj.piece);
 }
@@ -440,7 +481,7 @@ void project_set_genre(int g)
     g = ((g % EN_NGENRE) + EN_NGENRE) % EN_NGENRE;
     if (g == proj.genre)
         return;
-    keep();
+    keep(0);
     if (pending)
         project_flush();                     /* (a piece saved but not yet written goes first) */
     proj.genre = (uint8_t)g;
@@ -451,7 +492,7 @@ void project_set_genre(int g)
 
 void project_piece_save(void)
 {
-    keep();
+    keep(1);
     pack_slot(&proj.slot[proj.piece], proj.piece);
     saved |= (uint16_t)(1u << proj.piece);
     proj.edited &= (uint16_t)~(1u << proj.piece);

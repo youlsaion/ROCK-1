@@ -187,7 +187,7 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
   <div class="knobs">
     <h2>Pages and knobs</h2>
     <p>HOME shows the title and genre above the current chord. The highlighted slot moves through the progression. SEL + HOME switches the chart between chord names and degrees. Generated pieces show the full loop from the start. With Loop off, HOME shows the current chord and the next three.</p>
-    <p>SELECT steps through the 25 pages in this order, and stops at the ends: Tempo, Keyboard, Keys env, Keys LFO, Chords, Progression, Bass, Bass env, Bass LFO, Bass line, Drums, Links, Kit, Drum drift, Groove, Steps, Feel, Phrase, Space, Reverb, Comp/Limit, Mixer, Global, Set list, Jam. The fixed tabs above the knobs show BPM, KEYS, BASS, DRM, FX, MIX, GLO and JAM. The highlighted tab marks the current page underneath. The line above the tabs shows the sound plus BY HAND, +LINK or an octave (OCT+1, or SONG+1) when they apply. The buttons jump to a group of pages; pressing the same button again steps through the group, and from another page it comes back to where you were in that group. KNOB 1 is a voice's level on its first page. There are 22 genres of ten pieces (PRESETS picks piece 01 to 10, GLO + PRESETS the genre), each piece with its own settings and six drum patterns. Changes last until the power goes off unless you store the piece (Global, SAVE).</p>
+    <p>SELECT steps through the 29 pages in this order, and stops at the ends: Tempo, Keyboard, Keys env, Keys LFO, Chords, Progression, Bass, Bass env, Bass LFO, Bass line, Vocal, Variation, Locks, Take IDs, Drums, Links, Kit, Drum drift, Groove, Steps, Feel, Phrase, Space, Reverb, Comp/Limit, Mixer, Global, Set list, Jam. The fixed tabs above the knobs show BPM, KEYS, BASS or VOX, DRM, FX, MIX, GLO and JAM. The highlighted tab marks the current page underneath. The line above the tabs shows the sound plus BY HAND, +LINK or an octave (OCT+1, or SONG+1) when they apply. The buttons jump to a group of pages; pressing the same button again steps through the group, and from another page it comes back to where you were in that group. KNOB 1 is a voice's level on its first page. There are 22 genres of ten pieces (PRESETS picks piece 01 to 10, GLO + PRESETS the genre), each piece with its own settings and six drum patterns. Changes last until the power goes off unless you store the piece (Global, SAVE).</p>
     <div class="pages">
       <div>
         <h3>Tempo <span>HOME</span></h3>
@@ -202,6 +202,9 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
         </dl>
       </div>
       <div>
+        <h3>VOX and takes <span>SELECT after Bass line</span></h3>
+        <p>Listen for the wordless lead in Verse. Hold SEL (N) alone for 0.8 seconds and release to mute or restore it. On Vocal, K1 chooses new takes (GEN), keeps the lead (SESS) or returns to the trio (ORIG). K2 changes vowel, K3 adjusts level and K4 selects ON, MUTE or SOLO.</p>
+        <p>Variation, Locks and Take IDs control VOX, drums, bass and keys in that order. Lock a track to reuse its take. Save on Global to keep your settings.</p>
         <h3>Mixer <span>SELECT</span></h3>
         <dl>
           <dt>Track, Level</dt><dd>Which layer you are mixing (Keyboard, Bass, Drums); its level. The page draws a fader and a live meter for each layer and the output's peak.</dd><dt>Pan, Send</dt><dd>L100 to R100 (C leaves the sound as it was); how much of the layer goes to the echo and the reverb (50 as it was, 0 none, 100 twice).</dd>
@@ -460,7 +463,7 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
     <ul>
       <li>Drag a knob up or down, or use the scroll wheel over it. Click or touch buttons and keys (several fingers at once work); <kbd>Shift</kbd>-click (or right-click) a button to hold it down, click again to let go.</li>
       <li>White keys 1–8: <kbd>Q</kbd>–<kbd>I</kbd>, 9–16: <kbd>A</kbd>–<kbd>K</kbd>. Black keys 1–10: <kbd>1</kbd>–<kbd>0</kbd>, black key 11: <kbd>-</kbd>.</li>
-      <li><kbd>Space</kbd> PLAY, <kbd>Enter</kbd> REC, <kbd>Esc</kbd> HOME, <kbd>V</kbd> ENV, <kbd>L</kbd> LFO, <kbd>P</kbd> ARP, <kbd>M</kbd> SEQ, <kbd>O</kbd> GLO, <kbd>C</kbd> EDIT, <kbd>`</kbd> FX, <kbd>B</kbd> SAVE, <kbd>N</kbd> SEL, <kbd>Z</kbd> / <kbd>X</kbd> OCT− / OCT+. A held key is a held button, so hold <kbd>M</kbd> for the sequencer or <kbd>N</kbd> with another key for SEL combinations.</li>
+      <li><kbd>Space</kbd> PLAY, <kbd>Enter</kbd> REC, <kbd>Esc</kbd> HOME, <kbd>V</kbd> ENV, <kbd>L</kbd> LFO, <kbd>P</kbd> ARP, <kbd>M</kbd> SEQ, <kbd>O</kbd> GLO, <kbd>C</kbd> EDIT, <kbd>`</kbd> FX, <kbd>B</kbd> SAVE, <kbd>N</kbd> SEL, <kbd>Z</kbd> / <kbd>X</kbd> OCT− / OCT+. Hold <kbd>N</kbd> alone for 0.8 seconds and release to toggle VOX. A held key is a held button, so hold <kbd>M</kbd> for the sequencer or <kbd>N</kbd> with another key for SEL combinations.</li>
       <li><kbd>↑</kbd> <kbd>↓</kbd> turn SELECT. The other knobs (ALGORITHM, PRESETS, KNOB 1–4, MASTER) have no letter: use the mouse, or press <kbd>Tab</kbd> to a knob and turn it with the arrow keys.</li>
       <li>Hover a control for a one-line tip. Stream view (a button under the panel, or <code>?stream</code> on the address) shows the FM-1 and its screen large on a 16:9 stage for capturing.</li>
     </ul>

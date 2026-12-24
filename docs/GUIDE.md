@@ -12,6 +12,12 @@ Look for **SONG** on HOME during playback. Leave K4 on **FULL** to hear the coun
 
 Try **SEL + G4** for a guitar solo. Start with K3 around 35, then turn it up to 75 as the solo builds. Tap **SEL + B3** to bring in Chorus on the next downbeat.
 
+## Practice with and without the lead
+
+Wait for Verse. Watch the V meter and listen to the lead line, then hold SEL alone for 0.8 seconds and release to mute it. In the browser use N. Play your own answer, then repeat the gesture to bring VOX back without restarting the song.
+
+Turn SELECT past Bass line. Switch K1 from GEN to SESS to keep the same vocal take across passes. Try K2 for different vowel colours. To keep just one backing part, turn SELECT to Locks and lock its track. [See all four VOX pages](VOX.md).
+
 ## Count in and change key
 
 1. On HOME, select BPM with FX closed. Press PLAY to stop the band.

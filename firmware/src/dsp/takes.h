@@ -1,0 +1,197 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+ * Take controls. Included once from amb.c, after the existing motif engine.
+ * Commands and generators run on the audio thread. Never draw from the band
+ * random stream for a take, even when VOX is muted or in a solo section. */
+static uint16_t tk[TK_N], tk_pending[TK_N];
+volatile uint16_t en_take_id[4];
+static uint32_t take_random, take_serial;
+static uint8_t take_recall;
+static struct {
+    float target, glide, vib, bend, fall;
+    float low[3], bp[3], formant[3], wet[3];
+    uint32_t hold;
+    int ringing;
+} vox;
+
+/* A gap long enough to take a breath starts a fresh attack. Otherwise
+ * approach the new pitch without restarting the old pluck envelope. */
+static void take_on(int note, float velocity)
+{
+    const float target = mtof((float)note) / EN_SR;
+    const float length = fm_clampf(step_len * bar_steps(), .35f*EN_SR, 2.8f*EN_SR);
+    int linked = cm[0].env > .065f && cm[0].inc > 0;
+    if (!linked) cm[0].inc = target;
+    float distance = fm_log2f(fm_maxf(target / cm[0].inc,cm[0].inc / target));
+    vox.glide = distance > .5f ? .0020f : .00135f;
+    vox.target = target;
+    vox.hold = (uint32_t)(length - fm_minf(.035f*EN_SR,.04f*length));
+    vox.fall = fm_expf(-.63f / length);
+    cm[0].age = 0;
+    cm[0].vel = velocity;
+}
+
+static uint32_t take_hash(uint32_t x)
+{
+    x ^= x >> 16; x *= 0x7feb352du;
+    x ^= x >> 15; x *= 0x846ca68bu;
+    return x ^ (x >> 16);
+}
+static void take_reset_voice(void)
+{
+    take_internal = 0;
+    cm_wait = cm_i = cm_alt = cm_sync = cm_k = 0;
+    mo_sig = 0xffff; mo_sec = 0xff; mo_h = 0;
+    mo_reset();
+    for (int i = 0; i < 2; i++) {
+        cm[i].env = cm[i].ph = 0;
+        cm[i].inc = 0;
+    }
+    vox.hold = vox.ringing = 0;
+    vox.vib = 0;
+    for (int i=0; i<3; i++)
+        vox.low[i] = vox.bp[i] = vox.formant[i] = vox.wet[i] = 0;
+    en_cm_level = 0;
+    take_random = take_hash(tk[TK_ID] + 1u) | 1u;
+}
+static void take_init(void)
+{
+    take_serial = 0; take_recall = 0;
+    for (int i = 0; i < TK_N; i++) tk[i] = tk_pending[i] = 0;
+    for (int i = 0; i < 4; i++) en_take_id[i] = 0;
+    take_reset_voice();
+}
+/* Deterministic touch per event, not random mixer automation. Bounded to
+ * +/-10% even at maximum variation, with no change to pitch or timing. */
+static float take_touch(int i, unsigned lane)
+{
+    if (!tk[TK_MODE] || !tk[TK_VAR+i]) return 1.0f;
+    uint32_t h = take_hash(tk[TK_ID+i] + 10007u * sixteenth + 7919u * (unsigned)i + 313u * lane);
+    return 1.0f + ((float)(h & 65535u) / 32767.5f - 1.0f) * 0.001f * tk[TK_VAR+i];
+}
+static uint16_t take_next(uint32_t basis, uint16_t old)
+{
+    unsigned next = 1u + take_hash(basis) % 9999u;
+    return (uint16_t)(next == old ? next % 9999u + 1u : next);
+}
+static void take_begin(void)
+{
+    if (!tk[TK_MODE]) return;
+    uint32_t base = take_hash(++take_serial ^ rng);
+    for (int i = 0; i < 4; i++) {
+        uint16_t old = tk[TK_ID+i];
+        int hold = (take_recall >> i & 1u) || tk[TK_LOCK+i] || !tk[TK_VAR+i] ||
+                   (i == 0 && tk[TK_MODE] == TK_SESSION);
+        if (!old || !hold) tk[TK_ID+i] = take_next(base+i,old);
+        en_take_id[i] = tk[TK_ID+i];
+    }
+    take_recall = 0;
+    take_reset_voice();
+}
+void en_take_set(int k, int value)
+{
+    if ((unsigned)k < TK_N) post(C_TAKE, k, value);
+}
+void en_take_load(const uint16_t *v)
+{
+    if (q_w - q_r + TK_N > QN) return;
+    for (int i = 0; i < TK_N; i++) post(C_TAKE, TK_N+i, v[i]);
+}
+static void take_command(int k, int v)
+{
+    int i = k % TK_N;
+    if ((unsigned)v > (i >= TK_ID ? 9999u : i >= TK_LOCK ? 1u :
+                       i == TK_MODE || i == TK_TONE || i == TK_MIX ? 2u : 100u)) v = 0;
+    if (k >= TK_N) {
+        tk_pending[i] = (uint16_t)v;
+        if (i != TK_N-1) return;
+        for (int j = 0; j < TK_N; j++) tk[j] = tk_pending[j];
+        take_recall = 15;
+        for (int j = 0; j < 4; j++) en_take_id[j] = tk[TK_ID+j];
+        take_reset_voice();
+        if (en_playing) take_begin();
+    } else {
+        if (i >= TK_ID && !v && en_playing) v = take_next(++take_serial ^ rng,tk[i]);
+        tk[i] = (uint16_t)v;
+        if (i >= TK_ID) {
+            take_recall |= 1u << (i-TK_ID);
+            en_take_id[i-TK_ID] = (uint16_t)v;
+            if (i == TK_ID) take_reset_voice();
+        }
+        if (i == TK_MODE && (!v || !en_playing || !tk[TK_ID])) {
+            take_reset_voice();
+            if (en_playing && v && !tk[TK_ID]) take_begin();
+        }
+    }
+}
+static int take_audible(void)
+{
+    return en_playing && en_part != PART_INTRO && en_part != PART_OUTRO &&
+           en_part != PART_SOLO && !en_live && !en_frozen;
+}
+static void take_trigger(int note, float vel)
+{
+    if (!take_audible()) { take_internal = 0; return; }
+    cm_trigger(note,vel);
+    take_internal = 0;
+}
+static void take_step(int st, int32_t sw)
+{
+    if (!take_audible()) return;
+    /* Reuse the built-in Long style, its current chart and its theme memory.
+     * Never let an imported legacy patch or manual line take over this slot. */
+    uint32_t saved = rng;
+    rng = take_random;
+    static const uint8_t fields[] = {P_CM_LVL,P_CM_STYLE,P_CM_MOTIF,P_CM_LOCK,P_CM_MAN,P_CM_VU};
+    int16_t old[sizeof fields];
+    for (unsigned i=0; i<sizeof fields; i++) old[i] = par[fields[i]];
+    take_internal = 1;
+    par[P_CM_LVL] = 1;
+    par[P_CM_STYLE] = CMS_LONG;
+    par[P_CM_MOTIF] = tk[TK_VAR];
+    par[P_CM_LOCK] = par[P_CM_MAN] = par[P_CM_VU] = 0;
+    cm_step(st, sw);
+    take_internal = cm_wait > 0;
+    for (unsigned i=0; i<sizeof fields; i++) par[fields[i]] = old[i];
+    take_random = rng;
+    rng = saved;
+}
+/* Parallel vocal formants, bandwidth-normalised so a narrower band does
+ * not create a level spike. Slew at control rate, including on tone changes. */
+static void take_filter(float *l, float *r, float *rv, float *echo, uint32_t n)
+{
+    static const float freq[3][3] = {
+        {.1054f,.164f,.409f},   /* AAH */
+        {.0484f,.1125f,.383f},  /* OOH */
+        {.036f,.172f,.325f}     /* HUM */
+    };
+    static const float wet[3][3] = {
+        {.84f,.56f,.24f}, {.87f,.41f,.14f}, {.78f,.18f,.08f}
+    };
+    static const float width[3] = {.36f,.22f,.14f};
+    const int tone = tk[TK_TONE];
+    const float slew = fm_minf(1.0f, (float)n / (.032f * EN_SR));
+    const float opening = .975f + .05f * en_cm_level;
+    for (int k=0; k<3; k++) {
+        float w = vox.formant[k] > 0 ? slew : 1.0f;
+        vox.formant[k] += w * (freq[tone][k] * opening - vox.formant[k]);
+        vox.wet[k] += w * (wet[tone][k]*width[k] - vox.wet[k]);
+    }
+    for (uint32_t j = 0; j < n; j++) {
+        const float x = l[j];
+        float y = .22f*x;
+        for (int k = 0; k < 3; k++) {
+            vox.low[k] += vox.formant[k]*vox.bp[k];
+            vox.bp[k] += vox.formant[k]*(x - vox.low[k] - width[k]*vox.bp[k]);
+            y += vox.wet[k]*vox.bp[k];
+        }
+        l[j] = r[j] = y;
+        rv[j] = .25f*y;
+        echo[j] = .09f*y;
+    }
+    vox.ringing = 0;
+    for (int k = 0; k < 3; k++) {
+        if (vox.low[k]*vox.low[k] + vox.bp[k]*vox.bp[k] < 1e-15f)
+            vox.low[k] = vox.bp[k] = 0;
+        else vox.ringing = 1;
+    }
+}

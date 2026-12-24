@@ -41,7 +41,7 @@
 enum { V_TEMPO, V_PAD, V_PADENV, V_PADLFO, V_CHORDS, V_PROG, V_DRONE, V_DRENV, V_DRLFO, V_DRBASS, V_ACID, V_ACENV, V_ACLINE, V_ACANS, V_ACSTEP, V_CMEL, V_CMEL2, V_CMVU, V_CMSTEP,
        V_DRUMS, V_LINKS, V_KIT, V_DDRIFT, V_GROOVE, V_STEPS, V_FEEL, V_PHRASE, V_SPACE, V_REVERB, V_MASTER, V_MIXER, V_GLOBAL, V_SETL, V_JAM, NDIAL, V_SEQ = NDIAL, V_PERF, V_VIZ, NVIEWS };   /* V_PERF: the second home screen; V_VIZ: the visualizers */
 static const char *const VIEW_NAME[NVIEWS] = {"Tempo", "Keyboard", "Keys env", "Keys LFO", "Chords", "Progression", "Bass", "Bass env",
-                                              "Bass LFO", "Bass line", "Acid", "Acid env", "Acid line", "Acid answer", "Acid steps", "Pluck", "Pluck 2", "Deja vu", "Pluck steps", "Drums", "Links", "Kit", "Drum drift", "Groove", "Steps", "Feel", "Phrase", "Space", "Reverb", "Comp/Limit", "Mixer", "Global", "Set list", "Jam",
+                                              "Bass LFO", "Bass line", "Acid", "Acid env", "Acid line", "Acid answer", "Acid steps", "Vocal", "Variation", "Locks", "Take IDs", "Drums", "Links", "Kit", "Drum drift", "Groove", "Steps", "Feel", "Phrase", "Space", "Reverb", "Comp/Limit", "Mixer", "Global", "Set list", "Jam",
                                               "Sequencer", "Perform", "Visual"};
 enum { VZ_PLASMA, VZ_KALEIDO, VZ_BARS, VZ_FLUX, VZ_DISCO, VZ_LIFE, VZ_ORBIT, VZ_TRIP, VZ_THEORY, VZ_AUTO, VZ_N };   /* the visualizers (viz.c; TRIP and THEORY 0.16.10, THEORY not in AUTO's turn) */
 static const char *const VZ_NAME[VZ_N] = {"PLASMA", "KALEIDO", "BARS", "FLUX", "DISCO", "LIFE", "ORBIT", "TRIP", "THEORY", "AUTO"};
@@ -302,10 +302,10 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Density", "Length", "Range", "Mutate"},
     {"Answer", "Every", "Direction", "Sync"},
     {"Step", "Note", "Octave", "Frozen"},
-    {"Level", "Sound", "Density", "Octave"},
-    {"Decay", "Style", "Rate", "Range"},
-    {"Pluck vu", "Loop", "Leaps", "Motif"},
-    {"Step", "Note", "Octave", "Frozen"},
+    {"Mode", "Voice", "Level", "Mix"},
+    {"Vox", "Drums", "Bass", "Keys"},
+    {"Vox", "Drums", "Bass", "Keys"},
+    {"Vox", "Drums", "Bass", "Keys"},
     {"Level", "Drive", "Swing", "Pattern"},
     {"K>Bass", "S>Keys", "", ""},
     {"Kick", "Snare", "Hats", "Tom"},
@@ -408,10 +408,11 @@ static inline uint32_t h32(uint64_t x) { return (uint32_t)(x ^ x >> 32); }   /* 
 /* GLO held, the keys: every track's mute and solo, latched (en_trk). A code: 0..6 mute a track (EN_TR_*),
  * 8..14 solo it, 16 / 17 mute / solo the four drums together, 18 mutes and solos back; 20..23 a scene (tap: recall,\n * hold: store), 24 everything back (effects, knobs, mutes), 25 the auto-DJ on / off, 26 its length, 27 its new pieces, 28 undo
  * (and again: redo) the last big change, 29 tap tempo; -1 nothing. */
+#define VOX_HOLD_MS 800u
 static const int8_t MIXK[NKEYS] = {
     0, 8, 1, 9, 2, 10, 28,                 /* F3 .. B3: kick, hats, snare (mute, the black key above it solos); undo */
     3, 11, 4, 12, 29,                      /* C4 .. E4: perc, drone; tap tempo */
-    -1, -1, 6, 14, 16, 17, -1,               /* F4 .. B4: acid, pad, the drums, the pluck's mute */
+    -1, -1, 6, 14, 16, 17, -1,              /* G4 keys, A4 drums */
     20, 21, 22, 23, 24, 25, -1, 27};       /* C5 .. G5: scenes 1-4, reset all, the auto-DJ (on, length, new pieces) */
 static const char *const MIX_NAME[8] = {"KICK", "HATS", "SNARE", "TOM", "BASS", "", "KEYS", ""};
 /* the white keys, in order: the sequencer's steps; the black keys, in order */
@@ -934,6 +935,12 @@ static void mood_apply(void)
 }
 
 /* the knobs now: the page's, or with the FX menu on, the FX knobs */
+enum { K_TAKE = 512 };
+static int is_take_page(int v) { return v >= V_CMEL && v <= V_CMSTEP; }
+static int take_knob(int k) { return (unsigned)(k-K_TAKE) < TK_N; }
+static const char *const take_tone[] = {"AAH","OOH","HUM"};
+static const char *const take_mode[] = {"ORIG","SESS","GEN"};
+static const char *const take_mix[] = {"ON","MUTE","SOLO"};
 static int view_knob(int i)
 {
     if (ui.view == V_JAM && !ui.fx_menu)
@@ -943,6 +950,7 @@ static int view_knob(int i)
             return K_NONE;
         return ui.fx_page ? K_FXP + 4 * (ui.fx_page - 1) + i : K_FXF + i;
     }
+    if (is_take_page(ui.view)) return K_TAKE + (ui.view - V_CMEL)*4 + i;
     return VIEW_KNOB[ui.view][i];
 }
 static const char *view_label(int i)
@@ -1214,6 +1222,10 @@ static const char *const song_labels[] = {"FULL","REPEAT","VERSE","CHORUS","SOLO
 static void transpose_key(int step);
 static int knob_get(int k)
 {
+    if (take_knob(k)) {
+        int i = k-K_TAKE;
+        return i >= TK_ID ? en_take_id[i-TK_ID] : take_controls[i];
+    }
     if (k == K_KEY) return sound_root();
     if (k == K_SONG) return en_song_pick;
     if (k == K_DYNAM) return ui.dynamics;
@@ -1273,6 +1285,7 @@ static int knob_get(int k)
 }
 static void knob_range(int k, int *lo, int *hi)
 {
+    if (take_knob(k)) { *lo = 0; *hi = take_limit(k-K_TAKE); return; }
     if (k == K_KEY) { *lo = 0; *hi = 11; return; }
     if (k == K_SONG) { *lo = 0; *hi = SONG_SOLO; return; }
     if (k == K_DYNAM) { *lo = 0; *hi = 100; return; }
@@ -1336,6 +1349,15 @@ static void knob_range(int k, int *lo, int *hi)
 }
 static void knob_text(int k, char *b)
 {
+    if (take_knob(k)) {
+        int i = k-K_TAKE, value = knob_get(k);
+        const char *label = i == TK_MODE ? take_mode[value] : i == TK_TONE ? take_tone[value] :
+            i == TK_MIX ? take_mix[value] : i >= TK_LOCK && i < TK_ID ? (value ? "LOCK" : "FREE") :
+            i >= TK_ID && !value ? "NEW" : 0;
+        if (label) { while ((*b++ = *label++) != 0) {} }
+        else itoa_u(value,b);
+        return;
+    }
     if (k == K_KEY || k == K_SONG) {
         const char *label = k == K_KEY ? EN_NOTE_NAME[sound_root()] : song_labels[en_song_pick];
         while ((*b++ = *label++) != 0) {}
@@ -1532,6 +1554,15 @@ static void ps_freeze(void)                     /* the pluck line held: deja vu'
 }
 static void knob_set(int k, int v)
 {
+    if (take_knob(k)) {
+        int i = k-K_TAKE, hi = take_limit(i);
+        v = v < 0 ? 0 : v > hi ? hi : v;
+        if (v == knob_get(k)) return;
+        take_controls[i] = (uint16_t)v;
+        en_take_set(i,v);
+        edited();
+        return;
+    }
     if (k == K_KEY) {
         int delta = (v - sound_root()) % 12;
         while (delta) {
@@ -4017,11 +4048,9 @@ static void shift_sound(int d)                  /* SEL + ALGORITHM: the voice's 
         en_param_text(p, proj.par[p], b);
         caps(a, b, sizeof a);
         say(WHO[vc], a);
-    } else if (ui.view == V_CMEL || ui.view == V_CMEL2 || ui.view == V_CMVU || ui.view == V_CMSTEP) {   /* the counter-melody's sound */
-        const int ns = en_ncm_snd(), cur = proj.par[P_CM_SND] < ns ? proj.par[P_CM_SND] : 0;   /* (a loaded voice that is gone: from the first) */
-        knob_set(P_CM_SND, (cur + d + ns) % ns);
-        caps(a, EN_CM_SOUND[proj.par[P_CM_SND]], sizeof a);
-        say("PLUCK", a);
+    } else if (is_take_page(ui.view)) {
+        knob_set(K_TAKE+TK_TONE, (take_controls[TK_TONE] + d + 3) % 3);
+        say("VOX", take_tone[take_controls[TK_TONE]]);
     } else if (kit_view(ui.view)) {             /* the drums: all four to the next kit */
         int k = (proj.par[P_KIT_KICK] + d + EN_NKIT) % EN_NKIT;
         knob_set(P_KIT_KICK, k);
@@ -4971,6 +5000,17 @@ static void sm_steer_press(int next)
     ui.mv = MV_NONE;                             /* no new DJ move underneath an explicit request */
     say(next ? "MIX NEXT PHRASE" : "HOLD THIS GROOVE", next ? "WHEN CLEAR" : "SEL + OCT- TO RELEASE");
 }
+/* Commit only on release. A late chord, button or encoder still owns SEL. */
+static void vox_toggle(void)
+{
+    if (!take_controls[TK_MODE]) {
+        say("VOX OFF","USE GEN OR SESS");
+        return;
+    }
+    knob_set(K_TAKE+TK_MIX, take_controls[TK_MIX] == TK_MUTE ? TK_NORMAL : TK_MUTE);
+    say("VOX", take_controls[TK_MIX] == TK_MUTE ? "MUTE" : "ON");
+}
+
 static void input(void)
 {
     uint32_t btn = plat_buttons(), keys = plat_keys(), ch, i;
@@ -4993,6 +5033,9 @@ static void input(void)
             ui.act_t = plat_ms();
         return;
     }
+    const uint32_t sel = 1u << B_SEL;
+    const uint32_t panel = btn | ui.btn;
+    int sel_combo = (panel & ~sel) || keys || ui.keys;
     ch = btn ^ ui.btn;
     ui.btn = btn;
     for (i = 0; i < NB; i++) {
@@ -5100,7 +5143,7 @@ static void input(void)
             ui.save_global = 0;                /* Global: SAVE let go, the piece stored (unless held to factory) */
             if (!ui.factory_done && !ui.save_fact)
                 piece_store();
-        } else if (!(ui.btn_used & m) && i != B_PLAY) {
+        } else if (!(ui.btn_used & m) && i != B_PLAY && i != B_SEL) {
             if (i == B_SEQ && ui.view == V_SEQ)
                 set_view(V_DRUMS);             /* SEQ tapped in the sequencer: back to Drums */
             else
@@ -5298,11 +5341,6 @@ static void input(void)
                     for (s = 0; s < EN_PRG_N; s++)
                         if (WHITE_KEY[s] == i)
                             ui.pgsl = (uint8_t)s;
-                } else if (ui.view == V_CMSTEP) { /* the Pluck steps page: likewise */
-                    int s;
-                    for (s = 0; s < 16; s++)
-                        if (WHITE_KEY[s] == i)
-                            ui.pstp = (uint8_t)s;
                 } else if (ui.view == V_STEPS) { /* the Steps page: a white key chooses the step */
                     int s;
                     for (s = 0; s < 16; s++)
@@ -5344,6 +5382,7 @@ static void input(void)
         set_view(V_SEQ);
     }
     if ((e = plat_enc(EN_SELECT)) != 0) {        /* SELECT: the pages (the steps); with HOME held, the tempo */
+        sel_combo = 1;
         if (!(btn >> B_HOME & 1u) && ui.fx_menu && !ui.fx_page) {   /* the FX keys: the dial is the bank (the effects, the beat effects) (HOME held: the tempo) */
             fx_bank = (uint8_t)(e > 0 ? (fx_bank < 3 ? fx_bank + 1 : 3) : (fx_bank > 0 ? fx_bank - 1 : 0));
             say(fx_bank == 3 ? "DJ SNIPS" : fx_bank == 2 ? "FLEX BEAT" : fx_bank ? "BEAT FX" : "FX", "HOLD A KEY");
@@ -5371,14 +5410,15 @@ static void input(void)
         } else {
             int v = (ui.view == V_SEQ ? V_DRUMS : ui.view == V_PERF ? V_TEMPO : (int)ui.view) + (e > 0 ? 1 : -1);   /* (out of the sequencer and the perform screen too) */
             /* The legacy page IDs remain reserved for saved mappings. */
-            if (v >= V_ACID && v < V_DRUMS)
-                v = e > 0 ? V_DRUMS : V_DRBASS;
+            if (v >= V_ACID && v < V_CMEL)
+                v = e > 0 ? V_CMEL : V_DRBASS;
             if (v >= 0 && v < NDIAL)
                 set_view(v);
         }
         ui.turn_t = plat_ms();
     }
     if ((e = plat_enc(EN_ALGO)) != 0) {
+        sel_combo = 1;
         if (perf_like() && !ui.fx_menu && !(btn >> B_SEL & 1u)) {   /* the perform screen (and the visualizers): the mood */
             int m = ui.mood + 2 * e;
             char t[8];
@@ -5395,6 +5435,7 @@ static void input(void)
         ui.turn_t = plat_ms();
     }
     if ((e = plat_enc(EN_PRESET)) != 0) {
+        sel_combo = 1;
         if ((btn >> B_GLO & 1u) && !(btn >> B_SEL & 1u)) {   /* GLO held: the genre */
             ui.btn_used |= 1u << B_GLO;
             genre_step(e > 0 ? 1 : -1);
@@ -5467,10 +5508,6 @@ static void input(void)
         if (ui.tx_q)                             /* (a piece chosen by hand under a transition: it is the transition's end) */
             tx_swapped(-1);
     }
-    if ((btn >> B_SEL & 1u) && !(ui.btn_used >> B_SEL & 1u) && !ui.shift_hint && !(ui.view == V_JAM && !ui.fx_menu) &&
-        plat_ms() - ui.down_t[B_SEL] >= 400u) {   /* (not on JAM: SEL is the accent there, held before the key) */
-        ui.shift_hint = 1;                     /* SEL held alone: what the shift does (draw_shift) */
-    }
     if (ui.save_global && ui.save_fact && !ui.factory_done && (btn >> B_SAVE & 1u)) {
         uint32_t held = plat_ms() - ui.down_t[B_SAVE];
         if (held >= FACTORY_HOLD) {
@@ -5493,6 +5530,7 @@ static void input(void)
     }
     for (i = 0; i < 4; i++)
         if ((e = plat_enc(EN_K1 + (int)i)) != 0) {
+            sel_combo = 1;
             if (ui.view == V_SEQ && (btn >> B_SEL & 1u)) {   /* the sequencer's tricks, SEL + a knob: a Euclidean pattern (hits, rotation), the lane's probability and length */
                 ui.btn_used |= 1u << B_SEL;
                 seq_trick((int)i, e);
@@ -5532,6 +5570,19 @@ static void input(void)
             ui.touch_until = plat_ms() + 1200u;
             ui.act_t = ui.turn_t = plat_ms();
         }
+    if (panel & sel) {
+        if (sel_combo) ui.btn_used |= sel;
+        if (!(ui.btn_used & sel)) {
+            uint32_t held = plat_ms() - ui.down_t[B_SEL];
+            if (!(btn & sel)) {
+                if (held >= VOX_HOLD_MS) vox_toggle();
+            } else if (held >= VOX_HOLD_MS) {
+                ui.shift_hint = 2;
+            } else if (held >= 400u && !(ui.view == V_JAM && !ui.fx_menu)) {
+                ui.shift_hint = 1;
+            }
+        }
+    }
     help_tick(btn, keys);
 }
 
@@ -5920,17 +5971,19 @@ static void sg_line2(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint16_t c)
 }
 static void draw_meters(void)                    /* keyboard, bass and drums */
 {
-    static const char *const L[3] = {"K", "B", "D"};
-    const uint16_t c[3] = {K_PAD, K_BASS, K_PULSE}, t[3] = {K_PAD_T, K_BASS_T, K_PULSE_T};
-    float lv[3], dm = 0.0f;
+    static const char *const L[4] = {"K", "B", "D", "V"};
+    const uint16_t c[4] = {K_PAD, K_BASS, K_PULSE, K_ACC}, t[4] = {K_PAD_T, K_BASS_T, K_PULSE_T, K_LINE};
+    float lv[4], dm = 0.0f;
     int i;
     for (i = 0; i < EN_NDRUM; i++)
         dm = fm_maxf(dm, en_drum_glow[i]);
     lv[0] = en_pad_level * (float)proj.par[P_PAD] * 0.01f;
     lv[1] = en_bass_level * (float)proj.par[P_BASS] * 0.01f;
     lv[2] = dm * (float)proj.par[P_PULSE] * 0.01f;
-    for (i = 0; i < 3; i++) {
-        int32_t x = 7 + i * 11, h = (int32_t)(fm_clampf(lv[i], 0.0f, 1.0f) * 48.0f + 0.5f);
+    if (take_controls[TK_MODE] && take_controls[TK_MIX] == TK_SOLO) lv[0] = lv[1] = lv[2] = 0;
+    lv[3] = take_controls[TK_MIX] == TK_MUTE ? 0 : en_cm_level * take_controls[TK_LEVEL] * .01f;
+    for (i = 0; i < (take_controls[TK_MODE] ? 4 : 3); i++) {
+        int32_t x = 7 + i * (take_controls[TK_MODE] ? 9 : 11), h = (int32_t)(fm_clampf(lv[i], 0.0f, 1.0f) * 48.0f + 0.5f);
         cv_rect(x, 26, 5, 48, t[i]);
         if (h > 0) cv_rect(x, 74 - h, 5, h, c[i]);
         text_c(x + 2, 75, &FONT_XS, L[i], K_DIM);
@@ -6610,6 +6663,10 @@ static void draw_shift(void)
     const char *const *l = ui.view == V_TEMPO && !ui.fx_menu ? HOME_KEYS : ui.view == V_PERF && !ui.fx_menu ? PERF : ui.view == V_SEQ ? SQ : ui.fx_menu && !ui.fx_page ? FXG : GEN;
     int k;
     cv_text(4, 1, &FONT_XS, "SHIFT: SEL +", K_ACC);
+    const char *hint = !take_controls[TK_MODE] ? "VOX OFF IN ORIG" :
+        ui.shift_hint < 2 ? "HOLD FOR VOX" :
+        take_controls[TK_MIX] == TK_MUTE ? "RELEASE: VOX ON" : "RELEASE: VOX MUTE";
+    cv_text(236 - text_w(&FONT_XS,hint),1,&FONT_XS,hint,K_ACC);
     for (k = 0; k < 8; k++)
         if (l[k][0])
             cv_text(8, 18 + k * 15, &FONT_XS, ui.view == V_ACLINE && l == GEN && k == 0 ? "MUTATE    WHAT IT CHANGES" : l[k], K_TEXT);   /* (the Acid line page: its fourth knob's shift) */
@@ -7764,7 +7821,7 @@ static void draw_main(void)
         return;
     h = hash(h, ui.theme);
     if (!mix_show() && shift_show()) {           /* SEL held: what the shift does */
-        h = hash(0x53484654u, (uint32_t)ui.theme | (uint32_t)(ui.view == V_SEQ) << 8 | (uint32_t)(ui.fx_menu && !ui.fx_page) << 9);
+        h = hash(0x53484654u, (uint32_t)ui.shift_hint << 10 | (uint32_t)take_controls[TK_MODE] << 12 | (uint32_t)take_controls[TK_MIX] << 14 | (uint32_t)ui.theme | (uint32_t)(ui.view == V_SEQ) << 8 | (uint32_t)(ui.fx_menu && !ui.fx_page) << 9);
         if (h != ui.sig[1]) {
             ui.sig[1] = h;
             cv_begin(240, MAIN_H, K_BG);
@@ -7873,6 +7930,39 @@ static void draw_main(void)
             draw_perf();
             cv_blit(0, MAIN_Y);
         }
+        return;
+    }
+    if (is_take_page(ui.view)) {
+        static const char *const labels[] = {"VOX", "DRUMS", "BASS", "KEYS"};
+        for (int j = 0; j < TK_N; j++) h = hash(h,knob_get(K_TAKE+j));
+        h = hash(h,ui.view | (uint32_t)en_playing << 8 | (uint32_t)proj.genre << 16 | (uint32_t)proj.piece << 24);
+        if (h == ui.sig[1]) return;
+        ui.sig[1] = h;
+        cv_begin(240,MAIN_H,K_BG);
+        cv_text(7,2,&FONT_XS,"TRACK",K_DIM);
+        text_c(99,2,&FONT_XS,"TAKE",ui.view == V_CMSTEP ? K_ACC : K_DIM);
+        text_c(157,2,&FONT_XS,"VAR",ui.view == V_CMEL2 ? K_ACC : K_DIM);
+        cv_text(194,2,&FONT_XS,"LOCK",ui.view == V_CMVU ? K_ACC : K_DIM);
+        cv_rect(6,20,228,1,K_LINE);
+        for (int j=0; j<4; j++) {
+            int y=25+j*23;
+            char t[16];
+            cv_text(7,y,&FONT_B,labels[j],j ? K_TEXT : K_ACC);
+            knob_text(K_TAKE+TK_ID+j,t);
+            text_c(99,y,&FONT_B,t,K_TEXT);
+            cv_rect(132,y+7,50,4,K_LINE);
+            cv_rect(132,y+7,take_controls[TK_VAR+j]/2,4,K_ACC);
+            knob_text(K_TAKE+TK_LOCK+j,t);
+            cv_text(194,y+3,&FONT_XS,t,take_controls[TK_LOCK+j] ? K_ACC : K_DIM);
+        }
+        const char *hint = take_controls[TK_MODE] == TK_ORIGINAL ? "ORIGINAL   VOX OFF" :
+            ui.view == V_CMSTEP ? "SET ID   ZERO FOR NEW" :
+            ui.view == V_CMEL2 ? "ZERO KEEPS THE SAME TAKE" :
+            ui.view == V_CMVU ? "LOCK TO REUSE A TAKE" :
+            take_controls[TK_MODE] == TK_SESSION ? "SESSION   KEEP VOX" :
+            take_controls[TK_LOCK] || !take_controls[TK_VAR] ? "GENERATE   FIXED VOX" : "GENERATE   NEW EACH PLAY";
+        text_c(120,122,&FONT_XS,hint,K_PAD);
+        cv_blit(0,MAIN_Y);
         return;
     }
     if (scope_kind(ui.view)) {                   /* a page that shapes a sound: its curve */
@@ -7984,6 +8074,7 @@ static void draw_main(void)
                 (uint32_t)proj.par[P_CHORD] << 12 | (uint32_t)en_pat_now << 16 | (uint32_t)en_pat_next << 24);
     for (i = 0; i < (scripted ? EN_PRG_LEN : EN_PRG_N); i++) h = hash(h, chart[i]);
     for (i = 0; i < 3; i++) h = hash(h, proj.prk[i]);
+    h = hash(h, take_controls[TK_MODE]);
     h = hash(h, en_playing ? plat_ms()/66u : 0u);
     if (h == ui.sig[1]) return;
     ui.sig[1] = h;
@@ -8019,10 +8110,11 @@ static void imp_tabs(void)
     const int v = ui.view == V_SEQ ? V_DRUMS : ui.view >= V_PERF ? V_TEMPO : (int)ui.view;
     int i;
     for (i = 0; i < 8; i++) {
-        const int x = i * 30 + 1, page = v - TB[i].first, n = TB[i].n;
+        const int vox = i == 2 && is_take_page(v);
+        const int x = i * 30 + 1, page = v - (vox ? V_CMEL : TB[i].first), n = vox ? 4 : TB[i].n;
         const int on = page >= 0 && page < n;
         cv_rect(x, 12, 28, 10, on ? col[i] : K_PANEL);
-        text_c(x + 14, 10, &FONT_XS, TB[i].abbr, on ? K_BG : K_TEXT);
+        text_c(x + 14, 10, &FONT_XS, vox ? "VOX" : TB[i].abbr, on ? K_BG : K_TEXT);
         if (on && n > 1) {
             const int step = 28 / n;
             int p;
@@ -8049,6 +8141,7 @@ static void draw_knobs(void)
     int now_touch = plat_ms() < ui.touch_until;
     for (i = 0; i < 4; i++)
         h = hash(h, (uint32_t)knob_get(view_knob((int)i)) + 100u);
+    if (is_take_page(ui.view)) h = hash(h, take_controls[TK_MODE]);
     h = hash(h, (uint32_t)now_touch | (uint32_t)ui.fx_menu << 1 | (uint32_t)ui.fx_page << 2 | (uint32_t)fx_bank << 10 | (uint32_t)(ui.btn >> B_SEL & 1u) << 20);
     if (h == ui.sig[2])
         return;
@@ -8058,7 +8151,7 @@ static void draw_knobs(void)
         char t[24];
         int k;
         const int ndots = ui.fx_menu ? (ui.fx_page ? (st_pos(ui.fx_page) >= 0 ? ST_N : FX_N) : 4) : NDIAL;   /* the dots: the pages; in the FX menu the banks, in an effect's settings the edit pages */
-        int32_t xd = 237 - ndots * 5, xt;
+        int32_t xd = !ui.fx_menu && is_take_page(ui.view) ? 239 : 237 - ndots * 5, xt;
         if (ui.view == V_SEQ) {
             char u[24] = "SEQ: ";
             caps(u + 5, EN_LANE_NAME[ui.lane], (int)sizeof u - 5);
@@ -8102,8 +8195,8 @@ static void draw_knobs(void)
             if (vc >= 0) {
                 en_param_text(SOUND_PAR[vc], proj.par[SOUND_PAR[vc]], t);
                 caps(u, t, sizeof u);
-            } else if (ui.view == V_CMEL || ui.view == V_CMEL2 || ui.view == V_CMVU || ui.view == V_CMSTEP) {
-                caps(u, EN_CM_SOUND[(unsigned)proj.par[P_CM_SND] < EN_NCMSND ? proj.par[P_CM_SND] : 0], sizeof u);
+            } else if (is_take_page(ui.view)) {
+                caps(u, take_mode[take_controls[TK_MODE]], sizeof u);
             } else if (kit_view(ui.view)) {
                 int k = proj.par[P_KIT_KICK];
                 int same = proj.par[P_KIT_SNARE] == k && proj.par[P_KIT_HAT] == k && proj.par[P_KIT_PERC] == k;
@@ -8295,10 +8388,6 @@ static void leds(void)
     } else if (ui.view == V_PROG) {              /* the progression: the slots set lit, the one chosen too, the one playing blinks against them */
         for (i = 0; i < EN_PRG_N; i++)
             if ((uint32_t)i == (uint32_t)(ui.pgsl & 7u) || (uint32_t)(en_prg_get(proj.prg, 3 * (int)i, 3) != 0) ^ (uint32_t)(en_playing && (int)i == en_prog_pos))
-                k |= 1u << WHITE_KEY[i];
-    } else if (ui.view == V_CMSTEP) {            /* the pluck steps: likewise */
-        for (i = 0; i < 16; i++)
-            if ((uint32_t)i == (uint32_t)(ui.pstp & 15u) || (uint32_t)(en_cm_lvl[i] != 0) ^ (uint32_t)(en_playing && i == en_cm_pos))
                 k |= 1u << WHITE_KEY[i];
     } else if (ui.view == V_STEPS) {             /* the steps: the step chosen lit, the lane's hits dim among them (the playhead too) */
         const int l = ui.lane % EN_NLANE;

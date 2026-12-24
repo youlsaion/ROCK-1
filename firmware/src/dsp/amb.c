@@ -716,7 +716,7 @@ out:
 }
 
 /* ------------------------------------------------------------ commands --- */
-enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_SECTION, C_FX, C_MUTE, C_NOTE, C_HUSH, C_FXK, C_TRK, C_GATEPAT, C_FXS, C_FILLQ, C_DJSYNC, C_FLXH, C_SHED, C_USERVOICE, C_USERCLEAR, C_ACSTEP, C_ACCAP, C_CMCAP, C_INTRO, C_CMSTEP, C_PROG, C_PROG2, C_PROGK, C_MAP, C_DTAP, C_DEG, C_BEND, C_SONG, C_BAND, C_LOAD_PARAM };
+enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_SECTION, C_FX, C_MUTE, C_NOTE, C_HUSH, C_FXK, C_TRK, C_GATEPAT, C_FXS, C_FILLQ, C_DJSYNC, C_FLXH, C_SHED, C_USERVOICE, C_USERCLEAR, C_ACSTEP, C_ACCAP, C_CMCAP, C_INTRO, C_CMSTEP, C_PROG, C_PROG2, C_PROGK, C_MAP, C_DTAP, C_DEG, C_BEND, C_SONG, C_BAND, C_LOAD_PARAM, C_TAKE };
 static uint8_t muted;                            /* remote: no sound, no MIDI (C_MUTE, after what's queued) */
 static uint8_t hush;                             /* a store while playing: fade out, hold, fade back in (C_HUSH) */
 static float hush_g = 1.0f;                      /* its gain, 0..1 */
@@ -2532,6 +2532,9 @@ static void drum_ratchet(int d, float vel, int32_t wait, int r)   /* wait: the s
 
 static int32_t cm_wait, cm_pnote;                /* a pluck note that waits for the swing */
 static float cm_pvel;
+static int take_internal;
+static void take_on(int note, float velocity);
+static void take_trigger(int note, float vel);
 static void cm_trigger(int note, float vel);
 /* The pluck on MIDI out, channel 2: every note-on has its note-off booked for when the note has sounded (a plain sound: its decay to silence;
  * a DX voice: the key's time), eight notes at once; the same note again, or the oldest of eight, is let go first; Stop and Panic let go of all. */
@@ -2603,7 +2606,8 @@ static void drums_wait_step(int32_t k)          /* k samples went by: hits whose
     int d;
     if (cm_wait > 0 && (cm_wait -= k) <= 0) {   /* the swung pluck note */
         cm_wait = 0;
-        cm_trigger(cm_pnote, cm_pvel);
+        if (take_internal) take_trigger(cm_pnote, cm_pvel);
+        else cm_trigger(cm_pnote, cm_pvel);
     }
     if (ac_wait > 0 && (ac_wait -= k) <= 0) {   /* the acid, the bass line and the pad's stab that waited */
         ac_wait = 0;
@@ -2845,9 +2849,14 @@ volatile float en_cm_level;
 
 static void cm_trigger(int note, float vel)     /* a note: the next voice, its decay as the Decay knob has it */
 {
-    const int voice = cm_alt ^= 1;
+
     en_cm_note = (uint8_t)note;                 /* (for the screen: the sigil's rune at this note) */
     en_cm_count++;
+    if (take_internal) {
+        take_on(note,vel);
+        return;
+    }
+    const int voice = cm_alt ^= 1;
     const float lg = par[P_CM_STYLE] == 7 ? 2.2f : 1.0f;   /* (the Long style's notes ring, or are held, 2.2 times as long) */
     const float dec = lg * 0.1f * fm_exp2f((float)par[P_CM_DEC] * 0.045f);   /* the time to silence: 0.1 .. 2.2 s */
     const float dk = (float)par[P_CM_DEC] * 0.01f, key_s = lg * (0.12f + 1.6f * dk * dk);   /* a DX voice's key time */
@@ -3113,6 +3122,8 @@ static void cm_step(int st, int32_t sw)         /* a sixteenth of the counter-me
 }
 
 
+#include "takes.h"
+
 /* ------------------------------------------------------------ the bass line --- */
 /* The drone as a bass line (P_BL_MODE): a note on the steps its mode chooses, on the chord's root (or a chord tone, an octave, an approach note), held
  * for Length and let go; each note opens the filter again (the Drone env page's attack and decay). 1 Root: the genre's rhythm. 2 Kick: where the kick
@@ -3177,7 +3188,7 @@ static void bl_note(int n)
     bass.midi_note = (uint8_t)n;
     bass.env_up = 1;
     bass.body = 1.0f;
-    bass.edge = 0.7f + 0.006f * intensity;
+    bass.edge = (0.7f + 0.006f * intensity) * take_touch(2,0);
     bl_up = 1;
     bl_gate = (0.25f + 0.0475f * (float)par[P_BL_LEN]) * step_len;
     if (bl_pending == BL_DEAD) {
@@ -3329,6 +3340,7 @@ static int part_downbeat(void)
                 en_count_beat = 0;
                 return 0;
             }
+            take_begin();
             /* Continuous repeat, or count disabled: reuse this downbeat. */
             form_i = 0;
             bars = sixteenth = 0;
@@ -3513,7 +3525,7 @@ static void stab_fire(float envv)
         if (v->play || !(stab_mask & (1u << rank)))
             continue;
         v->key_left = gate;
-        v->key_level = envv * (1.0f + touch_amount() * (rank == 3 ? 0.07f : rank ? -0.07f : 0.0f));
+        v->key_level = envv * take_touch(3,(unsigned)rank) * (1.0f + touch_amount() * (rank == 3 ? 0.07f : rank ? -0.07f : 0.0f));
         if (v->midi_note)
             midi(0x80, v->midi_note, 0);
         v->note = v->target;
@@ -4019,6 +4031,7 @@ static void tick(void)
                 drum_fire(l, drum[l].pend2);
             }
             vel *= l == L_HAT || l == L_OHAT ? pa : 1.0f;
+            vel *= take_touch(1,(unsigned)l);
             if (dbl == 3) {                     /* a flam: the grace note now, the hit 20 ms on */
                 drum_fire(l, vel * 0.4f);
                 drum[l].wait = (int32_t)(0.02f * EN_SR);
@@ -4046,6 +4059,7 @@ static void tick(void)
         if (!par[P_DD_EVERY] && (par[P_DD_CHANGE] || par[P_DD_MUTATE]) && dd_in < 0)
             dd_in = 2;                          /* drum drift with the chord: a fill next bar, the change after */
     }
+    if (tk[TK_MODE]) take_step(st, sw);
     bl_step(st, loose(sw, 3.0f) + touch_delay(TOUCH[chord_genre].bass));
     if (!par[P_PAD_MAN] && en_playing && key_mask(st)) {
         const int32_t w = loose(sw, 8.0f);
@@ -4880,6 +4894,7 @@ static void quiet(void)
 static void master_dyn_reset(void);
 void en_init(void)
 {
+    take_init();
     en_playing = en_ext = play_wait = 0;
     q_r = q_w = 0;
     count_cancel();
@@ -4980,6 +4995,7 @@ static void play_start(int from_top)
     count_cancel();
     int i;
     if (from_top) {
+        take_begin();
         pulse = 0;
         sixteenth = meter_step = 0;
         bars = 0;
@@ -5752,6 +5768,15 @@ static void fx_control(uint32_t n)              /* once a chunk: what the held e
         en_intro_k = k;
         for (t = 0; t < EN_NTRACK; t++) {       /* mute and solo: 5 ms ramps */
             float tgt = (!(mute >> t & 1u) && (!solo || (solo >> t & 1u))) ? gate_f[t] : 0.0f, d = (float)n * (1.0f / 220.0f);
+            if (tk[TK_MODE]) {
+                if (tk[TK_MIX] == TK_SOLO && t != TR_CM) tgt = 0;
+                if (t == TR_CM) {
+                    if (tk[TK_MIX] == TK_MUTE || !take_audible()) tgt = 0;
+                } else {
+                    if (t == TR_PAD && tk[TK_LEVEL] && tk[TK_MIX] == TK_NORMAL && trk_g[TR_CM] > 0.01f)
+                        tgt *= 1.0f - 0.001f * tk[TK_VAR+3] * fm_minf(en_cm_level * 3.0f,1.0f);
+                }
+            }
             if (k < 1.0f && IN_AT[t])
                 tgt *= fm_clampf((k * 100.0f - (float)IN_AT[t]) * (1.0f / 14.0f), 0.0f, 1.0f);
             if (play_wait)
@@ -6526,6 +6551,9 @@ static void drain(void)
         BARRIER();
         q_r++;
         switch (c >> 24) {
+        case C_TAKE:
+            take_command(a,b);
+            break;
         case C_BAND:
             if (a == BAND_DYNAMIC && (unsigned)b <= 100) base_dynamic = b;
             if (a == BAND_COUNT && (b == 0 || b == 1 || b == 2 || b == 4)) repeat_count = (uint8_t)b;
@@ -7097,45 +7125,38 @@ static void render_fm(uint32_t n)
 
 static void render_cm(uint32_t n)
 {
-    const int sn = par[P_CM_SND] < 0 ? 0 : par[P_CM_SND] >= CM_NPLAIN ? CM_NPLAIN - 1 : par[P_CM_SND];
-    const cm_snd_t *S = &CM_SOUND[sn];
-    const float g = cm_vol * 0.5f * S->g, pfc = HB(EN_V_PLUCK) ? hb_pf : 1.0f;   /* (a keyboard's bend) */
-    float lvl = 0.0f;
-    int v;
-    uint32_t j;
-    cm_midi_step((int32_t)n);                   /* the notes out on MIDI: their note-offs when due */
-    if (par[P_CM_SND] >= CM_NPLAIN) {              /* a DX voice: render_fm */
-        cm[0].env = cm[1].env = 0.0f;
-        return;
-    }
-    if (g <= 0.0f) {
-        cm[0].env = cm[1].env = 0.0f;
-        en_cm_level = 0.0f;
-        return;
-    }
-    for (v = 0; v < 2; v++) {
-        const float pl = v ? 0.65f : 0.35f, pr = 1.0f - pl;
-        if (cm[v].env < 0.0008f)
-            continue;
-        for (j = 0; j < n; j++) {
-            const float e = cm[v].env, idx = S->i0 + S->i1 * (S->rise ? 1.0f - e : e),
-                        y = sine_any(cm[v].ph + idx * sine(cm[v].ps)) * e * fm_minf((float)cm[v].age * (1.0f / 96.0f), 1.0f) * cm[v].vel * g *
-                            TG(TR_CM, j);
-            mixl[j] += y * pl * 2.0f;
-            mixr[j] += y * pr * 2.0f;
-            rsend[j] += y * 0.35f;
-            esend[j] += y * 0.5f;
-            cm[v].ph += cm[v].inc * pfc;
-            if (cm[v].ph >= 1.0f)
-                cm[v].ph -= 1.0f;
-            cm[v].ps += cm[v].inc * pfc * S->fr;
-            if (cm[v].ps >= 1.0f)
-                cm[v].ps -= (float)(int)cm[v].ps;
-            cm[v].env *= cm[v].dm;
-            cm[v].age++;
-            lvl = fm_maxf(lvl, e * cm[v].vel);
+    /* One continuous voice. Keep the existing carrier phase between syllables.
+     * The pitch, energy and vowel tract settle independently. */
+    const float g = tk[TK_LEVEL] * tk[TK_LEVEL] * .00005f * CM_SOUND[9].g;
+    const float bend = HB(EN_V_PLUCK) ? hb_pf : 1.0f;
+    float lvl = 0;
+    cm_midi_step((int32_t)n);
+    for (uint32_t j = 0; j < n; j++) {
+        if (!vox.hold && cm[0].env < .0001f) {
+            cm[0].env = 0;
+            break;
         }
-        cm[v].env = fm_flush(cm[v].env);
+        if (vox.hold) {
+            vox.hold--;
+            cm[0].env += (cm[0].vel - cm[0].env) * .0022f;
+            cm[0].vel *= vox.fall;
+        } else cm[0].env *= .99942f;
+        cm[0].inc += (vox.target - cm[0].inc) * vox.glide;
+        if (!(cm[0].age & 31u)) {
+            /* Vibrato enters gradually on sustained vowels only. */
+            float depth = fm_clampf(((float)cm[0].age - .16f*EN_SR) / (.24f*EN_SR), 0, 1);
+            vox.bend = 1.0f + .0042f * depth * sine(vox.vib);
+            vox.vib += (32.0f * 5.1f) / EN_SR;
+            if (vox.vib >= 1) vox.vib -= 1;
+        }
+        const float phase = cm[0].ph;
+        const float idx = .09f + .045f * cm[0].env;
+        const float y = sine_any(phase + idx * sine(phase)) * cm[0].env * g * TG(TR_CM,j);
+        mixl[j] = mixr[j] = y;
+        cm[0].ph += cm[0].inc * bend * vox.bend;
+        if (cm[0].ph >= 1) cm[0].ph -= 1;
+        cm[0].age++;
+        lvl = fm_maxf(lvl,cm[0].env);
     }
     en_cm_level = lvl;
 }
@@ -7757,6 +7778,13 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
     }
     PT(1);                                      /* bass, acid */
     DT0();
+    if (tk[TK_MODE]) {
+        /* First dry mix writer. Bass lives in bass_o and pad in its ring. */
+        render_cm(n);
+        if (en_cm_level > 0 || vox.ringing)
+            take_filter(mixl, mixr, rsend, esend, n);
+        if (st) for (j = 0; j < n; j++) st[EN_NST*j + EN_ST_PLUCK] = st16(mixl[j]*sk);
+    }
     DT(2);
     DT(3);
     render_dj(n);
@@ -7789,7 +7817,7 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
                 int16_t *const s = st + EN_NST * j;
                 s[EN_ST_PADL] = st16(pad_ring[0][q] * sk);
                 s[EN_ST_PADR] = st16(pad_ring[1][q] * sk);
-                s[EN_ST_PLUCK] = 0; /* reserved USB channel */
+                if (!tk[TK_MODE]) s[EN_ST_PLUCK] = 0;
             }
         pad_ctr += n;
     }

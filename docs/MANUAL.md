@@ -1,8 +1,8 @@
 # ROCK-1
 
-**Version 0.9.2** · M-VAVE FM-1 · Nate Park · I-ON SIDE-B
+**Version 0.9.3** · M-VAVE FM-1 · Nate Park · I-ON SIDE-B
 
-ROCK-1 generates a backing band with three tracks. Keyboard plays the harmony, Bass outlines the chord changes and Drums provides six independent lanes. The same engine runs in the browser emulator.
+ROCK-1 has four tracks. VOX plays an optional, wordless lead. Keyboard plays the harmony, Bass outlines the chord changes and Drums provides six independent lanes. The same engine runs in the browser emulator.
 
 ![I-ON SIDE-B startup and Painted Sky on HOME](img/rock-screen.png)
 
@@ -11,7 +11,7 @@ ROCK-1 generates a backing band with three tracks. Keyboard plays the harmony, B
 1. Installation and recovery
 2. Choosing a piece
 3. Reading and editing chords
-4. Keyboard and Bass
+4. Keyboard, Bass and VOX
 5. Drum kits and sequencing
 6. Live performance
 7. Storage and compatibility
@@ -22,10 +22,10 @@ ROCK-1 generates a backing band with three tracks. Keyboard plays the harmony, B
 
 ## 1. Installation and recovery
 
-Back up anything you want to keep. Use only an FM-1 package from a trusted build. The maintainer tested the v0.9.2 candidate (0.9.1-sideb) on a physical M-VAVE FM-1. The v0.9.2 release build passed automated and emulator tests. Flashing can still erase data or leave a unit unable to start.
+Back up anything you want to keep. Use only an FM-1 package from a trusted build. The 0.9.2-VOX3 development build was installed on a physical M-VAVE FM-1. After reboot the device reported `FM-1_821` over USB. The v0.9.3 package was rebuilt and verified with automated tests. Flashing can still erase data or leave a unit unable to start.
 
 1. Connect the FM-1 directly with a USB data cable. Close other programs using its MIDI ports.
-2. Open the [v0.9.2 standalone installer](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.2/ROCK-1-0.9.2-Install.html) in Chrome or Edge. Check the version and allow MIDI access with SysEx when prompted.
+2. Open the [v0.9.3 standalone installer](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.3/ROCK-1-0.9.3-Install.html) in Chrome or Edge. Check the version and allow MIDI access with SysEx when prompted.
 3. Select **Install**. Keep the page open, the USB cable connected and the power stable throughout the write and restart.
 4. Wait for the installer to confirm the device has restarted. The firmware identity is `FM-1_821`. This ID is shared with v0.7.1 and v0.7.2. Read the version on the startup screen.
 
@@ -55,7 +55,7 @@ Try CLASSIC 01 for a one-bar pulse or BLUES 01 for a twelve-bar turnaround. The 
 
 **HOME** shows the piece title, genre, current chord and progression. The highlighted cell follows playback. The panel beside the large chord shows the current section, bar count and next section. For example, **VERSE 03/08 > PRE** means bar 3 of Verse with Pre-Chorus next.
 
-Turn **SELECT** to move through the 25 pages. The fixed tabs show the active group. BPM opens tempo controls, KEYS covers keyboard and chords, BASS covers bass, DRM covers drums, FX covers space and dynamics, MIX opens the mixer, GLO covers global settings and the set list, and JAM opens live playing. On a programmed chart of up to four slots, each small mark below a chord represents one bar. Longer charts use two rows. **SEL + HOME** switches between chord symbols and degrees.
+Turn **SELECT** to move through the 29 pages. The fixed tabs show the active group. BPM opens tempo controls, KEYS covers keyboard and chords, BASS covers bass, VOX opens the vocal and take controls, DRM covers drums, FX covers space and dynamics, MIX opens the mixer, GLO covers global settings and the set list, and JAM opens live playing. On a programmed chart of up to four slots, each small mark below a chord represents one bar. Longer charts use two rows. **SEL + HOME** switches between chord symbols and degrees.
 
 ![Backroad King in E Mixolydian](img/rock-home.png)
 
@@ -81,7 +81,7 @@ Cue Verse with **SEL + G3** to hear your edits. Hold **EDIT** or press **ENV** f
 
 Changing Chord, Type or Bars selects Loop. Try degrees I, VII, IV and I in E Mixolydian with one bar each. Return to HOME to follow E, D, A and E. Store the piece to keep your changes.
 
-## 4. Keyboard and Bass
+## 4. Keyboard, Bass and VOX
 
 Press **ENV** for Keyboard. Turn **SEL + ALGORITHM** to audition sounds. Repeated presses open Keys env, Keys LFO, Chords and Progression. On the Feel page, set **Comp** to **Auto** for the genre’s accompaniment.
 
@@ -95,6 +95,20 @@ Listen for the pulse of Suitcase, the moving sound of B3 Rotary and the gentle p
 Press **LFO** for Bass. Choose Finger, Flats, Pick, Hard Pick, Muted, Amp Grit, Bridge, Deep, Fuzz or Upright. Repeated presses open Bass env, Bass LFO and Bass line. Try Upright bass with Grand in BLUES, Hard Pick with B3 Drive in HARD or Fuzz with Mello Str in STONER.
 
 The instruments use synthesis throughout. The organ and tape-keyboard names describe timbres. Factory bass parts start an octave down with zero LFO depth.
+
+### VOX and takes
+
+HOME shows **K B D V** for Keyboard, Bass, Drums and VOX. Choose a piece, press PLAY and wait for Verse. VOX rests during Intro, Solo, Outro and live band cues.
+
+Hold **SEL** alone for 0.8 seconds. Release when **RELEASE: VOX MUTE** appears. Repeat to hear VOX again. Pressing another button or key, or turning an encoder, cancels the toggle. In the web emulator, hold and release **N**.
+
+![Holding and releasing SEL during Verse](img/rock-vox-toggle.png)
+
+Turn SELECT one step past Bass line to reach Vocal. K1 selects GEN, SESS or ORIG. K2 selects AAH, OOH or HUM. K3 sets level and K4 switches between ON, MUTE and SOLO. SOLO here isolates VOX. The Song Mode Solo section instead leaves space for your guitar.
+
+![Vocal, Variation, Locks and Take IDs](img/rock-vox.png)
+
+Turn SELECT again for Variation, Locks and Take IDs. Each page uses K1 for VOX, K2 for drums, K3 for bass and K4 for keys. GEN picks new IDs for free tracks on each new pass. SESS holds the vocal ID. ORIG disables VOX and the added touch variation. Lock a track to retain its ID. On Global, tap SAVE to store the piece with its settings and IDs. Older firmware may overwrite take data when saving. See the [VOX guide](VOX.md) for recall details.
 
 ## 5. Drum kits and sequencing
 

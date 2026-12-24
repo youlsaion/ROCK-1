@@ -69,7 +69,7 @@ label(203, 44, 'ROCK-1', 34, 'C', '#FFFFFF')
 label(203, 61, 'M-VAVE FM-1    /    LIVE CHEAT SHEET', 9, 'B', ice)
 label(372, 23, 'START PLAYING', 11, 'C', ice)
 label(372, 41, 'Choose a genre and piece. Press PLAY.', 11, 'B', '#FFFFFF', limit=214)
-label(372, 58, 'FULL counts in again. REPEAT skips the gap.', 10.5, 'M', '#FFFFFF', limit=214)
+label(372, 58, 'Hold SEL alone 0.8 s. Release to toggle VOX.', 10.5, 'M', '#FFFFFF', limit=214)
 heading(24, 96, 'WHITE KEYS   /   HOLD SEL', 400)
 label(346, 108, 'On HOME, select BPM and close FX.', 11, 'B', grey)
 keys = ['Intro','Verse','Pre','Chorus','Bridge','Fill','Song','Count','Solo','Reset','Break','Stop','Feel','Drums','Trade','Meter']
@@ -123,7 +123,7 @@ rows(24, 534, [('ENV / LFO', 'Keyboard / Bass'),
                ('Hold SEQ', 'Open drum sequencer'),
                ('OCT− / OCT+', 'Select a lane in the sequencer'),
                ('White keys', 'Toggle drum steps 1–16'),
-               ('ARP / FX', 'Jam / effects menu')])
+               ('After Bass line', 'SELECT to Vocal, K4 mute / solo')])
 heading(307, 511, 'MIDI FOOT CONTROL')
 label(307, 546, 'Hold HOME. Select MIDI IN and set Notes to FOOT.', 11, 'B')
 label(307, 562, 'Momentary switches send 127 down and 0 up.', 10.8)
@@ -153,7 +153,7 @@ label(85, 809, 'youlsaion.github.io/ROCK-1/emu/', 10.5, 'B', red)
 c.linkURL(link,(22,h-819,303,h-758),relative=0)
 label(358, 775, 'FULL MANUAL  /  GITHUB', 12, 'C', red)
 label(358, 793, 'Nate Park   /   I-ON SIDE-B', 11, 'B')
-label(358, 809, 'ROCK-1 v0.9.2    •    youlsa@i-on.net', 10.5, 'M', grey)
+label(358, 809, 'ROCK-1 v0.9.3    •    youlsa@i-on.net', 10.5, 'M', grey)
 c.linkURL('https://github.com/youlsaion/ROCK-1/blob/main/docs/MANUAL.md',
           (358,h-782,552,h-758),relative=0)
 c.save()
