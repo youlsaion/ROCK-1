@@ -22,7 +22,7 @@ ROCK-1 has four tracks. VOX plays an optional, wordless lead. Keyboard plays the
 
 ## 1. Installation and recovery
 
-Before changing firmware, use **Save backup** in [PC Song Manager](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.7/ROCK-1-0.9.7-PC-Song-Manager.zip) to keep JAM recordings and custom titles.
+Before changing firmware, use **Save backup** in [PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/) to keep JAM recordings and custom titles.
 
 Back up anything you want to keep. Use only an FM-1 package from a trusted build. The maintainer tested v0.9.7-frets on a physical M-VAVE FM-1, including a Smart DJ session of over eight hours. The release uses the same firmware source with the final version label. Flashing can still erase data or leave a unit unable to start.
 
@@ -328,7 +328,7 @@ PRESETS browses genre pieces. Open My Songs to revisit a personal copy. Startup 
 
 ### PC Song Manager
 
-[Download PC Song Manager](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.7/ROCK-1-0.9.7-PC-Song-Manager.zip), extract the ZIP and open **ROCK-1-Song-Manager.html** in desktop Chrome or Edge. Select **Connect FM-1** and allow MIDI SysEx, or choose **Open backup** to use a local file. **Saved** opens first. The blue note counts the individual notes in a JAM recording. **All songs** includes all 220 genre pieces.
+[Open PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/) in desktop Chrome or Edge. For offline use, [download the ZIP](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.7/ROCK-1-0.9.7-PC-Song-Manager.zip), extract it and open **ROCK-1-Song-Manager.html**. Select **Connect FM-1** and allow MIDI SysEx, or choose **Open backup** to use a local file. **Saved** opens first. The blue note counts the individual notes in a JAM recording. **All songs** includes all 220 genre pieces.
 
 ![The Saved library and a chord chart for an 80-bar performance](img/rock-pc-manager.png)
 

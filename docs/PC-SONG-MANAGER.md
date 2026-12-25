@@ -1,6 +1,6 @@
 # ROCK-1 PC Song Manager
 
-[Download PC Song Manager](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.7/ROCK-1-0.9.7-PC-Song-Manager.zip), extract the ZIP and open **ROCK-1-Song-Manager.html** in desktop Chrome or Edge. The page includes its own ROCK-1 performance engine. It works offline and keeps your songs on your computer.
+[Open PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/) in desktop Chrome or Edge. For offline use, [download the ZIP](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.7/ROCK-1-0.9.7-PC-Song-Manager.zip), extract it and open **ROCK-1-Song-Manager.html**. Both versions run the ROCK-1 engine locally. Your songs stay on your computer.
 
 **v0.9.7** · The maintainer tested this build on a physical FM-1.
 

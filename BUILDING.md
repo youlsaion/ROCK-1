@@ -99,3 +99,9 @@ The installer's checks (identity read from the package's own markers, the loader
 ## PC Song Manager
 
 Run `python3 tools/song_manager.py` with clang and wasm-ld after generating the font header. Test with `node tests/song_manager_test.cjs`. See the [PC guide](docs/PC-SONG-MANAGER.md) for Zig and offline use.
+
+## GitHub Pages
+
+Publish a stable `vX.Y.Z` release with `ROCK-1-X.Y.Z-Emulator.html`, `ROCK-1-X.Y.Z-PC-Song-Manager.zip` and `SHA256SUMS.txt`. Place `ROCK-1-Song-Manager.html` at the ZIP root. Include both asset hashes in standard SHA-256 format with two spaces before the filename.
+
+The Pages workflow verifies both downloads against the checksums and GitHub asset digests. It publishes the emulator at `/ROCK-1/emu/`, the standalone manager at `/ROCK-1/manager/` and the current Cheat Sheet at `/ROCK-1/cheatsheet.pdf`. Missing or invalid assets stop deployment. After correcting release assets, rerun the workflow manually from Actions.

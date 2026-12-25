@@ -1,11 +1,11 @@
-name: Publish ROCK-1 web emulator
+name: Publish ROCK-1 emulator and PC Song Manager
 on:
   release:
     types: [published]
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [docs/ROCK-1-Cheatsheet.pdf]
+    paths: [docs/ROCK-1-Cheatsheet.pdf, tools/pages_release.py, .github/workflows/pages.yml]
 
 permissions:
   contents: read

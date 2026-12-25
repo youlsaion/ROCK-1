@@ -4,6 +4,8 @@
 
 **[Play ROCK-1 in your browser](https://youlsaion.github.io/ROCK-1/emu/)** · Click **Switch on**, choose a piece and press **PLAY**. No hardware or download required.
 
+**[Open PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/)** · Use desktop Chrome or Edge to connect your FM-1, open a backup or browse the built-in songs.
+
 **[One-page cheat sheet (PDF)](docs/ROCK-1-Cheatsheet.pdf)** · Start a song or Smart DJ, navigate pages, record a JAM and export MIDI on your PC.
 
 ROCK-1 plays drums, bass and keyboard while you play along. Choose one of 220 pieces across 22 rock styles, follow the chord chart, then change the arrangement live. An optional fourth track, VOX, plays a synthesized lead over the band. Bring your own guitar.
@@ -14,7 +16,7 @@ ROCK-1 plays drums, bass and keyboard while you play along. Choose one of 220 pi
 
 ## v0.9.7 · Play a solo, record and export a song
 
-[Watch the 60-second tour](https://www.youtube.com/watch?v=0NW1EGBJAtU) · [Download PC Song Manager](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.7/ROCK-1-0.9.7-PC-Song-Manager.zip)
+[Watch the 60-second tour](https://www.youtube.com/watch?v=0NW1EGBJAtU) · [Download PC Song Manager for offline use](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.7/ROCK-1-0.9.7-PC-Song-Manager.zip)
 
 **Practice a solo.** On HOME, set K4 to **SOLO** to loop the guitar break. In FULL, the same five-fret guide appears automatically during Solo. The shape stays put while blue dots follow the chord. Aim for those dots and try the red × notes in passing.
 
@@ -28,7 +30,7 @@ ROCK-1 plays drums, bass and keyboard while you play along. Choose one of 220 pi
 
 ![Song Manager, Save As and a personal copy with its JAM note](docs/img/rock-songs.png)
 
-**Take it to your DAW.** Open the standalone PC Song Manager in Chrome or Edge. Choose **Connect FM-1** or **Open backup**. Pick a saved song and click **Load Song**. Click **Play MIDI** or start at any bar. Compare the ROCK-1 and GM sounds, then choose **Download MIDI** for separate band and JAM tracks in one file. Choose **Pattern A–E** before **Print / PDF** to include your preferred fingering.
+**Take it to your DAW.** Open [PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/) in Chrome or Edge. Choose **Connect FM-1** or **Open backup**. Pick a saved song and click **Load Song**. Click **Play MIDI** or start at any bar. Compare the ROCK-1 and GM sounds, then choose **Download MIDI** for separate band and JAM tracks in one file. Choose **Pattern A–E** before **Print / PDF** to include your preferred fingering.
 
 ![PC Song Manager paused at bar 45 of Wrong Exit with the Solo Guide above the chart](docs/img/rock-pc-solo.png)
 
