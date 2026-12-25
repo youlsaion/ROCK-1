@@ -835,9 +835,9 @@ static void vz_theory(void)
             cv_disc(px[i], py[i], 2, mix(K_PAD_T, K_PAD, 7));
         else
             cv_rect(px[i], py[i], 1, 1, K_LINE);
-        text_c(lx[i], ly[i] - 3, &FONT_XS, EN_NOTE_NAME[pc], ch ? K_TEXT : in ? K_DIM : mix(K_BG, K_LINE, 12));
+        text_c(lx[i], ly[i] - 3, &FONT_XS, song_spelling()[pc], ch ? K_TEXT : in ? K_DIM : mix(K_BG, K_LINE, 12));
     }
-    text_c(cx, cy - 10, &FONT_B, EN_NOTE_NAME[key], K_TEXT);   /* the key and the mode */
+    text_c(cx, cy - 10, &FONT_B, song_spelling()[key], K_TEXT);   /* the key and the mode */
     for (i = 0; mode_name()[i] && i < 15; i++)
         tx[i] = (char)(mode_name()[i] >= 'a' && mode_name()[i] <= 'z' ? mode_name()[i] - 'a' + 'A' : mode_name()[i]);
     tx[i] = 0;
@@ -850,14 +850,14 @@ static void vz_theory(void)
             for (k = 0; k < EN_NPAD; k++)
                 pcs[k + 1] = en_chord[k] % 12;
             cv_text2(x, 0, &FONT_B, d >= 0 ? th_roman(d, tx) : "--", d >= 0 ? K_ACC : K_DIM);
-            cv_text(x, 30, &FONT_B, en_chord_name(pcs, EN_NPAD + 1, tx), K_TEXT);
+            cv_text(x, 30, &FONT_B, en_chord_spelled(pcs, EN_NPAD + 1, tx,song_spelling()), K_TEXT);
             cv_text(x, 46, &FONT_XS, d < 0 ? "OUTSIDE THE SCALE" : m == 7 ? (d == 6 && (scale >> ((key + 10) % 12) & 1u) ? "SUBTONIC" : FN[d]) : "PENTATONIC", K_DIM);
         }
         {   /* its notes, from the root up the circle's order of the chord */
             int k = 0, j;
             for (j = 0; j < 12 && k < 26; j++) {
                 const int pc = (root + j) % 12;
-                const char *nm = EN_NOTE_NAME[pc];
+                const char *nm = song_spelling()[pc];
                 if (!(chord >> pc & 1u))
                     continue;
                 if (k)

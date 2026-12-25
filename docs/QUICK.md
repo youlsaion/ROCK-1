@@ -1,6 +1,6 @@
 # ROCK-1 quick reference
 
-<!-- footer: ROCK-1 0.9.6 · I-ON SIDE-B · youlsa@i-on.net -->
+<!-- footer: ROCK-1 0.9.7 · I-ON SIDE-B · youlsa@i-on.net -->
 
 ## On HOME
 
@@ -46,6 +46,19 @@ Tap a section key to keep playing it. Hold one of keys 1–6 for a temporary cha
 
 Hold **OCT− / OCT+** for 0.6 seconds to move back or forward in the shuffle, or in normal piece order with Smart DJ off. Use these holds outside FX and the sequencer. A short tap still changes octave.
 
+## Record a JAM
+
+| Control | Action |
+|---|---|
+| ARP → K1 | Choose VOX, KEYS or BASS |
+| REC in Jam | Start after the count-in or join a running song. Tap again to finish the take |
+| PLAY during recording | Stop both. NEW or a red note means unsaved |
+| Release keys → SAVE | Save the song and JAM together. A blue note confirms the recording |
+| HOME → PLAY | Hear the recording with the band from the start |
+| SEL + REC in Jam | Mute or restore the recording |
+
+Two songs can keep up to 1,400 notes each. If **JAM MEMORY FULL** appears, turn SELECT to pick a recording to replace and press SAVE twice. HOME cancels. [Recording guide](JAM-RECORDER.md)
+
 ## Edit and save
 
 **Fixed tabs** · BPM · KEYS · BASS · **VOX** · DRM · FX · MIX · GLO
@@ -67,13 +80,29 @@ Press **LFO** for Vocal. Turn **SELECT** left for Bass line or right for Seeds. 
 | Hold SEQ | Enter the drum sequencer |
 | OCT− or OCT+ in sequencer | Select a drum lane |
 | White keys in sequencer | Toggle steps 1–16 |
-| Tap SAVE on any page | Save to the current piece or M slot |
-| Stopped → hold SAVE for 0.6 s | Open MY SONGS. Turn SELECT to choose M01–M18 |
-| MY SONGS → SAVE | Save As. Choose an empty slot to keep the original |
-| MY SONGS → PLAY | Load the selected copy and stay stopped |
-| MY SONGS → EDIT | Reload the current piece or copy. HOME cancels |
+| Tap SAVE | Store the current song and its take |
+| Stop → hold SAVE for 0.6 s | Open SONG MANAGER. SELECT chooses an action and SAVE opens it |
+| Save As → SELECT → SAVE | Copy to M01–M18, including JAM if present |
+| My Songs → SELECT → PLAY | Load the selected copy. Press PLAY again to start |
+| Rename | SELECT moves, K1 changes a character, EDIT clears and SAVE stores |
+| Reload | Discard pending song edits and unsaved JAM after confirmation |
+| Delete JAM | Remove the recording and keep the arrangement |
+| Restore Original | Reset a genre arrangement and keep its recording |
 
-**Tap SAVE while playing or stopped.** A long press during playback prompts you to stop before opening MY SONGS. Holding SEL and SAVE together on Global for 1.5 seconds resets a genre piece to factory settings. Personal copies are protected. **EDITED** means changes are pending. **SAVED** identifies a stored version.
+### Guitar solo
+
+Set HOME K4 to **SOLO** to loop the Solo. Read Pattern A across five frets with high E at the top. The yellow ring marks the root, blue dots mark chord tones and red × marks passing tones.
+
+### PC Song Manager
+
+**Connect FM-1** or **Open backup**. The library opens on **Saved**. A blue note shows the JAM note count.
+
+- **Load Song → Play MIDI** or click a bar. Choose ROCK-1 or GM. Pause and Resume keep your place.
+- **Load Song → Download MIDI** exports the band and JAM as separate tracks in one file.
+- **Print / PDF** prints the chart with the selected Pattern A–E. **Chord sheet** saves text.
+- **Rename → Apply → Sync FM-1** updates names over USB without restarting. Wait for **✓ Synced**.
+
+[PC guide](PC-SONG-MANAGER.md)
 
 ### MIDI pedals
 

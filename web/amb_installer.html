@@ -532,6 +532,9 @@ $("bksave").addEventListener("click", async () => {
       // Older releases ignore the first My Songs request entirely.
       if (d === undefined && BK_OBJECTS[i].id === 28 &&
           confirm("My Songs did not respond. Firmware before 0.9.5 has no My Songs slots. Continue the backup without My Songs?")) break;
+      if (d === undefined && BK_OBJECTS[i].id === 31 &&
+          confirm("No JAM Recorder response. Continue without Jam takes on older firmware?")) break;
+      if (d === undefined && BK_OBJECTS[i].id === 36 && confirm("No song names response. Continue without custom titles?")) break;
       if (d === undefined) throw new Error(t("bknoans"));
       if (d.length) objs.push({ id: BK_OBJECTS[i].id, data: d });                 /* (nothing stored there: left out) */
     }

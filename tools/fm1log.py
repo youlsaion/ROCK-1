@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""PERF-1 telemetry logger: reads the status frames the firmware sends over USB-MIDI (SysEx) and writes a CSV.
+"""ROCK-1 telemetry logger: stream USB MIDI status frames to CSV and summarize a soak test.
 
     python tools/fm1log.py --list                 the MIDI ports
     python tools/fm1log.py                        log to telemetry/fm1_<time>.csv until Ctrl-C (and a live line)
     python tools/fm1log.py --port FM-1 --out x.csv
+    python tools/fm1log.py --duration 28800 --quiet --out telemetry/soak.csv
     python tools/fm1log.py --bench                time float / int / table / flash-versus-RAM loops on the chip (once; a glitch in the music)
     python tools/fm1log.py --selftest             the decoder, without a device
 
@@ -13,6 +14,7 @@ ten seconds without one and it stops. Needs: pip install mido python-rtmidi
 """
 import argparse
 import csv
+import json
 import os
 import struct
 import sys
@@ -168,6 +170,55 @@ def selftest():
     print("selftest ok:", len(msg) + 2, "bytes a frame")
 
 
+STACKS = {"stk_main": 0x5f00, "stk_irq": 0x1f00, "stk_c1u": 4096, "stk_c1s": 4096}
+
+
+class Soak:
+    """Bounded memory regardless of how long the FM-1 runs."""
+    def __init__(self):
+        self.peak = dict.fromkeys((*STACKS, "cpu", "cpu1", "max_us", "gap_us", "ui_us"), 0)
+        self.count = dict.fromkeys(("samples", "playing", "xruns", "late", "crashes",
+                                    "over_budget", "seq_gaps", "resets", "shed_frames"), 0)
+        self.last = None
+        self.initial = {}
+        self.pieces = set()
+
+    def observe(self, d):
+        c, prev = self.count, self.last
+        if prev is None:
+            self.initial = {k: d[k] for k in ("xruns", "late", "crashes")}
+        c["samples"] += 1
+        if d["playing"]:
+            c["playing"] += 1
+            self.pieces.add((d["genre"], d["piece"]))
+        c["over_budget"] += d["max_us"] > d["budget_us"]
+        c["shed_frames"] += bool(d["shed"])
+        for k in self.peak:
+            self.peak[k] = max(self.peak[k], d[k])
+        if prev:
+            if (d["ms"] - prev["ms"]) % (1 << 32) > 0x7fffffff:
+                c["resets"] += 1
+            if d["seq"] != (prev["seq"] + 1) % (1 << 32):
+                c["seq_gaps"] += 1
+            for k in ("xruns", "late", "crashes"):
+                c[k] += max(0, d[k] - prev[k])
+        self.last = d
+
+    def report(self, elapsed, stopped):
+        free = {k: size - self.peak[k] for k, size in STACKS.items()}
+        warnings = [k for k in ("xruns", "crashes", "resets", "seq_gaps", "over_budget",
+                                "late", "shed_frames") if self.count[k]]
+        warnings += [k for k in free if free[k] < STACKS[k] // 4]
+        if not self.count["playing"]:
+            warnings.append("no playback observed")
+        if stopped != "duration":
+            warnings.append(stopped)
+        return dict(seconds=round(elapsed, 2), stop=stopped, counts=self.count,
+                    initial=self.initial, final={k: self.last[k] for k in self.initial},
+                    unique_playing_slots=len(self.pieces), peaks=self.peak,
+                    stack_free_bytes=free if self.last else None, warnings=warnings)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--list", action="store_true")
@@ -175,7 +226,11 @@ def main():
     ap.add_argument("--out", default="")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--bench", action="store_true")
+    ap.add_argument("--duration", type=int, default=0, help="seconds to log (default until Ctrl-C)")
+    ap.add_argument("--quiet", action="store_true", help="suppress per-frame console output")
     a = ap.parse_args()
+    if a.duration < 0:
+        ap.error("duration must be non-negative")
     if a.selftest:
         return selftest()
     import mido
@@ -209,15 +264,23 @@ def main():
     last_arm = 0.0
     prev = None
     extra = {}
-    t0 = time.time()
+    soak = Soak()
+    t0 = last_frame = time.monotonic()
+    stopped = "interrupted"
     with open(out, "w", newline="") as f:
         cw = csv.writer(f)
         cw.writerow(["t"] + FIELDS + ["chorus", "bass"] + EXTRA + DIAG + ["event"])
         diag = {}
         try:
             while True:
-                now = time.time()
-                if now - last_arm > 3.0:
+                now = time.monotonic()
+                if now - last_frame > 10:
+                    stopped = "telemetry timeout"
+                    break
+                if a.duration and now - t0 >= a.duration:
+                    stopped = "duration"
+                    break
+                if not last_arm or now - last_arm > 3.0:
                     fout.send(arm)
                     last_arm = now
                 for m in fin.iter_pending():
@@ -233,6 +296,8 @@ def main():
                             if dg:
                                 diag = dg
                         continue
+                    last_frame = now
+                    soak.observe(d)
                     ev = []
                     if prev:
                         if d["xruns"] > prev["xruns"]:
@@ -257,6 +322,8 @@ def main():
                     extra = {}
                     diag = {}
                     f.flush()
+                    if a.quiet:
+                        continue
                     print("\r%6.1fs cpu %3d%% c1 %3d%% xr %-4d max %5.1fms/%.1f gap %5.1fms ui %5.1fms shed %d %s        " % (
                         now - t0, d["cpu"], d["cpu1"], d["xruns"], d["max_us"] / 1000, d["budget_us"] / 1000,
                         d["gap_us"] / 1000, d["ui_us"] / 1000, d["shed"], " ".join(ev)), end="", flush=True)
@@ -268,7 +335,16 @@ def main():
                 fout.send(mido.Message("sysex", data=PREFIX + [0x00]))
             except Exception:
                 pass
+            fin.close()
+            fout.close()
+            report = soak.report(time.monotonic() - t0, stopped)
+            summary = os.path.splitext(out)[0] + ".summary.json"
+            with open(summary, "w", encoding="utf8") as fp:
+                json.dump(report, fp, indent=2)
+            print("\nsummary:", summary, report)
     print("\nwritten:", out)
+    if not soak.last or stopped == "telemetry timeout":
+        sys.exit(2)
 
 
 if __name__ == "__main__":

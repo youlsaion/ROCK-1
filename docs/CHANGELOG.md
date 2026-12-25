@@ -1,5 +1,19 @@
 # ROCK-1 release notes
 
+## 0.9.7 — JAM Recorder, Solo Guide and PC Song Manager
+
+The maintainer tested v0.9.7-frets on a physical M-VAVE FM-1, including a Smart DJ session of over eight hours. The release uses the same firmware source with the final version label.
+
+- **JAM Recorder** captures VOX, KEYS and BASS from the FM-1 keys. Tap SAVE to keep your performance with the song. HOME shows a red note for an unsaved take and a blue note for a saved one.
+- **Song Manager** opens when you hold SAVE while stopped. Copy songs with JAM, load personal versions, rename, reload, remove a recording or restore an arrangement. The 18 personal slots and 220 genre pieces share space for two recordings of up to 1,400 notes each.
+- **PC Song Manager** opens on Saved. Load Song prepares one MIDI file with separate band and JAM tracks, a printable chart and a text chart. Sync FM-1 updates names without a restart.
+- **Guitar Solo Guide** shows Pattern A across five frets on HOME during Solo. The root, current chord tones and passing tones have distinct markers. Chord names follow the key on FM-1 and in PC charts, MIDI labels and printouts.
+- **PC playback** adds Play MIDI with ROCK-1 and GM sound options, bar navigation, Pause, Resume and Follow chart. The guide stays visible while scrolling. Choose Pattern A–E for practice and printing. Download MIDI always exports the complete performance.
+- **USB and storage** support all seven bits of the object number during restore. Use a compatible backup tool to include JAM and custom titles. Full restores still require a restart.
+- Effect buffers moved to free RAM. See [memory checks](MEMORY.md).
+
+![The new recorder and HOME save indicators](img/rock-jam-recorder.png)
+
 ## 0.9.6 — Smart DJ & Live Jam
 
 **Hold SEL and tap PLAY on HOME** to start Smart DJ with the current song. The band plays through the Outro, then moves to another song. All 220 pieces get a turn before the order repeats. Each song gets a fresh keyboard, bass, acoustic kit and singer, with small changes in brightness and Humanize.

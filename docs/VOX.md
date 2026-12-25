@@ -1,4 +1,4 @@
-# ROCK-1 v0.9.6 · VOX and seeds
+# ROCK-1 v0.9.7 · VOX and seeds
 
 The V meter on HOME shows the new instrumental voice. Start a song and listen for it in Verse. Intro, Solo, Outro and live band cues leave space for the player. The AAH, OOH and HUM settings shape three vocal formants on a single synth voice. Connected notes glide briefly without a fresh attack. Longer vowels acquire a little vibrato, and a gap allows the voice to start again cleanly. There are no recordings, sung words or network calls.
 
@@ -24,7 +24,7 @@ Hold **SEL** and turn **K1** to request a new vocal seed, even when keeping the 
 
 ## Reload a saved piece
 
-While stopped, hold **SAVE** for 0.6 seconds to open MY SONGS. Press **EDIT** to reload the active piece and confirm if prompted. To load an M slot instead, turn **SELECT** and press **PLAY**. The live K2 voice follows you.
+While stopped, hold **SAVE** for 0.6 seconds to open Song Manager. Choose **Reload** with SELECT, press **SAVE** and confirm to discard pending changes, including an unsaved JAM. To load an M slot, open **My Songs** with SAVE, turn **SELECT** and press **PLAY**. The live K2 voice follows you.
 
 ## Quick mute
 
@@ -35,7 +35,7 @@ Hold **SEL** alone for 0.8 seconds, then release when the VOX prompt appears. Re
 1. Turn SELECT past Bass line to Vocal. Set K1 to RAND and K4 to ON.
 2. Play the same piece twice from the start. Compare the VOX seeds and listen for different phrasing over the same chart.
 3. Switch to KEEP to retain the vocal take while the backing touch changes. Use MUTE for guitar practice. SOLO isolates VOX, so the instrumental intro will be quiet.
-4. Tap **SAVE** on any page to store the piece with its settings and four seeds.
+4. Tap **SAVE** on HOME to store the piece with its settings and four seeds.
 5. Restore a saved piece to hear the stored seeds on its first pass. Lock the parts you want to keep across further repeats.
 
 ## SELECT pages between Bass line and Drums
@@ -57,10 +57,12 @@ A take stores control values and seeds. It does not record audio or freeze the e
 
 ## Play a vocal line yourself
 
-Press **LFO** and turn K2 to choose a singer. Press **ARP** and select VOX with K1. Play the keys for a live lead, even during an Intro. Leave Jam to hand the part back to the automatic singer. In Smart DJ, a new song can change the singer temporarily.
+Press **LFO** and turn K2 to choose a singer. Press **ARP** and select VOX with K1. Play the keys for a live lead, even during an Intro. Leaving Jam returns control to the automatic singer unless a recorded VOX part is active. Press SEL + REC in Jam to mute or restore a take. In Smart DJ, a new song can change the singer temporarily.
+
+To keep the melody, tap **REC** before playing, stop with **PLAY**, release the keys and tap **SAVE**. The [PC Song Manager](PC-SONG-MANAGER.md) exports a recorded lead on its own JAM VOX track in the full MIDI file.
 
 ![VOX, KEYS and BASS in Jam](img/rock-jam.png)
 
 ## Hardware checks
 
-The maintainer tested the Smart DJ and Live Jam changes on a physical M-VAVE FM-1 using the v0.9.5-dj candidate. The unit reported `FM-1_821` after reboot. The v0.9.6 release uses the same firmware source with the final version label. Check CPU and XR while playing dense arrangements with effects, then check USB audio, external clock, repeated count-ins and recall after power cycling. Back up existing pieces before testing. The voice preference and favorites are stored in global settings. Back up your pieces before downgrading. Older versions cannot preserve the new controls reliably when saving a piece again.
+The maintainer tested v0.9.7-frets on a physical M-VAVE FM-1, including a Smart DJ session of over eight hours. The release uses the same firmware source with the final version label. Check CPU and XR while playing dense arrangements with effects, then check USB audio, external clock, repeated count-ins and recall after power cycling. Back up existing pieces before testing. The voice preference and favorites are stored in global settings. Back up your pieces before downgrading. Older versions cannot preserve the new controls reliably when saving a piece again.

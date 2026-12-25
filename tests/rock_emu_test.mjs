@@ -19,6 +19,11 @@ function render(blocks) {
 }
 render(220);
 assert.equal(e.web_genre(), 9, 'power-on selects PSYROCK');
+assert.equal(render(8), 0, 'silent until PLAY');
+e.web_buttons(1 << 10); // PLAY
+render(4);
+e.web_buttons(0);
+render(130); // allow the count-in to finish
 e.web_select_genre(0);
 render(8);
 const levels = [];

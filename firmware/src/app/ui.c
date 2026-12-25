@@ -710,6 +710,7 @@ static int sound_root(void)                     /* the root that sounds: the pie
 {
     return ui.key_on ? (proj.par[P_ROOT] + KEY_SH[ui.key_set % 5]) % 12 : proj.par[P_ROOT];
 }
+#include "notation.inc"
 static uint32_t pool_abs(void)                 /* the pool as absolute pitch classes */
 {
     uint32_t p = proj.pool, r = (uint32_t)sound_root();
@@ -1214,7 +1215,7 @@ static const char *pg_name(int d, int kind, char *b)   /* a slot's chord (1 ..) 
 {
     int pcs[4];
     const int n = en_prog_chord(d - 1, kind, pcs);
-    return en_chord_name(pcs, n, b);
+    return en_chord_spelled(pcs, n, b,song_spelling());
 }
 static const char *pg_roman(int d, char *b)     /* and its degree, lower case when it is minor (as the piece's chord type has it) */
 {
@@ -1378,7 +1379,7 @@ static void knob_text(int k, char *b)
         return;
     }
     if (k == K_KEY || k == K_SONG) {
-        const char *label = k == K_KEY ? EN_NOTE_NAME[sound_root()] : shuffle.active ? "DJ" : song_labels[en_song_pick];
+        const char *label = k == K_KEY ? song_spelling()[sound_root()] : shuffle.active ? "DJ" : song_labels[en_song_pick];
         while ((*b++ = *label++) != 0) {}
         return;
     }
@@ -1545,14 +1546,14 @@ static void knob_text(int k, char *b)
         b[n++] = s[0];
         b[n++] = s[1] ? s[1] : ' ';
         b[n++] = ' ';
-        en_param_text(p, proj.par[p], c);
+        ui_param_text(p, proj.par[p], c);
         for (k = 0; c[k] && n < 9; k++)
             b[n++] = c[k];
         b[n] = 0;
         return;
     }
     if (p >= 0)
-        en_param_text(p, proj.par[p], b);
+        ui_param_text(p, proj.par[p], b);
     else
         b[0] = 0;
 }
@@ -3502,7 +3503,7 @@ static void toggle_note(int pc)                 /* a key: its note in or out of 
     proj.pool = (uint16_t)p;
     en_pool(p);
     edited();
-    say(p >> rel & 1u ? "ADDED" : "REMOVED", EN_NOTE_NAME[pc]);
+    say(p >> rel & 1u ? "ADDED" : "REMOVED", song_spelling()[pc]);
 }
 
 static void set_mode(int m)
@@ -3518,9 +3519,10 @@ static void set_mode(int m)
 
 static void caps(char *d, const char *s, int n);
 
+static const char *song_title(int src,int m);
 static void piece_title(char *b, int n)
 {
-    caps(b, en_piece_name_g(proj.genre, proj.piece), n);
+    caps(b, song_title(proj.genre*NPIECES+proj.piece,active_song), n);
 }
 
 static void set_piece(int i)                    /* the piece playing kept as it is; piece i as it was left */
@@ -3729,7 +3731,7 @@ static void shuffle_skip(int direction)
     mood_apply();
     en_regrow();
     if (resume) shuffle_play();
-    say(direction>0 ? "NEXT SONG" : "PREV SONG",en_piece_name_g(g,proj.piece));
+    say(direction>0 ? "NEXT SONG" : "PREV SONG",song_title(g*NPIECES+proj.piece,active_song));
 }
 static void shuffle_tick(void)
 {
@@ -3850,6 +3852,7 @@ static void quiet_write(int kind)
     ui.store_wait = 1;
     ui.store_t = plat_ms();
 }
+static void after_piece_flush(int failed);
 static void store_tick(int force)               /* the music faded out (or long enough): write, then back in */
 {
     static uint32_t hushed_at;
@@ -3882,6 +3885,7 @@ static void store_tick(int force)               /* the music faded out (or long 
         const int r = project_flush();
         if (r) say("SAVE FAILED", "NOT WRITTEN");
         else if (ui.store_msg[0]) say(ui.store_msg, 0);
+        after_piece_flush(r);
     }
     ui.store_kind = 0;
     en_hush(0);
@@ -4093,7 +4097,7 @@ static void transpose_key(int step)
     if (ui.key_on) en_set(P_ROOT, sound_root());
     msg[10] = shift < 0 ? '-' : '+';
     itoa_u((uint32_t)(shift < 0 ? -shift : shift), msg+11);
-    say(msg, EN_NOTE_NAME[sound_root()]);
+    say(msg, song_spelling()[sound_root()]);
 }
 
 static void shift_key(int key)                  /* a key pressed with SEL held */
@@ -4269,7 +4273,7 @@ static void shift_sound(int d)                  /* SEL + ALGORITHM: the voice's 
         int p = SOUND_PAR[vc];
         const int ns = vc == 2 ? EN_NACID : vc == 1 ? EN_NBASS : EN_NSOUND;
         knob_set(p, (proj.par[p] + d + ns) % ns);
-        en_param_text(p, proj.par[p], b);
+        ui_param_text(p, proj.par[p], b);
         caps(a, b, sizeof a);
         say(WHO[vc], a);
     } else if (is_take_page(ui.view)) {
@@ -4422,7 +4426,7 @@ static void button(int b)
             int p = oct_par(ui.view);
             char t[12];                          /* (en_param_text writes up to 10) */
             knob_set(p, proj.par[p] + (b == B_OCTUP ? 1 : -1));
-            en_param_text(p, proj.par[p], t);
+            ui_param_text(p, proj.par[p], t);
             say(p == P_PAD_OCT ? "KEYBOARD OCTAVE" : p == P_BASSOCT ? "BASS OCTAVE" : p == P_AC_OCT ? "ACID OCTAVE" : p == P_CM_OCT ? "PLUCK OCTAVE" : "SONG OCTAVE", t);
         }
         break;
@@ -5233,82 +5237,14 @@ static void song_tag(char *out, int id)
     out[0]='M'; out[1]=(char)('0'+id/10); out[2]=(char)('0'+id%10); out[3]=0;
 }
 
-enum { SM_LOAD=1, SM_COPY, SM_RELOAD };
-static void song_input(uint32_t btn, uint32_t keys)
-{
-    uint32_t press = btn & ~ui.btn;
-    ui.btn = btn;
-    ui.btn_used |= btn;
-    ui.keys = keys;
-    ui.shift_keys |= keys;
-    if (press) ui.act_t = plat_ms();
-    for (int r=0; r<NE; r++) {
-        int d = plat_enc(r);
-        if (d && r == EN_SELECT) {
-            ui.turn_t = plat_ms();
-            ui.song_index = (uint8_t)((ui.song_index + d%SONG_COUNT + SONG_COUNT)%SONG_COUNT);
-            ui.song_confirm = 0;
-        }
-    }
-    if (press & (1u<<B_HOME) || en_playing) {
-        ui.song_menu = 0;
-        if (!en_playing) set_view(V_TEMPO);
-        return;
-    }
-    int op = press == 1u<<B_SAVE ? SM_COPY : press == 1u<<B_EDIT ? SM_RELOAD :
-             press == 1u<<B_PLAY ? SM_LOAD : 0;
-    if (!op) return;
-    int index = ui.song_index;
-    if (op == SM_LOAD && !song_source[index]) { ui.song_confirm = 4; return; }
-    if ((op == SM_COPY ? song_source[index] != 0 : current_dirty()) && ui.song_confirm != op) {
-        ui.song_confirm = (uint8_t)op;
-        return;
-    }
-    ui.song_menu = 0;
-    if (pending_song || pending || pending_knd || ui.store_wait) { say("STORE BUSY", "TRY AGAIN"); return; }
-    if (op == SM_COPY) {
-        if (!song_stage(index) || song_commit()) {
-            pending_song = 0;
-            say("SAVE FAILED", "NOT WRITTEN");
-            return;
-        }
-        if (!active_song) restore_original();
-        active_song = (uint8_t)(index+1);
-    } else {
-        uint16_t tone = take_controls[TK_TONE];
-        if (op == SM_RELOAD && !active_song) {
-            restore_original();
-            take(proj.piece);
-        } else {
-            if (op == SM_RELOAD) index = active_song-1;
-            if (!song_decode(index)) { say("LOAD FAILED", "CHECK BANK"); return; }
-            int src = song_source[index]-1;
-            if (!active_song) restore_original();
-            if (src/NPIECES != proj.genre) {
-                project_set_genre(src/NPIECES);
-                en_genre(proj.genre);
-                genre_fx(proj.genre);
-            }
-            proj.piece = (uint8_t)(src%NPIECES);
-            active_song = (uint8_t)(index+1);
-            take_from(&song_slot);
-        }
-        take_controls[TK_TONE] = tone;
-        ui.key_on = ui.transpose = ui.piece_q = 0;
-        project_apply();
-        mood_apply();
-        en_regrow();
-    }
-    song_dirty = 0;
-    set_view(V_TEMPO);
-    say(op == SM_COPY ? "SAVED" : op == SM_RELOAD ? "RELOADED" : "LOADED",
-        en_piece_name_g(proj.genre, proj.piece));
-}
+#include "jam_rec.inc"
+#include "song_manager.inc"
 
 static void input(void)
 {
     uint32_t btn = plat_buttons(), keys = plat_keys(), ch, i;
     int32_t e;
+    if (manager.queued) return;
     if (ui.song_menu) { song_input(btn, keys); return; }
     if (runner_on()) {                           /* the secret: the game has the panel */
         runner_input(btn, keys);
@@ -5340,6 +5276,14 @@ static void input(void)
         if (btn & m) {
             ui.btn_used &= ~m;
             ui.down_t[i] = plat_ms();
+            if (i==B_REC && ui.view==V_JAM && !ui.fx_menu && (btn & sel)) {
+                ui.btn_used |= m | sel;
+                if (here()) {
+                    jr.muted^=1;
+                    say("JAM TAKE",jr.muted ? "MUTED" : "ON");
+                }
+                continue;
+            }
             if (i == B_SAVE) {
                 ui.btn_used |= m;
                 ui.save_armed = 0;
@@ -5438,10 +5382,13 @@ static void input(void)
                 button((int)i);
         } else if (i == B_SAVE && ui.save_armed) {
             ui.save_armed = 0;                /* release after a tap saves in place */
-            if (!ui.factory_done && !ui.save_fact)
-                piece_store();
+            if (!ui.factory_done && !ui.save_fact) {
+                save_request(0);
+            }
         } else if (!(ui.btn_used & m) && i != B_PLAY && i != B_SEL) {
-            if (i == B_SEQ && ui.view == V_SEQ)
+            if (i==B_REC && ui.view==V_JAM && !ui.fx_menu)
+                jr_record();
+            else if (i == B_SEQ && ui.view == V_SEQ)
                 set_view(V_DRUMS);             /* SEQ tapped in the sequencer: back to Drums */
             else
                 button((int)i);
@@ -5819,17 +5766,16 @@ static void input(void)
         if (ui.tx_q)                             /* (a piece chosen by hand under a transition: it is the transition's end) */
             tx_swapped(-1);
     }
+    if (btn==(1u<<B_REC) && !(ui.btn_used & btn) && ui.view==V_JAM && !ui.fx_menu &&
+        !jr.recording && !jr.armed && plat_ms()-ui.down_t[B_REC]>=600u) {
+        ui.btn_used |= btn;
+        manager_open(ACT_DELETE);
+        return;
+    }
     if (ui.save_armed && !ui.save_fact && btn != (1u<<B_SAVE)) ui.save_armed = 0;
     if (ui.save_armed && !ui.save_fact && plat_ms()-ui.down_t[B_SAVE] >= 600u) {
         ui.save_armed = 0;
-        if (en_playing) { say("MY SONGS", "STOP FIRST"); return; }
-        ui.song_index = active_song ? active_song-1 : 0;
-        for (int j=0; j<SONG_COUNT; j++)
-            if (!song_source[j]) { ui.song_index = (uint8_t)j; break; }
-        ui.fx_menu = ui.fx_page = ui.fx_open_t = 0;
-        ui.song_menu = 1;
-        ui.song_confirm = 0;
-        ui.msg_until = 0;
+        manager_open(ACT_COPY);
         return;
     }
     if (ui.save_armed && ui.save_fact && !ui.factory_done && (btn >> B_SAVE & 1u)) {
@@ -6311,7 +6257,7 @@ static void draw_header(void)
         cv_text(10, 5, &FONT_B, active_song ? tag : piece_name(proj.piece), K_BG);
         if (current_dirty())
             cv_round(4 + w - 10, 12, 4, 4, 1, K_BG);
-        w = cv_text(w + 10, 8, &FONT_XS, EN_NOTE_NAME[proj.par[P_ROOT]], K_TEXT);
+        w = cv_text(w + 10, 8, &FONT_XS, song_spelling()[sound_root()], K_TEXT);
         w = cv_text(w + 3, 8, &FONT_XS, mode_name(), K_DIM);
         if (ui.piece_q) {                         /* a piece waiting for the bar: 07>08 */
             char q[8] = ">";
@@ -6487,7 +6433,7 @@ static int help_lines(int b, const char *l[HELP_LINES])
     }
     case B_EDIT: L("THE NEXT CHORD,"); L("ON THE NEXT BAR"); L("HOLD: THE PROGRESSION"); break;
     case B_SEQ: L("DRUMS FIRST PAGE"); L("SELECT: LINKS, KIT..."); L("HOLD: THE SEQUENCER"); break;
-    case B_REC: L("FREEZE: THE CHORD HOLDS,"); L("THE REVERB RINGS; AGAIN: THAW"); L("SEL + REC: CAPTURE THE BAR"); L("YOU PLAYED ON JAM"); break;
+    case B_REC: L("FREEZE: THE CHORD HOLDS,"); L("THE REVERB RINGS; AGAIN: THAW"); L("JAM: TAP REC TO RECORD"); L("SEL + REC: MUTE TAKE"); break;
     case B_OCTDN: L("AN OCTAVE DOWN: THIS"); L("PAGE'S VOICE, OR THE SONG"); L("SEQUENCER: THE DRUM ABOVE"); break;
     case B_OCTUP: L("AN OCTAVE UP: THIS"); L("PAGE'S VOICE, OR THE SONG"); L("SEQUENCER: THE DRUM BELOW"); break;
     default: break;
@@ -6524,7 +6470,7 @@ static void draw_fx(void)
         int black = pc == 1 || pc == 3 || pc == 6 || pc == 8 || pc == 10;
         char t[24];
         int n = 0;
-        const char *nm = EN_NOTE_NAME[pc];
+        const char *nm = song_spelling()[pc];
         while (*nm)
             t[n++] = *nm++;
         t[n++] = (char)('0' + oct);
@@ -7098,7 +7044,7 @@ static void draw_mix(void)
         int pc = (5 + k) % 12, oct = 3 + (5 + k) / 12, black = pc == 1 || pc == 3 || pc == 6 || pc == 8 || pc == 10;
         char t[24], lb[12];
         int n = 0, j = 0;
-        const char *nm = EN_NOTE_NAME[pc];
+        const char *nm = song_spelling()[pc];
         if (code < 0)
             continue;
         while (*nm)
@@ -8055,9 +8001,10 @@ static void cv_text2(int32_t x, int32_t y, const felucca_font_t *f, const char *
 static uint16_t view_color(void);
 /* HOME leaves the side meters and pattern visible. The chord has 126 pixels
  * across, and the progression has one or two rows of up to four slots. */
+#include "song_manager_draw.inc"
 static void draw_piece_title(void)
 {
-    const char *title = en_piece_name_g(proj.genre, proj.piece);
+    const char *title = song_title(jr_source(),active_song);
     const char *genre = en_genre_name(proj.genre);
     int fav = favorite_has(favorite_id());
     if (fav) {
@@ -8068,13 +8015,22 @@ static void draw_piece_title(void)
     }
     int x = fav ? 18 : 6;
     int right = 234 - text_w(&FONT_XS, genre);
-    int dirty = current_dirty();
+    if (here()) {
+        note_mark(x,4,jr.dirty ? RGB(255,65,72) : jr.muted ? K_DIM : K_FROST);
+        x+=14;
+    }
+    if (live_set()) {
+        char tag[4]; song_tag(tag,ui.sl_pos+1); tag[0]='S';
+        x=cv_text(x,4,&FONT_XS,tag,K_ACC)+5;
+    }
+    int dirty = current_dirty() || (here() && jr.dirty);
     const char *state = dirty ? "EDITED" : "SAVED";
     int w = text_w(&FONT_XS, state)+8;
     int mark = dirty || current_saved();
     const felucca_font_t *font = &FONT_B;
-    if (mark && x + text_w(font,title) + w + 8 > right) font = &FONT_S;
+    if (x + text_w(font,title) + (mark ? w+8 : 0) > right) font = &FONT_S;
     if (mark && x + text_w(font,title) + w + 8 > right) font = &FONT_XS;
+    if (mark && x + text_w(font,title) + w + 8 > right) genre="";
     x = cv_text(x, font == &FONT_XS ? 4 : 2, font, title, K_TEXT) + 5;
     if (mark) {
         cv_rect(x, 3, w, 15, dirty ? K_ACC : K_FROST);
@@ -8110,11 +8066,117 @@ static void draw_start_hint(int lift)
 
 static void draw_shuffle_title(void)
 {
-    const char *title = en_piece_name_g(proj.genre, proj.piece);
+    const char *title = song_title(jr_source(),active_song);
     const felucca_font_t *font = text_w(&FONT_L, title) <= 230 ? &FONT_L :
                                  text_w(&FONT_M, title) <= 230 ? &FONT_M : &FONT_B;
     text_c(120, 1, &FONT_M, en_genre_name(proj.genre), K_ACC);
     text_c(120, 26 + (FONT_L.h - font->h)/2, font, title, K_TEXT);
+}
+
+/* Pattern A uses the same two notes per string in every key. Major uses
+ * the relative minor's box, with the tonic under finger four on low E. */
+static int solo_blues(void)
+{
+    return proj.genre==EN_GENRE_BLUES;
+}
+static int solo_minor(void)
+{
+    return solo_blues() || (proj.pool & (1u<<3)) || !(proj.pool & (1u<<4));
+}
+static uint32_t solo_pattern(void)
+{
+    unsigned r=sound_root(), p=EN_MODE_POOL[solo_minor()?MODE_PENT_MIN:MODE_PENT_MAJ];
+    return ((p<<r)|(p>>(12-r)))&4095;
+}
+static uint32_t solo_blue_note(void)
+{
+    return solo_blues()?1u<<((sound_root()+6)%12):0;
+}
+static uint32_t solo_pool(void)
+{
+    return solo_pattern() | (solo_blues()?solo_blue_note():pool_abs());
+}
+static int solo_fret(void)
+{
+    return (sound_root()+12-4-(solo_minor()?0:3)+11)%12+1;
+}
+static const uint8_t solo_open_pc[]={4,11,7,2,9,4};
+/* Keep the four-fret box anchored. Prefer the second just below the
+ * minor third on G, otherwise include the busier adjacent fret. */
+static int solo_window(void)
+{
+    int first=solo_fret(),balance=0;
+    if(first==1)return first;
+    unsigned scale=solo_pool();
+    if(solo_minor() && (scale & (1u<<((sound_root()+2)%12))))return first-1;
+    for(int i=0;i<6;i++){
+        int pc=solo_open_pc[i]+first;
+        balance+=(scale>>((pc-1)%12))&1u;
+        balance-=(scale>>((pc+4)%12))&1u;
+    }
+    return balance>0?first-1:first;
+}
+static uint32_t solo_cautions(uint32_t tones)
+{
+    /* Semitone above a sounding root, major third or perfect fifth.
+     * A suspension or other explicitly voiced tension always wins. */
+    unsigned r=en_chord_root%12, base=(1u|16u|128u);
+    unsigned anchors=tones & ((base<<r)|(base>>(12-r)));
+    return ((anchors<<1)|(anchors>>11)) & solo_pool() & ~tones;
+}
+static void draw_solo(const uint8_t *b,int pos,int scripted)
+{
+    static const char *const strings[]={"e","B","G","D","A","E"};
+    int fret=solo_window(),anchor=solo_fret(),bar=en_part_bar,len=en_part_length(PART_SOLO);
+    uint32_t scale=solo_pool(),tones=en_live_tones(),avoid=solo_cautions(tones);
+    uint32_t pattern=solo_pattern(),blue=solo_blue_note();
+    char name[16],label[16],count[]="00/00";
+    en_live_spelled(name,song_spelling());
+    count[0]+=bar/10; count[1]+=bar%10; count[3]+=len/10; count[4]+=len%10;
+    cv_text(5,0,&FONT_B,"SOLO",K_ACC);
+    cv_text(45,2,&FONT_XS,count,K_TEXT);
+    text_c(122,0,&FONT_B,name,KC_CHORD);
+    cv_text(175,2,&FONT_XS,solo_blues()?"BLUES A":solo_minor()?"MIN A":"MAJ A",K_DIM);
+    for (int j=0;j<=5;j++) {
+        cv_rect(22+j*42,29,1,84,K_LINE);
+        if (j<5) {
+            itoa_u(fret+j,label);
+            text_c(43+j*42,15,&FONT_XS,label,K_DIM);
+        }
+    }
+    for (int i=0;i<6;i++) {
+        int y=36+i*14;
+        text_c(11,y-5,&FONT_XS,strings[i],K_DIM);
+        cv_rect(22,y,211,1,K_LINE);
+        for (int j=0;j<5;j++) {
+            int x=43+42*j,pc=(solo_open_pc[i]+fret+j)%12;
+            unsigned bit=1u<<pc;
+            if (!(bit&scale)) continue;
+            int core=(bit&pattern) && fret+j>=anchor && fret+j<anchor+4;
+            uint16_t color=bit&tones?KC_CHORD:core?K_TEXT:K_DIM;
+            if (pc==sound_root()) {
+                cv_disc(x,y,6,K_ACC);
+                cv_disc(x,y,4,K_BG);
+            }
+            if (bit&blue) cv_disc(x,y,4,KC_BUILD);
+            if (core || !(bit&avoid))
+                cv_disc(x,y,pc==sound_root()?3:core?5:2,bit&blue && !(bit&tones)?KC_BUILD:color);
+            if (bit&avoid) {
+                if (core) cv_disc(x,y,4,K_BG);
+                sg_line2(x-3,y-3,x+3,y+3,KC_MUTE);
+                sg_line2(x-3,y+3,x+3,y-3,KC_MUTE);
+            }
+        }
+    }
+    int first=pos>=4?4:0;
+    for (int j=0;j<4;j++) {
+        int s=first+j,d=scripted?en_prg_get(b,3*s,3):b[s];
+        const char *ch=s==pos?name:d?pg_name(d,scripted?pk_get(s):0,label):"-";
+        int x=5+j*58;
+        cv_rect(x,118,56,25,s==pos?K_ACC:K_PANEL);
+        const felucca_font_t *font=text_w(&FONT_B,ch)>53?&FONT_XS:&FONT_B;
+        text_c(x+28,118+(25-font->h)/2,font,ch,s==pos?K_BG:K_TEXT);
+    }
 }
 
 static void draw_harmony(const uint8_t *b, int pos, int scripted, int duration, int show_title)
@@ -8122,7 +8184,7 @@ static void draw_harmony(const uint8_t *b, int pos, int scripted, int duration, 
     char name[16], label[16];
     const uint16_t accent = en_frozen ? K_FROST : K_ACC;
     int last = 0, s, columns, height;
-    en_live_chord(name);
+    en_live_spelled(name,song_spelling());
     if (show_title) {
         draw_shuffle_title();
         text_c(120, 65, &FONT_B, "INTRO", K_DIM);
@@ -8251,29 +8313,10 @@ static void draw_main(void)
         return;
     h = hash(h, ui.theme);
     if (ui.song_menu) {
-        h = hash(0x534e4700u, ui.song_index | ui.song_confirm<<8 | ui.theme<<16);
-        if (ui.sig[1] == h) return;
-        ui.sig[1] = h;
-        cv_begin(240, MAIN_H, K_BG);
-        cv_text(6, 1, &FONT_B, "MY SONGS", K_ACC);
-        cv_text(140, 4, &FONT_XS, "SELECT  SLOT", K_DIM);
-        int start = ui.song_index < 2 ? 0 : ui.song_index > SONG_COUNT-3 ? SONG_COUNT-5 : ui.song_index-2;
-        for (int j=start; j<start+5; j++) {
-            int y = 24+(j-start)*23, src = song_source[j]-1, sel = j==ui.song_index;
-            char tag[4];
-            song_tag(tag,j+1);
-            cv_rect(4,y,232,21,sel ? K_ACC : K_PANEL);
-            cv_text(9,y+3,&FONT_S,tag,sel ? K_BG : K_ACC);
-            const char *title = src < 0 ? "Empty" : en_piece_name_g(src/NPIECES,src%NPIECES);
-            int compact = text_w(&FONT_S,title) > 126;
-            cv_text(46,y+(compact ? 4 : 3),compact ? &FONT_XS : &FONT_S,title,
-                    sel ? K_BG : src<0 ? K_DIM : K_TEXT);
-            if (src>=0) {
-                const char *g = en_genre_name(src/NPIECES);
-                cv_text(230-text_w(&FONT_XS,g),y+4,&FONT_XS,g,sel ? K_BG : K_DIM);
-            }
-        }
-        cv_blit(0, MAIN_Y);
+        h=hash(0x534e4700u,ui.song_menu | ui.song_index<<4 | manager.action<<10 |
+                manager.replace<<14 | manager.cursor<<16 | ui.theme<<20);
+        if (ui.song_menu==LIB_NAME) for (int j=0;j<NAME_LEN;j++) h=hash(h,manager.draft[j]);
+        if (h!=ui.sig[1]) { ui.sig[1]=h; manager_draw(); }
         return;
     }
     if (!mix_show() && shift_show()) {           /* SEL held: what the shift does */
@@ -8355,6 +8398,8 @@ static void draw_main(void)
     if (ui.view == V_JAM) {                      /* the JAM page: the keyboard, its scale, what is held */
         h = hash(hash(0x4A414D31u, ui.keys | (uint32_t)ui.jam_voice << 27 | (uint32_t)ui.theme << 29), pool_abs() | (uint32_t)ui.jam_mode << 12 | (uint32_t)ui.jam_oct << 14);
         h = hash(h, (en_playing ? chord_pcs() : 0u) | (uint32_t)en_chord_root << 12);   /* (the chord playing) */
+        h=hash(h,jr_page[0].h.count | jr.recording<<12 | jr.armed<<13 | jr.dirty<<14 |
+               jr.playing<<15 | jr.muted<<20 | jr.linked<<21);
         if (h != ui.sig[1]) {
             ui.sig[1] = h;
             cv_begin(240, MAIN_H, K_BG);
@@ -8507,6 +8552,7 @@ static void draw_main(void)
         cv_blit(0, MAIN_Y);
         return;
     }
+    h = hash(h, here() | jr.dirty<<1 | jr.muted<<2 | live_set()<<3 | ui.sl_pos<<4);
     h = hash(h, favorite_has(favorite_id()) | current_dirty()<<1 | current_saved()<<2 | active_song<<3);
     if (ui.start_hint && ui.view == V_TEMPO && !en_playing && !en_count_beat) {
         static const uint8_t bounce[] = {0, 1, 3, 4, 3, 1, 0, 1, 2, 1, 0, 0, 0, 0, 0, 0};
@@ -8543,6 +8589,8 @@ static void draw_main(void)
     ui.sig[1] = h;
     cv_begin(240, MAIN_H, K_BG);
     if (beat) draw_count(beat);
+    else if (ui.view==V_TEMPO && en_playing && en_part==PART_SOLO && !en_ending)
+        draw_solo(chart,pos,scripted);
     else {
         draw_harmony(chart, pos, scripted, duration, intro_title);
         if (!intro_title) {
@@ -8595,18 +8643,8 @@ static void draw_knobs(void)
 {
     uint32_t h = hash(2166136261u, ui.view | (uint32_t)ui.touched << 8 | (uint32_t)ui.lane << 16 | (uint32_t)ui.theme << 24), i;
     if (ui.song_menu) {
-        static const char *const prompt[] = {"HOME   Cancel", "Discard edits? Press PLAY", "Replace slot? Press SAVE",
-                                             "Discard edits? Press EDIT", "Empty slot. SAVE to copy"};
-        h = hash(0x534e4701u, ui.song_confirm | ui.theme<<8);
-        if (ui.sig[2] == h) return;
-        ui.sig[2] = h;
-        cv_begin(240, KNB_H, K_BG);
-        cv_rect(4,0,232,1,K_LINE);
-        cv_text(8,5,&FONT_S,"PLAY  Load",K_TEXT);
-        cv_text(117,5,&FONT_S,"SAVE  Save As",K_TEXT);
-        cv_text(8,25,&FONT_S,"EDIT  Reload current",K_TEXT);
-        text_c(120,48,&FONT_S,prompt[ui.song_confirm],ui.song_confirm ? K_ACC : K_DIM);
-        cv_blit(0,KNB_Y);
+        h=hash(0x534e4701u,ui.song_menu | ui.song_confirm<<8 | ui.theme<<16);
+        if (h!=ui.sig[2]) { ui.sig[2]=h; manager_hints(); }
         return;
     }
     h = hash(h, (uint32_t)proj.par[P_PADTONE] | (uint32_t)proj.par[P_DR_INST] << 3 | (uint32_t)proj.par[P_AC_WAVE] << 6 |
@@ -8647,7 +8685,7 @@ static void draw_knobs(void)
         if (ui.view == V_GLOBAL) {               /* Global: the piece's state, and what SAVE does */
             int32_t xs;
             xs = cv_text(4,-1,&FONT_XS,current_dirty() ? "EDITED" : current_saved() ? "SAVED" : "FACTORY",K_ACC);
-            xs = cv_text(xs+6,-1,&FONT_XS,"HOLD SAVE: MY SONGS",K_TEXT);
+            xs = cv_text(xs+6,-1,&FONT_XS,"HOLD SAVE: MANAGER",K_TEXT);
             if (xt - 9 > xs + 4)
                 cv_rect(xs + 4, 5, xt - 9 - xs - 4, 1, K_LINE);
             xl = xs;
@@ -8771,7 +8809,7 @@ static void leds(void)
         b |= 1u << GROUP[g].btn;
     if (en_playing || en_count_beat)
         b |= 1u << B_PLAY;
-    if (en_frozen)
+    if (en_frozen || jr.recording || (jr.armed && (ui.frame/12u & 1u)))
         b |= 1u << B_REC;
     if (ui.fx_lock && !ui.fx_menu && (ui.frame / 16u) & 1u)
         b |= 1u << B_FX;                         /* effects locked on, the menu closed: FX blinks */
@@ -8959,14 +8997,18 @@ static void jam_down(int i)
     for (k = 0; k < n; k++) {
         const int key = nn[k] + (vc == JAM_BASS ? 24 : 0);
         ui.jam_note[i][k] = (uint8_t)(key > 127 ? 127 : key);
-        en_note_v(VC[vc], ui.jam_note[i][k], (plat_buttons() >> B_SEL & 1u) ? 127 : 100);   /* SEL held: an accent (0.15.23) */
+        int accent=(plat_buttons() >> B_SEL) & 1u;
+        jr_down(3*i+k,vc,ui.jam_note[i][k],accent);
+        en_note_v(VC[vc], ui.jam_note[i][k], accent ? 127 : 100);   /* SEL held: an accent (0.15.23) */
     }
 }
 static void jam_up(int i)
 {
     int k;
-    for (k = 0; k < ui.jam_n[i]; k++)
+    for (k = 0; k < ui.jam_n[i]; k++) {
+        jr_release(3*i+k,en_jam_tick);
         en_note(ui.jam_vc[i], ui.jam_note[i][k], 0);
+    }
     ui.jam_n[i] = 0;
 }
 static void draw_jam(void)
@@ -8997,12 +9039,33 @@ static void draw_jam(void)
         pcs[0] = en_chord_root;
         for (k = 0; k < EN_NPAD; k++)
             pcs[k + 1] = en_chord[k] % 12;
-        en_chord_name(pcs, EN_NPAD + 1, nm);
+        en_chord_spelled(pcs, EN_NPAD + 1, nm,song_spelling());
         cv_text(234 - text_w(&FONT_B, nm), 2, &FONT_B, nm, KC_CHORD);
     }
     cv_text(6, 104, &FONT_XS, "OCTAVE", K_DIM);
     cv_text(52, 104, &FONT_XS, JO_NAME[ui.jam_oct % 5], K_TEXT);
-    cv_text(6, 124, &FONT_XS, "THE KEYS PLAY ONLY THE SCALE'S NOTES", K_DIM);
+    int count=jr_page[0].h.count;
+    if (jr.dirty && !here()) {
+        text_c(120,126,&FONT_XS,"UNSAVED JAM ON ANOTHER SONG",K_ACC);
+    } else if (jr.armed || jr.recording || jr.ready) {
+        char num[12];
+        int color=count>=1330 ? RGB(255,64,64) : count>=1120 ? K_ACC : K_TEXT;
+        cv_text(77,103,&FONT_B,jr.armed ? "ARM" : jr.recording ? "REC" : jr.muted ? "MUTE" :
+            jr.dirty ? "NEW" : "JAM",jr.recording ? RGB(255,64,64) : K_ACC);
+        itoa_u(count,num);
+        cv_text(158-text_w(&FONT_XS,num),105,&FONT_XS,num,color);
+        cv_text(161,105,&FONT_XS,count==1 ? "NOTE" : "NOTES",K_DIM);
+        itoa_u(count*100/JR_MAX,num);
+        cv_text(226-text_w(&FONT_XS,num),105,&FONT_XS,num,color);
+        cv_text(227,105,&FONT_XS,"%",color);
+        cv_rect(6,120,228,2,K_LINE);
+        if (count) cv_rect(6,120,228*count/JR_MAX,2,color);
+        text_c(120,126,&FONT_XS,jr.armed ? "WAIT FOR THE FIRST BEAT" :
+            jr.recording ? "REC  FINISH TAKE" : jr.dirty ? (!jr_match(&jr_page[0].h) ? "RETURN TO SONG TO SAVE" :
+            "SAVE  SONG + JAM") :
+            jr_page[0].h.meter!=en_meter ? "CHECK SONG METER" :
+            "SEL+REC  MUTE   HOLD SAVE  MENU",K_DIM);
+    } else text_c(120,124,&FONT_XS,"REC  RECORD   HOLD SAVE  MENU",K_DIM);
 }
 
 /* the screensaver (STAGE page): left alone while playing, the visualizers take the screen (the auto one); any key, button or dial turn brings the
@@ -9074,6 +9137,8 @@ static void voices_load(void)
 }
 int ui_restore_valid(uint32_t obj, const uint8_t *b, uint32_t len)
 {
+    if (obj == OBJ_NAMES) return name_valid(b,len);
+    if (obj >= OBJ_JAM_A && obj < OBJ_NOBJ) return jr_valid(obj,b,len);
     if (obj == OBJ_SONG_A || obj == OBJ_SONG_B) return song_valid(obj-OBJ_SONG_A,b,len);
     if (obj == OBJ_PROJ || (obj >= OBJ_G1 && obj <= OBJ_G18) || (obj >= OBJ_G19 && obj <= OBJ_G21)) {   /* a genre's pieces (the original genre's may still be the old bank) */
         const int g = obj == OBJ_PROJ ? 0 : obj >= OBJ_G19 ? (int)(obj - OBJ_G19) + 19 : (int)(obj - OBJ_G1) + 1;
@@ -9414,6 +9479,9 @@ static void splash_tick(void)                    /* the ROCK-1 card's steps, fil
 
 void ui_init(void)
 {
+    memset(&jr,0,sizeof jr);
+    jr_scan();
+    manager_init();
     memset(&shuffle,0,sizeof shuffle);
     if (rm.on)
         en_mute(0);
@@ -9555,21 +9623,7 @@ void ui_frame(void)
             }
         }
     }
-    {   /* the JAM page plays one voice by hand: its own line stops (the engine's hand switch, not the piece's setting), and comes back when you leave */
-        static const uint8_t MAN[JAM_COUNT] = {0, P_PAD_MAN, P_DR_MAN};
-        const int want = ui.view == V_JAM ? 1 + ui.jam_voice : 0;
-        if (want != ui.jam_man) {
-            if (ui.jam_man) {
-                for (int i=0; i<NKEYS; i++)
-                    if (ui.jam_n[i]) jam_up(i);
-                if (ui.jam_man == 1 + JAM_VOX) en_vox_hand(0);
-                else en_set(MAN[ui.jam_man-1], proj.par[MAN[ui.jam_man-1]]);
-            }
-            if (want == 1 + JAM_VOX) en_vox_hand(1);
-            else if (want) en_set(MAN[want-1], 1);
-            ui.jam_man = (uint8_t)want;
-        }
-    }
+    jr_tick();
     autosave();
     if (kr.on) {                                 /* the secret: the whole screen, twenty frames a second */
         runner_update();

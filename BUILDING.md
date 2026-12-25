@@ -29,7 +29,7 @@ Use a clean checkout with Python, Pillow, Node.js, clang and wasm-ld. The browse
 ```sh
 mkdir -p build
 python3 tools/make_params.py
-EN_VERSION=0.9.6 sh web/emu/build_clang.sh
+EN_VERSION=0.9.7 sh web/emu/build_clang.sh
 node tests/rock_emu_test.mjs
 node tests/host/emu_test.mjs build/emu/amb.wasm
 python3 tools/rock_offline.py
@@ -44,11 +44,11 @@ With the toolchain and SDK installed, run these commands from the repository roo
 ```sh
 mkdir -p build
 python3 tools/gen_pats.py
-sh build.sh --release 0.9.6
-python3 tools/rock_installer.py 0.9.6 --sdk "$HOME/fw-AC79_AIoT_SDK"
+sh build.sh --release 0.9.7
+python3 tools/rock_installer.py 0.9.7 --sdk "$HOME/fw-AC79_AIoT_SDK"
 ```
 
-The last command validates the app, loader and package against the SDK and creates `build/ROCK-1-0.9.6/` with the standalone installer, firmware and checksum. The internal `amb` filenames are inherited build conventions. Install only the packaged .fwsc or use the standalone installer.
+The last command validates the app, loader and package against the SDK and creates `build/ROCK-1-0.9.7/` with the standalone installer, firmware and checksum. The internal `amb` filenames are inherited build conventions. Install only the packaged .fwsc or use the standalone installer.
 
 ## Publish the emulator and cheat sheet
 
@@ -70,7 +70,7 @@ build/sections
 cc -O2 -std=c99 -ffp-contract=off -DEN_HOST -Ifirmware/src/dsp tests/host/practice_test.c firmware/src/dsp/amb.c -lm -o build/practice
 build/practice
 python3 tools/manual_html.py
-python3 tools/make_pages_site.py 0.9.6 build/site
+python3 tools/make_pages_site.py 0.9.7 build/site
 ```
 
 The practice test checks count-in timing, cancellation, external start, voicing, drum fills, bass pickups and transposition. The section test verifies all 16 positions for live piece changes and checks the four-bar opening, Verse loop, queued Chorus and full 80-bar song in all 220 pieces. It also tests six meters, manual Solo, live cues and both alternate feels. The preview test covers both generated pieces in every genre and all seven loop settings. The optional site build requires both builds above and **replaces the contents of the output folder**. Serve it with `python3 -m http.server 8000 --directory build/site`. The wider inherited regression suite is in `tests/run_tests.sh`.
@@ -80,7 +80,7 @@ The practice test checks count-in timing, cancellation, external start, voicing,
 From the site, or from the command line (needs `pip3 install mido python-rtmidi`):
 
 ```
-python3 tools/fm1_install.py build/amb-0.9.6.fwsc
+python3 tools/fm1_install.py build/amb-0.9.7.fwsc
 python3 tools/fm1_install.py --info          # identity of the connected FM-1
 ```
 
@@ -95,3 +95,7 @@ The installer's checks (identity read from the package's own markers, the loader
 - `firmware/src/dsp/` the sound engine and chord planner, `firmware/src/app/` the UI and the project (`ui.c`, `project.c`, `viz.c`), `firmware/hal/` the hardware layer, `firmware/loader/` the update loader.
 - `web/` the installer, emulator, editor; `tools/` build, package, install, telemetry (`fm1log.py`, `fm1sum.py`); `docs/MANUAL.md` the manual.
 - Stored data: `firmware/src/app/project.c` (the packed 376-byte piece records, one flash object per genre), `firmware/src/storage.c` (the A/B sector objects and the flash map).
+
+## PC Song Manager
+
+Run `python3 tools/song_manager.py` with clang and wasm-ld after generating the font header. Test with `node tests/song_manager_test.cjs`. See the [PC guide](docs/PC-SONG-MANAGER.md) for Zig and offline use.

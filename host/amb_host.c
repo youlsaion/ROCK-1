@@ -131,7 +131,14 @@ void plat_midi_out(uint32_t pkt)
         fprintf(midi_log, "%u ms: %02X %02X %02X\n", now_ms, (pkt >> 8) & 0xFF, (pkt >> 16) & 0xFF, (pkt >> 24) & 0xFF);
 }
 /* the engine's MIDI out, as the device's glue sends it (USB-MIDI packet, cable 0) */
-void en_midi_out(uint32_t st, uint32_t d1, uint32_t d2) { plat_midi_out(st >> 4 | st << 8 | d1 << 16 | d2 << 24); }
+void en_midi_out(uint32_t st, uint32_t d1, uint32_t d2)
+{
+#ifdef ROCK_MANAGER
+    capture_midi(st,d1,d2);
+#else
+    plat_midi_out(st >> 4 | st << 8 | d1 << 16 | d2 << 24);
+#endif
+}
 
 /* flash: one buffer per object, kept across a simulated reboot */
 static uint8_t store[OBJ_NOBJ][PLAT_STORE_MAX];

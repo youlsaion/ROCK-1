@@ -674,9 +674,13 @@ void en_voice_lead(const int *from, const int *pcs, int nt, int *to, int lo, int
 
 const char *en_chord_name(const int *pcs, int n, char *buf)
 {
+    return en_chord_spelled(pcs,n,buf,EN_NOTE_NAME);
+}
+const char *en_chord_spelled(const int *pcs, int n, char *buf, const char *const *names)
+{
     uint32_t iv = 0;
     int i, k = 0, third, fifth;
-    const char *q = "", *r = EN_NOTE_NAME[pcs[0] % 12];
+    const char *q = "", *r = names[pcs[0] % 12];
     for (i = 1; i < n; i++)
         iv |= 1u << ((pcs[i] - pcs[0] + 12) % 12);
     if (n == 4 && iv == (1u << 5 | 1u << 10 | 1u << 3)) {   /* stacked fourths (the Fourths type): named as such, not "m11" (0.16.9) */
@@ -856,6 +860,7 @@ int en_part_chart(uint8_t *degrees, int *duration)
     *duration = part_duration;
     return pos-start;
 }
+volatile uint32_t en_jam_tick;
 volatile uint32_t en_bars;
 volatile float en_arc;
 volatile uint8_t en_pulse_rest;
@@ -1775,6 +1780,17 @@ int en_walk_view(uint8_t *degrees)
 void en_live_chord(char *name)
 {
     en_chord_name(chord_pcs, chord_nt, name);
+}
+void en_live_spelled(char *name, const char *const *names)
+{
+    en_chord_spelled(chord_pcs,chord_nt,name,names);
+}
+
+uint32_t en_live_tones(void)
+{
+    uint32_t mask=0;
+    for (int i=0;i<chord_nt;i++) mask |= 1u<<(chord_pcs[i]%12);
+    return mask;
 }
 
 static void chord_change(void);
@@ -5018,7 +5034,7 @@ static void play_start(int from_top)
     if (from_top) {
         take_begin();
         pulse = 0;
-        sixteenth = meter_step = 0;
+        en_jam_tick = sixteenth = meter_step = 0;
         bars = 0;
         ac_pos = 0;
         chain_i = 0;
@@ -5126,7 +5142,11 @@ static int crush_n;
  * feedback); a phaser (four all-passes, their corner swept, left and right a quarter turn apart). Each
  * fades in and out (~80 ms) and does nothing, and costs nothing, while it is off. */
 #define MOD_N 512
-static float tp_buf[2][MOD_N], fl_buf[2][MOD_N];
+#define FL_N 256
+/* Tape reaches 270 samples. Flanger reaches 120 plus interpolation.
+ * Keep the original 512-position phase for identical fractional reads. */
+_Static_assert((FL_N & (FL_N - 1)) == 0 && FL_N > 121 && MOD_N % FL_N == 0, "flanger ring");
+static float tp_buf[2][MOD_N] EN_POOL, fl_buf[2][FL_N] EN_POOL;
 static uint32_t mod_w;
 static float vin_m, roll_t, riser_amt, wash_e;   /* vinyl in; the roll's time held (beats); the build; the wash's total */
 static float sw_m, sw_s[2][2], sw_c[4], sw_s2[2][2], sw_c2[4];
@@ -5933,7 +5953,7 @@ static void fx_control(uint32_t n)              /* once a chunk: what the held e
             }
         }
         fl_inc = 0.05f * fm_exp2f((float)fxs_v[EN_FXS_FL_RATE] * 0.06f) * (1.0f / EN_SR);   /* 0.05 .. 3.2 Hz */
-        fl_rng = (float)fxs_v[EN_FXS_FL_DEPTH] * 1.1f;                                  /* the sweep: 0 .. 110 samples */
+        fl_rng = fm_clampf((float)fxs_v[EN_FXS_FL_DEPTH], 0.0f, 100.0f) * 1.1f;
         fl_fbk = (float)fxs_v[EN_FXS_FL_FB] * 0.0095f;                                  /* 0 .. 0.95 */
         fl_wet = (float)fxs_v[EN_FXS_FL_MIX] * 0.009f;                                  /* 0 .. 0.9 */
         tp_wd = (float)fxs_v[EN_FXS_TP_WOW];                                           /* wow: 0 .. 100 samples either way (0.7 Hz) */
@@ -6496,11 +6516,11 @@ static inline void fx_master(float *pl, float *pr)   /* one sample of the master
                 uint32_t i0, i1;
                 float fr;
                 rd += rd < 0.0f ? (float)MOD_N : 0.0f;
-                i0 = (uint32_t)rd & (MOD_N - 1u);
-                i1 = (i0 + 1u) & (MOD_N - 1u);
+                i0 = (uint32_t)rd & (FL_N - 1u);
+                i1 = (i0 + 1u) & (FL_N - 1u);
                 fr = rd - (float)(int)rd;
                 y = fl_buf[c][i0] + (fl_buf[c][i1] - fl_buf[c][i0]) * fr;
-                fl_buf[c][w] = fm_flush(in[c] + fl_fbk * (c ? -y : y));   /* the right side's feedback inverted: wider */
+                fl_buf[c][w & (FL_N - 1u)] = fm_flush(in[c] + fl_fbk * (c ? -y : y));   /* the right side's feedback inverted: wider */
                 in[c] = (in[c] + fl_wet * y * fl_m) * fl_inv;
             }
         }
@@ -8385,6 +8405,11 @@ void en_render(int32_t *out, uint32_t n, uint32_t gain_q12)
         RT(35, drums_wait_step((int32_t)k));
         out += 2 * k;
         n -= k;
+    }
+    if (en_playing && bars && step_len > 0.0f) {
+        const uint32_t steps = bar_steps();
+        const uint32_t pos = (bars-1u)*steps + (meter_step ? meter_step : steps)-1u;
+        en_jam_tick = pos*24u + (uint32_t)fm_clampf((float)step_t * 24.0f / step_len, 0.0f, 23.0f);
     }
     if (gap_on || gap_g < 1.0f) {               /* the drop gap: out in ~6 ms, back in ~1 ms (the drop's first hit whole) */
         uint32_t j;

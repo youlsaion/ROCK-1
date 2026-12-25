@@ -90,6 +90,10 @@ int main(void)
     nor[st_sector(OBJ_PANEL, 0) + 8] ^= 0x01;    /* both headers broken */
     nor[st_sector(OBJ_PANEL, 1) + 8] ^= 0x01;
     bad += check("both headers broken -> nothing", st_load(OBJ_PANEL, got, sizeof got) < 0);
+    bad += check("JAM slots fit below panel data", st_sector(OBJ_JAM_A,0)==0xCD000u &&
+                 st_sector(OBJ_JAM_B1,1)==0xD8000u);
+    bad += check("Song names fit below panel", st_sector(OBJ_NAMES,0)==0xD9000u &&
+                 st_sector(OBJ_NAMES,1)+4096u<=st_sector(OBJ_PANEL,0));
     {   /* PERF-1 map: every object in a data region, no overlaps */
         uint32_t o, p, ok = 1;
         for (o = 0; o < OBJ_NOBJ; o++) {

@@ -49,6 +49,16 @@ On HOME, hold **SEL** and tap the second white key for the verse. Play a few bar
 
 Press **ENV** and try a different keyboard sound with **SEL + ALGORITHM**. Compare Hammond with Rock Piano. Turn SELECT past Progression to Bass and compare Finger with Pick. Press **SEQ** and turn SELECT two steps right to try another kit. To play a part yourself, press **ARP** for Jam.
 
+## Record a short answer to the band
+
+Start a song with **PLAY**. Listen for a few bars. Press **ARP**, choose **KEYS** with K1 and tap **REC**. Play a phrase, leave a gap and repeat it. Press **PLAY** to stop. Look for **NEW**.
+
+![A VOX recording and the change from red to blue on HOME](img/rock-jam-recorder.png)
+
+Release the keys and return to HOME. The red note means your part is unsaved. Tap **SAVE** and wait for the note to turn blue. If both recording spaces are in use, **HOME** cancels the replacement prompt. [Check what gets replaced](JAM-RECORDER.md).
+
+Press **PLAY**. Your phrase starts after the same opening bars you heard before playing. In Jam, try **SEL + REC** to mute it and press the combination again to bring it back.
+
 ## Compare two blues feels
 
 Start with BLUES 02, Busted Slide. Listen to the upright bass lead into each change. Count three groups of four bars. In Chorus, listen for the early move to IV in the second bar. Switch to BLUES 07, Twelve Bars, to compare the shuffle riff. A solo extension adds one twelve-bar round.
@@ -63,7 +73,13 @@ Choose a piece, hold **SEL** and press **PLAY**. Look for **DJ** in the SONG fie
 
 ## Keep your version
 
-Stop playback and hold **SAVE** on any page for 0.6 seconds to open MY SONGS. Choose an empty M slot with SELECT and press SAVE to keep a separate copy. PLAY loads a selected copy. EDIT reloads the current song. To update the active slot in place, tap **SAVE** on any page. Wait for SAVED before unplugging the FM-1. Browser saves stay in that browser. They do not automatically transfer to the hardware.
+To keep a separate version, stop and hold **SAVE** for 0.6 seconds. Open **Save As** with **SAVE**. Turn **SELECT** to an empty M slot and press **SAVE**. A linked recording uses a second recording space. Future saves update this copy.
+
+![Save As and the personal copy in My Songs](img/rock-songs.png)
+
+To revisit the copy, hold **SAVE** while stopped, select **My Songs** and tap **SAVE**. Pick the copy and press **PLAY** to load. Press **PLAY** again to listen.
+
+Browser saves stay in that browser. They do not automatically transfer to the hardware.
 
 [Quick reference](QUICK.md) · [Full manual](MANUAL.md) · [Piece list](PIECES.md)
 
@@ -77,3 +93,15 @@ Follow the [MIDI setup](MANUAL.md#midi-foot-controllers) and use momentary switc
 4. Hold A to finish early. Let the three-bar ending resolve. A quick tap on A stops playback immediately.
 
 For an open-ended jam, tap D instead. This exits Song Mode. Tap C when you want the band to leave the solo loop and play Chorus.
+
+## Take your part to the PC
+
+Open the standalone PC Song Manager. Click **Connect FM-1** and allow MIDI access. Pick your song in **Saved**. The number next to the blue note counts the notes you played.
+
+For the example below, switch to **All songs** and select **ALT → 02 Wrong Exit** with its factory settings. Click **Load Song** and wait for the chart. Click bar **45** to start the Solo. Pause on Am and look for A, C and E in teal. Resume and watch the targets change to D, F# and A at bar 47.
+
+![Wrong Exit at the first bar of the Solo](img/rock-pc-solo.png)
+
+Try the same passage on guitar. Pattern A puts your index finger on low E at fret 5 for A. Reach back to fret 4 on the G string for B and on the D string for F#. On the FM-1, set K4 on HOME to **SOLO** to repeat the section. Return to **FULL** for the whole song.
+
+Choose a different pattern on the PC and use **Print / PDF** to keep that shape with the chart. **Download MIDI** saves the full band and your JAM in one file, even if you started at bar 45. **Chord sheet** saves the text version. [Rename songs and sync over USB](PC-SONG-MANAGER.md).

@@ -10,6 +10,8 @@ your recipients its complete corresponding source under the same licence.
 
 See the [distribution notices and bank register](NOTICE.md) and the retained [MSFA notice](LICENSES/Apache-2.0-msfa.txt). The [Apache License 2.0](LICENSES/Apache-2.0.txt) accompanies the relevant components.
 
+The offline PC Song Manager bundles [WebAudio TinySynth 1.1.3](https://github.com/g200kg/webaudio-tinysynth) by g200kg under [Apache-2.0](web/manager/tinysynth/LICENSE) for GM preview. Local changes cover audio context ownership, timer cleanup and MIDI tempo precision. The standalone HTML includes the license and source.
+
 ## Where the code comes from
 
 | What | Origin | Licence |

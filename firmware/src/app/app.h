@@ -57,6 +57,8 @@ int project_flush_globals(void);         /* those alone into flash (while playin
 int project_usb_audio(void);             /* (0.16.25) the USB audio's layout as it was left: 0 Mix, 1 Parts, 2 Parts 2, 3 Parts 3, 4 Set (the global record's) */
 
 void ui_init(void);
+uint32_t ui_title_revision(void);
+int ui_sync_names(const uint8_t *data, uint32_t len, uint32_t revision);
 int ui_restore_valid(uint32_t obj, const uint8_t *b, uint32_t len);   /* a backup's object, as its loader would take it (1) */
 void ui_restore_start(uint32_t obj, const uint8_t *b, uint32_t len);    /* write it (the music fades out for it) */
 int ui_restore_state(void);              /* 0 none, 1 waiting, 2 written, 3 not written */

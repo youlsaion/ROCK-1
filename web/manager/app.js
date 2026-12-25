@@ -1,0 +1,233 @@
+// SPDX-License-Identifier: GPL-3.0-only
+const $=id=>document.getElementById(id);
+const mod=new WebAssembly.Module(wasmBytes);
+let connected=null;
+let objects,rows,row,song,original,changed=false,online=false,busy=false,worker,info={};
+function status(msg,error=false){$('status').textContent=msg;$('status').classList.toggle('error',error)}
+function node(type,text,cls){const el=document.createElement(type);if(text!=null)el.textContent=text;if(cls)el.className=cls;return el}
+function controls(){
+  for(const id of ['open','read','backup','rename','generate','search','filter','genre'])$(id).disabled=busy;
+  $('results').inert=busy;
+  $('generate').disabled=busy||!!song;
+  for(const id of ['mid','txt','pdf'])$(id).disabled=!song||busy;
+  $('preview').disabled=!song;
+  $('sync').disabled=busy||!online||!changed||!connected;
+  $('read').textContent=connected?'Disconnect':'Connect FM-1';
+  $('backup').textContent=changed?'Save edited backup':'Save backup';
+}
+function download(name,data){
+  const link=node('a');link.href=URL.createObjectURL(data);link.download=name;document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+}
+function library(data,label,live=false,metadata={}){
+  const items=catalogue(mod,data);
+  objects=data;rows=items;original=data.get(36)?.slice();online=live;changed=false;info=metadata;
+  $('origin').textContent=label;
+  $('search').value='';$('filter').value='saved';$('genre').value='';
+  if($('genre').length===1)for(const genre of new Set(rows.map(r=>r.genre)))$('genre').add(new Option(genre,genre));
+  select(rows.find(r=>r.jam)||rows.find(r=>r.saved));
+  $('results').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+}
+function list(){
+  const q=$('search').value.trim().toLowerCase(),g=$('genre').value,f=$('filter').value;
+  const hits=rows.filter(r=>(!g||r.genre===g)&&[r.title,r.base,r.genre,r.number].join(' ').toLowerCase().includes(q)&&
+    ({all:true,saved:r.saved||r.jam,my:r.m,jam:r.jam,fav:r.fav,set:r.sets.length})[f]);
+  const shown=f==='set'?hits.flatMap(r=>r.sets.map(s=>({r,s}))).sort((a,b)=>a.s-b.s):hits.map(r=>({r}));
+  $('results').replaceChildren();$('count').textContent=shown.length+' / '+rows.length;
+  $('legend').hidden=!shown.some(item=>item.r.jam);
+  $('selection').hidden=!shown.length;
+  $('welcome').hidden=!!shown.length;
+  if(!shown.length){
+    stopPreview();
+    const empty=f==='saved'&&!q&&!g;
+    $('welcomeTitle').textContent=empty?'Your saved songs':'No matching songs';
+    $('welcomeHint').textContent=empty?'Connect your FM-1 or open a backup to see saved arrangements and JAM recordings.':'Try a different search or collection.';
+    $('results').append(node('div',empty?'No saved songs in this library.':'No matching songs.','tools'));
+    return;
+  }
+  if(shown.length&&!shown.some(item=>item.r===row)){
+    select(shown[0].r);
+    return;
+  }
+
+  for(const {r,s} of shown){
+    const b=node('button',null,'song');b.setAttribute('aria-pressed',String(r===row));
+    const label=node('div');label.append(node('strong',(r.fav?'★ ':'')+r.title),node('small',r.genre+(s?' '+r.number:'')+(r.saved?'  ·  Saved':'')));
+    b.append(node('span',s?'S'+pad2(s):r.number,'code'),label);
+    if(r.jam){
+      const badge=node('span','♪ '+r.jam.notes.length,'jam');
+      badge.title=r.jam.notes.length+' recorded JAM notes';
+      b.append(badge);
+    }
+    b.onclick=()=>select(r);$('results').append(b);
+  }
+}
+function heading(){
+  $('tag').textContent=[row.genre,row.number,row.m?'My Songs':row.saved?'Saved arrangement':'Factory',row.sets.map(s=>'S'+pad2(s)).join(' ')].filter(Boolean).join('   /   ');
+  $('title').textContent=row.title;
+  $('summary').textContent=[row.title!==row.base?'Original · '+row.base:'',row.jam?'JAM · '+row.jam.notes.length+' notes · '+['VOX','Keys','Bass'].filter((_,i)=>row.jam.mask&(1<<i)).join(' + '):'Automatic band',song?metrics():''].filter(Boolean).join('    /    ');
+}
+function metrics(){return song.key+'   ·   '+song.bpm+' BPM   ·   '+song.meter+'   ·   '+song.end/song.span+' bars'}
+function select(r){
+  stopPreview();
+  worker?.terminate();worker=null;song=null;row=r;
+  $('editor').hidden=true;$('sheet').hidden=true;
+  if(!r){list();controls();return}
+  $('empty').hidden=false;$('empty').textContent='Click Load Song to listen, view chords and export MIDI.';
+  $('generate').textContent='Load Song';heading();list();controls();
+}
+$('browse').onclick=()=>{
+  $('search').value='';$('genre').value='';$('filter').value='all';list();
+};
+for(const id of ['search','filter','genre'])$(id).oninput=list;
+$('rename').onclick=()=>{$('editor').hidden=false;$('newTitle').value=row.title.slice(0,12);$('newTitle').select()};
+$('cancel').onclick=()=>{$('editor').hidden=true};
+$('resetTitle').onclick=()=>{$('newTitle').value='';$('newTitle').focus()};
+$('editor').onsubmit=ev=>{
+  ev.preventDefault();
+  try{
+    const t=$('newTitle').value.trim();
+    renameSong(objects,row,t===row.base?'':t);
+    const bank=objects.get(36);
+    changed=original?!sameBytes(bank,original):bank.subarray(4).some(Boolean);
+    if(!original&&!changed)objects.delete(36);
+    $('editor').hidden=true;heading();list();controls();
+    if(song)$('sheet').querySelector('h2').textContent=row.title;
+    status(changed?'Title staged on this PC. '+(online?'Click Sync FM-1 to send names only.':'Save a backup to keep the change.'):'No pending title changes.');
+  }catch(err){status(err.message,true)}
+};
+// Keep the guide directly below the controls when buttons wrap or fonts load.
+const stickySizes=new ResizeObserver(entries=>{
+  for(const {target} of entries){
+    const key=target.classList.contains('guide')?'guide':'controls';
+    $('sheet').style.setProperty('--'+key+'-height',target.offsetHeight+'px');
+  }
+});
+function chart(){
+  stickySizes.disconnect();
+  const el=$('sheet');el.replaceChildren();el.hidden=false;$('empty').hidden=true;
+  const head=node('div',null,'top');head.append(node('h2',row.title),node('span',row.genre+'  /  '+row.number+'   ·   '+metrics()));el.append(head);
+  el.append(soloGuide(song));
+  stickySizes.observe(document.querySelector('.exports'));
+  stickySizes.observe(el.querySelector('.guide'));
+  for(const s of song.sections){
+    const block=node('section',null,'group'),grid=node('div',null,'bars');
+    block.append(node('h3',s.part+'   /   '+s.bars.length+(s.bars.length===1?' bar':' bars')),grid);
+    s.bars.forEach((bar,i)=>{
+      const box=node('div',null,'bar');box.append(node('small',s.bar+i));
+      box.dataset.part=s.part;
+      const number=s.bar+i;
+      box.tabIndex=0;
+      box.setAttribute('role','button');
+      box.title='Play from bar '+number;
+      box.setAttribute('aria-label',box.title+' · '+s.part+' · '+bar.map(c=>c.chord).join(', '));
+      box.onclick=()=>{
+        stopPreview();
+        startPreview(song,(number-1)*song.span);
+      };
+      box.onkeydown=event=>{
+        if(event.key==='Enter'||event.key===' '){
+          event.preventDefault();
+          if(!event.repeat)box.click();
+        }
+      };
+      for(const c of bar){
+        const b=node('b',c.chord);
+        b.dataset.offset=c.offset;
+        if(c.offset)b.append(node('i','@'+beat(c.offset)));
+        box.append(b);
+      }
+      grid.append(box);
+    });
+    el.append(block);
+  }
+}
+function beat(t){return 1+t/(song.meter.endsWith('/8')?48:96)}
+function chartText(){
+  let lines=[row.title,row.genre+'  /  '+row.number+'    '+metrics(),''];
+  for(const s of song.sections){
+    lines.push('['+s.part+']');
+    for(let i=0;i<s.bars.length;i+=4)lines.push(String(s.bar+i).padStart(3)+'  | '+s.bars.slice(i,i+4).map(b=>b.map(c=>c.chord+(c.offset?'@'+beat(c.offset):'')).join(' ').padEnd(12)).join(' | ')+' |');
+    lines.push('');
+  }
+  return lines.join('\r\n');
+}
+$('generate').onclick=()=>{
+  if(worker){select(row);return}
+  const url=URL.createObjectURL(new Blob([$('workerSource').textContent],{type:'text/javascript'}));
+  worker=new Worker(url);URL.revokeObjectURL(url);
+  $('generate').textContent='Cancel';$('empty').textContent='Loading song…';
+  function done(error){
+    worker?.terminate();worker=null;$('generate').textContent='Load Song';
+    if(error){$('empty').textContent=error;status(error,true)}
+  }
+  worker.onerror=e=>done(e.message);
+  worker.onmessage=({data})=>{
+    if(data.error){done(data.error);return}
+    if(!data.song){$('empty').textContent='Loading song… '+data.bars+' bars';return}
+    song=data.song;done();$('generate').textContent='Loaded ✓';
+    heading();chart();controls();
+  };
+  worker.postMessage({mod,objects,row});
+};
+const stem=()=>row.genre+'-'+row.number+'-'+row.title.replace(/[^A-Za-z0-9_-]+/g,'-');
+$('mid').onclick=()=>download(stem()+'.mid',midiFile(row.title,song));
+$('preview').onclick=()=>previewSession?stopPreview():startPreview(song);
+$('pause').onclick=togglePause;
+$('follow').onchange=()=>revealBar(previewSession?.activeBar);
+$('sound').onchange=()=>{
+  if(previewSession){stopPreview();startPreview(song)}
+};
+window.addEventListener('pagehide',stopPreview);
+$('pdf').onclick=()=>window.print();
+$('txt').onclick=()=>download(stem()+'-chords.txt',new Blob([chartText()],{type:'text/plain;charset=utf-8'}));
+function backup(){
+  const records=BK_OBJECTS.filter(o=>objects.has(o.id)).map(({id})=>({id,data:objects.get(id)}));
+  download('ROCK-1-Songs-'+new Date().toISOString().replace(/[:.]/g,'-')+'.p1bak',new Blob([bkEncode(records,{...info,created:new Date().toISOString()})]));
+}
+$('backup').onclick=backup;
+const replaceOK=()=>!changed||confirm('Replace this library? Save an edited backup first if you want to keep your local changes.');
+$('open').onclick=()=>{if(replaceOK())$('file').click()};
+$('file').onchange=async()=>{
+  const f=$('file').files[0];$('file').value='';if(!f)return;
+  try{
+    if(f.size>2e6)throw Error('Backup too large.');
+    const data=bkDecode(new Uint8Array(await f.arrayBuffer())),map=new Map(data.objs.map(o=>[o.id,o.data]));
+    if(map.size!==data.objs.length)throw Error('Duplicate backup records.');
+    catalogue(mod,map);await disconnect();library(map,'Backup file',false,data.info);status('Opened '+f.name+' locally.');
+  }catch(e){status(e.message,true)}
+};
+async function disconnect(){
+  const device=connected;
+  connected=null;online=false;controls();
+  if(device)await device.close();
+}
+async function usb(write){
+  if(!write&&connected){
+    await disconnect();$('origin').textContent='Local copy';status('Disconnected. Save a backup to keep local edits.');return;
+  }
+  if(write?(!connected||!online||!changed):!replaceOK())return;
+  busy=true;$('editor').hidden=true;controls();
+  try{
+    if(write){
+      await writeNames(connected,objects,original,status);
+      original=objects.get(36).slice();changed=false;status('✓ Synced');
+    }else{
+      status('Opening MIDI…');
+      const device=await openDevice();
+      connected=device;
+      device.onDisconnect(()=>{
+        if(connected!==device)return;
+        disconnect();$('origin').textContent='Local copy';status('FM-1 disconnected. Save local edits before reconnecting.',true);
+      });
+      const data=await readLibrary(device,status),supported=await canWrite(device);
+      if(connected!==device)throw Error('FM-1 disconnected.');
+      library(data,'FM-1 USB',supported,{id:'FM-1_821'});
+      status(supported?'Connected. Sync FM-1 sends edited names only.':'Read only. Live sync requires v0.9.7 or later. Export and local backups are available.');
+    }
+  }catch(e){if(!write)await disconnect();status(e.message,true)}
+  finally{busy=false;controls()}
+}
+$('read').onclick=()=>usb(false);$('sync').onclick=()=>usb(true);
+window.addEventListener('beforeunload',e=>{if(changed||busy){e.preventDefault();e.returnValue=''}});
+library(new Map(),'Factory library');

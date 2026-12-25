@@ -463,7 +463,7 @@ static void dx_service(void)
         uint8_t f[8];
         int st = bk_parse_chunk(dx_buf, dx_pos, &c);
         const uint32_t obj = dx_pos > 4u ? dx_buf[4] & 0x7Fu : 0u;
-        if (st == 0 && (!bk_obj_ok(c.obj) || ui_restore_state() == 1 || bk_accept(&bk_sess, bk_buf, &c) != 0))
+        if (st == 0 && (!bk_obj_ok(c.obj) || bk_rd_obj!=0xffffffffu || ui_restore_state() == 1 || bk_accept(&bk_sess, bk_buf, &c) != 0))
             st = 2;
         dx_state = 0;
         usb_sysex_try(f, bk_build_ack(f, obj, st == 0 ? c.idx : 0x7Eu, (uint32_t)st));
@@ -511,6 +511,8 @@ static void dx_service(void)
 static void px_service(void)
 {
     static uint32_t dump_i = 0xFFFFFFFFu, vox_req = 0xFFFFFFFFu;
+    static uint32_t names_revision;
+    static uint8_t names_read;
     static uint8_t about_req;                        /* the pieces page asked what this firmware is */
     uint8_t f[PX_FRAME_MAX];                         /* the longest frame (a voice) fits: dx_proto.h, checked by tests/host/dxproto_test.c */
     while (px_r != px_w) {
@@ -525,15 +527,32 @@ static void px_service(void)
             vox_req = e & 0x7Fu;
         else if (e >> 28 == 4u) {                        /* backup: send an object (a restore under way is dropped) */
             const uint32_t obj = e & 0x7Fu;
-            if (bk_obj_ok(obj) && bk_rd_obj == 0xFFFFFFFFu && ui_restore_state() != 1) {
+            /* Read-only probes: 127 = seven-bit restore, 126 = live title sync. */
+            if ((obj==0x7fu || obj==0x7eu) && bk_rd_obj==0xffffffffu && ui_restore_state()!=1) {
+                bk_rd_len=bk_rd_i=0;
+                bk_rd_obj=obj;
+            } else if (bk_obj_ok(obj) && bk_rd_obj == 0xFFFFFFFFu && ui_restore_state() != 1) {
+                if (obj==OBJ_NAMES) {
+                    names_revision=ui_title_revision();
+                    names_read=1;
+                }
                 const int n = plat_store_load(obj, bk_buf, BK_MAX);
                 bk_sess.mask = 0;
                 bk_rd_len = n > 0 ? (uint32_t)n : 0u;
                 bk_rd_i = 0;
                 bk_rd_obj = obj;
             }
+        } else if (e >> 28 == 8u) {
+            const uint32_t len=e & 0x3fffu;
+            int result=1;
+            if (names_read && bk_rd_obj==0xffffffffu && !bk_restored &&
+                bk_complete(&bk_sess,OBJ_NAMES,len))
+                result=ui_sync_names(bk_buf,len,names_revision);
+            names_read=0;
+            bk_sess.mask=0;
+            bk_ack_put(OBJ_NAMES,0x7fu,(uint32_t)result);
         } else if (e >> 28 == 5u) {                      /* restore: the object is complete: check it, write it */
-            const uint32_t obj = e >> 14 & 0x1Fu, len = e & 0x3FFFu;
+            const uint32_t obj = e >> 14 & 0x7Fu, len = e & 0x3FFFu;
             if (!bk_obj_ok(obj) || !bk_complete(&bk_sess, obj, len) || ui_restore_state() == 1)
                 bk_ack_put(obj, 0x7Fu, 1u);
             else if (!ui_restore_valid(obj, bk_buf, len))

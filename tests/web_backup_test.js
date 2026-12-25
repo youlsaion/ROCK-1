@@ -37,7 +37,7 @@ check("an answer", ack && ack.obj === 7 && ack.idx === 0x7F && ack.status === 0 
 
 // the objects: the panel's calibration (1) is never among them, every other store is, each once
 const ids = M.BK_OBJECTS.map((o) => o.id);
-check("the objects: 29, no panel, none twice", ids.length === 29 && !ids.includes(1) && new Set(ids).size === 29 && ids.every((i) => i >= 0 && i <= 29));
+check("the objects: 36, no panel, none twice", ids.length === 36 && !ids.includes(1) && new Set(ids).size === 36 && ids.every((i) => i >= 0 && i <= 36));
 check("their names", M.bkName(0) === "CLASSIC" && M.bkName(5) === "BLUES" && M.bkName(19) === "SHOEGAZ" && M.bkName(20) === "GLAM" && M.bkName(21) === "POPPUNK" && M.bkName(22) === "METAL" && M.bkName(23) === "chord types" && M.bkName(24) === "MIDI map" && M.bkName(25) === "THRASH" && M.bkName(27) === "STONER" && M.MM_OBJ === 24);
 
 // the file

@@ -8,10 +8,12 @@ static void hit(int b, int ms)
     web_buttons(1u<<b); run_ms(ms);
     web_buttons(0); run_ms(90);
 }
-static void library(void)
+static void library(int action)
 {
     set_view(V_GLOBAL);
     hit(B_SAVE,750);
+    assert(ui.song_menu==LIB_MENU);
+    web_enc(EN_SELECT,action); run_ms(100); hit(B_SAVE,60);
     assert(ui.song_menu);
 }
 static void shot(FILE *f)
@@ -28,20 +30,19 @@ int main(void)
     assert(current_dirty());
     shot(f);
     set_view(V_GLOBAL); shot(f);
-    library(); shot(f);
+    library(ACT_COPY); shot(f);
     hit(B_SAVE,60);
     assert(active_song==1 && current_saved() && !current_dirty() && !project_saved(p));
     shot(f);
     knob_set(P_TEMPO,tempo+4);
-    library(); hit(B_EDIT,60); shot(f);
+    library(ACT_RELOAD); shot(f);
     assert(ui.song_menu && current_dirty());
-    hit(B_EDIT,60);
+    hit(B_SAVE,60);
     assert(!current_dirty() && proj.par[P_TEMPO]==tempo+2);
     project_piece(p);
     assert(!active_song && proj.par[P_TEMPO]==tempo);
     genre_step(1);
-    library();
-    web_enc(EN_SELECT,-1); run_ms(100);
+    library(ACT_LOAD);
     assert(!ui.song_index);
     hit(B_PLAY,60);
     assert(!en_playing && active_song==1 && proj.genre==g && proj.par[P_TEMPO]==tempo+2);
@@ -54,23 +55,23 @@ int main(void)
     knob_set(P_TEMPO,tempo+1); piece_store();
     assert(project_saved(p));
     knob_set(P_TEMPO,tempo+5);
-    library(); hit(B_EDIT,60); hit(B_EDIT,60);
+    library(ACT_RELOAD); hit(B_SAVE,60);
     assert(!active_song && !current_dirty() && proj.par[P_TEMPO]==tempo+1);
     for (int j=1; j<SONG_COUNT; j++) {
         knob_set(P_TEMPO,100+j);
-        library();
+        library(ACT_COPY);
         assert(ui.song_index==j);
         hit(B_SAVE,60);
         assert(active_song==j+1 && !current_dirty());
     }
     knob_set(P_TEMPO,122);
-    library();
+    library(ACT_COPY);
     hit(B_SAVE,60);
-    assert(ui.song_confirm==SM_COPY);
+    assert(ui.song_confirm==2);
     hit(B_HOME,60);
     assert(current_dirty() && active_song==18);
     assert(song_decode(17) && song_slot.par[P_TEMPO]==117);
-    library(); hit(B_SAVE,60); hit(B_SAVE,60);
+    library(ACT_COPY); hit(B_SAVE,60); hit(B_SAVE,60);
     assert(!current_dirty() && active_song==18);
     remember_played(); project_flush(); project_start(0);
     for (int j=0; j<SONG_COUNT; j++) {
@@ -86,7 +87,7 @@ int main(void)
     assert(proj.par[P_TEMPO]==tempo+1);
     project_piece_factory(); project_flush();
     knob_set(P_TEMPO,tempo+3);
-    library(); hit(B_EDIT,60); hit(B_EDIT,60);
+    library(ACT_RELOAD); hit(B_SAVE,60);
     assert(!current_saved() && !current_dirty() && proj.par[P_TEMPO]==tempo);
     /* A tap saves without navigation or queued section changes, even with FX open. */
     for (int v=0; v<=NVIEWS; v++) {

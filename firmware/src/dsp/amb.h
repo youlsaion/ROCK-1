@@ -370,6 +370,9 @@ void en_prog(const uint8_t *b6);                /* a piece's progression (as sto
 void en_prog_kinds(const uint8_t *b3);          /* a piece's slot types into the engine */
 int en_walk_view(uint8_t *degrees);            /* EN_PRG_N unpacked degrees (1-based), returns current slot */
 void en_live_chord(char *name);               /* actual harmony, including raised leading tones */
+void en_live_spelled(char *name, const char *const *names);
+const char *en_chord_spelled(const int *pcs, int n, char *buf, const char *const *names);
+uint32_t en_live_tones(void);                  /* absolute pitch classes before keyboard voicing */
 void en_prog_capture(uint8_t *b6);              /* the chords heard last (the chord loop, else the last four), as the slots and their bars (Play and the unit kept) */
 int en_prog_chord(int deg, int kind, int *pcs);   /* (kind: a slot type, 0 the piece's) the scale degree's chord as the engine plays it (the chord kind, a cadence's raised seventh): its tones */
 extern volatile int8_t en_prog_pos;             /* the slot playing (-1: the genre's walk) */
@@ -436,6 +439,7 @@ extern volatile int8_t en_dd_left;             /* drum drift: bars to the change
 extern volatile uint32_t en_dd_changes, en_dd_mutations;   /* changes made and mutations since start */      /* the pattern playing; the one waiting for the bar */
 extern volatile uint8_t en_mod[EN_NLANE][16];   /* a piece's step tricks: ratchet (bits 0-2: off, x2, x3, x4, x6, flam, swell x3, swell x4), push (3-5: n/12 of a step late), level (6-7: normal, ghost, soft, accent) */
 extern volatile uint16_t en_pats[EN_NPAT][EN_NLANE];   /* the patterns: bit s, a hit on step s (the UI edits) */
+extern volatile uint32_t en_jam_tick; /* 96 ticks per quarter, from song start */
 extern volatile uint32_t en_bars;              /* sixteenths played since start (for tests) */
 extern volatile float en_arc;                  /* the arc, -1 sparse .. +1 full (times Motion) */
 extern volatile uint8_t en_pulse_rest;         /* the pulse is out (a breakdown) */

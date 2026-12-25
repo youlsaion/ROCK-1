@@ -47,7 +47,7 @@ gold = '#FFDA55'
 box(0, 0, 409, 58, navy)
 label(24, 39, 'ROCK-1', 30, 'C', white)
 label(163, 25, 'LIVE CHEAT SHEET', 13, 'C', gold)
-label(163, 42, 'M-VAVE FM-1    /    v0.9.6', 10, 'B', white)
+label(163, 42, 'M-VAVE FM-1    /    v0.9.7', 10, 'B', white)
 c.saveState()
 clip = c.beginPath()
 clip.rect(409, h-49, w-409, 49)
@@ -116,35 +116,54 @@ for i,(title,control,tip) in enumerate([
     label(x+9,155,tip,10.5,'M',fg,limit=114)
 # One shared control strip for both playback paths.
 box(24,177,547,18,mist)
-box(24,177,78,18,navy)
-label(63,189.6,'BOTH MODES',10,'C',white,True,70)
 for left,right,key,action in [
-        (102,332,'Hold OCT− / OCT+ (0.6 s)','Previous / next song'),
-        (332,445,'ARP','Jam on the keys'),
-        (445,571,'FX','Tap keys for effects')]:
+        (24,280,'Hold OCT− / OCT+ (0.6 s)','Previous / next song'),
+        (280,419,'ARP','Jam on the keys'),
+        (419,571,'FX','Effects')]:
     width=fonts.stringWidth(key,'B',10.8)+7+fonts.stringWidth(action,'M',10.8)
     x=(left+right-width)/2
     label(x,189.6,key,10.8,'B',blue)
     label(x+fonts.stringWidth(key,'B',10.8)+7,189.6,action,10.8,'M',ink)
-for x in (332,445):
+for x in (280,419):
     box(x,181,0.8,10,'#A6BCC8')
 
-# Show the actual indicator strip from the middle (Vocal) screen.
-label(24,229,'Find a page',19,'C',navy)
-label(24,251,'Turn SELECT left or right to move between pages.',13,'B',blue)
-box(24,262,547,52,'#100D09')
+# Keep the recorder workflow together, directly after playback.
+label(24,220,'Record a Jam',17,'C',navy)
+label(148,219,'2 slots · 1,400 notes each',11,'B',blue,limit=382)
+for i,(title,line1,line2) in enumerate([
+        ('1   ARP   /   REC','Use K1 for VOX, KEYS or BASS.','Tap REC. Play after the count-in.'),
+        ('2   PLAY   /   SAVE','Press PLAY to stop. Release the keys.','Tap SAVE to keep the song and JAM.'),
+        ('3   HOME   /   PLAY','Press HOME to check the note icon.','Press PLAY to hear your part.')]):
+    x=24+184*i
+    box(x,229,179,57,paper if i!=1 else mist)
+    label(x+8,245,title,12,'C',navy,limit=163)
+    label(x+8,262,line1,10.5,'M',ink,limit=163)
+    label(x+8,277,line2,10.5,'M',ink,limit=163)
 c.saveState()
-clip=c.beginPath()
-clip.rect(33,h-305,528,33)
-c.clipPath(clip,stroke=0)
-scale=528/240
-c.drawImage('docs/img/rock-tabs.png',33-240*scale,h-272-(240-183)*scale,
-            width=720*scale,height=240*scale)
+c.translate(32, h-299)
+c.scale(0.875, 0.875)
+c.translate(0, 295.5-h)
+for x, color, status in [(0, red, 'Unsaved JAM'), (102, '#126BB2', 'Saved JAM')]:
+    c.setFillColor(HexColor(color))
+    c.ellipse(x, h-302, x+6.6, h-297, stroke=0, fill=1)
+    box(x+5, 289, 1.6, 10, color)
+    flag = c.beginPath()
+    flag.moveTo(x+5, h-289)
+    flag.curveTo(x+7, h-289, x+12, h-291, x+11, h-296)
+    flag.curveTo(x+10, h-293, x+7, h-293, x+5, h-292)
+    flag.close()
+    c.drawPath(flag, stroke=0, fill=1)
+    label(x+17, 300, status, 12, 'B', color)
 c.restoreState()
-label(24,332,'The highlight shows the group. The underline marks the page.',11.8,'M',grey)
-section(24,353,'Page shortcuts')
-section(307,353,'More pages')
-def shortcuts(x,top,rows,col=85,pitch=22):
+
+box(24,310,547,0.9,'#A6BCC8')
+label(24,329,'Navigate ROCK-1',16,'C',navy,limit=150)
+label(184,328,'Turn SELECT to switch pages. The underline shows your current page.',11.8,'M',navy,limit=387)
+box(24,338,547,40,'#100D09')
+c.drawImage('docs/img/rock-bass-env.png',33,h-375,width=528,height=33)
+section(24,390,'Page shortcuts')
+section(307,390,'More pages')
+def shortcuts(x,top,rows,col=85,pitch=18):
     for i,(key,dest) in enumerate(rows):
         y=top+pitch*i
         if i%2==0:
@@ -152,31 +171,48 @@ def shortcuts(x,top,rows,col=85,pitch=22):
         label(x+8,y+pitch/2+4,key,11.8,'B',blue,limit=col-11)
         label(x+col,y+pitch/2+4,dest,11.8,'M',ink,limit=258-col)
 
-shortcuts(24,375,[
+shortcuts(24,410,[
     ('HOME','Main screen'),
-    ('ENV','Keyboard pages'),
+    ('ENV','Keyboard'),
     ('LFO','Vocal (VOX)'),
     ('SEQ','Drums'),
-    ('FX','Effects menu'),
-    ('GLO','Global pages')])
-shortcuts(307,375,[
+    ('FX','Effects'),
+    ('GLO','Global pages')],pitch=15)
+shortcuts(307,410,[
     ('ARP','Jam on the keys'),
-    ('Jam K1','VOX (default), KEYS, BASS'),
     ('Hold SEQ','16-step drum sequencer'),
     ('Hold EDIT','Edit chord progression'),
-    ('Hold HOME','Settings')],col=90,pitch=26.4)
+    ('Hold HOME','Settings')],col=90,pitch=22.5)
 
-section(24,531,'Mark and find favorites')
-section(307,531,'Save and recall your edits')
-shortcuts(24,553,[('HOME + SAVE','Add or remove a star'),
-                  ('HOME + PRESETS','Browse favorites')],col=110)
-label(24,613,'A star bookmarks the piece. Save edits separately.',11,'M',grey)
-label(307,568,'Tap SAVE on any page to update the current slot.',11.5,'B',navy,limit=264)
-label(307,590,'Stop, then hold SAVE for 0.6 s to open MY SONGS.',11.3,'M',ink,limit=264)
-label(307,613,'SELECT slot   /   SAVE copy   /   PLAY load   /   EDIT reload',10.7,'B',navy,limit=264)
+box(24,505,547,0.9,'#A6BCC8')
+section(24,511,'Song Manager on FM-1')
+section(307,511,'PC Song Manager')
+c.linkURL('https://github.com/youlsaion/ROCK-1/releases/download/v0.9.7/ROCK-1-0.9.7-PC-Song-Manager.zip',(305,h-518,560,h-497),relative=0)
+for x,rows in [(24,[
+    'Stop. Hold SAVE for 0.6 s. SELECT chooses, SAVE opens.',
+    'Save As   /   SELECT M01–M18, then SAVE to copy.',
+    'My Songs   /   SELECT a copy, then PLAY to load.',
+    'HOME + SAVE stars a piece.',
+    'HOME + PRESETS browses stars.']),
+    (307,[
+    'Connect FM-1 or Open backup. Saved opens first.',
+    'Load Song, then Download MIDI for a multitrack file.',
+    'Play MIDI or click a bar. Pause / Resume. ROCK-1 or GM.',
+    'Print / PDF includes your choice of Pattern A–E.',
+    'Rename, then Apply. Sync FM-1 sends names only.'])]:
+    for i,line in enumerate(rows):
+        y=530+i*16
+        if x==307 and i==1:
+            box(x,y,264,16,gold)
+            label(x+5,y+12,line,11,'B',navy,limit=254)
+            continue
+        if i%2==0: box(x,y,264,16,mist)
+        label(x+5,y+12,line,10.7,'B' if i==0 else 'M',navy if i==0 else ink,limit=254)
 
-section(24,639,'Use a MIDI foot controller')
-label(258,650,'Hold HOME. Choose MIDI IN and set Notes to FOOT.',11.5,'M',navy,limit=313)
+box(24,624,547,0.9,'#A6BCC8')
+
+section(24,639,'Lead the band with a MIDI controller')
+label(307,650,'Hold HOME. Choose MIDI IN and set Notes to FOOT.',11.5,'M',navy,limit=264)
 for i,values in enumerate([('SWITCH','CC','TAP','HOLD 600 ms'),
         ('A','80','Play / Stop','Three-bar ending'),
         ('B','81','Fill','One-bar break'),

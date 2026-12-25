@@ -13,6 +13,7 @@ macOS (or with JIELI_DOCKER=1) each tool runs in a linux/amd64 container.
 """
 import argparse
 import hashlib
+import json
 import os
 import platform
 import re
@@ -256,6 +257,28 @@ def build_app():
     return bytes(img), syms, dis, rt
 
 
+def memory_report(img, syms):
+    # A clean checkout compares against the last published hardware build.
+    baseline = {"image": 472024, "RAM": 95556, "POOL": 322860,
+                "RAMTEXT": 0x5740, "NOINIT": 0x3ab0}  # v0.9.6
+    limits = dict(image=APP_SLOT, RAM=98304, POOL=0x54000, RAMTEXT=0x6000, NOINIT=0x3d50)
+    symbols = {name: int(addr, 16) for addr, name in re.findall(
+        r"^([0-9a-fA-F]+) .*\s(_\w+)$", syms, re.M)}
+    used = dict(image=len(img), RAM=symbols["_bss_end"] - 0x01C08000,
+                POOL=symbols["_pool_end"] - symbols["_pool_start"],
+                RAMTEXT=symbols["_rtb_end"] - 0x01C00000,
+                NOINIT=symbols["_noinit_end"] - 0x01C7C000)
+    path = OUT / "memory.json"
+    previous = json.loads(path.read_text())["used"] if path.exists() else None
+    print("  bytes       used    limit      free    usage   vs v0.9.6   vs last build")
+    for name, size in used.items():
+        limit = limits[name]
+        delta = f"{size-previous[name]:+d}" if previous else "n/a"
+        print(f"  {name:8} {size:7}  {limit:7}  {limit-size:8}  {size/limit:7.1%}"
+              f"  {size-baseline[name]:+10}  {delta:>14}")
+    return dict(version=VERSION, used=used, limits=limits)
+
+
 def check(img, syms, dis, rt):
     errors, notes = [], []
     m = re.search(r"^([0-9a-f]+) .*\s_start$", syms, re.M)
@@ -366,6 +389,7 @@ def main():
         gen.result()
         ota = ldr.result()
     img, syms, dis, rt = build_app()
+    report = memory_report(img, syms)
     errors, notes = check(img, syms, dis, rt)
     hal_err = mmio_check()
     errors += hal_err
@@ -379,6 +403,7 @@ def main():
         raise SystemExit("build: checks failed")
     pkg = fm1pkg_make.ufw(fm1pkg_make.flash_image(img, fm1pkg_make.KEY), ota, PRODUCT)
     (OUT / name).write_bytes(pkg)
+    (OUT / "memory.json").write_text(json.dumps(report, indent=2) + "\n")
     print(f"app      {OUT / 'amb.bin'}  {len(img)} B")
     print(f"loader   {LDR / 'ota.bin'}  {len(ota)} B")
     print(f"package  {OUT / name}  {len(pkg)} B, identity {PRODUCT}")

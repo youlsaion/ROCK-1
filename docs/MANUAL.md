@@ -1,6 +1,6 @@
 # ROCK-1
 
-**Version 0.9.6** · M-VAVE FM-1 · Nate Park · I-ON SIDE-B
+**v0.9.7** · M-VAVE FM-1 · Nate Park · I-ON SIDE-B
 
 ROCK-1 has four tracks. VOX plays an optional, wordless lead. Keyboard plays the harmony, Bass outlines the chord changes and Drums provides six independent lanes. The same engine runs in the browser emulator.
 
@@ -22,10 +22,12 @@ ROCK-1 has four tracks. VOX plays an optional, wordless lead. Keyboard plays the
 
 ## 1. Installation and recovery
 
-Back up anything you want to keep. Use only an FM-1 package from a trusted build. The maintainer tested the Smart DJ and Live Jam changes on a physical M-VAVE FM-1 using the v0.9.5-dj candidate. The unit reported `FM-1_821` after reboot. The v0.9.6 release uses the same firmware source with the final version label. Flashing can still erase data or leave a unit unable to start.
+Before changing firmware, use **Save backup** in [PC Song Manager](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.7/ROCK-1-0.9.7-PC-Song-Manager.zip) to keep JAM recordings and custom titles.
+
+Back up anything you want to keep. Use only an FM-1 package from a trusted build. The maintainer tested v0.9.7-frets on a physical M-VAVE FM-1, including a Smart DJ session of over eight hours. The release uses the same firmware source with the final version label. Flashing can still erase data or leave a unit unable to start.
 
 1. Connect the FM-1 directly with a USB data cable. Close other programs using its MIDI ports.
-2. Open the [v0.9.6 standalone installer](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.6/ROCK-1-0.9.6-Install.html) in Chrome or Edge. Check the version and allow MIDI access with SysEx when prompted.
+2. Open the [v0.9.7 standalone installer](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.7/ROCK-1-0.9.7-Install.html) in Chrome or Edge. Check the version and allow MIDI access with SysEx when prompted.
 3. Select **Install**. Keep the page open, the USB cable connected and the power stable throughout the write and restart.
 4. Wait for the installer to confirm the device has restarted. The firmware identity is `FM-1_821`. This ID is shared with v0.7.1 and v0.7.2. Read the version on the startup screen.
 
@@ -80,7 +82,7 @@ On a programmed chart of up to four slots, each small mark below a chord represe
 - **Loop off** keeps the current chord on the left with the next three changes beside it.
 - **Variation (~)** permits a new choice on later passes. The next chord is committed in advance. Later cells can change.
 
-Tap **EDIT** to advance at the next bar or immediately while stopped. **REC** holds the current chord and lets the reverb ring. Press REC again to release it. A manual change or a drop can redirect a generated progression.
+Tap **EDIT** to advance at the next bar or immediately while stopped. On HOME, **REC** holds the current chord and lets the reverb ring. Press REC again to release it. A manual change or a drop can redirect a generated progression.
 
 ### Write your own progression
 
@@ -124,7 +126,7 @@ On Vocal, hold **SEL** and turn **K1** to request a new seed or **K3** to adjust
 
 ![Vocal and Seeds](img/rock-vox.png)
 
-Turn SELECT once more for **Seeds**. Choose a track with K1. K2 changes variation, K3 toggles FREE or LOCK, and K4 sets the seed for the highlighted row. RAND picks new seeds for free tracks on each new pass. KEEP holds the vocal seed. OFF disables VOX and the added touch variation. Lock a track to retain its seed. Tap SAVE on any page to store the piece with its settings and seeds. Older firmware may overwrite take data when saving. See the [VOX guide](VOX.md) for recall details.
+Turn SELECT once more for **Seeds**. Choose a track with K1. K2 changes variation, K3 toggles FREE or LOCK, and K4 sets the seed for the highlighted row. RAND picks new seeds for free tracks on each new pass. KEEP holds the vocal seed. OFF disables VOX and the added touch variation. Lock a track to retain its seed. Tap SAVE on HOME to store the piece with its settings and seeds. Older firmware may overwrite take data when saving. See the [VOX guide](VOX.md) for recall details.
 
 ## 5. Drum kits and sequencing
 
@@ -215,6 +217,10 @@ On HOME, K1 adjusts TEMPO, K2 transposes KEY by semitones, K3 adjusts DYNAM and 
 | REPEAT | Count in on the initial PLAY only. Go directly from Outro to Intro. |
 | VERSE, CHORUS, SOLO | Start with the selected section or switch on the next bar. Loop that section. |
 
+During a **Solo** section, HOME shows pentatonic Pattern A across five frets in standard tuning, high E at the top. Follow the two large dots per string. On low E, play the root with your index finger for MIN A or BLUES A and your little finger for MAJ A. A yellow ring marks the key center. Small dots add scale notes and neighboring positions and purple marks the blues flat fifth. Blue highlights chord tones within the pattern. A red **×** suggests a passing tone. The usual HOME display returns when Solo ends or you stop.
+
+![A Dorian on frets 4–8 over Am7, D7 and GM7, then HOME after the Solo](img/rock-solo.png)
+
 Turn K4 between FULL and REPEAT without interrupting the current bar. A manual section cue displays MANUAL. Press PLAY to stop or cancel a count. A foot controller ending stops after Outro. External MIDI clock retains control of the transport. With count-in off, FULL also restarts immediately.
 
 Standard form: Intro 4 → Verse 8 → Pre 4 → Chorus 8 → Verse 8 → Pre 4 → Chorus 8 → Solo 16 → Bridge 8 → Fill 1 → Chorus 8 → Outro 3.
@@ -252,9 +258,27 @@ For the earlier section-based mix, press PLAY on the Smart DJ settings page with
 
 For a live vocal, press **LFO** and choose a singer with K2, then press **ARP**. Play while stopped or over the band. The most recent key takes priority. Release it to return to an earlier held note. Jam temporarily replaces the automatic vocal, even in Intro and with the generator off. Leaving Jam or selecting another instrument restores the automatic vocal controls. Hold SEL while playing for accents. Return to HOME before using SEL and the white keys for arrangement changes.
 
+### JAM Recorder
+
+![Recording, then HOME with a red unsaved note and a blue saved note](img/rock-jam-recorder.png)
+
+1. Press **ARP**. Choose VOX, KEYS or BASS with **K1**. Tap **REC**. From a stop, wait for **ARM** to change to **REC** after the count-in. During playback, recording starts at the current position.
+2. Play the built-in keys. Hold **SEL** to accent a note. You can switch instruments with K1 during the take. The counter includes every tone of a chord.
+3. Tap **REC** to finish while the band continues, or press **PLAY** to stop both. **NEW** on Jam and a red note on HOME mean the take is unsaved.
+4. Release the keys and tap **SAVE** on any performance page. This stores the current arrangement and its take. Saving during recording ends the take. Wait for **SONG + JAM SAVED** or a blue note on HOME.
+5. Start the same song again with **PLAY**. Your recorded instruments replace their automatic parts, including rests before the first note. Press **SEL + REC** in Jam to mute or restore the take. The muted note on HOME is gray.
+
+![An unsaved take, the two recordings in memory and confirmation before replacing one](img/rock-jam-full.png)
+
+**JAM MEMORY FULL** appears when a new recording or copy needs space and both recordings are in use. Choose the recording to remove with **SELECT**, check its song title and number, then press **SAVE** twice. The displaced song keeps its arrangement. **HOME** cancels. Saving a new performance on an already linked song updates that song’s recording directly.
+
+Two songs can each keep up to 1,400 notes, or about 170 bars in 4/4. Use internal clock to record. Keep the original meter for playback. See the [JAM Recorder guide](JAM-RECORDER.md) for timing and storage limits.
+
+### Effects and song controls
+
 **FX** opens the effects menu. Tap a key to latch an effect or hold it for a temporary effect. **SEL + a key** opens that effect’s settings. Use **OCT−** in the FX menu to clear effects.
 
-Tap **SAVE** on any page to store the current song, even during playback. Hold **SAVE** for 0.6 seconds while stopped to open **MY SONGS**.
+Tap **SAVE** to store the current song and JAM. Hold **SAVE** for 0.6 seconds while stopped to open **SONG MANAGER**.
 
 Press **HOME** again from Tempo for Perform. Hold GLO for the mix controls. Double-tap HOME to open the separate visualizers or hold HOME for settings.
 
@@ -279,23 +303,40 @@ Use **CC 11** for an expression pedal. Its full travel controls Band Dynamics fr
 
 ## 7. Storage and compatibility
 
-### Save and recall
+### Song Manager on the FM-1
 
-![HOME before saving, the destination picker and the saved copy](img/rock-songs.png)
+Tap **SAVE** to update the active genre piece or personal copy. **EDITED** marks pending changes. **SAVED** identifies a stored arrangement. The note icon shows whether the song has a JAM recording. An **M01–M18** tag identifies a personal copy. **S01–S16** shows the active setlist position.
 
-The title shows **EDITED** after a change and **SAVED** for a stored arrangement. An untouched factory piece has no badge. The top left identifies a genre piece by number or a personal copy by **M01–M18**.
+Stop playback, release the keys and hold **SAVE** for 0.6 seconds. Turn **SELECT** to choose an action, press **SAVE** to open it or **HOME** to cancel.
 
-- **Save in place** — Tap **SAVE** on any page. This updates the current slot. Wait for confirmation before powering off. A brief fade during playback is expected.
-- **Save a copy** — Stop playback and hold **SAVE** for 0.6 seconds. MY SONGS selects the first empty slot, if available. Turn **SELECT** to choose a destination and press **SAVE**. The copy takes the source title and genre and becomes active. Future saves update that M slot. The original stored arrangement stays intact when you choose a different slot.
-- **Load a copy** — In MY SONGS, turn **SELECT** and press **PLAY**. Playback stays stopped. Press PLAY again on HOME to start.
-- **Undo unsaved changes** — Press **EDIT** in MY SONGS to reload the current arrangement, regardless of the highlighted row. An unsaved genre piece returns to its factory settings. The global singer selection stays in place.
-- **Confirm or cancel** — Press the same button again to overwrite an occupied destination or discard edits when loading or reloading. **HOME** cancels and closes the list.
+![Song Manager, Save As and My Songs with a recorded part on M01](img/rock-songs.png)
 
-![Confirming an overwrite, reloading the current song and cancelling with HOME](img/rock-reload.png)
+| Action | How to use it |
+|---|---|
+| Save As | Turn SELECT to choose M01–M18. Press SAVE to copy the arrangement, title and linked JAM. An occupied slot requires confirmation. The copy becomes active. |
+| My Songs | Select an M slot and press PLAY to load it. Press PLAY again on HOME to start. |
+| Rename | SELECT moves the cursor. K1 changes a character. EDIT clears it. SAVE stores up to 12 characters. Clear all characters to restore the original title. |
+| Reload | Press SAVE to discard unsaved edits, including a pending JAM, and reload the current song. |
+| Delete JAM | Confirm with SAVE to remove only the recording. If a new take is pending, Discard new JAM brings back the previously saved take. |
+| Restore Original | Confirm with SAVE to reset the genre arrangement. Its JAM stays linked. For M slots use Reload. |
 
-Save edits before using PRESETS, changing genres or powering off. PRESETS navigates genre pieces. Use MY SONGS to return to a copy. Startup recalls the last played slot, including an M slot. The USB backup includes both groups of nine personal slots.
+![Rename a copy, reload the saved version or delete just the recording](img/rock-reload.png)
 
-> Holding SEL and SAVE together on Global for 1.5 seconds restores the factory version of a genre piece and discards its stored arrangement. This shortcut is disabled on M slots.
+**18 personal arrangements share two recording spaces with the genre pieces.** A copy that includes a take needs its own space. If both are occupied, check the replacement prompt before continuing. To keep a new performance independent of an existing recording, make a copy before playing.
+
+PRESETS browses genre pieces. Open My Songs to revisit a personal copy. Startup recalls the last song played. A favorite bookmarks a genre piece. A setlist orders genre pieces. Neither stores a separate arrangement.
+
+### PC Song Manager
+
+[Download PC Song Manager](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.7/ROCK-1-0.9.7-PC-Song-Manager.zip), extract the ZIP and open **ROCK-1-Song-Manager.html** in desktop Chrome or Edge. Select **Connect FM-1** and allow MIDI SysEx, or choose **Open backup** to use a local file. **Saved** opens first. The blue note counts the individual notes in a JAM recording. **All songs** includes all 220 genre pieces.
+
+![The Saved library and a chord chart for an 80-bar performance](img/rock-pc-manager.png)
+
+- **Listen** — Choose **Load Song**, then **Play MIDI**. ROCK-1 uses the firmware sounds. GM plays the MIDI through a General MIDI synth. Click any bar to jump there. **Pause** holds your place and **Resume** continues. **Stop** returns to the beginning.
+- **Practice** — The yellow bar and underlined chord follow playback. Clear **Follow chart** to scroll independently. The Solo Guide stays visible. Choose **Pattern A–E** for the five-fret shape you want to play and print. The FM-1 shows Pattern A during Solo.
+- **Export** — **Download MIDI** downloads one multitrack file with the band and JAM. **Print / PDF** opens the browser print dialog. **Chord sheet** downloads a text chart. The chart follows the same performance as the MIDI. RAND parts can differ from an earlier live performance.
+- **Rename** — Choose **Rename**, edit the title and click **Apply**. Repeat for other songs, then click **Sync FM-1**. This sends names only. Look for **NAME UPDATED** on the device and **✓ Synced** on the PC. Keep playing if the hardware supports seamless writes. If busy, stop and retry.
+- **Back up** — Choose **Save backup** before changing firmware. Keep a copy of the original file before editing. A full backup restore through a compatible installer still requires a restart. See the [PC Song Manager guide](PC-SONG-MANAGER.md).
 
 A stored slot overrides the factory piece. Older sound numbers can select different instruments in ROCK-1. The former Acid and Pluck positions are silent to preserve storage and routing compatibility. The old Pad part is now Keyboard.
 
@@ -331,6 +372,10 @@ Tempo ranges cover the factory bank. Degrees and durations describe the Verse of
 | STONER | Stoner rock | 86–100 | Aeolian | 1–7–4–3 | 2 |
 
 ## 9. Troubleshooting
+
+- **Saved looks empty on the PC.** Connect the device or open a backup. Choose Browse all songs to start with the factory library.
+- **Sync FM-1 is disabled.** Connect over USB with v0.9.7 or later, then apply a changed title. An opened backup is for local editing only.
+- **My recording is missing.** Check the song number and M tag. A gray note means muted. Use SEL + REC in Jam. If the meter changed, restore the meter used while recording.
 
 - **A pedal responds only every other press.** Set it to momentary mode. Use 127 on press and 0 on release. For a controller that sends only one message, use CC 102–109.
 - **A pedal changes the wrong parameter.** Check the MIDI IN channel and any MIDI Learn assignments. A learned control takes priority.
