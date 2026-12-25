@@ -3172,6 +3172,15 @@ static int bl_below(int root)                   /* the scale note just below the
     return root - 1;
 }
 #include "live_band.h"
+/* Reproducible small deviations around the existing groove. Keep the
+ * downbeat anchored and leave transport, note choice and RNG untouched. */
+static int32_t player_lag(unsigned track, unsigned ms)
+{
+    if (!par[P_HUMAN] || !meter_step) return 0;
+    uint32_t h = take_hash(tk[TK_ID+track] + 239u*sixteenth + 701u*track);
+    return (int32_t)((h & 255u) * (EN_SR * .001f / 255.0f) * ms * touch_amount());
+}
+
 
 enum { BL_NORMAL, BL_DEAD, BL_SLIDE, BL_PALM };
 static uint8_t bl_touch, bl_pending, bl_gliding;
@@ -4032,6 +4041,7 @@ static void tick(void)
             }
             vel *= l == L_HAT || l == L_OHAT ? pa : 1.0f;
             vel *= take_touch(1,(unsigned)l);
+            if (l != L_KICK) push += player_lag(1, l == L_SNARE ? 4 : 7);
             if (dbl == 3) {                     /* a flam: the grace note now, the hit 20 ms on */
                 drum_fire(l, vel * 0.4f);
                 drum[l].wait = (int32_t)(0.02f * EN_SR);
@@ -4060,9 +4070,9 @@ static void tick(void)
             dd_in = 2;                          /* drum drift with the chord: a fill next bar, the change after */
     }
     if (tk[TK_MODE]) take_step(st, sw);
-    bl_step(st, loose(sw, 3.0f) + touch_delay(TOUCH[chord_genre].bass));
+    bl_step(st, loose(sw, 3.0f) + touch_delay(TOUCH[chord_genre].bass) + player_lag(2, 5));
     if (!par[P_PAD_MAN] && en_playing && key_mask(st)) {
-        const int32_t w = loose(sw, 8.0f);
+        const int32_t w = loose(sw, 8.0f) + player_lag(3, 9);
         const float pe = (st & 1 ? 0.7f : 1.0f) * (sec == SEC_BREAK ? 0.8f : 1.0f) * (0.65f + 0.007f * intensity);
         if (stab_wait > 0) {                    /* the last stab is still waiting: it sounds now */
             stab_wait = 0;
@@ -7131,6 +7141,19 @@ static void render_cm(uint32_t n)
     const float bend = HB(EN_V_PLUCK) ? hb_pf : 1.0f;
     float lvl = 0;
     cm_midi_step((int32_t)n);
+    const int tone = tk[TK_TONE];
+    const int male = tone == VOX_MALE, fem = tone == VOX_FEMALE;
+    const float rate = male ? 4.0f : fem ? 6.2f : tone == VOX_HUSKY ? 4.7f : 5.1f;
+    const float amount = male ? .009f : fem ? .006f : tone == VOX_CHOIR ? .003f : .0042f;
+    const float attack = male ? .0012f : fem ? .0035f : tone == VOX_CHOIR ? .0015f : .0022f;
+    const float glide = vox.glide * (male ? .65f : fem ? 1.55f : 1.0f);
+    /* Register belongs to the timbre, never to the saved take or MIDI notes. */
+    const float reg = male ? .5f : 1.0f;
+    if (cm[0].env < .0001f) {
+        vox.reg = reg;
+        vox.side_env[0] = vox.side_env[1] = 0;
+        vox.side_inc[0] = vox.side_inc[1] = 0;
+    }
     for (uint32_t j = 0; j < n; j++) {
         if (!vox.hold && cm[0].env < .0001f) {
             cm[0].env = 0;
@@ -7138,22 +7161,66 @@ static void render_cm(uint32_t n)
         }
         if (vox.hold) {
             vox.hold--;
-            cm[0].env += (cm[0].vel - cm[0].env) * .0022f;
+            cm[0].env += (cm[0].vel - cm[0].env) * attack;
             cm[0].vel *= vox.fall;
         } else cm[0].env *= .99942f;
-        cm[0].inc += (vox.target - cm[0].inc) * vox.glide;
+        cm[0].inc += (vox.target - cm[0].inc) * glide;
         if (!(cm[0].age & 31u)) {
             /* Vibrato enters gradually on sustained vowels only. */
             float depth = fm_clampf(((float)cm[0].age - .16f*EN_SR) / (.24f*EN_SR), 0, 1);
-            vox.bend = 1.0f + .0042f * depth * sine(vox.vib);
-            vox.vib += (32.0f * 5.1f) / EN_SR;
+            vox.bend = 1.0f + amount * depth * sine(vox.vib);
+            vox.vib += (32.0f * rate) / EN_SR;
             if (vox.vib >= 1) vox.vib -= 1;
         }
         const float phase = cm[0].ph;
-        const float idx = .09f + .045f * cm[0].env;
-        const float y = sine_any(phase + idx * sine(phase)) * cm[0].env * g * TG(TR_CM,j);
-        mixl[j] = mixr[j] = y;
-        cm[0].ph += cm[0].inc * bend * vox.bend;
+        vox.reg += .004f * (reg - vox.reg);
+        const float inc = cm[0].inc * bend * vox.bend;
+        const float idx = male ? .19f : fem ? .067f : .09f + .045f * cm[0].env;
+        const float fundamental = sine(phase);
+        float carrier = sine_any(phase + idx * fundamental);
+        if (male) carrier = .84f * carrier + .53f * fundamental;
+        if (fem) carrier = .88f * carrier + .37f * sine(2.0f*phase) + .16f * sine(3.0f*phase);
+
+        /* Air and irregular glottal pulses use their own noise source. */
+        vox.grit += .003f * ((tone == VOX_HUSKY ? 1.0f : 0.0f) - vox.grit);
+        if (vox.grit > .0001f || fem) {
+            vox.breath_rng = 1664525u * vox.breath_rng + 1013904223u;
+            const float noise = (float)(vox.breath_rng >> 16) / 32768.0f - 1.0f;
+            vox.air += .46f * (noise - vox.air);
+            vox.rasp += .022f * (noise - vox.rasp);
+            if (fem) carrier += .085f * vox.air;
+            if (vox.grit > .0001f) {
+                float drive = carrier * (1.75f + 2.7f * vox.rasp) + .64f * vox.air;
+                drive = fm_clampf(drive, -1.25f, 1.25f);
+                carrier += vox.grit * (drive * (1.0f - .21f * drive * drive) - carrier);
+            }
+        }
+
+        /* Two unison singers follow the same take with separate attacks,
+         * pitch slews and tuning offsets. No second pair of formant banks. */
+        float side = 0;
+        vox.spread += .002f * ((tone == VOX_CHOIR ? 1.0f : 0.0f) - vox.spread);
+        if (vox.spread > .0001f) {
+            float pair[2];
+            for (int k=0; k<2; k++) {
+                const float pitch = inc * (k ? 1.009f : .992f);
+                if (vox.side_inc[k] == 0) vox.side_inc[k] = pitch;
+                if (cm[0].age >= (uint32_t)(EN_SR * (k ? .031f : .014f))) {
+                    vox.side_inc[k] += (k ? .0009f : .0016f) * (pitch - vox.side_inc[k]);
+                    vox.side_env[k] += .002f * (1.0f - vox.side_env[k]);
+                } else vox.side_env[k] *= .998f;
+                float ph = vox.side_ph[k];
+                pair[k] = sine_any(ph + (k ? .085f : .15f)*sine(ph)) * vox.side_env[k];
+                vox.side_ph[k] += vox.side_inc[k];
+                if (vox.side_ph[k] >= 1) vox.side_ph[k] -= 1;
+            }
+            carrier += vox.spread * (.49f*(pair[0]+pair[1]) - .32f*carrier);
+            side = .17f * vox.spread * (pair[0] - pair[1]);
+        }
+        const float level = cm[0].env * g * TG(TR_CM,j);
+        mixl[j] = carrier * level;
+        mixr[j] = side * level;
+        cm[0].ph += inc * vox.reg;
         if (cm[0].ph >= 1) cm[0].ph -= 1;
         cm[0].age++;
         lvl = fm_maxf(lvl,cm[0].env);
@@ -7783,7 +7850,7 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
         render_cm(n);
         if (en_cm_level > 0 || vox.ringing)
             take_filter(mixl, mixr, rsend, esend, n);
-        if (st) for (j = 0; j < n; j++) st[EN_NST*j + EN_ST_PLUCK] = st16(mixl[j]*sk);
+        if (st) for (j = 0; j < n; j++) st[EN_NST*j + EN_ST_PLUCK] = st16((mixl[j]+mixr[j])*.5f*sk);
     }
     DT(2);
     DT(3);

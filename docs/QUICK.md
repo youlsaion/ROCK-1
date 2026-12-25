@@ -1,6 +1,6 @@
 # ROCK-1 quick reference
 
-<!-- footer: ROCK-1 0.9.3 · I-ON SIDE-B · youlsa@i-on.net -->
+<!-- footer: ROCK-1 0.9.4 · I-ON SIDE-B · youlsa@i-on.net -->
 
 ## On HOME
 
@@ -13,6 +13,9 @@ ROCK-1 recalls the last genre and piece played and waits for **PLAY**. First use
 | Hold SEL alone for 0.8 s, then release | Mute or restore VOX. Use N in the browser. |
 | PLAY | Start, stop or cancel the count-in |
 | GLO + PRESETS | Change genre |
+| HOME + SAVE | Toggle the current favorite. Look for a gold star by the title. |
+| HOME + PRESETS | Browse favorites in either direction across all genres |
+| SEL + K1 | Adjust Humanize from 0 to 100 (also on Feel K4) |
 | PRESETS | Select piece 01–10 |
 | SEL + PRESETS | Queue a piece for the next bar |
 | K1 TEMPO / HOME + SELECT | Adjust tempo |
@@ -42,7 +45,7 @@ Tap a section key to keep playing it. Hold one of keys 1–6 for a temporary cha
 
 ## Edit and save
 
-**Development build** · BPM · KEYS · BASS · **VOX** · DRM · FX · MIX · GLO
+**Fixed tabs** · BPM · KEYS · BASS · **VOX** · DRM · FX · MIX · GLO
 
 Turn **SELECT** one step past Bass line for VOX. Press **ARP** for Jam.
 
@@ -50,8 +53,11 @@ Turn **SELECT** one step past Bass line for VOX. Press **ARP** for Jam.
 |---|---|
 | ENV | Keyboard, Keys env, Keys LFO, Chords, Progression |
 | LFO | Bass, Bass env, Bass LFO, Bass line |
-| SELECT after Bass line | [Vocal, Variation, Locks, Take IDs](VOX.md) |
-| Vocal K1 / K2 | GEN, SESS or ORIG / AAH, OOH or HUM |
+| SELECT after Bass line | [Vocal and Seeds](VOX.md) |
+| Seeds K1 / K2 / K3 / K4 | Track / Variation / Lock / Seed |
+| Vocal SEL + K1 / SEL + K3 | New vocal seed / Vocal variation |
+| Vocal K1 / K2 | RAND, KEEP or OFF / AAH, OOH, HUM, MALE, FEM, HUSKY or CHOIR |
+| Vocal K2 on FM-1 | Voice is saved automatically across songs and restarts. Allow a few idle seconds before power-off. |
 | Vocal K3 / K4 | Level / ON, MUTE or SOLO |
 | SEQ | Drums, Links, Kit, Drum drift, Groove, Steps, Feel, Phrase |
 | SEL + ALGORITHM | Select the sound or drum kit on its page |

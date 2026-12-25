@@ -8,6 +8,8 @@ static uint32_t take_random, take_serial;
 static uint8_t take_recall;
 static struct {
     float target, glide, vib, bend, fall;
+    float reg, grit, air, rasp, spread, side_ph[2], side_inc[2], side_env[2];
+    uint32_t breath_rng;
     float low[3], bp[3], formant[3], wet[3];
     uint32_t hold;
     int ringing;
@@ -47,7 +49,13 @@ static void take_reset_voice(void)
         cm[i].inc = 0;
     }
     vox.hold = vox.ringing = 0;
-    vox.vib = 0;
+    vox.vib = vox.grit = vox.air = vox.rasp = vox.spread = 0;
+    vox.reg = vox.bend = 1.0f;
+    vox.breath_rng = 0x513742abu;
+    for (int i=0; i<2; i++) {
+        vox.side_ph[i] = i ? .68f : .19f;
+        vox.side_inc[i] = vox.side_env[i] = 0;
+    }
     for (int i=0; i<3; i++)
         vox.low[i] = vox.bp[i] = vox.formant[i] = vox.wet[i] = 0;
     en_cm_level = 0;
@@ -66,7 +74,8 @@ static float take_touch(int i, unsigned lane)
 {
     if (!tk[TK_MODE] || !tk[TK_VAR+i]) return 1.0f;
     uint32_t h = take_hash(tk[TK_ID+i] + 10007u * sixteenth + 7919u * (unsigned)i + 313u * lane);
-    return 1.0f + ((float)(h & 65535u) / 32767.5f - 1.0f) * 0.001f * tk[TK_VAR+i];
+    const float scale = .70f + .30f * touch_amount();
+    return 1.0f + ((float)(h & 65535u) / 32767.5f - 1.0f) * .001f * tk[TK_VAR+i] * scale;
 }
 static uint16_t take_next(uint32_t basis, uint16_t old)
 {
@@ -100,7 +109,7 @@ static void take_command(int k, int v)
 {
     int i = k % TK_N;
     if ((unsigned)v > (i >= TK_ID ? 9999u : i >= TK_LOCK ? 1u :
-                       i == TK_MODE || i == TK_TONE || i == TK_MIX ? 2u : 100u)) v = 0;
+                       i == TK_TONE ? VOX_COUNT-1u : i == TK_MODE || i == TK_MIX ? 2u : 100u)) v = 0;
     if (k >= TK_N) {
         tk_pending[i] = (uint16_t)v;
         if (i != TK_N-1) return;
@@ -159,13 +168,18 @@ static void take_step(int st, int32_t sw)
  * not create a level spike. Slew at control rate, including on tone changes. */
 static void take_filter(float *l, float *r, float *rv, float *echo, uint32_t n)
 {
-    static const float freq[3][3] = {
+    static const float freq[VOX_COUNT][3] = {
         {.1054f,.164f,.409f},   /* AAH */
         {.0484f,.1125f,.383f},  /* OOH */
-        {.036f,.172f,.325f}     /* HUM */
+        {.036f,.172f,.325f},    /* HUM */
+        {.074f,.143f,.335f},    /* MALE: darker, longer tract */
+        {.125f,.247f,.465f},    /* FEMALE: brighter, shorter tract */
+        {.091f,.207f,.401f},    /* HUSKY */
+        {.098f,.191f,.423f}     /* CHOIR */
     };
-    static const float wet[3][3] = {
-        {.84f,.56f,.24f}, {.87f,.41f,.14f}, {.78f,.18f,.08f}
+    static const float wet[VOX_COUNT][3] = {
+        {.84f,.56f,.24f}, {.87f,.41f,.14f}, {.78f,.18f,.08f},
+        {1.04f,.56f,.12f}, {.68f,.79f,.43f}, {.70f,.49f,.46f}, {.85f,.59f,.31f}
     };
     static const float width[3] = {.36f,.22f,.14f};
     const int tone = tk[TK_TONE];
@@ -184,7 +198,11 @@ static void take_filter(float *l, float *r, float *rv, float *echo, uint32_t n)
             vox.bp[k] += vox.formant[k]*(x - vox.low[k] - width[k]*vox.bp[k]);
             y += vox.wet[k]*vox.bp[k];
         }
-        l[j] = r[j] = y;
+        /* The second buffer carries only the stereo difference. Keep
+         * the resonant tract shared and the mono fold-down phase-safe. */
+        const float side = r[j];
+        l[j] = y + side;
+        r[j] = y - side;
         rv[j] = .25f*y;
         echo[j] = .09f*y;
     }

@@ -16,7 +16,7 @@ Try **SEL + G4** for a guitar solo. Start with K3 around 35, then turn it up to 
 
 Wait for Verse. Watch the V meter and listen to the lead line, then hold SEL alone for 0.8 seconds and release to mute it. In the browser use N. Play your own answer, then repeat the gesture to bring VOX back without restarting the song.
 
-Turn **SELECT** one step past Bass line to open Vocal. Look for the yellow VOX tab. In the development build it stays between BASS and DRM, even when you leave the page. Switch K1 from GEN to SESS to keep the same vocal take across passes. Try K2 for different vowel colours. To keep just one backing part, turn SELECT to Locks and lock its track. [See all four VOX pages](VOX.md).
+Turn **SELECT** one step past Bass line to open Vocal. Look for the yellow VOX tab. It stays between BASS and DRM, even when you leave the page. Switch K1 from RAND to KEEP to keep the same vocal take across passes. Try K2 for different vowel colours and voice profiles. Use CHOIR for a doubled voice or HUSKY for a rougher edge. To keep just one backing part, turn SELECT to Seeds, choose the track with K1 and turn K3 to LOCK. [See both VOX pages](VOX.md).
 
 ## Count in and change key
 

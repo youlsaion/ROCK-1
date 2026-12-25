@@ -39,7 +39,12 @@ typedef struct {
     uint16_t last_played;                    /* formerly reserved, tagged slot number */
     uint8_t sl[SL_N];                        /* a slot: genre * NPIECES + piece + 1; 0 empty */
     uint8_t sl_on, sl_rsv[3];                /* Play: the auto-DJ and PRESETS go through the list */
+    uint8_t favorites[(EN_NGENRE*NPIECES+7)/8]; /* indexed by bank and piece, independent of Set list */
+    uint8_t voice;                           /* VOX tone + 1, zero inherits the startup piece on upgrade */
+    uint8_t reserved[3];
 } glob_t;
+#define GLOB_FAVORITES 60u
+#define GLOB_SETLIST 32u
 #define GLOB_MAGIC 0x4C474D50u               /* "PMGL" */
 #define GLOB_OLD 12u                         /* the record before the set list (0.15.20 and older): read, the list empty */
 static glob_t glob;
@@ -104,7 +109,7 @@ static uint16_t take_controls[TK_N];
 static int take_limit(int i)
 {
     return i >= TK_ID ? 9999 : i >= TK_LOCK ? 1 :
-           i == TK_MODE || i == TK_TONE || i == TK_MIX ? 2 : 100;
+           i == TK_TONE ? VOX_COUNT-1 : i == TK_MODE || i == TK_MIX ? 2 : 100;
 }
 static void take_read(const uint8_t *b)
 {
@@ -389,10 +394,9 @@ static void knd_load(void)                   /* the slots' chord types: as far a
 static void glob_load(void)                  /* the player's three: their object, else the old bank's header, else the defaults */
 {
     glob_t g;
+    memset(&g, 0, sizeof g);
     const int n = plat_store_load(OBJ_GLOB, &g, sizeof g);
-    if ((n == (int)sizeof g || n == (int)GLOB_OLD) && g.magic == GLOB_MAGIC) {
-        if (n == (int)GLOB_OLD)
-            memset(g.sl, 0, sizeof g - GLOB_OLD);
+    if ((n == (int)sizeof g || n == GLOB_FAVORITES || n == GLOB_SETLIST || n == (int)GLOB_OLD) && g.magic == GLOB_MAGIC) {
         glob = g;
     } else if (!glob_from_old) {
         glob.tune = en_param_info(P_TUNE)->def;
@@ -436,6 +440,12 @@ void project_start(uint32_t seed)
     proj.leds = 1;
     proj.piece = (uint8_t)(slot % NPIECES);
     take(proj.piece);
+    /* A pre-voice record starts with its saved singer. No flash write on
+     * boot: the next global change will carry this value forward. */
+    if (glob.voice && glob.voice <= VOX_COUNT)
+        take_controls[TK_TONE] = glob.voice - 1;
+    else
+        glob.voice = (uint8_t)(take_controls[TK_TONE] + 1);
     if (seed)
         en_seed(seed ^ seed >> 16);
 }
@@ -466,11 +476,20 @@ void project_apply(void)
     if (!en_playing && en_song_pick == SONG_FULL) en_song_mode(1); /* reset the stopped preview to Intro */
 }
 
+/* Keep the live singer across navigation, including favorites and the
+ * set list, and when restoring the factory settings of a single piece. */
+static void take_with_current_voice(void)
+{
+    const uint16_t tone = take_controls[TK_TONE];
+    take(proj.piece);
+    take_controls[TK_TONE] = tone;
+}
+
 void project_piece(int i)
 {
     keep(0);
     proj.piece = (uint8_t)((i % NPIECES + NPIECES) % NPIECES);
-    take(proj.piece);
+    take_with_current_voice();
 }
 
 /* the genres: each is its own object in flash (the pieces saved in it, the rest its recipes). A switch brings up the other bank with the
@@ -487,7 +506,7 @@ void project_set_genre(int g)
     proj.genre = (uint8_t)g;
     image_load(g);
     proj.edited = 0;
-    take(proj.piece);
+    take_with_current_voice();
 }
 
 void project_piece_save(void)
@@ -502,7 +521,7 @@ void project_piece_save(void)
 void project_piece_factory(void)
 {
     recipe(proj.piece, &proj.slot[proj.piece]);
-    take(proj.piece);
+    take_with_current_voice();
     if (saved >> proj.piece & 1u) {
         saved &= (uint16_t)~(1u << proj.piece);
         memset(image + IMG_HDR + (uint32_t)proj.piece * IMG_REC, 0, IMG_REC);

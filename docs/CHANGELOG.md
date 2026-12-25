@@ -1,10 +1,17 @@
 # ROCK-1 release notes
 
-## Unreleased
+## 0.9.4 — Vocal profiles, favorites and Humanize
 
-- BASS and VOX now have separate fixed tabs. The underline tracks the current page within each group. Page titles align at the right edge.
-- Press **ARP** for Jam or turn **SELECT** past Set list. Jam keeps its page and controls without taking a tab.
-- The unreleased 0.9.3-tabs build was tested on a physical M-VAVE FM-1. After installation and reboot, the unit reported `FM-1_821` over USB.
+- **Choose a singer.** On Vocal, turn K2 for AAH, OOH, HUM, MALE, FEM, HUSKY or CHOIR. The FM-1 remembers the voice across songs and restarts. Leave the controls idle for a few seconds before switching off.
+- **Keep a performance or try another.** K1 selects OFF, KEEP or RAND. Hold **SEL** and turn **K1** for a new vocal seed or **K3** for variation. Hold SEL alone for 0.8 seconds and release to mute or restore the voice.
+- **Edit one track at a time.** Turn SELECT past Bass line for Vocal, then Seeds. On Seeds, K1 picks the highlighted track. K2 adjusts variation, K3 locks the seed and K4 sets its number. Use **Global → SAVE** to store the piece and its seeds.
+- **Mark favorites.** With FX closed, press **HOME + SAVE** to toggle the gold star. Hold **HOME** and turn **PRESETS** to browse favorites across genres.
+- **Adjust Humanize.** On HOME, hold **SEL** and turn **K1** for timing and touch variation. The extra timing offsets leave the first step of each bar and the kick anchored.
+- **Find VOX faster.** BASS and VOX have separate, fixed tabs. Press **ARP** for Jam.
+
+**Upgrading from v0.9.3** · GEN is now RAND, SESS is KEEP and ORIG is OFF. The former Variation, Locks and Take IDs pages share one Seeds page. On first startup the opening piece supplies the voice. Later K2 choices are saved globally.
+
+**Verification** · The maintainer tested the 0.9.3-voxmem release candidate on a physical M-VAVE FM-1. The unit reported `FM-1_821` after reboot. The v0.9.4 package was rebuilt from the same firmware sources with the release version and passed automated tests. The host tests cover all 220 pieces, 16 live change positions, 7,392 chord previews, the two VOX pages, seed recall, favorites, older settings records and voice persistence after a simulated reboot.
 
 ## 0.9.3 — VOX and independent takes
 

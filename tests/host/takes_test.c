@@ -20,15 +20,18 @@ static int tk_block(void)
     return peak;
 }
 
+static unsigned vocal_signature;
 static unsigned trial(int expect)
 {
     en_play(0); tk_block();
     en_play(1);
     unsigned fingerprint = 17;
+    vocal_signature = 0;
     int count = 0, peak = 0, voiced_blocks = 0, joined = 0, previous = 0;
     int last = en_cm_count;
     for (int i=0;i<2400;i++) {
         int p = tk_block();
+        vocal_signature = vocal_signature * 131u + (unsigned)p;
         if (p>peak) peak=p;
         if (p>12) voiced_blocks++;
         if (en_cm_count != last) {
@@ -50,11 +53,72 @@ static unsigned trial(int expect)
     else assert(!peak);
     return fingerprint;
 }
+static void mark_favorite(void)
+{
+    web_buttons(1u<<B_HOME); run_ms(60);
+    web_buttons((1u<<B_HOME)|(1u<<B_SAVE)); run_ms(60);
+    web_buttons(1u<<B_HOME); run_ms(60);
+    web_buttons(0); run_ms(60);
+}
+static void next_favorite(int dir)
+{
+    web_buttons(1u<<B_HOME); run_ms(60);
+    web_enc(EN_PRESET,dir); run_ms(60);
+    web_buttons(0); run_ms(100);
+}
+static void panel_test(void)
+{
+    const int id = favorite_id(), tempo = proj.par[P_TEMPO], feel = proj.par[P_HUMAN];
+    next_favorite(1);
+    assert(favorite_id()==id && !favorite_has(id));
+    knob_set(K_TAKE+TK_TONE,VOX_HUSKY);
+    mark_favorite();
+    assert(favorite_has(id) && ui.view==V_TEMPO);
+    genre_step(1); run_ms(100);
+    set_piece(3); run_ms(100);
+    int other = favorite_id();
+    mark_favorite();
+    assert(favorite_has(other) && !project_flush());
+    memset(glob.favorites,0,sizeof glob.favorites);
+    glob_load();
+    assert(favorite_has(id) && favorite_has(other));
+    assert(take_controls[TK_TONE]==VOX_HUSKY);
+    knob_set(K_TAKE+TK_TONE,VOX_FEMALE);
+    next_favorite(1); assert(favorite_id()==id);
+    assert(take_controls[TK_TONE]==VOX_FEMALE);
+    next_favorite(-1); assert(favorite_id()==other);
+    mark_favorite(); assert(!favorite_has(other));
+    next_favorite(1); assert(favorite_id()==id);
+    mark_favorite(); assert(!favorite_has(id));
+    assert(take_controls[TK_TONE]==VOX_FEMALE);
+    knob_set(K_TAKE+TK_TONE,VOX_AAH);
+    glob.favorites[0] = 4;
+    assert(!plat_store_save(OBJ_GLOB,&glob,GLOB_FAVORITES));
+    glob.favorites[0] = 0;
+    glob_load();
+    assert(glob.favorites[0]==4 && !glob.voice);
+    glob.sl[0] = 17;
+    assert(!plat_store_save(OBJ_GLOB,&glob,GLOB_SETLIST));
+    glob.sl[0] = 0;
+    glob.favorites[0]=1;
+    glob_load();
+    assert(!glob.favorites[0] && glob.magic==GLOB_MAGIC && glob.sl[0]==17);
+    assert(!plat_store_save(OBJ_GLOB,&glob,GLOB_OLD));
+    glob_load();
+    assert(!glob.sl[0] && !favorite_has(id));
+    web_buttons(1u<<B_SEL); run_ms(60);
+    web_enc(EN_K1,1); run_ms(60);
+    web_buttons(0); run_ms(60);
+    assert(proj.par[P_HUMAN]>feel && proj.par[P_TEMPO]==tempo);
+    knob_set(P_HUMAN,feel); run_ms(60);
+    puts("Favorite toggle, wrap, cross-bank recall, legacy settings and Humanize passed");
+}
 int main(void)
 {
     setbuf(stdout,NULL);
     web_boot();
     run_ms(UI_SPLASH_MS + 3000);
+    panel_test();
     assert(take_controls[TK_MODE] == TK_GENERATE);
     const uint32_t sel = 1u << B_SEL;
     assert(MIXK[18] < 0);
@@ -90,19 +154,47 @@ int main(void)
     /* The tab strip never swaps BASS for VOX. Jam remains accessible via ARP. */
     const int first_page[] = {V_TEMPO,V_PAD,V_DRONE,V_CMEL,V_DRUMS,V_SPACE,V_MASTER,V_GLOBAL};
     for (int i=0;i<8;i++) assert(TB[i].first == first_page[i]);
-    assert(TB[3].n==4 && !strcmp(TB[3].abbr,"VOX"));
+    assert(TB[3].n==2 && !strcmp(TB[3].abbr,"VOX"));
     web_buttons(1u << B_ARP); run_ms(80);
     web_buttons(0); run_ms(80);
     assert(ui.view==V_JAM);
     set_view(V_DRBASS);
+    web_enc(EN_SELECT,1); run_ms(100);
+    assert(ui.view==V_CMEL && view_knob(3)==K_TAKE+TK_MIX);
+    web_enc(EN_SELECT,1); run_ms(100);
+    assert(ui.view==V_SEEDS && view_knob(0)==K_SEED_TRACK);
     for (int i=0;i<4;i++) {
-        web_enc(EN_SELECT,1); run_ms(100);
-        assert(ui.view == V_CMEL+i && view_knob(3)==K_TAKE+4*i+3);
+        if (i) { web_enc(EN_K1,1); run_ms(100); }
+        assert(ui.seed_track==i && view_knob(1)==K_TAKE+TK_VAR+i);
+        assert(view_knob(2)==K_TAKE+TK_LOCK+i && view_knob(3)==K_TAKE+TK_ID+i);
     }
+    int keys_var=take_controls[TK_VAR+3], bass_var=take_controls[TK_VAR+2];
+    web_enc(EN_K2,1); run_ms(100);
+    web_enc(EN_K3,1); run_ms(100);
+    web_enc(EN_K4,1); run_ms(100);
+    assert(take_controls[TK_VAR+3]>keys_var && take_controls[TK_LOCK+3] && en_take_id[3]);
+    assert(take_controls[TK_VAR+2]==bass_var && !take_controls[TK_LOCK+2] && !en_take_id[2]);
+    knob_set(view_knob(1),keys_var); knob_set(view_knob(2),0); knob_set(view_knob(3),0);
+    knob_set(K_SEED_TRACK,0);
     web_enc(EN_SELECT,1); run_ms(100);
     assert(ui.view == V_DRUMS);
-    for (int i=0;i<5;i++) { web_enc(EN_SELECT,-1); run_ms(100); }
+    for (int i=0;i<3;i++) { web_enc(EN_SELECT,-1); run_ms(100); }
+    puts("Two VOX pages and selected track controls passed");
     assert(ui.view==V_DRBASS);
+    set_view(V_CMEL);
+    knob_set(K_TAKE+TK_ID,321);
+    run_ms(90);
+    assert(en_take_id[0]==321);
+    int level = take_controls[TK_LEVEL], var = take_controls[TK_VAR];
+    web_buttons(sel); run_ms(60);
+    web_enc(EN_K3,1); run_ms(60);
+    assert(take_controls[TK_VAR]>var && take_controls[TK_LEVEL]==level);
+    web_enc(EN_K1,1); run_ms(60);
+    web_buttons(0); run_ms(60);
+    assert(!en_take_id[0] && take_controls[TK_MODE]==TK_GENERATE && take_controls[TK_MIX]==TK_NORMAL);
+    knob_set(K_TAKE+TK_VAR,var);
+    set_view(V_DRBASS);
+    puts("Vocal shortcuts passed");
     en_band(BAND_SONG,SONG_VERSE);
     tk_block();
     unsigned a = trial(1);
@@ -117,17 +209,30 @@ int main(void)
     knob_set(K_TAKE+TK_ID,first);
     drums = en_take_id[1];
     assert(trial(1)==a && en_take_id[1]==drums);
-    for (int i=1;i<=2;i++) {
+    unsigned signatures[VOX_COUNT] = {vocal_signature};
+    for (int i=1;i<VOX_COUNT;i++) {
         knob_set(K_TAKE+TK_TONE,i);
         assert(trial(1)==a);
+        for (int j=0; j<i; j++) assert(vocal_signature!=signatures[j]);
+        signatures[i]=vocal_signature;
     }
     en_play(0);tk_block();
     project_piece_save();
     assert(!project_flush());
     int slot = proj.piece;
     project_piece((slot+1)%10);project_apply();tk_block();
+    assert(take_controls[TK_TONE]==VOX_CHOIR && take_controls[TK_MODE]==TK_GENERATE);
+    knob_set(K_TAKE+TK_TONE,VOX_MALE);
     project_piece(slot);project_apply();tk_block();
-    assert(take_controls[TK_MODE]==TK_SESSION && take_controls[TK_TONE]==2);
+    assert(take_controls[TK_TONE]==VOX_MALE && take_controls[TK_MODE]==TK_SESSION);
+    genre_step(1); run_ms(100);
+    assert(take_controls[TK_TONE]==VOX_MALE && take_controls[TK_MODE]==TK_GENERATE);
+    genre_step(-1); run_ms(100);
+    assert(take_controls[TK_TONE]==VOX_MALE && take_controls[TK_MODE]==TK_SESSION);
+    knob_set(K_TAKE+TK_TONE,VOX_CHOIR);
+    tk_block();
+    puts("Live VOX tone survives piece, genre, favorite and saved slot changes");
+    assert(take_controls[TK_MODE]==TK_SESSION && take_controls[TK_TONE]==VOX_CHOIR);
     assert(en_take_id[0]==first && en_take_id[1]==drums);
     assert(trial(1)==a);
     knob_set(K_TAKE+TK_MIX,TK_MUTE);
@@ -138,11 +243,28 @@ int main(void)
     trial(0);
     en_play(0); tk_block();
     boot(); run_ms(UI_SPLASH_MS+300);
-    assert(take_controls[TK_TONE]==2 && take_controls[TK_MODE]==TK_SESSION);
+    assert(take_controls[TK_TONE]==VOX_CHOIR && take_controls[TK_MODE]==TK_SESSION);
     assert(en_take_id[0]==first && en_take_id[1]==drums);
     assert(take_controls[TK_LOCK+1]==1 && take_controls[TK_LOCK]==0);
+    /* No piece save: the global singer overrides the stored CHOIR slot. */
+    set_view(V_CMEL);
+    uint16_t edits = proj.edited;
+    web_enc(EN_K2,-1); run_ms(100);
+    assert(take_controls[TK_TONE]==VOX_HUSKY && project_pending_globals());
+    assert(proj.edited==edits);
+    run_ms(5000);
+    assert(!project_pending_globals());
+    boot(); run_ms(UI_SPLASH_MS+300);
+    assert(take_controls[TK_TONE]==VOX_HUSKY && take_controls[TK_MODE]==TK_SESSION);
+    assert(take_controls[TK_LOCK+1] && en_take_id[0]==first);
     project_piece_factory(); project_apply(); tk_block();
+    assert(take_controls[TK_TONE]==VOX_HUSKY);
+    knob_set(K_TAKE+TK_TONE,VOX_AAH);
+    run_ms(5000);
+    boot(); run_ms(UI_SPLASH_MS+300);
+    puts("Global VOX survives reboot without SAVE, factory slot restore and explicit AAH");
     assert(take_controls[TK_MODE]==TK_GENERATE && !en_take_id[0]);
+    assert(take_controls[TK_TONE]==VOX_AAH);
     en_set(P_TEMPO,120);
     en_song_mode(1);
     en_play_count(1);

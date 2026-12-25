@@ -153,6 +153,8 @@ void en_param_text(int i, int v, char *buf);   /* the value as the screen shows 
 enum { TK_MODE, TK_TONE, TK_LEVEL, TK_MIX, TK_VAR, TK_LOCK = 8, TK_ID = 12, TK_N = 16 };
 enum { TK_ORIGINAL, TK_SESSION, TK_GENERATE };
 enum { TK_NORMAL, TK_MUTE, TK_SOLO };
+/* Preserve the first three values in saved takes. */
+enum { VOX_AAH, VOX_OOH, VOX_HUM, VOX_MALE, VOX_FEMALE, VOX_HUSKY, VOX_CHOIR, VOX_COUNT };
 extern volatile uint16_t en_take_id[4];
 void en_take_set(int control, int value);
 void en_take_load(const uint16_t *controls);

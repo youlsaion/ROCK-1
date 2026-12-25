@@ -38,10 +38,10 @@
 #include "dj_plan.h"
 
 /* --------------------------------------------------------------- pages --- */
-enum { V_TEMPO, V_PAD, V_PADENV, V_PADLFO, V_CHORDS, V_PROG, V_DRONE, V_DRENV, V_DRLFO, V_DRBASS, V_ACID, V_ACENV, V_ACLINE, V_ACANS, V_ACSTEP, V_CMEL, V_CMEL2, V_CMVU, V_CMSTEP,
+enum { V_TEMPO, V_PAD, V_PADENV, V_PADLFO, V_CHORDS, V_PROG, V_DRONE, V_DRENV, V_DRLFO, V_DRBASS, V_ACID, V_ACENV, V_ACLINE, V_ACANS, V_ACSTEP, V_CMEL, V_SEEDS,
        V_DRUMS, V_LINKS, V_KIT, V_DDRIFT, V_GROOVE, V_STEPS, V_FEEL, V_PHRASE, V_SPACE, V_REVERB, V_MASTER, V_MIXER, V_GLOBAL, V_SETL, V_JAM, NDIAL, V_SEQ = NDIAL, V_PERF, V_VIZ, NVIEWS };   /* V_PERF: the second home screen; V_VIZ: the visualizers */
 static const char *const VIEW_NAME[NVIEWS] = {"Tempo", "Keyboard", "Keys env", "Keys LFO", "Chords", "Progression", "Bass", "Bass env",
-                                              "Bass LFO", "Bass line", "Acid", "Acid env", "Acid line", "Acid answer", "Acid steps", "Vocal", "Variation", "Locks", "Take IDs", "Drums", "Links", "Kit", "Drum drift", "Groove", "Steps", "Feel", "Phrase", "Space", "Reverb", "Comp/Limit", "Mixer", "Global", "Set list", "Jam",
+                                              "Bass LFO", "Bass line", "Acid", "Acid env", "Acid line", "Acid answer", "Acid steps", "Vocal", "Seeds", "Drums", "Links", "Kit", "Drum drift", "Groove", "Steps", "Feel", "Phrase", "Space", "Reverb", "Comp/Limit", "Mixer", "Global", "Set list", "Jam",
                                               "Sequencer", "Perform", "Visual"};
 enum { VZ_PLASMA, VZ_KALEIDO, VZ_BARS, VZ_FLUX, VZ_DISCO, VZ_LIFE, VZ_ORBIT, VZ_TRIP, VZ_THEORY, VZ_AUTO, VZ_N };   /* the visualizers (viz.c; TRIP and THEORY 0.16.10, THEORY not in AUTO's turn) */
 static const char *const VZ_NAME[VZ_N] = {"PLASMA", "KALEIDO", "BARS", "FLUX", "DISCO", "LIFE", "ORBIT", "TRIP", "THEORY", "AUTO"};
@@ -262,11 +262,8 @@ static const uint8_t VIEW_KNOB[NVIEWS][4] = {
     {P_AC_DENS, P_AC_LEN, P_AC_RANGE, P_AC_MUT},
     {K_ACT, P_AC_EVERY, K_ACD, P_AC_CHANCE},       /* the answer: its kind, how often (in bars, or before a drum change), which way (one value with the kind: P_AC_RESP), bar or loop */
     {K_ASTY, K_ASNO, K_ASOC, P_AC_LOCK},           /* the acid's steps: the step chosen (a white key): its kind, its note, its octave; and whether the line is frozen (held, and stored with the piece) */
-    {P_CM_LVL, P_CM_SND, P_CM_DENS, P_CM_OCT},
-    {P_CM_DEC, P_CM_STYLE, P_CM_RATE, P_CM_RANGE},
-    {P_CM_VU, P_CM_LOOP, P_CM_LEAP, P_CM_MOTIF},   /* deja vu: how often a pluck note is the one the loop heard last time, the loop's length, leaps, and the motif (how often a bar develops the phrase's first bar) */
-    {K_PSLV, K_PSNO, P_CM_OCT, P_CM_LOCK},         /* the pluck's steps, laid out as the acid's: the step chosen (a white key): its kind (rest, soft, note, accent), its note (the chord's
-                                                    * tones, low to high); the pluck's octave; and whether the line is frozen (held, and stored with the piece) */
+    {K_NONE, K_NONE, K_NONE, K_NONE},             /* Vocal and Seeds use view_knob */
+    {K_NONE, K_NONE, K_NONE, K_NONE},
     {P_PULSE, P_DRIVE, P_SWING, P_PATTERN},
     {P_LK_KICK, P_LK_SNARE, K_NONE, K_NONE},
     {P_KIT_KICK, P_KIT_SNARE, P_KIT_HAT, P_KIT_PERC},
@@ -303,9 +300,7 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Answer", "Every", "Direction", "Sync"},
     {"Step", "Note", "Octave", "Frozen"},
     {"Mode", "Voice", "Level", "Mix"},
-    {"Vox", "Drums", "Bass", "Keys"},
-    {"Vox", "Drums", "Bass", "Keys"},
-    {"Vox", "Drums", "Bass", "Keys"},
+    {"Track", "Var", "Lock", "Seed"},
     {"Level", "Drive", "Swing", "Pattern"},
     {"K>Bass", "S>Keys", "", ""},
     {"Kick", "Snare", "Hats", "Tom"},
@@ -480,7 +475,7 @@ static const theme_t *th = &THEMES[0];
 uint32_t ui_splash_ms = UI_SPLASH_MS;
 
 static struct {
-    uint8_t view, last_dial;
+    uint8_t view, last_dial, seed_track;
     uint32_t btn, keys, btn_used;
     uint32_t enc_t[NE];
     uint8_t enc_run[NE];               /* detents in the current quick run, per knob (accel) */
@@ -935,11 +930,12 @@ static void mood_apply(void)
 }
 
 /* the knobs now: the page's, or with the FX menu on, the FX knobs */
-enum { K_TAKE = 512 };
-static int is_take_page(int v) { return v >= V_CMEL && v <= V_CMSTEP; }
+enum { K_TAKE = 512, K_SEED_TRACK = K_TAKE + TK_N };
+static const char *const seed_tracks[] = {"VOX", "DRUMS", "BASS", "KEYS"};
+static int is_take_page(int v) { return v == V_CMEL || v == V_SEEDS; }
 static int take_knob(int k) { return (unsigned)(k-K_TAKE) < TK_N; }
-static const char *const take_tone[] = {"AAH","OOH","HUM"};
-static const char *const take_mode[] = {"ORIG","SESS","GEN"};
+static const char *const take_tone[VOX_COUNT] = {"AAH","OOH","HUM","MALE","FEM","HUSKY","CHOIR"};
+static const char *const take_mode[] = {"OFF","KEEP","RAND"};
 static const char *const take_mix[] = {"ON","MUTE","SOLO"};
 static int view_knob(int i)
 {
@@ -950,7 +946,11 @@ static int view_knob(int i)
             return K_NONE;
         return ui.fx_page ? K_FXP + 4 * (ui.fx_page - 1) + i : K_FXF + i;
     }
-    if (is_take_page(ui.view)) return K_TAKE + (ui.view - V_CMEL)*4 + i;
+    if (ui.view == V_CMEL) return K_TAKE + i;
+    if (ui.view == V_SEEDS) {
+        static const int offset[] = {0,TK_VAR,TK_LOCK,TK_ID};
+        return i ? K_TAKE + offset[i] + ui.seed_track : K_SEED_TRACK;
+    }
     return VIEW_KNOB[ui.view][i];
 }
 static const char *view_label(int i)
@@ -1222,6 +1222,7 @@ static const char *const song_labels[] = {"FULL","REPEAT","VERSE","CHORUS","SOLO
 static void transpose_key(int step);
 static int knob_get(int k)
 {
+    if (k == K_SEED_TRACK) return ui.seed_track;
     if (take_knob(k)) {
         int i = k-K_TAKE;
         return i >= TK_ID ? en_take_id[i-TK_ID] : take_controls[i];
@@ -1285,6 +1286,7 @@ static int knob_get(int k)
 }
 static void knob_range(int k, int *lo, int *hi)
 {
+    if (k == K_SEED_TRACK) { *lo = 0; *hi = 3; return; }
     if (take_knob(k)) { *lo = 0; *hi = take_limit(k-K_TAKE); return; }
     if (k == K_KEY) { *lo = 0; *hi = 11; return; }
     if (k == K_SONG) { *lo = 0; *hi = SONG_SOLO; return; }
@@ -1349,6 +1351,11 @@ static void knob_range(int k, int *lo, int *hi)
 }
 static void knob_text(int k, char *b)
 {
+    if (k == K_SEED_TRACK) {
+        const char *name = seed_tracks[ui.seed_track];
+        while ((*b++ = *name++) != 0) {}
+        return;
+    }
     if (take_knob(k)) {
         int i = k-K_TAKE, value = knob_get(k);
         const char *label = i == TK_MODE ? take_mode[value] : i == TK_TONE ? take_tone[value] :
@@ -1554,13 +1561,20 @@ static void ps_freeze(void)                     /* the pluck line held: deja vu'
 }
 static void knob_set(int k, int v)
 {
+    if (k == K_SEED_TRACK) {
+        ui.seed_track = (uint8_t)(v < 0 ? 0 : v > 3 ? 3 : v);
+        return;
+    }
     if (take_knob(k)) {
         int i = k-K_TAKE, hi = take_limit(i);
         v = v < 0 ? 0 : v > hi ? hi : v;
         if (v == knob_get(k)) return;
         take_controls[i] = (uint16_t)v;
         en_take_set(i,v);
-        edited();
+        if (i == TK_TONE) {
+            glob.voice = (uint8_t)(v + 1);
+            project_globals();
+        } else edited();
         return;
     }
     if (k == K_KEY) {
@@ -3560,6 +3574,36 @@ static void genre_step(int d)
         say(en_genre_name(g), u);
     }
 }
+static int favorite_id(void) { return proj.genre*NPIECES + proj.piece; }
+static int favorite_has(int id) { return (glob.favorites[id >> 3] >> (id & 7)) & 1; }
+
+static void favorite_toggle(void)
+{
+    int id = favorite_id();
+    glob.favorites[id >> 3] ^= (uint8_t)(1u << (id & 7));
+    project_globals();
+    say("FAVORITE", favorite_has(id) ? "ADDED" : "REMOVED");
+}
+
+static void favorite_step(int dir)
+{
+    const int total = EN_NGENRE*NPIECES;
+    int id = favorite_id();
+    if (ui.store_wait) { say("STORING","ONE MOMENT"); return; }
+    for (int i = 0; i < total; i++) {
+        id = (id + dir + total) % total;
+        if (!favorite_has(id)) continue;
+        ui.piece_q = ui.sl_q = 0;
+        if (id/NPIECES != proj.genre) genre_step(id/NPIECES - proj.genre);
+        if (id%NPIECES != proj.piece) set_piece(id%NPIECES);
+        char title[20];
+        piece_title(title,sizeof title);
+        say("FAVORITE", title);
+        return;
+    }
+    say("NO FAVORITES", "HOME + SAVE");
+}
+
 static void sl_go(int s)                        /* the set list's slot s now: its genre, then its piece (said as SET 3/8 and its title) */
 {
     const int e = glob.sl[s % SL_N], g = (e - 1) / NPIECES, p = (e - 1) % NPIECES;
@@ -3989,7 +4033,7 @@ static void shift_lane(int restore)             /* the sequencer: SEL + OCT-, th
 /* the tab chain along the bottom (imp_tabs), and the breadcrumb's names: a tab a voice or group, with its pages */
 static const struct { const char *name; char abbr[5]; uint8_t first, n; } TB[8] = {
     {"TEMPO", "BPM", V_TEMPO, 1}, {"KEYS", "KEYS", V_PAD, 5}, {"BASS", "BASS", V_DRONE, 4},
-    {"VOX", "VOX", V_CMEL, 4}, {"DRUMS", "DRM", V_DRUMS, 8}, {"SPACE", "FX", V_SPACE, 2}, {"MIX", "MIX", V_MASTER, 2},
+    {"VOX", "VOX", V_CMEL, 2}, {"DRUMS", "DRM", V_DRUMS, 8}, {"SPACE", "FX", V_SPACE, 2}, {"MIX", "MIX", V_MASTER, 2},
     {"GLOBAL", "GLO", V_GLOBAL, 2}};
 static void set_view(int v)
 {
@@ -4049,7 +4093,7 @@ static void shift_sound(int d)                  /* SEL + ALGORITHM: the voice's 
         caps(a, b, sizeof a);
         say(WHO[vc], a);
     } else if (is_take_page(ui.view)) {
-        knob_set(K_TAKE+TK_TONE, (take_controls[TK_TONE] + d + 3) % 3);
+        knob_set(K_TAKE+TK_TONE, (take_controls[TK_TONE] + d + VOX_COUNT) % VOX_COUNT);
         say("VOX", take_tone[take_controls[TK_TONE]]);
     } else if (kit_view(ui.view)) {             /* the drums: all four to the next kit */
         int k = (proj.par[P_KIT_KICK] + d + EN_NKIT) % EN_NKIT;
@@ -4072,7 +4116,7 @@ static int oct_par(int v)                       /* what OCT moves on page v */
         return P_BASSOCT;
     if ((v >= V_ACID && v <= V_ACLINE) || v == V_ACSTEP)
         return P_AC_OCT;
-    if (v == V_CMEL || v == V_CMEL2 || v == V_CMVU || v == V_CMSTEP)
+    if (is_take_page(v))
         return P_CM_OCT;
     return P_OCT;
 }
@@ -5004,7 +5048,7 @@ static void sm_steer_press(int next)
 static void vox_toggle(void)
 {
     if (!take_controls[TK_MODE]) {
-        say("VOX OFF","USE GEN OR SESS");
+        say("VOX OFF","USE KEEP OR RAND");
         return;
     }
     knob_set(K_TAKE+TK_MIX, take_controls[TK_MIX] == TK_MUTE ? TK_NORMAL : TK_MUTE);
@@ -5048,6 +5092,12 @@ static void input(void)
             if (i == B_SAVE) {
                 ui.save_held = 0;
                 ui.save_global = 0;
+            }
+            if (i == B_SAVE && btn == ((1u << B_HOME) | m) && !ui.fx_menu) {
+                ui.btn_used |= btn;
+                ui.save_held = 1;
+                favorite_toggle();
+                continue;
             }
             if (i == B_SAVE && ui.view == V_GLOBAL && !ui.fx_menu) {   /* Global: store the piece */
                 ui.save_global = 1;
@@ -5436,7 +5486,10 @@ static void input(void)
     }
     if ((e = plat_enc(EN_PRESET)) != 0) {
         sel_combo = 1;
-        if ((btn >> B_GLO & 1u) && !(btn >> B_SEL & 1u)) {   /* GLO held: the genre */
+        if (btn == (1u << B_HOME) && !ui.fx_menu) {
+            ui.btn_used |= btn;
+            favorite_step(e > 0 ? 1 : -1);
+        } else if ((btn >> B_GLO & 1u) && !(btn >> B_SEL & 1u)) {   /* GLO held: the genre */
             ui.btn_used |= 1u << B_GLO;
             genre_step(e > 0 ? 1 : -1);
         } else if (sl_play()) {                   /* the set list playing: its next or last slot (SEL, playing: on the next bar) */
@@ -5534,6 +5587,32 @@ static void input(void)
             if (ui.view == V_SEQ && (btn >> B_SEL & 1u)) {   /* the sequencer's tricks, SEL + a knob: a Euclidean pattern (hits, rotation), the lane's probability and length */
                 ui.btn_used |= 1u << B_SEL;
                 seq_trick((int)i, e);
+                ui.act_t = ui.turn_t = plat_ms();
+                continue;
+            }
+            if (ui.view == V_CMEL && !ui.fx_menu && (btn >> B_SEL & 1u) && (i == 0 || i == 2)) {
+                ui.btn_used |= 1u << B_SEL;
+                if (i == 2) {
+                    char t[16];
+                    turn(EN_K3, K_TAKE+TK_VAR, e);
+                    knob_text(K_TAKE+TK_VAR, t);
+                    say("VOX VARIATION", t);
+                } else if (!take_controls[TK_MODE]) {
+                    say("VOX OFF","USE KEEP OR RAND");
+                } else {
+                    /* Explicit one-shot request, even with KEEP or LOCK. */
+                    knob_set(K_TAKE+TK_ID,0);
+                    say("NEW SEED",en_playing ? "NEXT PHRASE" : "ON PLAY");
+                }
+                ui.act_t = ui.turn_t = plat_ms();
+                continue;
+            }
+            if (ui.view == V_TEMPO && !ui.fx_menu && i == 0 && (btn >> B_SEL & 1u)) {
+                char t[16];
+                ui.btn_used |= 1u << B_SEL;
+                turn(EN_K1, P_HUMAN, e);
+                knob_text(P_HUMAN, t);
+                say("HUMANIZE", t);
                 ui.act_t = ui.turn_t = plat_ms();
                 continue;
             }
@@ -6108,7 +6187,7 @@ static int help_lines(int b, const char *l[HELP_LINES])
     int n = 0;
 #define L(t) (l[n++] = (t))
     switch (b) {
-    case B_HOME: L("TEMPO"); L("TEMPO, KEY, DYNAM, SONG"); L("+ SELECT: TEMPO"); break;
+    case B_HOME: L("TEMPO"); L("TEMPO, KEY, DYNAM, SONG"); L("+ SELECT: TEMPO"); L("+ SAVE / PRESETS: FAV"); break;
     case B_ENV: L("KEYBOARD: ENV, LFO,"); L("THEN THE CHORDS"); L("SEL + ENV ON A VOICE'S"); L("PAGE: PLAY IT BY HAND"); break;
     case B_ARP: L("JAM WITH THE KEYS"); L("KEYBOARD OR BASS"); L("SEL + KEY: ACCENT"); break;
     case B_LFO: L("THE BASS; AGAIN: ITS"); L("ENVELOPE, THEN ITS LFO"); L("SEL + ENV: BY HAND"); L("SEL + ALGO: ITS SOUND"); break;
@@ -6651,7 +6730,7 @@ static void draw_shift(void)
     static const char *const HOME_KEYS[8] = {
         "F3-D4 SECTIONS   E4 SONG", "F4 COUNT IN   G4 SOLO", "A4 RESET   OCT +/- KEY",
         "B4 BREAK   C5 STOP TIME", "D5 HALF / DOUBLE TIME", "E5 DRUM SOLO   F5 TRADE",
-        "G5 METER WHEN STOPPED", "K3 MOTION   PRESETS PIECE"};
+        "G5 METER WHEN STOPPED", "K1 HUMANIZE   K3 MOTION"};
     static const char *const GEN[8] = {"F3 - D4   SECTIONS 1-6", "PRESETS   PIECE, NEXT BAR", "ALGO      SOUND / KIT",
                                        "ENV       VOICE BY HAND", "SEQ       LINKS ON / OFF", "FX        EDIT PAGES",
                                        "GLO       REMOTE (BROWSER)", "E4        SONG MODE"};
@@ -6823,11 +6902,9 @@ static int scope_kind(int v)
     case V_GROOVE: return SCOPE_GROOVE;
     case V_STEPS: return SCOPE_STEPS;
     case V_ACSTEP: return SCOPE_ACSTEP;
-    case V_CMSTEP: return SCOPE_CMSTEP;
     case V_PROG: return SCOPE_PROG;
     case V_SETL: return SCOPE_SETL;
     case V_ACANS: return SCOPE_ACANS;
-    case V_CMEL: case V_CMEL2: return SCOPE_CMEL;
     default: return SCOPE_NONE;
     }
 }
@@ -7695,7 +7772,14 @@ static void draw_piece_title(void)
 {
     const char *title = en_piece_name_g(proj.genre, proj.piece);
     const char *genre = en_genre_name(proj.genre);
-    cv_text(6, 2, &FONT_B, title, K_TEXT);
+    int fav = favorite_has(favorite_id());
+    if (fav) {
+        static const uint16_t star[] = {16,16,56,511,254,124,124,238,130};
+        for (int y=0; y<9; y++)
+            for (int x=0; x<9; x++)
+                if (star[y] & (1u<<x)) cv_rect(5+x,6+y,1,1,K_ACC);
+    }
+    cv_text(fav ? 18 : 6, 2, &FONT_B, title, K_TEXT);
     cv_text(234 - text_w(&FONT_XS, genre), 4, &FONT_XS, genre, K_PAD);
     cv_rect(6, 21, 228, 1, K_LINE);
 }
@@ -7811,6 +7895,29 @@ static void draw_count(int beat)
         text_c(4+width*j+width/2, 70, &FONT_L, digit, active ? K_BG : K_TEXT);
     }
     text_c(120, 126, &FONT_XS, "PLAY TO CANCEL", K_DIM);
+}
+
+static void draw_vocal(void)
+{
+    const int mode = take_controls[TK_MODE], mix = take_controls[TK_MIX];
+    const int variation = take_controls[TK_VAR];
+    const char *next = !mode ? "VOX OFF" : !en_take_id[0] ? "NEW SEED" :
+        take_controls[TK_LOCK] ? "LOCKED" : mode == TK_SESSION || !variation ? "KEEP" : "RANDOM";
+    char value[8];
+    cv_text(8,2,&FONT_XS,"VOICE",K_DIM);
+    cv_text(143,2,&FONT_XS,"PLAYBACK",K_DIM);
+    cv_text(7,16,&FONT_L,take_tone[take_controls[TK_TONE]],K_ACC);
+    cv_text(143,19,&FONT_M,!mode ? "OFF" : take_mix[mix],mode && mix != TK_MUTE ? K_TEXT : K_DIM);
+    cv_rect(7,54,226,1,K_LINE);
+    cv_text(8,60,&FONT_B,"NEXT PLAY",K_PAD);
+    cv_text(232-text_w(&FONT_B,next),60,&FONT_B,next,K_TEXT);
+    cv_text(8,83,&FONT_B,"VARIATION",K_PAD);
+    cv_rect(101,90,96,5,K_LINE);
+    if (variation) cv_rect(101,90,variation*96/100,5,K_ACC);
+    itoa_u(variation,value);
+    cv_text(232-text_w(&FONT_B,value),83,&FONT_B,value,K_TEXT);
+    cv_round(6,109,228,29,4,K_PANEL);
+    text_c(120,116,&FONT_XS,mode ? "SEL+K1 NEW SEED   SEL+K3 VAR" : "K1   KEEP OR RAND TO ENABLE VOX",K_ACC);
 }
 
 static void draw_main(void)
@@ -7933,34 +8040,42 @@ static void draw_main(void)
         return;
     }
     if (is_take_page(ui.view)) {
-        static const char *const labels[] = {"VOX", "DRUMS", "BASS", "KEYS"};
+        h = hash(h,ui.seed_track);
         for (int j = 0; j < TK_N; j++) h = hash(h,knob_get(K_TAKE+j));
         h = hash(h,ui.view | (uint32_t)en_playing << 8 | (uint32_t)proj.genre << 16 | (uint32_t)proj.piece << 24);
         if (h == ui.sig[1]) return;
         ui.sig[1] = h;
         cv_begin(240,MAIN_H,K_BG);
-        cv_text(7,2,&FONT_XS,"TRACK",K_DIM);
-        text_c(99,2,&FONT_XS,"TAKE",ui.view == V_CMSTEP ? K_ACC : K_DIM);
-        text_c(157,2,&FONT_XS,"VAR",ui.view == V_CMEL2 ? K_ACC : K_DIM);
-        cv_text(194,2,&FONT_XS,"LOCK",ui.view == V_CMVU ? K_ACC : K_DIM);
+        if (ui.view == V_CMEL) {
+            draw_vocal();
+            cv_blit(0,MAIN_Y);
+            return;
+        }
+        /* Each column lines up with the encoder directly below it. */
+        for (int i=0; i<4; i++) {
+            char t[16];
+            caps(t,view_label(i),sizeof t);
+            text_c(30+60*i,2,&FONT_XS,t,K_DIM);
+        }
         cv_rect(6,20,228,1,K_LINE);
         for (int j=0; j<4; j++) {
-            int y=25+j*23;
+            const int y=24+j*23, selected=j==ui.seed_track;
+            const uint16_t ink=selected ? K_BG : K_TEXT;
             char t[16];
-            cv_text(7,y,&FONT_B,labels[j],j ? K_TEXT : K_ACC);
-            knob_text(K_TAKE+TK_ID+j,t);
-            text_c(99,y,&FONT_B,t,K_TEXT);
-            cv_rect(132,y+7,50,4,K_LINE);
-            cv_rect(132,y+7,take_controls[TK_VAR+j]/2,4,K_ACC);
+            if (selected) cv_round(3,y,234,21,3,K_ACC);
+            text_c(30,y+1,&FONT_B,seed_tracks[j],ink);
+            knob_text(K_TAKE+TK_VAR+j,t);
+            text_c(90,y+1,&FONT_B,t,ink);
             knob_text(K_TAKE+TK_LOCK+j,t);
-            cv_text(194,y+3,&FONT_XS,t,take_controls[TK_LOCK+j] ? K_ACC : K_DIM);
+            text_c(150,y+1,&FONT_B,t,selected || take_controls[TK_LOCK+j] ? ink : K_DIM);
+            knob_text(K_TAKE+TK_ID+j,t);
+            text_c(210,y+1,&FONT_B,t,ink);
         }
-        const char *hint = take_controls[TK_MODE] == TK_ORIGINAL ? "ORIGINAL   VOX OFF" :
-            ui.view == V_CMSTEP ? "SET ID   ZERO FOR NEW" :
-            ui.view == V_CMEL2 ? "ZERO KEEPS THE SAME TAKE" :
-            ui.view == V_CMVU ? "LOCK TO REUSE A TAKE" :
-            take_controls[TK_MODE] == TK_SESSION ? "SESSION   KEEP VOX" :
-            take_controls[TK_LOCK] || !take_controls[TK_VAR] ? "GENERATE   FIXED VOX" : "GENERATE   NEW EACH PLAY";
+        const char *hint = !take_controls[TK_MODE] ? "VOX AND VARIATION OFF" :
+            take_controls[TK_LOCK+ui.seed_track] ? "LOCKED   K3 TO UNLOCK" :
+            !take_controls[TK_VAR+ui.seed_track] ? "ZERO VAR KEEPS THE SEED" :
+            !ui.seed_track && take_controls[TK_MODE] == TK_SESSION ? "KEEP MODE HOLDS VOX SEED" :
+            "K1 SELECT TRACK    K4 ZERO FOR NEW";
         text_c(120,122,&FONT_XS,hint,K_PAD);
         cv_blit(0,MAIN_Y);
         return;
@@ -7997,12 +8112,6 @@ static void draw_main(void)
             for (s = 0; s < EN_PRG_LEN; s++)
                 h = hash(h, proj.prg[s] | (uint32_t)(s < EN_PRK_LEN ? proj.prk[s] : 0) << 8);
             h = hash(h, (uint32_t)ui.pgsl | (uint32_t)(uint8_t)en_prog_pos << 8 | (uint32_t)en_chord_root << 16 | (uint32_t)en_playing << 24);
-        }
-        if (ui.view == V_CMSTEP) {
-            int s;
-            for (s = 0; s < 16; s++)
-                h = hash(h, (uint32_t)en_cm_rung[s] | (uint32_t)en_cm_lvl[s] << 4);
-            h = hash(h, (uint32_t)ui.pstp | (uint32_t)proj.par[P_CM_LOCK] << 8 | (uint32_t)en_cm_pos << 12 | (uint32_t)en_playing << 16);
         }
         if (ui.view == V_STEPS) {
             int s;
@@ -8048,6 +8157,7 @@ static void draw_main(void)
         cv_blit(0, MAIN_Y);
         return;
     }
+    h = hash(h, favorite_has(favorite_id()));
     if (ui.start_hint && ui.view == V_TEMPO && !en_playing && !en_count_beat) {
         static const uint8_t bounce[] = {0, 1, 3, 4, 3, 1, 0, 1, 2, 1, 0, 0, 0, 0, 0, 0};
         int lift = bounce[(plat_ms()/96u) % sizeof bounce];
@@ -8625,7 +8735,7 @@ int ui_restore_valid(uint32_t obj, const uint8_t *b, uint32_t len)
         return obj == OBJ_PROJ && (rd32(b) == BANK_MAGIC || rd32(b) == OLD_KIT_MAGIC);
     }
     if (obj == OBJ_GLOB)
-        return (len == sizeof(glob_t) || len == GLOB_OLD) && rd32(b) == GLOB_MAGIC;
+        return (len == sizeof(glob_t) || len == GLOB_FAVORITES || len == GLOB_SETLIST || len == GLOB_OLD) && rd32(b) == GLOB_MAGIC;
     if (obj == OBJ_KINDS)                        /* the slots' chord types (0.16.6): this build's, or an older one's with fewer genres */
         return len >= 4u && len <= sizeof(knd_t) && (len - 4u) % (NPIECES * EN_PRK_LEN) == 0u && rd32(b) == KND_MAGIC;   /* (0.15.21: the set list after the old record) */
     if (obj == OBJ_MMAP)                         /* the player's MIDI map (0.16.11) */

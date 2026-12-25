@@ -1,6 +1,6 @@
 # ROCK-1
 
-**Version 0.9.3** · M-VAVE FM-1 · Nate Park · I-ON SIDE-B
+**Version 0.9.4** · M-VAVE FM-1 · Nate Park · I-ON SIDE-B
 
 ROCK-1 has four tracks. VOX plays an optional, wordless lead. Keyboard plays the harmony, Bass outlines the chord changes and Drums provides six independent lanes. The same engine runs in the browser emulator.
 
@@ -22,10 +22,10 @@ ROCK-1 has four tracks. VOX plays an optional, wordless lead. Keyboard plays the
 
 ## 1. Installation and recovery
 
-Back up anything you want to keep. Use only an FM-1 package from a trusted build. The unreleased 0.9.3-tabs build was tested on a physical M-VAVE FM-1. After installation and reboot, the unit reported `FM-1_821` over USB. Flashing can still erase data or leave a unit unable to start.
+Back up anything you want to keep. Use only an FM-1 package from a trusted build. The maintainer tested the 0.9.3-voxmem release candidate on a physical M-VAVE FM-1. The unit reported `FM-1_821` after reboot. The v0.9.4 package was rebuilt from the same firmware sources with the release version and passed automated tests. Flashing can still erase data or leave a unit unable to start.
 
 1. Connect the FM-1 directly with a USB data cable. Close other programs using its MIDI ports.
-2. Open the [v0.9.3 standalone installer](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.3/ROCK-1-0.9.3-Install.html) in Chrome or Edge. Check the version and allow MIDI access with SysEx when prompted.
+2. Open the [v0.9.4 standalone installer](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.4/ROCK-1-0.9.4-Install.html) in Chrome or Edge. Check the version and allow MIDI access with SysEx when prompted.
 3. Select **Install**. Keep the page open, the USB cable connected and the power stable throughout the write and restart.
 4. Wait for the installer to confirm the device has restarted. The firmware identity is `FM-1_821`. This ID is shared with v0.7.1 and v0.7.2. Read the version on the startup screen.
 
@@ -51,11 +51,19 @@ In the browser, click **Switch on** and wait for the boot sequence. Choose a gen
 
 Try CLASSIC 01 for a one-bar pulse or BLUES 01 for a twelve-bar turnaround. The table at the end gives each bank’s scale and starting progression.
 
+### Favorite pieces
+
+With FX closed, press **HOME** and tap **SAVE** together to add or remove the current piece. A gold star appears beside the title on HOME. Press the combination promptly, before holding HOME opens Settings. Marking a favorite stores only the slot reference. Use **Global → SAVE** separately for edits to the piece.
+
+Hold **HOME** and turn **PRESETS** to visit favorites in genre and piece order. Both directions wrap. With no favorites, the current piece stays selected. All 220 slots can be marked independently of the Set list. After changing favorites, stop playback and leave the controls idle for a few seconds before switching off.
+
+![A favorite on HOME and the Humanize control](img/rock-favorites.png)
+
 ## 3. Reading and editing chords
 
 **HOME** shows the piece title, genre, current chord and progression. The highlighted cell follows playback. The panel beside the large chord shows the current section, bar count and next section. For example, **VERSE 03/08 > PRE** means bar 3 of Verse with Pre-Chorus next.
 
-Turn **SELECT** to move through the 29 pages. The eight fixed tabs in the development build are **BPM · KEYS · BASS · VOX · DRM · FX · MIX · GLO**. The underline marks the current page within a group.
+Turn **SELECT** to move through the 27 pages. The eight fixed tabs are **BPM · KEYS · BASS · VOX · DRM · FX · MIX · GLO**. The underline marks the current page within a group.
 
 ![Bass line, Vocal and Drums with fixed tabs](img/rock-tabs.png)
 
@@ -102,7 +110,7 @@ Press **LFO** for Bass. Choose Finger, Flats, Pick, Hard Pick, Muted, Amp Grit, 
 
 The instruments use synthesis throughout. The organ and tape-keyboard names describe timbres. Factory bass parts start an octave down with zero LFO depth.
 
-### VOX and takes
+### VOX and seeds
 
 HOME shows **K B D V** for Keyboard, Bass, Drums and VOX. Choose a piece, press PLAY and wait for Verse. VOX rests during Intro, Solo, Outro and live band cues.
 
@@ -110,11 +118,13 @@ Hold **SEL** alone for 0.8 seconds. Release when **RELEASE: VOX MUTE** appears. 
 
 ![Holding and releasing SEL during Verse](img/rock-vox-toggle.png)
 
-Turn SELECT one step past Bass line to reach Vocal. K1 selects GEN, SESS or ORIG. K2 selects AAH, OOH or HUM. K3 sets level and K4 switches between ON, MUTE and SOLO. SOLO here isolates VOX. The Song Mode Solo section instead leaves space for your guitar.
+Turn SELECT one step past Bass line to reach Vocal. K1 (MODE) selects RAND, KEEP or OFF. K2 selects AAH, OOH, HUM, MALE, FEM, HUSKY or CHOIR. The current K2 voice stays selected when you switch pieces or genres, including through favorites or the Set list. The FM-1 automatically remembers K2 across power cycles. Stop playback and leave the controls idle for a few seconds before powering off. Mode, level, mix and seeds remain per piece. To compare voices on the same take, set K1 to KEEP and change K2 during Verse. K3 sets level and K4 switches between ON, MUTE and SOLO. SOLO here isolates VOX. The Song Mode Solo section instead leaves space for your guitar.
 
-![Vocal, Variation, Locks and Take IDs](img/rock-vox.png)
+On Vocal, hold **SEL** and turn **K1** to request a new seed or **K3** to adjust variation.
 
-Turn SELECT again for Variation, Locks and Take IDs. Each page uses K1 for VOX, K2 for drums, K3 for bass and K4 for keys. GEN picks new IDs for free tracks on each new pass. SESS holds the vocal ID. ORIG disables VOX and the added touch variation. Lock a track to retain its ID. On Global, tap SAVE to store the piece with its settings and IDs. Older firmware may overwrite take data when saving. See the [VOX guide](VOX.md) for recall details.
+![Vocal and Seeds](img/rock-vox.png)
+
+Turn SELECT once more for **Seeds**. Choose a track with K1. K2 changes variation, K3 toggles FREE or LOCK, and K4 sets the seed for the highlighted row. RAND picks new seeds for free tracks on each new pass. KEEP holds the vocal seed. OFF disables VOX and the added touch variation. Lock a track to retain its seed. On Global, tap SAVE to store the piece with its settings and seeds. Older firmware may overwrite take data when saving. See the [VOX guide](VOX.md) for recall details.
 
 ## 5. Drum kits and sequencing
 
@@ -166,6 +176,8 @@ Hold SEL and tap a key. A cue takes effect at the next bar or on PLAY. The under
 Tempo counts quarter notes. Count-in clicks per bar are 4, 3, 2, 4, 5 and 7 respectively. In compound meters the stick marks dotted quarters. The 7/8 bass groups eighths as 2+2+3. Alternate meters use live accompaniment patterns. The saved sequencer stays at 16 steps and longer bars reuse steps 9–16 as needed. Dynamics, feel and meter are session settings.
 
 ### How the band follows the chart
+
+On HOME with FX closed, hold **SEL** and turn **K1** to adjust Humanize. This edits the same 0–100 value as **Feel → K4**. Start near 15 for subtle variation. Higher settings increase the timing spread of bass, keys and drum hits around the groove and the dynamic range of take variation. The added delay skips the first step of each bar and the kick. MIDI clock and tempo stay fixed. Use **Global → SAVE** to keep the setting with the piece.
 
 The band adds a light snare pickup at four bars and a stronger snare and tom fill before a section change or at bar eight. Each genre cycles through eight variations drawn from a shared set of 16 fills. The chorus starts with a cymbal accent. Set **Humanize** to zero on Feel to disable these additions.
 

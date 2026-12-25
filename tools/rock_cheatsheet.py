@@ -45,9 +45,9 @@ def heading(x, y, title, width=264):
 
 def rows(x, y, entries, col=99):
     for i, (key, action) in enumerate(entries):
-        top = y+i*18
+        top = y+i*15.8
         if i % 2 == 0:
-            box(x, top, 264, 18, '#F3F1ED')
+            box(x, top, 264, 15.8, '#F3F1ED')
         label(x+5, top+12.6, key, 10.6, 'B', limit=col-6)
         label(x+col, top+12.6, action, 10.6, limit=260-col)
 
@@ -98,8 +98,10 @@ rows(24, 311, [
     ('GLO + PRESETS', 'Change genre'),
     ('PRESETS', 'Choose piece 01–10'),
     ('SEL + PRESETS', 'Queue a piece for the next bar'),
+    ('HOME + SAVE', 'Add or remove favorite (star)'),
+    ('HOME + PRESETS', 'Browse favorites across genres'),
     ('K1 / K2', 'Tempo / Key in semitones'),
-    ('K3 / SEL + K3', 'Band dynamics / Motion'),
+    ('K3', 'Band dynamics'),
     ('SEL + OCT− / OCT+', 'Down / up one semitone'),
     ('SEL + A4', 'Undo transpose steps'),
     ('SEL + HOME', 'Chord names / scale degrees'),
@@ -114,16 +116,20 @@ rows(307, 311, [
     ('E5   Drums', 'Four bars of drums'),
     ('F5   Trade', 'Trade fours with Keyboard'),
     ('G5   Meter', 'Cycle meters while stopped'),
-    ('PLAY', 'Start Smart DJ')])
-heading(24, 511, 'SOUNDS & STEPS')
-rows(24, 534, [('ENV / LFO', 'Keyboard / Bass'),
-               ('SEQ', 'Drums, kit, groove and feel'),
-               ('SEL + ALGORITHM', 'Select a sound or drum kit'),
-               ('Hold EDIT', 'Edit chord progression'),
-               ('Hold SEQ', 'Open drum sequencer'),
-               ('OCT− / OCT+', 'Select a lane in the sequencer'),
-               ('White keys', 'Toggle drum steps 1–16'),
-               ('SELECT to VOX', 'Past Bass line • K4 mute / solo')])
+    ('PLAY', 'Start Smart DJ'),
+    ('K1 on HOME', 'Humanize 0–100'),
+    ('K3 on HOME', 'Motion')])
+heading(24, 511, 'VOX & SOUNDS')
+rows(24, 531, [('SELECT', 'Past Bass line for Vocal, then Seeds'),
+               ('Vocal K1', 'OFF / KEEP / RAND'),
+               ('Vocal K2', 'Voice (saved automatically)'),
+               ('Vocal K3 / K4', 'Level / ON, MUTE or SOLO'),
+               ('Vocal SEL + K1', 'New vocal seed'),
+               ('Vocal SEL + K3', 'Vocal variation'),
+               ('Seeds K1 / K2', 'Select track / Variation'),
+               ('Seeds K3 / K4', 'Lock / Seed (0 for new)'),
+               ('ENV / LFO / SEQ', 'Keyboard / Bass / Drums'),
+               ('SEL + ALGORITHM', 'Select a sound or drum kit')], col=93)
 heading(307, 511, 'MIDI FOOT CONTROL')
 label(307, 546, 'Hold HOME. Select MIDI IN and set Notes to FOOT.', 11, 'B')
 label(307, 562, 'Momentary switches send 127 down and 0 up.', 10.8)
@@ -135,17 +141,17 @@ for i,values in enumerate([('CC','TAP','HOLD 600 ms'),('A   80','Play / Stop','T
     for j, v in enumerate(values):
         label([313,364,429][j], y+12.5, v, 10.6, 'B' if not j or not i else 'M',
               gold if not i else ink, limit=[48,62,141][j])
-label(307, 676, 'CC 11   Expression pedal controls Band Dynamics.', 10.8, 'B')
+label(307, 681, 'CC 11   Expression pedal controls Band Dynamics.', 10.8, 'B')
 for i, tab in enumerate('BPM KEYS BASS VOX DRM FX MIX GLO'.split()):
     x = 24 + i*42
-    box(x, 684, 41, 16, gold if tab == 'VOX' else ink)
-    label(x+20.5, 695.5, tab, 10, 'B', ink if tab == 'VOX' else paper, True)
-label(367, 695.5, 'DEV   •   Fixed tabs     /     ARP opens Jam', 10.5, 'B', red, limit=204)
-box(24, 705, 547, 44, paper)
-box(24, 705, 4, 44, red)
-label(35, 721, 'SAVE A PIECE', 12, 'C', red)
-label(130, 721, 'Press GLO, check the slot on Global, then tap SAVE. Elsewhere SAVE cues a breakdown.', 10.8, 'B', limit=435)
-label(35, 740, 'On Global, holding SEL + SAVE for 1.5 seconds restores the factory slot and erases your saved version.', 11)
+    box(x, 694, 41, 16, gold if tab == 'VOX' else ink)
+    label(x+20.5, 705.5, tab, 10, 'B', ink if tab == 'VOX' else paper, True)
+label(367, 705.5, 'ARP opens Jam   /   Hold SEQ for steps', 10.5, 'B', red, limit=204)
+box(24, 715, 547, 40, paper)
+box(24, 715, 4, 40, red)
+label(35, 730, 'SAVE A PIECE', 12, 'C', red)
+label(130, 730, 'Press GLO, check the slot on Global, then tap SAVE. Elsewhere SAVE cues a breakdown.', 10.8, 'B', limit=435)
+label(35, 746, 'On Global, holding SEL + SAVE for 1.5 seconds restores the factory slot and erases your saved version.', 11)
 link = 'https://youlsaion.github.io/ROCK-1/emu/'
 qr = QrCodeWidget(link, barBorder=2)
 size = qr.getBounds()[2]
@@ -158,7 +164,7 @@ label(85, 809, 'youlsaion.github.io/ROCK-1/emu/', 10.5, 'B', red)
 c.linkURL(link,(22,h-819,303,h-758),relative=0)
 label(358, 775, 'FULL MANUAL  /  GITHUB', 12, 'C', red)
 label(358, 793, 'Nate Park   /   I-ON SIDE-B', 11, 'B')
-label(358, 809, 'ROCK-1  0.9.3-tabs (dev)    •    youlsa@i-on.net', 10.5, 'M', grey)
+label(358, 809, 'ROCK-1 v0.9.4    •    youlsa@i-on.net', 10.5, 'M', grey)
 c.linkURL('https://github.com/youlsaion/ROCK-1/blob/main/docs/MANUAL.md',
           (358,h-782,552,h-758),relative=0)
 c.save()
