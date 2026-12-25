@@ -55,7 +55,7 @@ Try CLASSIC 01 for a one-bar pulse or BLUES 01 for a twelve-bar turnaround. The 
 
 **HOME** shows the piece title, genre, current chord and progression. The highlighted cell follows playback. The panel beside the large chord shows the current section, bar count and next section. For example, **VERSE 03/08 > PRE** means bar 3 of Verse with Pre-Chorus next.
 
-Turn **SELECT** to move through the 29 pages. The eight fixed tabs in the development build are **BPM · KEYS · BASS · VOX · DRM · FX · MIX · GLO**. The underline marks the current page within a group. In v0.9.3, BASS and VOX share a tab and Jam has its own.
+Turn **SELECT** to move through the 29 pages. The eight fixed tabs in the development build are **BPM · KEYS · BASS · VOX · DRM · FX · MIX · GLO**. The underline marks the current page within a group.
 
 ![Bass line, Vocal and Drums with fixed tabs](img/rock-tabs.png)
 

@@ -2,7 +2,9 @@
 
 The V meter on HOME shows the new instrumental voice. Start a song and listen for it in Verse. Intro, Solo, Outro and live band cues leave space for the player. The AAH, OOH and HUM settings shape three vocal formants on a single synth voice. Connected notes glide briefly without a fresh attack. Longer vowels acquire a little vibrato, and a gap allows the voice to start again cleanly. There are no recordings, sung words or network calls.
 
-**Unreleased navigation update.** The screenshots show the development build. VOX now has a permanent fourth tab between BASS and DRM. Turn **SELECT** one step past Bass line to open Vocal. Press **ARP** to open Jam. In the [v0.9.3 release](https://github.com/youlsaion/ROCK-1/releases/tag/v0.9.3), VOX shares the BASS tab and Jam has its own tab. The four marks under VOX correspond to Vocal, Variation, Locks and Take IDs.
+**Navigation in the development build (unreleased)**
+
+**BASS** and **VOX** have separate, fixed tabs. Turn **SELECT** one step past Bass line to open Vocal. Press **ARP** to open **Jam**. The four marks under VOX correspond to Vocal, Variation, Locks and Take IDs.
 
 ![Vocal, Variation, Locks and Take IDs](img/rock-vox.png)
 

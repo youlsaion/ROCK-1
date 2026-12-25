@@ -12,7 +12,9 @@ ROCK-1 plays drums, bass and keyboard while you play along. Choose one of 220 pi
   <img src="docs/img/midnight-stage.jpg" width="400" alt="ROCK-1 — a red guitar under stage lights with drums, an organ and a guitar amp">
 </p>
 
-**Unreleased navigation update.** The screenshots show the development build. VOX now has a permanent fourth tab between BASS and DRM. Turn **SELECT** one step past Bass line to open Vocal. Press **ARP** to open Jam. In the [v0.9.3 release](https://github.com/youlsaion/ROCK-1/releases/tag/v0.9.3), VOX shares the BASS tab and Jam has its own tab.
+**Navigation in the development build (unreleased)**
+
+**BASS** and **VOX** have separate, fixed tabs. Turn **SELECT** one step past Bass line to open Vocal. Press **ARP** to open **Jam**.
 
 ![Moving from Bass line to Vocal to Drums with all eight tabs fixed](docs/img/rock-tabs.png)
 

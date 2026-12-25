@@ -44,7 +44,7 @@ Tap a section key to keep playing it. Hold one of keys 1–6 for a temporary cha
 
 **Development build** · BPM · KEYS · BASS · **VOX** · DRM · FX · MIX · GLO
 
-Turn **SELECT** one step past Bass line for VOX. Press **ARP** for Jam. In v0.9.3, VOX shares the BASS tab and Jam has its own tab.
+Turn **SELECT** one step past Bass line for VOX. Press **ARP** for Jam.
 
 | Control | Action |
 |---|---|
