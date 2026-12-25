@@ -204,7 +204,7 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
       <div>
         <h3>Favorites and Humanize</h3>
         <p>On HOME with FX closed, press HOME + SAVE to toggle a favorite. A star marks the title. Hold HOME and turn PRESETS to browse favorites across genres. Hold SEL and turn K1 to adjust Humanize (also on Feel K4).</p>
-        <h3>VOX and seeds <span>SELECT after Bass line</span></h3>
+        <h3>VOX and seeds <span>LFO, then SELECT for Seeds</span></h3>
         <p>Listen for the wordless lead in Verse. Hold SEL (N) alone for 0.8 seconds and release to mute or restore it. On Vocal, K1 chooses new takes (RAND), keeps the lead (KEEP) or returns to the trio (OFF). Hold SEL and turn K1 for a new vocal seed or K3 for variation. K2 chooses AAH, OOH, HUM, MALE, FEM, HUSKY or CHOIR. The FM-1 remembers this voice across songs and restarts automatically. K3 adjusts level and K4 selects ON, MUTE or SOLO.</p>
         <p>On Seeds, select a track with K1. Use K2 for variation, K3 for lock and K4 for the seed number. Only the highlighted row changes. Lock a track to reuse its seed. Save on Global to keep your settings.</p>
         <h3>Mixer <span>SELECT</span></h3>
@@ -213,7 +213,7 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
         </dl>
       </div>
       <div>
-        <h3>Bass <span>LFO, LFO, LFO</span></h3>
+        <h3>Bass <span>SELECT after Progression</span></h3>
         <dl>
           <dt>Bass</dt><dd>Level, Sound (one of 8), Cutoff, Reso. OCT− / OCT+ its octave.</dd><dt>Bass env</dt><dd>Trigger (each chord, every 1, 2, 4 or 8 bars, or off), Attack (0.01 to 4 s), Decay (0.05 to 16 s), Amount (on the cutoff).</dd><dt>Bass LFO</dt><dd>Rate, Depth, Shape, Target (cutoff, pitch, level, drive). Depth starts at zero.</dd>
         </dl>
@@ -281,7 +281,7 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
       <div>
         <h3>Jam <span>ARP</span></h3>
         <dl>
-          <dt>Voice, Keys</dt><dd>Play Keyboard or Bass across 27 keys. Choose SCALE for single notes, CHORDS for triads or HARP for consecutive scale tones.</dd><dt>Octave</dt><dd>Transpose by up to two octaves either way.</dd>
+          <dt>Voice, Keys</dt><dd>K1 selects VOX (default), KEYS or BASS. Choose SCALE or HARP for VOX. KEYS and BASS also offer CHORDS.</dd><dt>Octave</dt><dd>Transpose by up to two octaves either way.</dd>
         </dl>
       </div>
     </div>
@@ -315,7 +315,7 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
     <ul>
       <li><b>The keys set the scale</b> on every page that does not say otherwise: each key adds or removes its note (the root stays, and at least three notes remain). They are lit where the scale is. <b>ALGORITHM</b> picks the mode (Ionian, Dorian, Phrygian, Lydian, Mixolydian, Aeolian, Pent maj, Pent min; the page says Custom once you have edited the scale).</li>
       <li>On Keyboard or Bass pages, press <b>SEL + ENV</b> for manual playing. Press again to resume automatic playing.</li>
-      <li><b>Jam</b> (the last page on the dial) plays Keyboard or Bass from all 27 keys, always in the scale, without touching the scale.</li>
+      <li><b>Jam</b> (the last page on the dial) opens with VOX. Turn K1 to play KEYS or BASS.</li>
     </ul>
   </div>
   <div>
@@ -337,14 +337,15 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
       <li><b>Keys</b> (27, F3 to G5): the scale. On the pages of a voice taken off the algorithm they play that voice; in the sequencer the white ones are the steps; in the FX menu they are effects; on Perform and the visualizers, or with GLO held, they are the track mix; on Jam, an instrument.</li>
       <li><b>PLAY</b> plays / stops. <b>REC</b> freezes: the chord holds and the reverb rings on (REC lights; press again to thaw). <b>EDIT</b> the next chord, on the next bar.</li>
       <li><b>HOME</b> Tempo; on Tempo, again for Perform; <b>twice quickly</b> from anywhere for the visualizers; <b>held</b> 0.7 s for the settings page.</li>
-      <li><b>ENV</b> Keyboard, Keys env, Keys LFO, Chords, Progression. <b>LFO</b> Bass, env, LFO, Bass line. <b>ARP</b> Jam. <b>SEQ</b> Drums, Links, Kit, Drum drift, Groove, Steps, Feel, Phrase (held: the sequencer). <b>GLO</b> Global (held: the track mix).</li>
+      <li><b>ENV</b> Keyboard, Keys env, Keys LFO, Chords, Progression. <b>LFO</b> Vocal. Turn SELECT left for Bass line or right for Seeds. <b>ARP</b> Jam. <b>SEQ</b> Drums first page (hold for the sequencer). <b>GLO</b> Global (held: the track mix).</li>
+      <li><b>SEL + PLAY</b> starts Smart DJ. It shuffles 220 complete songs and changes sounds after each Outro. Watch HOME for the DJ badge and the next title during the count-in, or in the first Intro bar with count-in off. Press PLAY to stop or SEL + PLAY again for FULL. Hold <b>OCT− / OCT+</b> for 0.6 seconds to move back or forward outside FX and the sequencer.</li>
       <li><b>OCT−</b> / <b>OCT+</b>: an octave down or up, to three either way. On a Keyboard or Bass page, that voice; on any other page, the whole song. The line above the knobs shows OCT+1 or SONG+1. In the FX menu, OCT− puts everything back: locks off, mutes and solos clear, the FX knobs home (an undo is on GLO + B3).</li>
       <li>Tap <b>SAVE</b> on any page to store the current song. While stopped, hold SAVE for 0.6 seconds to open My Songs. Turn SELECT to choose a slot. SAVE copies, PLAY loads, EDIT reloads the current song and HOME cancels.</li>
       <li><b>FX</b> opens and closes the effects menu (below). <b>ALGORITHM</b> the mode; <b>PRESETS</b> the piece (01 to 10). On Perform and the visualizers ALGORITHM is the mood instead. <b>MASTER</b> is the volume.</li>
       <li>On <b>BPM</b>, turn <b>K3</b> for Band Dynamics or <b>SEL + K3</b> for Motion. Hold <b>SEL</b> and tap G4 for a looping Solo, B4 for Break, C5 for Stop Time, D5 for half or double time, E5 for a drum solo or F5 to trade fours. While stopped, use <b>SEL + G5</b> to cycle through 4/4, 3/4, 6/8, 12/8, 5/4 and 7/8.</li>
       <li>On the <b>BPM</b> page, hold <b>SEL</b> and tap <b>F4</b> for count-in (one bar by default, also two, four or off) or <b>OCT− / OCT+</b> to transpose. <b>SEL + A4</b> undoes the current transpose steps. Press PLAY during the count to cancel.</li>
       <li><b>SEL</b> is a shift (hold it alone for 0.4 s and the screen lists what it does): <b>white keys 1–6</b> (F3, G3, A3, B3, C4, D4) cue Intro, Verse, Pre-Chorus, Chorus, Bridge or Fill on the next bar. Song Mode is on at power-up. Press <b>PLAY</b> to start. FULL counts in again after Outro. Press PLAY to stop. Turn Song Mode off for a four-bar Intro followed by a repeating Verse. On HOME, <b>SEL + E4</b> (white key 7) toggles an 80-bar song with a guitar solo after the second Chorus (12 bars in BLUES, 16 elsewhere) and a three-bar ending. A manual section cue leaves Song Mode. With SEL held, <b>PRESETS</b> picks a piece that comes in on the next bar instead of at once, <b>ALGORITHM</b> changes the sound of the voice on screen (the drums: the kit), <b>SEQ</b> turns the links on and off, <b>ENV</b> takes the voice on screen off the algorithm, <b>FX</b> walks the effects' settings pages, a <b>key in the FX menu</b> opens that effect's page, and <b>GLO</b> is remote mode (on the FM-1 itself).</li>
-      <li>Hold <b>ENV</b>, <b>LFO</b>, <b>ARP</b>, <b>GLO</b>, <b>EDIT</b>, <b>REC</b>, <b>OCT−</b> or <b>OCT+</b> alone for about a second and a card on the screen says what it does.</li>
+      <li>Hold <b>ENV</b>, <b>LFO</b>, <b>ARP</b>, <b>GLO</b> or <b>REC</b> alone for about a second and a card on the screen says what it does.</li>
     </ul>
   </div>
   <div class="knobs">
@@ -472,7 +473,7 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
   </div>
   <div>
     <h2>Power-on, and what is remembered</h2>
-    <p>Each start shows the I-ON SIDE-B logo, then ROCK-1, then recalls the last genre and piece played without starting playback. First use opens PSYROCK 01 (Painted Sky). Choose a genre and piece or keep the default, then press <b>PLAY</b>. It uses your saved arrangement if present, otherwise the factory settings. Any button or key skips the splash. New start powers it off and on. Kept in this browser across power-offs: stored pieces, the theme, Tune and MIDI out, the effects' settings (every settings page), the performing settings (scene timing, auto-DJ, key change, saver, lights, Jam) and the visualizer. Not kept: what is latched on, the FX knobs, the mood, the scenes, mutes and solos. Forget stored clears everything kept. It is the firmware, not a recording: what you hear is ROCK-1 running, at the FM-1's 44.1 kHz.</p>
+    <p>Each start shows the I-ON SIDE-B logo, then ROCK-1, then recalls the last genre and piece played without starting playback. First use opens PSYROCK 01 (Painted Sky). Choose a genre and piece or keep the default, then press <b>PLAY</b>. For Smart DJ, hold <b>SEL</b> and press <b>PLAY</b>. It uses your saved arrangement if present, otherwise the factory settings. Any button or key skips the splash. New start powers it off and on. Kept in this browser across power-offs: stored pieces, the theme, Tune and MIDI out, the effects' settings (every settings page), the performing settings (scene timing, auto-DJ, key change, saver, lights, Jam) and the visualizer. Not kept: what is latched on, the FX knobs, the mood, the scenes, mutes and solos. Forget stored clears everything kept. It is the firmware, not a recording: what you hear is ROCK-1 running, at the FM-1's 44.1 kHz.</p>
   </div>
   <div>
     <h2>What the emulator cannot do</h2>
@@ -586,8 +587,8 @@ function hit(c, cls) {
   c.hit = d;
 }
 // what each control does, on hover (the Buttons list below says the same)
-const TIP = { FX: "The effects menu, on / off", ENV: "Keyboard (again: env, LFO, chords); with SEL: the voice on screen by hand", LFO: "Bass (again: env, LFO)", EDIT: "The next chord", GLO: "Global · Hold and turn PRESETS for genre", SEL: "Shift (hold): keys 1-6 pick the pattern; PRESETS on the next bar; ALGORITHM the sound of the voice on screen; ENV the voice on screen by hand", HOME: "Tempo and chords · SEL + HOME switches names and degrees", SAVE: "Save the song on any page. Hold while stopped for My Songs.",
-  ARP: "Jam · Keyboard or Bass", SEQ: "Drums (again: Links, Kit, Drum drift); hold: the sequencer; with SEL: links on / off", PLAY: "Play / stop", REC: "Freeze: the chord holds, the reverb rings on",
+const TIP = { FX: "The effects menu, on / off", ENV: "Keyboard (again: env, LFO, chords); with SEL: the voice on screen by hand", LFO: "Vocal. Turn SELECT right for Seeds or left for Bass line", EDIT: "The next chord", GLO: "Global · Hold and turn PRESETS for genre", SEL: "Shift (hold): keys 1-6 pick the pattern; PRESETS on the next bar; ALGORITHM the sound of the voice on screen; ENV the voice on screen by hand", HOME: "Tempo and chords · SEL + HOME switches names and degrees", SAVE: "Save the song on any page. Hold while stopped for My Songs.",
+  ARP: "Jam · VOX, Keys or Bass", SEQ: "Drums first page; hold: the sequencer; with SEL: links on / off", PLAY: "Play / stop. SEL + PLAY toggles Smart DJ shuffle", REC: "Freeze: the chord holds, the reverb rings on",
   "OCT-": "An octave down: this page's voice, or the song; sequencer: the drum above", "OCT+": "An octave up: this page's voice, or the song; sequencer: the drum below", SELECT: "Tempo", ALGORITHM: "Mode", PRESETS: "Piece, 01 to 10",
   MASTER: "Volume" };
 for (const [n, c] of [...Object.entries(buttons), ...Object.entries(knobs)]) if (TIP[n]) c.g.setAttribute("aria-description", TIP[n]);

@@ -156,6 +156,7 @@ enum { TK_NORMAL, TK_MUTE, TK_SOLO };
 /* Preserve the first three values in saved takes. */
 enum { VOX_AAH, VOX_OOH, VOX_HUM, VOX_MALE, VOX_FEMALE, VOX_HUSKY, VOX_CHOIR, VOX_COUNT };
 extern volatile uint16_t en_take_id[4];
+void en_vox_hand(int enabled);               /* temporary JAM override, never saved */
 void en_take_set(int control, int value);
 void en_take_load(const uint16_t *controls);
 void en_init(void);
@@ -421,9 +422,9 @@ enum { PART_INTRO, PART_VERSE, PART_PRE, PART_CHORUS, PART_BRIDGE, PART_FILL, PA
 extern volatile uint8_t en_part, en_part_bar, en_part_next, en_song;
 int en_part_length(int part);
 enum { LIVE_NONE, LIVE_BREAK, LIVE_STOP, LIVE_DRUMS, LIVE_TRADE };
-enum { BAND_DYNAMIC, BAND_SOLO, BAND_CUE, BAND_FEEL, BAND_METER, BAND_ENDING, BAND_EXTEND, BAND_SONG, BAND_COUNT };
+enum { BAND_DYNAMIC, BAND_SOLO, BAND_CUE, BAND_FEEL, BAND_METER, BAND_ENDING, BAND_EXTEND, BAND_SONG, BAND_COUNT, BAND_SHUFFLE };
 enum { SONG_FULL, SONG_REPEAT, SONG_VERSE, SONG_CHORUS, SONG_SOLO, SONG_MANUAL };
-extern volatile uint8_t en_song_pick;
+extern volatile uint8_t en_song_pick, en_shuffle_end;
 int en_repeats_after_outro(void);
 extern volatile uint8_t en_extend, en_ending;
 extern volatile uint8_t en_meter, en_feel, en_live, en_live_left, en_live_queue;

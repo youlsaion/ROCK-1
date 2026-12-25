@@ -1,10 +1,10 @@
-# ROCK-1 v0.9.5 · VOX and seeds
+# ROCK-1 v0.9.6 · VOX and seeds
 
 The V meter on HOME shows the new instrumental voice. Start a song and listen for it in Verse. Intro, Solo, Outro and live band cues leave space for the player. The AAH, OOH and HUM settings shape three vocal formants on a single synth voice. Connected notes glide briefly without a fresh attack. Longer vowels acquire a little vibrato, and a gap allows the voice to start again cleanly. There are no recordings, sung words or network calls.
 
 ## Navigation
 
-**BASS** and **VOX** have separate, fixed tabs. Turn **SELECT** one step past Bass line to open Vocal. Press **ARP** to open **Jam**. The two marks under VOX correspond to Vocal and Seeds.
+**BASS** and **VOX** have separate, fixed tabs. Press **LFO** to open Vocal. Press **ARP** to play the selected singer by hand. Jam starts on VOX after boot. Turn K1 to switch to KEYS or BASS. The two marks under VOX correspond to Vocal and Seeds.
 
 ![Vocal and Seeds](img/rock-vox.png)
 
@@ -55,6 +55,12 @@ Defaults are 75 for VOX, 25 for drums, 30 for bass and 25 for keys. Backing vari
 
 A take stores control values and seeds. It does not record audio or freeze the existing Humanize, generated chord walks, live cues or effects. For the closest repeat, keep the same piece, progression, transpose, song mode and section order.
 
+## Play a vocal line yourself
+
+Press **LFO** and turn K2 to choose a singer. Press **ARP** and select VOX with K1. Play the keys for a live lead, even during an Intro. Leave Jam to hand the part back to the automatic singer. In Smart DJ, a new song can change the singer temporarily.
+
+![VOX, KEYS and BASS in Jam](img/rock-jam.png)
+
 ## Hardware checks
 
-The maintainer tested ROCK-1 v0.9.5 on a physical M-VAVE FM-1. After installation and reboot, the device reported `FM-1_821` over USB. Check CPU and XR while playing dense arrangements with effects, then check USB audio, external clock, repeated count-ins and recall after power cycling. Back up existing pieces before testing. The voice preference and favorites are stored in global settings. Back up your pieces before downgrading. Older versions cannot preserve the new controls reliably when saving a piece again.
+The maintainer tested the Smart DJ and Live Jam changes on a physical M-VAVE FM-1 using the v0.9.5-dj candidate. The unit reported `FM-1_821` after reboot. The v0.9.6 release uses the same firmware source with the final version label. Check CPU and XR while playing dense arrangements with effects, then check USB audio, external clock, repeated count-ins and recall after power cycling. Back up existing pieces before testing. The voice preference and favorites are stored in global settings. Back up your pieces before downgrading. Older versions cannot preserve the new controls reliably when saving a piece again.

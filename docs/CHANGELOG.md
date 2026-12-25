@@ -1,5 +1,20 @@
 # ROCK-1 release notes
 
+## 0.9.6 — Smart DJ & Live Jam
+
+**Hold SEL and tap PLAY on HOME** to start Smart DJ with the current song. The band plays through the Outro, then moves to another song. All 220 pieces get a turn before the order repeats. Each song gets a fresh keyboard, bass, acoustic kit and singer, with small changes in brightness and Humanize.
+
+![Smart DJ count-in, the DJ badge on HOME and the next song](img/rock-dj.png)
+
+- **Watch the title.** HOME shows the genre and title during the count-in at the new tempo. With count-in off, the title appears above the chords for the first bar of the Intro.
+- **Skip or go back.** Hold **OCT− / OCT+** for 0.6 seconds. Outside Smart DJ, the same controls follow regular piece order. Close FX and the drum sequencer first.
+- **Stay on this song.** Press **SEL + PLAY** again to return to FULL, or **PLAY** to stop.
+- **Play the lead.** Press **ARP** to open Jam. K1 starts on VOX at power-up and also selects KEYS or BASS. **LFO** opens Vocal and **SEQ** opens the first Drums page.
+
+![Jam with the singer, keyboard or bass](img/rock-jam.png)
+
+The maintainer tested the Smart DJ and Live Jam changes on a physical M-VAVE FM-1 using the v0.9.5-dj candidate. The unit reported `FM-1_821` after reboot. The v0.9.6 release uses the same firmware source with the final version label.
+
 ## 0.9.5 — My Songs
 
 - HOME shows SAVED or EDITED next to the title. M01–M18 identify personal copies.

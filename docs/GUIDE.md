@@ -2,6 +2,12 @@
 
 Start with the master volume low. In the browser, click **Switch on** to enable audio. On the FM-1, use headphones or connect the output to your mixer. Wait on HOME until you have chosen a piece.
 
+## Let the band choose what comes next
+
+Hold **SEL** and tap **PLAY** on HOME. When the yellow DJ badge appears, hold **OCT+** for 0.6 seconds to try another song. The title appears while the band counts in at the new tempo. Hold **OCT−** to return to the previous sound lineup. Press **PLAY** to stop.
+
+![Smart DJ changing songs](img/rock-dj.png)
+
 ## Start with Painted Sky
 
 ROCK-1 recalls the last piece played with Song Mode on. For this exercise, select PSYROCK 01 (Painted Sky) and press PLAY. Count four beats per bar. The factory Intro spends two bars on Em, then one on A and one on D. Verse begins on Em and lasts eight bars. Watch the next section change from Verse to Pre-Chorus.
@@ -16,7 +22,7 @@ Try **SEL + G4** for a guitar solo. Start with K3 around 35, then turn it up to 
 
 Wait for Verse. Watch the V meter and listen to the lead line, then hold SEL alone for 0.8 seconds and release to mute it. In the browser use N. Play your own answer, then repeat the gesture to bring VOX back without restarting the song.
 
-Turn **SELECT** one step past Bass line to open Vocal. Look for the yellow VOX tab. It stays between BASS and DRM, even when you leave the page. Switch K1 from RAND to KEEP to keep the same vocal take across passes. Try K2 for different vowel colours and voice profiles. Use CHOIR for a doubled voice or HUSKY for a rougher edge. To keep just one backing part, turn SELECT to Seeds, choose the track with K1 and turn K3 to LOCK. [See both VOX pages](VOX.md).
+Press **LFO** to open Vocal. Look for the yellow VOX tab. It stays between BASS and DRM, even when you leave the page. Switch K1 from RAND to KEEP to keep the same vocal take across passes. Try K2 for different vowel colours and voice profiles. Use CHOIR for a doubled voice or HUSKY for a rougher edge. To keep just one backing part, turn SELECT to Seeds, choose the track with K1 and turn K3 to LOCK. [See both VOX pages](VOX.md).
 
 ## Count in and change key
 
@@ -41,7 +47,7 @@ On HOME, hold **SEL** and tap the second white key for the verse. Play a few bar
 
 ## Make room for your instrument
 
-Press **ENV** and try a different keyboard sound with **SEL + ALGORITHM**. Compare Hammond with Rock Piano. Press **LFO** and compare Finger with Pick. Press **SEQ** three times from HOME and try another kit. To play a part yourself, press **ARP** for Jam.
+Press **ENV** and try a different keyboard sound with **SEL + ALGORITHM**. Compare Hammond with Rock Piano. Turn SELECT past Progression to Bass and compare Finger with Pick. Press **SEQ** and turn SELECT two steps right to try another kit. To play a part yourself, press **ARP** for Jam.
 
 ## Compare two blues feels
 
@@ -50,6 +56,10 @@ Start with BLUES 02, Busted Slide. Listen to the upright bass lead into each cha
 ## Try a changing progression
 
 Select CLASSIC 09, Burning Tires. Read ahead on HOME before the first chord changes. With Loop off, the first cell stays highlighted and three upcoming chords move toward it. For a repeating phrase, choose a loop length of four.
+
+## Listen to a shuffled set
+
+Choose a piece, hold **SEL** and press **PLAY**. Look for **DJ** in the SONG field. Listen through the Outro for a new piece, singer and band sounds. Hold **OCT+** for 0.6 seconds to skip ahead and **OCT−** to go back. Tap **PLAY** to stop. Changing songs does not write over stored arrangements.
 
 ## Keep your version
 

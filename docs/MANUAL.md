@@ -1,6 +1,6 @@
 # ROCK-1
 
-**Version 0.9.5** · M-VAVE FM-1 · Nate Park · I-ON SIDE-B
+**Version 0.9.6** · M-VAVE FM-1 · Nate Park · I-ON SIDE-B
 
 ROCK-1 has four tracks. VOX plays an optional, wordless lead. Keyboard plays the harmony, Bass outlines the chord changes and Drums provides six independent lanes. The same engine runs in the browser emulator.
 
@@ -22,10 +22,10 @@ ROCK-1 has four tracks. VOX plays an optional, wordless lead. Keyboard plays the
 
 ## 1. Installation and recovery
 
-Back up anything you want to keep. Use only an FM-1 package from a trusted build. The maintainer tested ROCK-1 v0.9.5 on a physical M-VAVE FM-1. After installation and reboot, the device reported `FM-1_821` over USB. Flashing can still erase data or leave a unit unable to start.
+Back up anything you want to keep. Use only an FM-1 package from a trusted build. The maintainer tested the Smart DJ and Live Jam changes on a physical M-VAVE FM-1 using the v0.9.5-dj candidate. The unit reported `FM-1_821` after reboot. The v0.9.6 release uses the same firmware source with the final version label. Flashing can still erase data or leave a unit unable to start.
 
 1. Connect the FM-1 directly with a USB data cable. Close other programs using its MIDI ports.
-2. Open the [v0.9.5 standalone installer](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.5/ROCK-1-0.9.5-Install.html) in Chrome or Edge. Check the version and allow MIDI access with SysEx when prompted.
+2. Open the [v0.9.6 standalone installer](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.6/ROCK-1-0.9.6-Install.html) in Chrome or Edge. Check the version and allow MIDI access with SysEx when prompted.
 3. Select **Install**. Keep the page open, the USB cable connected and the power stable throughout the write and restart.
 4. Wait for the installer to confirm the device has restarted. The firmware identity is `FM-1_821`. This ID is shared with v0.7.1 and v0.7.2. Read the version on the startup screen.
 
@@ -67,7 +67,7 @@ Turn **SELECT** to move through the 27 pages. The eight fixed tabs are **BPM · 
 
 ![Bass line, Vocal and Drums with fixed tabs](img/rock-tabs.png)
 
-To reach VOX, turn SELECT one step past Bass line. Press **ARP** for Jam or turn SELECT past Set list. Jam has its own page title and no tab.
+Press **LFO** for Vocal. Turn SELECT right for Seeds or left for Bass line. Press **ARP** for Jam or turn SELECT past Set list. Jam has its own page title and no tab.
 
 On a programmed chart of up to four slots, each small mark below a chord represents one bar. Longer charts use two rows. **SEL + HOME** switches between chord symbols and degrees.
 
@@ -106,7 +106,7 @@ Press **ENV** for Keyboard. Turn **SEL + ALGORITHM** to audition sounds. Repeate
 
 Listen for the pulse of Suitcase, the moving sound of B3 Rotary and the gentle pitch drift of the Mellotron family. Chord notes vary in strength and timing to bring out the upper voice.
 
-Press **LFO** for Bass. Choose Finger, Flats, Pick, Hard Pick, Muted, Amp Grit, Bridge, Deep, Fuzz or Upright. Repeated presses open Bass env, Bass LFO and Bass line. Try Upright bass with Grand in BLUES, Hard Pick with B3 Drive in HARD or Fuzz with Mello Str in STONER.
+Turn **SELECT** one step past Progression for Bass. Choose Finger, Flats, Pick, Hard Pick, Muted, Amp Grit, Bridge, Deep, Fuzz or Upright. Continue with SELECT for Bass env, Bass LFO and Bass line. Try Upright bass with Grand in BLUES, Hard Pick with B3 Drive in HARD or Fuzz with Mello Str in STONER.
 
 The instruments use synthesis throughout. The organ and tape-keyboard names describe timbres. Factory bass parts start an octave down with zero LFO depth.
 
@@ -128,7 +128,7 @@ Turn SELECT once more for **Seeds**. Choose a track with K1. K2 changes variatio
 
 ## 5. Drum kits and sequencing
 
-From HOME, tap **SEQ** three times for Kit. **SEL + ALGORITHM** changes the entire kit. The knobs let you combine kick, snare and rim, hats and tom from different kits. Under General MIDI mapping the rim uses note 37 and the tom uses 45.
+Tap **SEQ** to return to the first Drums page. Turn SELECT right twice for Kit. **SEL + ALGORITHM** changes the entire kit. The knobs let you combine kick, snare and rim, hats and tom from different kits. Under General MIDI mapping the rim uses note 37 and the tom uses 45.
 
 Hold **SEQ** to edit a pattern. The lanes are kick, snare, rim, closed hat, open hat and tom. Tap SEQ to return to Drums.
 
@@ -227,9 +227,30 @@ Standard form: Intro 4 → Verse 8 → Pre 4 → Chorus 8 → Verse 8 → Pre 4 
 
 At 104 BPM in 4/4 the song lasts about 3 minutes 5 seconds. Each genre has its own three-bar ending with a setup chord, a turnaround and coordinated final hits. The last bar resolves to the home chord. During Outro, HOME shows COUNT before a count-in, INTRO before a continuous repeat or END when playback will stop.
 
-Switch Song Mode off for a four-bar Intro followed by a repeating Verse. Hold **HOME** and turn **SELECT** to adjust tempo. Keyboard Comp set to Auto and Bass set to Riff follow the arrangement. Custom comping and independent bass figures can override it. **SEL + PLAY** still starts the Smart DJ set.
+Switch Song Mode off for a four-bar Intro followed by a repeating Verse. Hold **HOME** and turn **SELECT** to adjust tempo. Keyboard Comp set to Auto and Bass set to Riff follow the arrangement. Custom comping and independent bass figures can override it.
 
-**ARP** opens Jam. Play Keyboard or Bass with the keys in the current scale. Hold SEL while playing for accents. Return to HOME before using SEL and the white keys for arrangement changes.
+### Smart DJ and song navigation
+
+![Smart DJ count-in, playback and the next title](img/rock-dj.png)
+
+On HOME the genre and song title stay visible throughout the count-in. When you turn count-in off, look above the chord chart during the first bar of the Intro.
+
+On HOME, hold **SEL** and tap **PLAY** to start Smart DJ. The current piece starts from the beginning. Look for the yellow **DJ** badge beside the guitar in the header. The SONG knob also reads **DJ**. After each natural Outro the count-in uses the incoming song’s tempo and your selected number of bars. OFF skips the count. This also applies to OCT song skips and immediate PRESETS changes during FULL playback. SEL + PRESETS keeps the next-bar transition without a count-in. The 220 genre slots play in shuffled order, once each before the order repeats. If you start on an M slot, that copy takes its source piece’s place in the shuffle.
+
+- Hold **OCT−** or **OCT+** for 0.6 seconds to move back or forward. Each hold moves one song. Returning to a song in the same shuffle recalls its sound choices.
+- With Smart DJ off, the same holds follow genre and piece order. While stopped they just select a song. During playback they restart the selected piece in FULL mode. Close FX and leave the sequencer to use these shortcuts.
+- Tap **PLAY** to stop, or press **SEL + PLAY** again to leave shuffle and continue in FULL. A requested Ending stops the band. External clock takes priority over automatic song changes.
+- Each song gets a different keyboard, bass, acoustic kit and singer. Brightness and Humanize vary slightly. Tempo, key, vocal enable and mix come from the piece. These changes are temporary unless you explicitly tap SAVE. The singer preference stays global. Save your own edits before moving across genres.
+
+For the earlier section-based mix, press PLAY on the Smart DJ settings page with shuffle off.
+
+### Live Jam
+
+![Jam instrument selection with K1](img/rock-jam.png)
+
+**ARP** opens Jam. K1 selects **VOX**, **KEYS** or **BASS**. Each boot starts with VOX. K2 selects SCALE or HARP. KEYS and BASS also offer CHORDS. K3 shifts the octave.
+
+For a live vocal, press **LFO** and choose a singer with K2, then press **ARP**. Play while stopped or over the band. The most recent key takes priority. Release it to return to an earlier held note. Jam temporarily replaces the automatic vocal, even in Intro and with the generator off. Leaving Jam or selecting another instrument restores the automatic vocal controls. Hold SEL while playing for accents. Return to HOME before using SEL and the white keys for arrangement changes.
 
 **FX** opens the effects menu. Tap a key to latch an effect or hold it for a temporary effect. **SEL + a key** opens that effect’s settings. Use **OCT−** in the FX menu to clear effects.
 

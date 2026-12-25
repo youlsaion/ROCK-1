@@ -1,10 +1,10 @@
 # ROCK-1 quick reference
 
-<!-- footer: ROCK-1 0.9.5 · I-ON SIDE-B · youlsa@i-on.net -->
+<!-- footer: ROCK-1 0.9.6 · I-ON SIDE-B · youlsa@i-on.net -->
 
 ## On HOME
 
-Select BPM and close FX to access the live controls.
+Press **PLAY** for one song or **SEL + PLAY** for Smart DJ. The yellow **DJ** badge stays on during shuffle. Watch for the genre and song title during the count-in or the first Intro bar if counting is off.
 
 ROCK-1 recalls the last genre piece or M slot played and waits for **PLAY**. First use opens PSYROCK 01, Painted Sky. Choose a genre and piece or start with the current selection. **Song Mode is on by default.** FULL repeats the whole song with a count-in. REPEAT skips the count between passes. Use SEL + E4 for a four-bar Intro followed by a repeating Verse. BLUES uses twelve-bar Verse, Chorus and Solo sections. Read **03/08** as bar 3 of 8. **>** points to the next section. **LOOP** means the section repeats.
 
@@ -12,6 +12,7 @@ ROCK-1 recalls the last genre piece or M slot played and waits for **PLAY**. Fir
 |---|---|
 | Hold SEL alone for 0.8 s, then release | Mute or restore VOX. Use N in the browser. |
 | PLAY | Start, stop or cancel the count-in |
+| SEL + PLAY | Start Smart DJ or return to FULL |
 | GLO + PRESETS | Change genre |
 | HOME + SAVE | Toggle the current favorite. Look for a gold star by the title. |
 | HOME + PRESETS | Browse favorites in either direction across all genres |
@@ -37,29 +38,31 @@ ROCK-1 recalls the last genre piece or M slot played and waits for **PLAY**. Fir
 | SEL + OCT− / OCT+ | Transpose the piece by one semitone on Tempo |
 | SEL + A4 (white key 10) | Undo the current sequence of transpose steps |
 | FX | Open or close the effects menu |
-| ARP | Play Keyboard or Bass on Jam |
+| ARP | Jam K1 selects VOX (startup default), KEYS or BASS. K2 selects the key layout and K3 shifts octaves |
 
 Use F4, A4 and the octave shortcuts on BPM with FX closed. Count-in defaults to one bar, four clicks in 4/4. Press PLAY during the clicks to cancel. External MIDI starts skip the count.
 
-Tap a section key to keep playing it. Hold one of keys 1–6 for a temporary change. A manual cue exits Song Mode. On HOME, **SEL + PLAY** starts Smart DJ.
+Tap a section key to keep playing it. Hold one of keys 1–6 for a temporary change. A manual cue exits Song Mode. On HOME, **SEL + PLAY** starts Smart DJ with the current song. It plays complete songs in shuffled order. After each Outro the band changes sounds and counts in at the next song’s tempo unless count-in is off. **PLAY** stops. **SEL + PLAY** again returns to FULL.
+
+Hold **OCT− / OCT+** for 0.6 seconds to move back or forward in the shuffle, or in normal piece order with Smart DJ off. Use these holds outside FX and the sequencer. A short tap still changes octave.
 
 ## Edit and save
 
 **Fixed tabs** · BPM · KEYS · BASS · **VOX** · DRM · FX · MIX · GLO
 
-Turn **SELECT** one step past Bass line for VOX. Press **ARP** for Jam.
+Press **LFO** for Vocal. Turn **SELECT** left for Bass line or right for Seeds. Press **ARP** for Jam.
 
 | Control | Action |
 |---|---|
 | ENV | Keyboard, Keys env, Keys LFO, Chords, Progression |
-| LFO | Bass, Bass env, Bass LFO, Bass line |
-| SELECT after Bass line | [Vocal and Seeds](VOX.md) |
+| LFO | Vocal. Turn SELECT right for Seeds |
+| SELECT after Progression | Bass, Bass env, Bass LFO, Bass line |
 | Seeds K1 / K2 / K3 / K4 | Track / Variation / Lock / Seed |
 | Vocal SEL + K1 / SEL + K3 | New vocal seed / Vocal variation |
 | Vocal K1 / K2 | RAND, KEEP or OFF / AAH, OOH, HUM, MALE, FEM, HUSKY or CHOIR |
 | Vocal K2 on FM-1 | Voice is saved automatically across songs and restarts. Allow a few idle seconds before power-off. |
 | Vocal K3 / K4 | Level / ON, MUTE or SOLO |
-| SEQ | Drums, Links, Kit, Drum drift, Groove, Steps, Feel, Phrase |
+| SEQ | Drums first page. Turn SELECT for Links, Kit, Drum drift, Groove, Steps, Feel, Phrase |
 | SEL + ALGORITHM | Select the sound or drum kit on its page |
 | Hold SEQ | Enter the drum sequencer |
 | OCT− or OCT+ in sequencer | Select a drum lane |

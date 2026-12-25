@@ -1,10 +1,10 @@
 # ROCK-1
 
-**Rock backing tracks for the M-VAVE FM-1** · v0.9.5 · [Nate Park](mailto:youlsa@i-on.net) · I-ON SIDE-B
+**Rock backing tracks for the M-VAVE FM-1** · v0.9.6 · [Nate Park](mailto:youlsa@i-on.net) · I-ON SIDE-B
 
 **[Play ROCK-1 in your browser](https://youlsaion.github.io/ROCK-1/emu/)** · Click **Switch on**, choose a piece and press **PLAY**. No hardware or download required.
 
-**[One-page cheat sheet (PDF)](docs/ROCK-1-Cheatsheet.pdf)** · Print the white-key map, song structure, live shortcuts and MIDI footswitch controls on one A4 sheet.
+**[One-page cheat sheet (PDF)](docs/ROCK-1-Cheatsheet.pdf)** · Start a song or Smart DJ, find a page, save a copy and set up a MIDI foot controller.
 
 ROCK-1 plays drums, bass and keyboard while you play along. Choose one of 220 pieces across 22 rock styles, follow the chord chart, then change the arrangement live. An optional fourth track, VOX, plays a synthesized lead over the band. Bring your own guitar.
 
@@ -12,7 +12,20 @@ ROCK-1 plays drums, bass and keyboard while you play along. Choose one of 220 pi
   <img src="docs/img/midnight-stage.jpg" width="400" alt="ROCK-1 — a red guitar under stage lights with drums, an organ and a guitar amp">
 </p>
 
-## New in v0.9.5
+## New in v0.9.6 · Smart DJ & Live Jam
+
+**Hold SEL and tap PLAY on HOME** to start Smart DJ with the current song. The band plays through the Outro, then moves to another song. All 220 pieces get a turn before the order repeats. Each song gets a fresh keyboard, bass, acoustic kit and singer, with small changes in brightness and Humanize.
+
+![Smart DJ count-in, the DJ badge on HOME and the next song](docs/img/rock-dj.png)
+
+- **Watch the title.** HOME shows the genre and title during the count-in at the new tempo. With count-in off, the title appears above the chords for the first bar of the Intro.
+- **Skip or go back.** Hold **OCT− / OCT+** for 0.6 seconds. Outside Smart DJ, the same controls follow regular piece order. Close FX and the drum sequencer first.
+- **Stay on this song.** Press **SEL + PLAY** again to return to FULL, or **PLAY** to stop.
+- **Play the lead.** Press **ARP** to open Jam. K1 starts on VOX at power-up and also selects KEYS or BASS. **LFO** opens Vocal and **SEQ** opens the first Drums page.
+
+![Jam with the singer, keyboard or bass](docs/img/rock-jam.png)
+
+## My Songs
 
 **Tap SAVE on any page** to update the current piece, even during playback. HOME shows a yellow **EDITED** badge for unsaved changes and a blue **SAVED** badge for a stored arrangement. Factory pieces start without a badge.
 
@@ -26,7 +39,7 @@ ROCK-1 plays drums, bass and keyboard while you play along. Choose one of 220 pi
 | EDIT | Reload the active song and discard unsaved changes after confirmation. |
 | HOME | Cancel and return to HOME. |
 
-SAVE no longer triggers a breakdown, build or drop. **HOME + SAVE** still bookmarks a genre piece. [Saving, recall and backups](docs/MANUAL.md#7-storage-and-compatibility)
+**HOME + SAVE** still bookmarks a genre piece. [Saving, recall and backups](docs/MANUAL.md#7-storage-and-compatibility)
 
 ## Vocal controls and favorites
 
@@ -45,21 +58,21 @@ SAVE no longer triggers a breakdown, build or drop. **HOME + SAVE** still bookma
 
 ## Hardware compatibility
 
-The maintainer tested ROCK-1 v0.9.5 on a physical M-VAVE FM-1. After installation and reboot, the device reported `FM-1_821` over USB. Versions 0.7.1 through 0.9.5 share the fixed USB and package identity `FM-1_821`. Check the boot screen for the version. The application recognizes the Puya P25Q80 and UC25HQ80 flash IDs. For v0.7.1 the maintainer tested installation from stock V15 and custom firmware, and a return to SLOOP 2.8.5. Both MIDI identity queries were verified on hardware. Testing on both flash chip variants has not been confirmed.
+The maintainer tested the Smart DJ and Live Jam changes on a physical M-VAVE FM-1 using the v0.9.5-dj candidate. The unit reported `FM-1_821` after reboot. The v0.9.6 release uses the same firmware source with the final version label. Versions 0.7.1 through 0.9.6 share the fixed USB and package identity `FM-1_821`. Check the boot screen for the version. The application recognizes the Puya P25Q80 and UC25HQ80 flash IDs. For v0.7.1 the maintainer tested installation from stock V15 and custom firmware, and a return to SLOOP 2.8.5. Both MIDI identity queries were verified on hardware. Testing on both flash chip variants has not been confirmed.
 
 Back up your projects before switching firmware. Storage formats and sound assignments can differ between builds. A saved slot can override the factory arrangement, and restoring a factory slot erases its saved version. Do not assume projects from another firmware will load unchanged.
 
 ## Downloads
 
-Choose the installer to update an FM-1 or the emulator to play in a browser. Both include v0.9.5. To compile your own copy, follow the [build instructions](BUILDING.md).
+Choose the installer to update an FM-1 or the emulator to play in a browser. Both include v0.9.6. To compile your own copy, follow the [build instructions](BUILDING.md).
 
-[ROCK-1 v0.9.5 release notes](https://github.com/youlsaion/ROCK-1/releases/tag/v0.9.5) · [SHA-256 checksums](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.5/SHA256SUMS.txt)
+[ROCK-1 v0.9.6 release notes](https://github.com/youlsaion/ROCK-1/releases/tag/v0.9.6) · [SHA-256 checksums](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.6/SHA256SUMS.txt)
 
 | Download | How to use it |
 |---|---|
-| [FM-1 installer](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.5/ROCK-1-0.9.5-Install.html) | Open the downloaded HTML file in Chrome or Edge. The firmware is included. |
-| [Web emulator](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.5/ROCK-1-0.9.5-Emulator.html) | Open the standalone HTML file and click **Switch on**. No hardware required. |
-| [Firmware package (.fwsc)](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.5/ROCK-1-0.9.5.fwsc) | Choose this file if you already use a compatible FM-1 updater. |
+| [FM-1 installer](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.6/ROCK-1-0.9.6-Install.html) | Open the downloaded HTML file in Chrome or Edge. The firmware is included. |
+| [Web emulator](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.6/ROCK-1-0.9.6-Emulator.html) | Open the standalone HTML file and click **Switch on**. No hardware required. |
+| [Firmware package (.fwsc)](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.6/ROCK-1-0.9.6.fwsc) | Choose this file if you already use a compatible FM-1 updater. |
 
 **M-VAVE FM-1 only.** Back up your pieces before flashing. Keep power and USB connected until the installer confirms the restart. See [installation and recovery](docs/MANUAL.md#1-installation-and-recovery).
 

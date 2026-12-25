@@ -748,7 +748,8 @@ void en_play_count(int bars) { post(C_PLAY, 1, bars == 1 || bars == 2 || bars ==
 volatile uint8_t en_count_beat;
 static uint8_t count_total, repeat_count;
 static volatile uint8_t stop_after_outro;
-volatile uint8_t en_song_pick;
+volatile uint8_t en_song_pick, en_shuffle_end;
+static uint8_t shuffle_transport;
 int en_repeats_after_outro(void)
 {
     return en_playing && !stop_after_outro && !en_ext && en_song_pick <= SONG_REPEAT;
@@ -3341,6 +3342,13 @@ static int part_downbeat(void)
                 play_stop();
                 return 0;
             }
+            /* Hand off only a natural end. The UI owns banks and flash.
+             * A requested ending, STOP or external clock never advances. */
+            if (shuffle_transport) {
+                play_stop();
+                en_shuffle_end++;
+                return 0;
+            }
             if (en_song_pick == SONG_FULL && repeat_count) {
                 play_stop();
                 intro_t = 0;
@@ -4794,7 +4802,8 @@ static void note_cmd(int voice, int key, int vel)   /* vel 0: the key let go; 10
     const int on = vel > 0;
     const float vg = (float)vel * 0.01f;
     int k, t, legato;
-    if (voice == EN_V_ACID || voice == EN_V_PLUCK)
+    if (voice == EN_V_PLUCK) { vox_key(key, vel); return; }
+    if (voice == EN_V_ACID)
         return; /* legacy MIDI and automation messages */
     if (voice == EN_V_SAMPLE) {                 /* the sampler: its key (the note less 53) */
         smp_note(key - 53, on);
@@ -4885,6 +4894,7 @@ static void quiet(void)
 {
     count_cancel();
     int i;
+    if (vox_hand) vox_count = vox.hold = 0;
     nheld[0] = nheld[1] = nheld[2] = 0;
     en_held = 0;
     for (i = 0; i < EN_NPAD; i++)
@@ -4975,6 +4985,7 @@ void en_init(void)
     meter_step = en_meter = en_feel = feel_next = solo_loop = en_live = en_live_left = en_live_queue = 0;
     base_dynamic = intensity = density = arrangement = 50;
     en_song = 1;
+    shuffle_transport = en_shuffle_end = 0;
     en_song_pick = SONG_FULL;
     repeat_count = 1;
     stop_after_outro = 0;
@@ -5781,7 +5792,7 @@ static void fx_control(uint32_t n)              /* once a chunk: what the held e
             if (tk[TK_MODE]) {
                 if (tk[TK_MIX] == TK_SOLO && t != TR_CM) tgt = 0;
                 if (t == TR_CM) {
-                    if (tk[TK_MIX] == TK_MUTE || !take_audible()) tgt = 0;
+                    if (!vox_hand && (tk[TK_MIX] == TK_MUTE || !take_audible())) tgt = 0;
                 } else {
                     if (t == TR_PAD && tk[TK_LEVEL] && tk[TK_MIX] == TK_NORMAL && trk_g[TR_CM] > 0.01f)
                         tgt *= 1.0f - 0.001f * tk[TK_VAR+3] * fm_minf(en_cm_level * 3.0f,1.0f);
@@ -6565,6 +6576,7 @@ static void drain(void)
             take_command(a,b);
             break;
         case C_BAND:
+            if (a == BAND_SHUFFLE) shuffle_transport = !!b;
             if (a == BAND_DYNAMIC && (unsigned)b <= 100) base_dynamic = b;
             if (a == BAND_COUNT && (b == 0 || b == 1 || b == 2 || b == 4)) repeat_count = (uint8_t)b;
             if (a == BAND_SONG && (unsigned)b <= SONG_SOLO) {
@@ -7845,7 +7857,7 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
     }
     PT(1);                                      /* bass, acid */
     DT0();
-    if (tk[TK_MODE]) {
+    if (tk[TK_MODE] || vox_hand) {
         /* First dry mix writer. Bass lives in bass_o and pad in its ring. */
         render_cm(n);
         if (en_cm_level > 0 || vox.ringing)
@@ -7884,7 +7896,7 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
                 int16_t *const s = st + EN_NST * j;
                 s[EN_ST_PADL] = st16(pad_ring[0][q] * sk);
                 s[EN_ST_PADR] = st16(pad_ring[1][q] * sk);
-                if (!tk[TK_MODE]) s[EN_ST_PLUCK] = 0;
+                if (!tk[TK_MODE] && !vox_hand) s[EN_ST_PLUCK] = 0;
             }
         pad_ctr += n;
     }

@@ -6,6 +6,8 @@ static uint16_t tk[TK_N], tk_pending[TK_N];
 volatile uint16_t en_take_id[4];
 static uint32_t take_random, take_serial;
 static uint8_t take_recall;
+static uint8_t vox_hand, vox_keys[32], vox_count;
+void en_vox_hand(int enabled) { post(C_TAKE, 2*TK_N, !!enabled); }
 static struct {
     float target, glide, vib, bend, fall;
     float reg, grit, air, rasp, spread, side_ph[2], side_inc[2], side_env[2];
@@ -30,6 +32,33 @@ static void take_on(int note, float velocity)
     vox.fall = fm_expf(-.63f / length);
     cm[0].age = 0;
     cm[0].vel = velocity;
+}
+
+/* A single singer follows the newest key. Keep duplicate pitches because
+ * adjacent keys can snap to the same scale degree. */
+static void vox_key(int key, int vel)
+{
+    if (!vox_hand) return;
+    if (vel) {
+        if (vox_count >= sizeof vox_keys) return;
+        vox_keys[vox_count++] = (uint8_t)key;
+    } else {
+        int i = 0;
+        while (i < vox_count && vox_keys[i] != key) i++;
+        if (i == vox_count) return;
+        vox_count--;
+        if (i < vox_count) {
+            for (; i < vox_count; i++) vox_keys[i] = vox_keys[i+1];
+            return;
+        }
+        if (!vox_count) { vox.hold = 0; return; }
+        vel = 100;
+    }
+    en_cm_note = vox_keys[vox_count-1];
+    en_cm_count++;
+    take_on(en_cm_note, vel * .008f);
+    vox.fall = 1.0f;
+    vox.hold = 0xffffffffu;
 }
 
 static uint32_t take_hash(uint32_t x)
@@ -60,9 +89,15 @@ static void take_reset_voice(void)
         vox.low[i] = vox.bp[i] = vox.formant[i] = vox.wet[i] = 0;
     en_cm_level = 0;
     take_random = take_hash(tk[TK_ID] + 1u) | 1u;
+    if (vox_hand && vox_count) {
+        take_on(vox_keys[vox_count-1], .8f);
+        vox.fall = 1.0f;
+        vox.hold = 0xffffffffu;
+    }
 }
 static void take_init(void)
 {
+    vox_hand = vox_count = 0;
     take_serial = 0; take_recall = 0;
     for (int i = 0; i < TK_N; i++) tk[i] = tk_pending[i] = 0;
     for (int i = 0; i < 4; i++) en_take_id[i] = 0;
@@ -107,6 +142,13 @@ void en_take_load(const uint16_t *v)
 }
 static void take_command(int k, int v)
 {
+    if (k == 2*TK_N) {
+        vox_hand = (uint8_t)v;
+        vox_count = 0;
+        vox.hold = cm_wait = take_internal = 0;
+        if (!vox_hand && !tk[TK_MODE]) take_reset_voice();
+        return;
+    }
     int i = k % TK_N;
     if ((unsigned)v > (i >= TK_ID ? 9999u : i >= TK_LOCK ? 1u :
                        i == TK_TONE ? VOX_COUNT-1u : i == TK_MODE || i == TK_MIX ? 2u : 100u)) v = 0;
@@ -134,7 +176,7 @@ static void take_command(int k, int v)
 }
 static int take_audible(void)
 {
-    return en_playing && en_part != PART_INTRO && en_part != PART_OUTRO &&
+    return !vox_hand && en_playing && en_part != PART_INTRO && en_part != PART_OUTRO &&
            en_part != PART_SOLO && !en_live && !en_frozen;
 }
 static void take_trigger(int note, float vel)

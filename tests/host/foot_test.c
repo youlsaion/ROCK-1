@@ -148,7 +148,13 @@ int main(void)
     assert(en_playing && en_song);
     web_enc(EN_PRESET, 1);
     run_ms(100);
+    /* FULL restarts at the new tempo after the incoming count-in. */
+    assert(proj.piece == 1 && en_count_beat && !en_playing && en_song);
+    for (int i = 0; i < 80 && en_count_beat; ++i) run_ms(100);
     assert(proj.piece == 1 && en_playing && en_song);
+    /* The first downbeat queues a write of the last played slot. */
+    for (int i = 0; i < 20 && ui.store_wait; ++i) run_ms(50);
+    assert(!ui.store_wait);
     web_select_genre(0);
     run_ms(100);
     assert(!proj.genre && en_playing && en_song);
