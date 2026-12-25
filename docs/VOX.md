@@ -1,4 +1,4 @@
-# ROCK-1 v0.9.4 · VOX and seeds
+# ROCK-1 v0.9.5 · VOX and seeds
 
 The V meter on HOME shows the new instrumental voice. Start a song and listen for it in Verse. Intro, Solo, Outro and live band cues leave space for the player. The AAH, OOH and HUM settings shape three vocal formants on a single synth voice. Connected notes glide briefly without a fresh attack. Longer vowels acquire a little vibrato, and a gap allows the voice to start again cleanly. There are no recordings, sung words or network calls.
 
@@ -24,7 +24,7 @@ Hold **SEL** and turn **K1** to request a new vocal seed, even when keeping the 
 
 ## Reload a saved piece
 
-Choose the original genre with **GLO + PRESETS**, then its number with **PRESETS**. To discard later unsaved edits, switch to another genre first and return. This drops unsaved changes across the bank. The live K2 voice follows you. **SEL + SAVE** on Global restores factory settings and erases the saved slot.
+While stopped, hold **SAVE** for 0.6 seconds to open MY SONGS. Press **EDIT** to reload the active piece and confirm if prompted. To load an M slot instead, turn **SELECT** and press **PLAY**. The live K2 voice follows you.
 
 ## Quick mute
 
@@ -35,7 +35,7 @@ Hold **SEL** alone for 0.8 seconds, then release when the VOX prompt appears. Re
 1. Turn SELECT past Bass line to Vocal. Set K1 to RAND and K4 to ON.
 2. Play the same piece twice from the start. Compare the VOX seeds and listen for different phrasing over the same chart.
 3. Switch to KEEP to retain the vocal take while the backing touch changes. Use MUTE for guitar practice. SOLO isolates VOX, so the instrumental intro will be quiet.
-4. To save a take, stop playback, open Global, then press SAVE. This writes the piece, including its settings and four seeds. SAVE outside Global is a performance cue.
+4. Tap **SAVE** on any page to store the piece with its settings and four seeds.
 5. Restore a saved piece to hear the stored seeds on its first pass. Lock the parts you want to keep across further repeats.
 
 ## SELECT pages between Bass line and Drums
@@ -57,4 +57,4 @@ A take stores control values and seeds. It does not record audio or freeze the e
 
 ## Hardware checks
 
-The maintainer tested the 0.9.3-voxmem release candidate on a physical M-VAVE FM-1. The unit reported `FM-1_821` after reboot. The v0.9.4 package was rebuilt from the same firmware sources with the release version and passed automated tests. Check CPU and XR while playing dense arrangements with effects, then check USB audio, external clock, repeated count-ins and recall after power cycling. Back up existing pieces before testing. The voice preference and favorites are stored in global settings. Back up your pieces before downgrading. Older versions cannot preserve the new controls reliably when saving a piece again.
+The maintainer tested ROCK-1 v0.9.5 on a physical M-VAVE FM-1. After installation and reboot, the device reported `FM-1_821` over USB. Check CPU and XR while playing dense arrangements with effects, then check USB audio, external clock, repeated count-ins and recall after power cycling. Back up existing pieces before testing. The voice preference and favorites are stored in global settings. Back up your pieces before downgrading. Older versions cannot preserve the new controls reliably when saving a piece again.

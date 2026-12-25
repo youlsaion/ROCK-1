@@ -1,12 +1,12 @@
 # ROCK-1 quick reference
 
-<!-- footer: ROCK-1 0.9.4 · I-ON SIDE-B · youlsa@i-on.net -->
+<!-- footer: ROCK-1 0.9.5 · I-ON SIDE-B · youlsa@i-on.net -->
 
 ## On HOME
 
 Select BPM and close FX to access the live controls.
 
-ROCK-1 recalls the last genre and piece played and waits for **PLAY**. First use opens PSYROCK 01, Painted Sky. Choose a genre and piece or start with the current selection. **Song Mode is on by default.** FULL repeats the whole song with a count-in. REPEAT skips the count between passes. Use SEL + E4 for a four-bar Intro followed by a repeating Verse. BLUES uses twelve-bar Verse, Chorus and Solo sections. Read **03/08** as bar 3 of 8. **>** points to the next section. **LOOP** means the section repeats.
+ROCK-1 recalls the last genre piece or M slot played and waits for **PLAY**. First use opens PSYROCK 01, Painted Sky. Choose a genre and piece or start with the current selection. **Song Mode is on by default.** FULL repeats the whole song with a count-in. REPEAT skips the count between passes. Use SEL + E4 for a four-bar Intro followed by a repeating Verse. BLUES uses twelve-bar Verse, Chorus and Solo sections. Read **03/08** as bar 3 of 8. **>** points to the next section. **LOOP** means the section repeats.
 
 | Control | Action |
 |---|---|
@@ -64,9 +64,13 @@ Turn **SELECT** one step past Bass line for VOX. Press **ARP** for Jam.
 | Hold SEQ | Enter the drum sequencer |
 | OCT− or OCT+ in sequencer | Select a drum lane |
 | White keys in sequencer | Toggle steps 1–16 |
-| GLO then SAVE | Store the current piece on Global |
+| Tap SAVE on any page | Save to the current piece or M slot |
+| Stopped → hold SAVE for 0.6 s | Open MY SONGS. Turn SELECT to choose M01–M18 |
+| MY SONGS → SAVE | Save As. Choose an empty slot to keep the original |
+| MY SONGS → PLAY | Load the selected copy and stay stopped |
+| MY SONGS → EDIT | Reload the current piece or copy. HOME cancels |
 
-**Check the page before pressing SAVE.** Outside Global, SAVE controls the arrangement. Holding SEL and SAVE together on Global for 1.5 seconds restores the current factory slot and discards the stored version.
+**Tap SAVE while playing or stopped.** A long press during playback prompts you to stop before opening MY SONGS. Holding SEL and SAVE together on Global for 1.5 seconds resets a genre piece to factory settings. Personal copies are protected. **EDITED** means changes are pending. **SAVED** identifies a stored version.
 
 ### MIDI pedals
 

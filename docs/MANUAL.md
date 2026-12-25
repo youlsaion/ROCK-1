@@ -1,6 +1,6 @@
 # ROCK-1
 
-**Version 0.9.4** · M-VAVE FM-1 · Nate Park · I-ON SIDE-B
+**Version 0.9.5** · M-VAVE FM-1 · Nate Park · I-ON SIDE-B
 
 ROCK-1 has four tracks. VOX plays an optional, wordless lead. Keyboard plays the harmony, Bass outlines the chord changes and Drums provides six independent lanes. The same engine runs in the browser emulator.
 
@@ -22,10 +22,10 @@ ROCK-1 has four tracks. VOX plays an optional, wordless lead. Keyboard plays the
 
 ## 1. Installation and recovery
 
-Back up anything you want to keep. Use only an FM-1 package from a trusted build. The maintainer tested the 0.9.3-voxmem release candidate on a physical M-VAVE FM-1. The unit reported `FM-1_821` after reboot. The v0.9.4 package was rebuilt from the same firmware sources with the release version and passed automated tests. Flashing can still erase data or leave a unit unable to start.
+Back up anything you want to keep. Use only an FM-1 package from a trusted build. The maintainer tested ROCK-1 v0.9.5 on a physical M-VAVE FM-1. After installation and reboot, the device reported `FM-1_821` over USB. Flashing can still erase data or leave a unit unable to start.
 
 1. Connect the FM-1 directly with a USB data cable. Close other programs using its MIDI ports.
-2. Open the [v0.9.4 standalone installer](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.4/ROCK-1-0.9.4-Install.html) in Chrome or Edge. Check the version and allow MIDI access with SysEx when prompted.
+2. Open the [v0.9.5 standalone installer](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.5/ROCK-1-0.9.5-Install.html) in Chrome or Edge. Check the version and allow MIDI access with SysEx when prompted.
 3. Select **Install**. Keep the page open, the USB cable connected and the power stable throughout the write and restart.
 4. Wait for the installer to confirm the device has restarted. The firmware identity is `FM-1_821`. This ID is shared with v0.7.1 and v0.7.2. Read the version on the startup screen.
 
@@ -39,7 +39,7 @@ If the unit only appears as USB device `4C4A:8057`, consult the recovery notes i
 
 ## 2. Choosing a piece
 
-ROCK-1 opens the last genre and piece you played and waits on HOME. On first use, it selects **PSYROCK 01 · Painted Sky** (E Dorian, 104 BPM). The animated prompt shows the controls for choosing a genre and piece. Press **PLAY** to start with the current selection. The prompt disappears when the count-in or playback begins and stays hidden until the next boot.
+ROCK-1 opens the last genre piece or My Songs slot you played and waits on HOME. On first use, it selects **PSYROCK 01 · Painted Sky** (E Dorian, 104 BPM). The animated prompt shows the controls for choosing a genre and piece. Press **PLAY** to start with the current selection. The prompt disappears when the count-in or playback begins and stays hidden until the next boot.
 
 Browsing while stopped or cancelling the count-in leaves the previous selection intact. Allow a few seconds without touching the controls for the automatic save before powering off. USB recording can delay the save. Playback starts from the beginning. Use SAVE separately to keep edits to the arrangement.
 
@@ -53,7 +53,7 @@ Try CLASSIC 01 for a one-bar pulse or BLUES 01 for a twelve-bar turnaround. The 
 
 ### Favorite pieces
 
-With FX closed, press **HOME** and tap **SAVE** together to add or remove the current piece. A gold star appears beside the title on HOME. Press the combination promptly, before holding HOME opens Settings. Marking a favorite stores only the slot reference. Use **Global → SAVE** separately for edits to the piece.
+With FX closed, press **HOME** and tap **SAVE** together to add or remove the current piece. A gold star appears beside the title on HOME. Press the combination promptly, before holding HOME opens Settings. Marking a favorite stores only the slot reference. Use **SAVE** separately for edits to the piece.
 
 Hold **HOME** and turn **PRESETS** to visit favorites in genre and piece order. Both directions wrap. With no favorites, the current piece stays selected. All 220 slots can be marked independently of the Set list. After changing favorites, stop playback and leave the controls idle for a few seconds before switching off.
 
@@ -124,7 +124,7 @@ On Vocal, hold **SEL** and turn **K1** to request a new seed or **K3** to adjust
 
 ![Vocal and Seeds](img/rock-vox.png)
 
-Turn SELECT once more for **Seeds**. Choose a track with K1. K2 changes variation, K3 toggles FREE or LOCK, and K4 sets the seed for the highlighted row. RAND picks new seeds for free tracks on each new pass. KEEP holds the vocal seed. OFF disables VOX and the added touch variation. Lock a track to retain its seed. On Global, tap SAVE to store the piece with its settings and seeds. Older firmware may overwrite take data when saving. See the [VOX guide](VOX.md) for recall details.
+Turn SELECT once more for **Seeds**. Choose a track with K1. K2 changes variation, K3 toggles FREE or LOCK, and K4 sets the seed for the highlighted row. RAND picks new seeds for free tracks on each new pass. KEEP holds the vocal seed. OFF disables VOX and the added touch variation. Lock a track to retain its seed. Tap SAVE on any page to store the piece with its settings and seeds. Older firmware may overwrite take data when saving. See the [VOX guide](VOX.md) for recall details.
 
 ## 5. Drum kits and sequencing
 
@@ -177,7 +177,7 @@ Tempo counts quarter notes. Count-in clicks per bar are 4, 3, 2, 4, 5 and 7 resp
 
 ### How the band follows the chart
 
-On HOME with FX closed, hold **SEL** and turn **K1** to adjust Humanize. This edits the same 0–100 value as **Feel → K4**. Start near 15 for subtle variation. Higher settings increase the timing spread of bass, keys and drum hits around the groove and the dynamic range of take variation. The added delay skips the first step of each bar and the kick. MIDI clock and tempo stay fixed. Use **Global → SAVE** to keep the setting with the piece.
+On HOME with FX closed, hold **SEL** and turn **K1** to adjust Humanize. This edits the same 0–100 value as **Feel → K4**. Start near 15 for subtle variation. Higher settings increase the timing spread of bass, keys and drum hits around the groove and the dynamic range of take variation. The added delay skips the first step of each bar and the kick. MIDI clock and tempo stay fixed. Use **SAVE** to keep the setting with the piece.
 
 The band adds a light snare pickup at four bars and a stronger snare and tom fill before a section change or at bar eight. Each genre cycles through eight variations drawn from a shared set of 16 fills. The chorus starts with a cymbal accent. Set **Humanize** to zero on Feel to disable these additions.
 
@@ -233,7 +233,7 @@ Switch Song Mode off for a four-bar Intro followed by a repeating Verse. Hold **
 
 **FX** opens the effects menu. Tap a key to latch an effect or hold it for a temporary effect. **SEL + a key** opens that effect’s settings. Use **OCT−** in the FX menu to clear effects.
 
-Outside Global, **SAVE** cues a breakdown. Press again for a build and drop, or hold for the drop. On Global the same button writes the piece. Check the page first.
+Tap **SAVE** on any page to store the current song, even during playback. Hold **SAVE** for 0.6 seconds while stopped to open **MY SONGS**.
 
 Press **HOME** again from Tempo for Perform. Hold GLO for the mix controls. Double-tap HOME to open the separate visualizers or hold HOME for settings.
 
@@ -258,9 +258,23 @@ Use **CC 11** for an expression pedal. Its full travel controls Band Dynamics fr
 
 ## 7. Storage and compatibility
 
-Open **GLO**, confirm the current genre and slot, then tap **SAVE**. Wait for the stored confirmation. A brief fade during a flash write is expected. Save edits before switching banks or powering off.
+### Save and recall
 
-> Holding SEL and SAVE together on Global for 1.5 seconds restores the factory version of the current slot. This discards your stored arrangement.
+![HOME before saving, the destination picker and the saved copy](img/rock-songs.png)
+
+The title shows **EDITED** after a change and **SAVED** for a stored arrangement. An untouched factory piece has no badge. The top left identifies a genre piece by number or a personal copy by **M01–M18**.
+
+- **Save in place** — Tap **SAVE** on any page. This updates the current slot. Wait for confirmation before powering off. A brief fade during playback is expected.
+- **Save a copy** — Stop playback and hold **SAVE** for 0.6 seconds. MY SONGS selects the first empty slot, if available. Turn **SELECT** to choose a destination and press **SAVE**. The copy takes the source title and genre and becomes active. Future saves update that M slot. The original stored arrangement stays intact when you choose a different slot.
+- **Load a copy** — In MY SONGS, turn **SELECT** and press **PLAY**. Playback stays stopped. Press PLAY again on HOME to start.
+- **Undo unsaved changes** — Press **EDIT** in MY SONGS to reload the current arrangement, regardless of the highlighted row. An unsaved genre piece returns to its factory settings. The global singer selection stays in place.
+- **Confirm or cancel** — Press the same button again to overwrite an occupied destination or discard edits when loading or reloading. **HOME** cancels and closes the list.
+
+![Confirming an overwrite, reloading the current song and cancelling with HOME](img/rock-reload.png)
+
+Save edits before using PRESETS, changing genres or powering off. PRESETS navigates genre pieces. Use MY SONGS to return to a copy. Startup recalls the last played slot, including an M slot. The USB backup includes both groups of nine personal slots.
+
+> Holding SEL and SAVE together on Global for 1.5 seconds restores the factory version of a genre piece and discards its stored arrangement. This shortcut is disabled on M slots.
 
 A stored slot overrides the factory piece. Older sound numbers can select different instruments in ROCK-1. The former Acid and Pluck positions are silent to preserve storage and routing compatibility. The old Pad part is now Keyboard.
 

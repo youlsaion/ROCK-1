@@ -11,6 +11,7 @@ export const BK_OBJECTS = [
   ...BK_GENRES.slice(1, 19).map((n, i) => ({ id: 5 + i, name: n })), { id: 23, name: "chord types" },   // (0.16.6: the progression slots' types, plat.h OBJ_KINDS)
   { id: 24, name: "MIDI map" },                // (0.16.11: the player's MIDI map, plat.h OBJ_MMAP)
   ...BK_GENRES.slice(19).map((n, i) => ({ id: 25 + i, name: n })),   // (2026-11-15: techno, detroit, hard, plat.h OBJ_G19 on: after the MIDI map, the older numbers as they were)
+  { id: 28, name: "My Songs 01-09" }, { id: 29, name: "My Songs 10-18" },
 ];
 
 // the player's MIDI map (0.16.11, ui.c mm_*): the emulator's learned controls ({"c:ch:cc" | "n:ch:note": {t: "b<button>" | "k<key>" | "e<knob>" | "m", mode}})

@@ -37,11 +37,15 @@ check("an answer", ack && ack.obj === 7 && ack.idx === 0x7F && ack.status === 0 
 
 // the objects: the panel's calibration (1) is never among them, every other store is, each once
 const ids = M.BK_OBJECTS.map((o) => o.id);
-check("the objects: 27, no panel, none twice", ids.length === 27 && !ids.includes(1) && new Set(ids).size === 27 && ids.every((i) => i >= 0 && i <= 27));
+check("the objects: 29, no panel, none twice", ids.length === 29 && !ids.includes(1) && new Set(ids).size === 29 && ids.every((i) => i >= 0 && i <= 29));
 check("their names", M.bkName(0) === "CLASSIC" && M.bkName(5) === "BLUES" && M.bkName(19) === "SHOEGAZ" && M.bkName(20) === "GLAM" && M.bkName(21) === "POPPUNK" && M.bkName(22) === "METAL" && M.bkName(23) === "chord types" && M.bkName(24) === "MIDI map" && M.bkName(25) === "THRASH" && M.bkName(27) === "STONER" && M.MM_OBJ === 24);
 
 // the file
 const objs = [{ id: 0, data: new Uint8Array(3776).map((_, i) => i & 255) }, { id: 4, data: new Uint8Array(12).fill(7) }, { id: 12, data: new Uint8Array(0) }];
+const songs = [28,29].map(id => ({ id, data: new Uint8Array(3482).fill(id) }));
+const banks = M.bkDecode(M.bkEncode(songs, {})).objs;
+check("both My Songs banks survive a backup", banks.length === 2 && banks.every((o,i) =>
+  o.id === songs[i].id && eq(o.data,songs[i].data) && M.bkName(o.id).startsWith("My Songs")));
 const file = M.bkEncode(objs, { id: "FM-1_7001307", created: "2026-10-25" });
 const dec = M.bkDecode(file);
 check("a backup file comes back as it went", dec.objs.length === 3 && dec.objs.every((o, i) => o.id === objs[i].id && eq(o.data, objs[i].data)) && dec.info.id === "FM-1_7001307");

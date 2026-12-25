@@ -529,6 +529,9 @@ $("bksave").addEventListener("click", async () => {
       $("bkstatus").textContent = t("bkreading") + BK_OBJECTS[i].name;
       bkProgress(i, BK_OBJECTS.length);
       const d = await bkReadObject(p, BK_OBJECTS[i].id);
+      // Older releases ignore the first My Songs request entirely.
+      if (d === undefined && BK_OBJECTS[i].id === 28 &&
+          confirm("My Songs did not respond. Firmware before 0.9.5 has no My Songs slots. Continue the backup without My Songs?")) break;
       if (d === undefined) throw new Error(t("bknoans"));
       if (d.length) objs.push({ id: BK_OBJECTS[i].id, data: d });                 /* (nothing stored there: left out) */
     }

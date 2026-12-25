@@ -187,7 +187,7 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
   <div class="knobs">
     <h2>Pages and knobs</h2>
     <p>HOME shows the title and genre above the current chord. The highlighted slot moves through the progression. SEL + HOME switches the chart between chord names and degrees. Generated pieces show the full loop from the start. With Loop off, HOME shows the current chord and the next three.</p>
-    <p>SELECT steps through the 27 pages in this order, and stops at the ends: Tempo, Keyboard, Keys env, Keys LFO, Chords, Progression, Bass, Bass env, Bass LFO, Bass line, Vocal, Seeds, Drums, Links, Kit, Drum drift, Groove, Steps, Feel, Phrase, Space, Reverb, Comp/Limit, Mixer, Global, Set list, Jam. The fixed tabs above the knobs show BPM, KEYS, BASS, VOX, DRM, FX, MIX and GLO. The underline marks the page within the active group. Jam has its own page title. Press ARP to open it directly. The line above the tabs shows the sound plus BY HAND, +LINK or an octave (OCT+1, or SONG+1) when they apply. The buttons jump to a group of pages; pressing the same button again steps through the group, and from another page it comes back to where you were in that group. KNOB 1 is a voice's level on its first page. There are 22 genres of ten pieces (PRESETS picks piece 01 to 10, GLO + PRESETS the genre), each piece with its own settings and six drum patterns. Changes last until the power goes off unless you store the piece (Global, SAVE).</p>
+    <p>SELECT steps through the 27 pages in this order, and stops at the ends: Tempo, Keyboard, Keys env, Keys LFO, Chords, Progression, Bass, Bass env, Bass LFO, Bass line, Vocal, Seeds, Drums, Links, Kit, Drum drift, Groove, Steps, Feel, Phrase, Space, Reverb, Comp/Limit, Mixer, Global, Set list, Jam. The fixed tabs above the knobs show BPM, KEYS, BASS, VOX, DRM, FX, MIX and GLO. The underline marks the page within the active group. Jam has its own page title. Press ARP to open it directly. The line above the tabs shows the sound plus BY HAND, +LINK or an octave (OCT+1, or SONG+1) when they apply. The buttons jump to a group of pages; pressing the same button again steps through the group, and from another page it comes back to where you were in that group. KNOB 1 is a voice's level on its first page. There are 22 genres of ten pieces (PRESETS picks piece 01 to 10, GLO + PRESETS the genre), each piece with its own settings and six drum patterns. Changes last until the power goes off unless you store the piece (tap SAVE).</p>
     <div class="pages">
       <div>
         <h3>Tempo <span>HOME</span></h3>
@@ -275,7 +275,7 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
       <div>
         <h3>Global <span>GLO</span></h3>
         <dl>
-          <dt>Root, Theme</dt><dd>The key's root; the screen's colours (Synth, Acid, Ice, Ember, Phosphor).</dd><dt>Tune, MIDI out</dt><dd>Fine tuning, &minus;50 to +50 cents; MIDI out over USB (the FM-1 only). Theme, Tune and MIDI out are kept across power-offs (written a couple of seconds after a change).</dd><dt>SAVE (here)</dt><dd>Stores the piece as it is: every setting, its six patterns, its drums' sounds, its scale. Hold it 1.5 s to put the piece back to its factory settings (and out of the store). Each genre has its own bank. The line above the knobs says whether the piece is stored, factory or changed; a dot in the piece's tag means unstored changes.</dd>
+          <dt>Root, Theme</dt><dd>The key's root; the screen's colours (Synth, Acid, Ice, Ember, Phosphor).</dd><dt>Tune, MIDI out</dt><dd>Fine tuning, &minus;50 to +50 cents; MIDI out over USB (the FM-1 only). Theme, Tune and MIDI out are kept across power-offs (written a couple of seconds after a change).</dd><dt>SAVE (any page)</dt><dd>Stores the piece as it is: every setting, its six patterns, its drums' sounds, its scale. On Global, hold SEL + SAVE for 1.5 s to put the piece back to its factory settings (and out of the store). Each genre has its own bank. The line above the knobs says whether the piece is stored, factory or changed; a dot in the piece's tag means unstored changes.</dd>
         </dl>
       </div>
       <div>
@@ -328,7 +328,7 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
       <li>With <b>SEL</b> held: <b>white keys 1–6</b> pick the pattern to edit, <b>black keys 1–6</b> copy the pattern you're editing into pattern 1–6, <b>OCT−</b> clears the drum's lane, <b>OCT+</b> puts the piece's own lane back.</li>
       <li><b>SEL + a knob</b> (on the lane OCT−/OCT+ chose): <b>KNOB 1</b> fills the lane with a Euclidean pattern of 0 to 16 hits (0 clears it), <b>KNOB 2</b> turns that pattern round, <b>KNOB 3</b> sets the lane's probability in steps of 5 % (a hit sounds that often; the lane's name shows its chance under 100), <b>KNOB 4</b> sets its length, 1 to 16 steps.</li>
       <li>A lane shorter than 16 counts from the start of the song, not the bar, so a 5-step hat against the 16-step kick comes round again every 80 steps (polymeter). The sequencer marks where it ends (L5) and dims the steps beyond.</li>
-      <li><b>SEQ</b> again goes back to the Drums page. The patterns, probabilities, lengths and the lanes' sounds are the piece's: store the piece (Global, SAVE) to keep them.</li>
+      <li><b>SEQ</b> again goes back to the Drums page. The patterns, probabilities, lengths and the lanes' sounds are the piece's: store the piece (tap SAVE) to keep them.</li>
     </ul>
   </div>
   <div>
@@ -339,7 +339,7 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
       <li><b>HOME</b> Tempo; on Tempo, again for Perform; <b>twice quickly</b> from anywhere for the visualizers; <b>held</b> 0.7 s for the settings page.</li>
       <li><b>ENV</b> Keyboard, Keys env, Keys LFO, Chords, Progression. <b>LFO</b> Bass, env, LFO, Bass line. <b>ARP</b> Jam. <b>SEQ</b> Drums, Links, Kit, Drum drift, Groove, Steps, Feel, Phrase (held: the sequencer). <b>GLO</b> Global (held: the track mix).</li>
       <li><b>OCT−</b> / <b>OCT+</b>: an octave down or up, to three either way. On a Keyboard or Bass page, that voice; on any other page, the whole song. The line above the knobs shows OCT+1 or SONG+1. In the FX menu, OCT− puts everything back: locks off, mutes and solos clear, the FX knobs home (an undo is on GLO + B3).</li>
-      <li><b>SAVE</b> is the breakdown: tap it and the breakdown starts on the next bar and lasts until you tap again, which brings a four-bar build and then the drop. Held 0.5 s in a breakdown or build it is the drop, on the next bar. It lights while a breakdown or build runs and blinks while one waits for the bar. On the <b>Global</b> page it stores the piece. Hold SEL + SAVE for 1.5 seconds to restore that factory slot. It is written at once: playing, the music fades out for a moment while it is written, then picks up where it was.</li>
+      <li>Tap <b>SAVE</b> on any page to store the current song. While stopped, hold SAVE for 0.6 seconds to open My Songs. Turn SELECT to choose a slot. SAVE copies, PLAY loads, EDIT reloads the current song and HOME cancels.</li>
       <li><b>FX</b> opens and closes the effects menu (below). <b>ALGORITHM</b> the mode; <b>PRESETS</b> the piece (01 to 10). On Perform and the visualizers ALGORITHM is the mood instead. <b>MASTER</b> is the volume.</li>
       <li>On <b>BPM</b>, turn <b>K3</b> for Band Dynamics or <b>SEL + K3</b> for Motion. Hold <b>SEL</b> and tap G4 for a looping Solo, B4 for Break, C5 for Stop Time, D5 for half or double time, E5 for a drum solo or F5 to trade fours. While stopped, use <b>SEL + G5</b> to cycle through 4/4, 3/4, 6/8, 12/8, 5/4 and 7/8.</li>
       <li>On the <b>BPM</b> page, hold <b>SEL</b> and tap <b>F4</b> for count-in (one bar by default, also two, four or off) or <b>OCT− / OCT+</b> to transpose. <b>SEL + A4</b> undoes the current transpose steps. Press PLAY during the count to cancel.</li>
@@ -431,13 +431,13 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
       <div>
         <h3>Auto-DJ <span>GLO + F5</span></h3>
         <dl>
-          <dt>What it does</dt><dd>Runs the sections by itself on the bar clock: a groove (8, 16, 32 or 64 bars), a drum fill as the groove's last bar, a breakdown (4 bars, half the groove or as long as it, by Break), a four-bar build with the riser rising, and the drop; then again. DJ shows in the header. With G5 on, the next piece comes in on the fill's bar. SAVE by hand just moves it on from there.</dd><dt>SYNC</dt><dd>The fifth Groove setting: the groove lasts until the chord changes; the bar before is the fill, the change's bar the breakdown.</dd>
+          <dt>What it does</dt><dd>Runs the sections by itself on the bar clock: a groove (8, 16, 32 or 64 bars), a drum fill as the groove's last bar, a breakdown (4 bars, half the groove or as long as it, by Break), a four-bar build with the riser rising, and the drop; then again. DJ shows in the header. With G5 on, the next piece comes in on the fill's bar.</dd><dt>SYNC</dt><dd>The fifth Groove setting: the groove lasts until the chord changes; the bar before is the fill, the change's bar the breakdown.</dd>
         </dl>
       </div>
       <div>
-        <h3>Breakdown, build, drop <span>SAVE</span></h3>
+        <h3>Automatic sections</h3>
         <dl>
-          <dt>By hand</dt><dd>Tap SAVE: a breakdown on the next bar. Tap again: a four-bar build, then the drop. Held: the drop on the next bar. The header says BREAK, BUILD, or BREAK&gt; / BUILD&gt; / DROP&gt; while one waits for the bar. The Key setting can lift the root on each drop (it goes back at the next breakdown).</dd>
+          <dt>Section changes</dt><dd>The header shows pending changes until the next bar.</dd>
         </dl>
       </div>
       <div>
@@ -586,7 +586,7 @@ function hit(c, cls) {
   c.hit = d;
 }
 // what each control does, on hover (the Buttons list below says the same)
-const TIP = { FX: "The effects menu, on / off", ENV: "Keyboard (again: env, LFO, chords); with SEL: the voice on screen by hand", LFO: "Bass (again: env, LFO)", EDIT: "The next chord", GLO: "Global · Hold and turn PRESETS for genre", SEL: "Shift (hold): keys 1-6 pick the pattern; PRESETS on the next bar; ALGORITHM the sound of the voice on screen; ENV the voice on screen by hand", HOME: "Tempo and chords · SEL + HOME switches names and degrees", SAVE: "Breakdown / build; hold: drop. On Global: store the piece (hold SEL + SAVE for factory reset)",
+const TIP = { FX: "The effects menu, on / off", ENV: "Keyboard (again: env, LFO, chords); with SEL: the voice on screen by hand", LFO: "Bass (again: env, LFO)", EDIT: "The next chord", GLO: "Global · Hold and turn PRESETS for genre", SEL: "Shift (hold): keys 1-6 pick the pattern; PRESETS on the next bar; ALGORITHM the sound of the voice on screen; ENV the voice on screen by hand", HOME: "Tempo and chords · SEL + HOME switches names and degrees", SAVE: "Save the song on any page. Hold while stopped for My Songs.",
   ARP: "Jam · Keyboard or Bass", SEQ: "Drums (again: Links, Kit, Drum drift); hold: the sequencer; with SEL: links on / off", PLAY: "Play / stop", REC: "Freeze: the chord holds, the reverb rings on",
   "OCT-": "An octave down: this page's voice, or the song; sequencer: the drum above", "OCT+": "An octave up: this page's voice, or the song; sequencer: the drum below", SELECT: "Tempo", ALGORITHM: "Mode", PRESETS: "Piece, 01 to 10",
   MASTER: "Volume" };

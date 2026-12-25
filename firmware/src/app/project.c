@@ -7,6 +7,7 @@
  * and the player's three. A flash write silences the audio a moment, so the bank is written while
  * stopped (project_flush, the UI's to call). */
 project_t proj;
+static uint8_t active_song, song_dirty, pending_song; /* 1-based, zero for a genre piece */
 
 /* THE STORED FORM. Every genre is a bank of ten pieces and has its own flash object (the original's is OBJ_PROJ, the others OBJ_G1 ..): the
  * pieces saved with Global > SAVE, in a packed form (a byte a setting: its value less its lowest, the pool, the six patterns), each in a
@@ -142,9 +143,8 @@ static void take_write(uint8_t *b, int saving)
     }
 }
 
-static void take(int i)                      /* piece i's slot into play (its patterns too), the globals kept */
+static void take_from(const slot_t *s)
 {
-    const slot_t *s = &proj.slot[i];
     int p, l;
     for (p = 0; p < P_NPARAMS; p++)
         if (!en_par_sticky(p))
@@ -165,9 +165,10 @@ static void take(int i)                      /* piece i's slot into play (its pa
     memcpy(proj.prk, s->prk, sizeof proj.prk);
 }
 
-static void keep(int saving)                       /* the piece playing, into its slot */
+static void take(int i) { take_from(&proj.slot[i]); }
+
+static void capture_slot(slot_t *s, int saving)
 {
-    slot_t *s = &proj.slot[proj.piece];
     int p, l;
     for (p = 0; p < P_NPARAMS; p++)
         s->par[p] = proj.par[p];
@@ -199,16 +200,14 @@ static void glob_sync(void)                  /* the player's three, from play */
 }
 
 /* a piece in the stored form, and back (the slot should hold the recipe first: what the record lacks keeps it). 1: a good piece */
-static void pack_slot(const slot_t *s, int i)
+static void keep(int saving)
 {
-    uint8_t *rec = image + IMG_HDR + (uint32_t)i * IMG_REC;
+    if (!active_song) capture_slot(&proj.slot[proj.piece], saving);
+}
+
+static void pack_record(const slot_t *s, uint8_t *rec)
+{
     int p, l;
-    memcpy(image + IMG_TAIL + (uint32_t)i * EN_PRG_LEN, s->prg, EN_PRG_LEN);
-    for (p = 0; p < EN_PRK_LEN; p++)          /* (a changed type: the object goes with the next write; no memcmp in the emulator's libc) */
-        if (knd.k[proj.genre][i][p] != s->prk[p]) {
-            knd.k[proj.genre][i][p] = s->prk[p];
-            pending_knd = 1;
-        }
     memset(rec, 0, IMG_REC);
     wr16(rec, s->pool);
     for (p = 0; p < EN_NPAT; p++)
@@ -226,15 +225,22 @@ static void pack_slot(const slot_t *s, int i)
     memcpy(rec + REC_CML1, s->cml, 6);
     memcpy(rec + REC_CML2, s->cml + 6, 6);
 }
-static int unpack_slot(int i, uint32_t npar, int tail, slot_t *s)   /* tail: the image has the progressions */
+static void pack_slot(const slot_t *s, int i)
 {
-    const uint8_t *rec = image + IMG_HDR + (uint32_t)i * IMG_REC;
+    uint8_t *rec = image + IMG_HDR + (uint32_t)i * IMG_REC;
+    int p;
+    memcpy(image + IMG_TAIL + (uint32_t)i * EN_PRG_LEN, s->prg, EN_PRG_LEN);
+    for (p = 0; p < EN_PRK_LEN; p++)          /* (a changed type: the object goes with the next write; no memcmp in the emulator's libc) */
+        if (knd.k[proj.genre][i][p] != s->prk[p]) {
+            knd.k[proj.genre][i][p] = s->prk[p];
+            pending_knd = 1;
+        }
+    pack_record(s, rec);
+}
+
+static int unpack_record(const uint8_t *rec, uint32_t npar, slot_t *s)
+{
     int p, l, bad = 0;
-    if (tail)
-        memcpy(s->prg, image + IMG_TAIL + (uint32_t)i * EN_PRG_LEN, EN_PRG_LEN);
-    else
-        memset(s->prg, 0, EN_PRG_LEN);
-    memcpy(s->prk, knd.k[proj.genre][i], EN_PRK_LEN);
     for (p = 0; p < EN_NPAT; p++)
         for (l = 0; l < EN_NLANE; l++)
             s->pats[p][l] = rd16(rec + 2 + 2 * (p * EN_NLANE + l));
@@ -258,6 +264,17 @@ static int unpack_slot(int i, uint32_t npar, int tail, slot_t *s)   /* tail: the
     }
     return !bad && pool_ok(s->pool);
 }
+static int unpack_slot(int i, uint32_t npar, int tail, slot_t *s)   /* tail: the image has the progressions */
+{
+    const uint8_t *rec = image + IMG_HDR + (uint32_t)i * IMG_REC;
+    if (tail)
+        memcpy(s->prg, image + IMG_TAIL + (uint32_t)i * EN_PRG_LEN, EN_PRG_LEN);
+    else
+        memset(s->prg, 0, EN_PRG_LEN);
+    memcpy(s->prk, knd.k[proj.genre][i], EN_PRK_LEN);
+    return unpack_record(rec, npar, s);
+}
+
 static void pluck_old(slot_t *s)               /* a piece stored when twenty-two DX voices were built in: the player's own voices (34 on) are now eight places up */
 {
     if (s->par[P_CM_SND] >= 12 + 22)
@@ -406,10 +423,96 @@ static void glob_load(void)                  /* the player's three: their object
     glob.magic = GLOB_MAGIC;
 }
 
+/* Two independently journaled objects, 0xC9000..0xCCFFF. Keep the genre
+ * image in RAM untouched while auditioning or saving a personal copy. */
+enum { SONG_ROWS = 9, SONG_COUNT = 2 * SONG_ROWS, SONG_BASE = EN_NGENRE * NPIECES };
+typedef struct {
+    uint8_t source, prg[EN_PRG_LEN], prk[EN_PRK_LEN], rec[IMG_REC];
+} song_row_t;
+typedef struct {
+    uint8_t header[8];
+    song_row_t row[SONG_ROWS];
+} song_bank_t;
+_Static_assert(sizeof(song_bank_t) <= PLAT_STORE_MAX && SONG_BASE <= 255, "song bank size");
+static song_bank_t song_bank __attribute__((section(".pool.bk")));
+static slot_t song_slot __attribute__((section(".pool.bk")));
+static uint8_t song_source[SONG_COUNT];
+#define SONG_MAGIC 0x31474E53u /* SNG1 */
+
+static int song_valid(int bank, const uint8_t *b, uint32_t n)
+{
+    if (n != sizeof(song_bank_t) || rd32(b) != SONG_MAGIC || b[4] != bank ||
+        rd16(b+6) != P_NPARAMS) return 0;
+    for (int j=0; j<SONG_ROWS; j++)
+        if (b[8+j*sizeof(song_row_t)] > SONG_BASE) return 0;
+    return 1;
+}
+
+static int song_read(int bank)
+{
+    int n = plat_store_load(OBJ_SONG_A + bank, &song_bank, sizeof song_bank);
+    if (n > 0) return song_valid(bank, song_bank.header, n);
+    memset(&song_bank, 0, sizeof song_bank);
+    wr32(song_bank.header, SONG_MAGIC);
+    song_bank.header[4] = (uint8_t)bank;
+    wr16(song_bank.header+6, P_NPARAMS);
+    return 1;
+}
+
+static int song_decode(int index)
+{
+    if (pending_song || !song_source[index] || !song_read(index / SONG_ROWS)) return 0;
+    const song_row_t *r = &song_bank.row[index % SONG_ROWS];
+    if (r->source != song_source[index]) return 0;
+    memset(&song_slot, 0, sizeof song_slot);
+    memcpy(song_slot.prg, r->prg, EN_PRG_LEN);
+    memcpy(song_slot.prk, r->prk, EN_PRK_LEN);
+    return unpack_record(r->rec, P_NPARAMS, &song_slot);
+}
+
+static void restore_original(void)
+{
+    int i = proj.piece;
+    recipe(i, &proj.slot[i]);
+    if (project_saved(i)) unpack_slot(i, P_NPARAMS, 1, &proj.slot[i]);
+    proj.edited &= (uint16_t)~(1u << i);
+}
+
+static int song_stage(int index)
+{
+    if (pending_song || !song_read(index / SONG_ROWS)) return 0;
+    song_row_t *r = &song_bank.row[index % SONG_ROWS];
+    for (int j=0; j<SONG_ROWS; j++)
+        if (song_bank.row[j].source != song_source[index / SONG_ROWS * SONG_ROWS + j]) return 0;
+    memset(&song_slot, 0, sizeof song_slot);
+    capture_slot(&song_slot, 1);
+    r->source = (uint8_t)(1 + proj.genre * NPIECES + proj.piece);
+    memcpy(r->prg, song_slot.prg, EN_PRG_LEN);
+    memcpy(r->prk, song_slot.prk, EN_PRK_LEN);
+    pack_record(&song_slot, r->rec);
+    pending_song = (uint8_t)(index+1);
+    return 1;
+}
+
+static int song_commit(void)
+{
+    int index = pending_song-1;
+    if (plat_store_save(OBJ_SONG_A + index/SONG_ROWS, &song_bank, sizeof song_bank)) return -1;
+    song_source[index] = song_bank.row[index%SONG_ROWS].source;
+    pending_song = 0;
+    return 0;
+}
+
+static int current_dirty(void)
+{
+    return active_song ? song_dirty || pending_song : (proj.edited >> proj.piece & 1u) || pending || pending_knd;
+}
+static int current_saved(void) { return active_song || project_saved(proj.piece); }
+
 #define LAST_PLAYED_TAG 0x5200u
 static void remember_played(void)
 {
-    const uint16_t slot = LAST_PLAYED_TAG + proj.genre * NPIECES + proj.piece;
+    const uint16_t slot = LAST_PLAYED_TAG + (active_song ? SONG_BASE + active_song - 1 : proj.genre * NPIECES + proj.piece);
     if (glob.last_played != slot) {
         glob.last_played = slot;
         pending_glob = 1;
@@ -427,6 +530,16 @@ void project_start(uint32_t seed)
     image_load(0);                         /* import global settings from legacy bank headers */
     glob_load();
     unsigned slot = glob.last_played - LAST_PLAYED_TAG;
+    active_song = song_dirty = pending_song = 0;
+    memset(song_source, 0, sizeof song_source);
+    for (int b=0; b<2; b++)
+        if (song_read(b))
+            for (int j=0; j<SONG_ROWS; j++)
+                song_source[b*SONG_ROWS+j] = song_bank.row[j].source;
+    if (slot >= SONG_BASE && slot < SONG_BASE + SONG_COUNT && song_decode(slot - SONG_BASE)) {
+        active_song = (uint8_t)(slot - SONG_BASE + 1);
+        slot = song_source[active_song-1] - 1;
+    }
     if (slot >= EN_NGENRE * NPIECES)
         slot = EN_GENRE_PSYROCK * NPIECES;
     proj.genre = (uint8_t)(slot / NPIECES);
@@ -439,7 +552,8 @@ void project_start(uint32_t seed)
     proj.par[P_THEME] = clamp_par(P_THEME, glob.theme);
     proj.leds = 1;
     proj.piece = (uint8_t)(slot % NPIECES);
-    take(proj.piece);
+    if (active_song) take_from(&song_slot);
+    else take(proj.piece);
     /* A pre-voice record starts with its saved singer. No flash write on
      * boot: the next global change will carry this value forward. */
     if (glob.voice && glob.voice <= VOX_COUNT)
@@ -488,6 +602,7 @@ static void take_with_current_voice(void)
 void project_piece(int i)
 {
     keep(0);
+    active_song = song_dirty = 0;
     proj.piece = (uint8_t)((i % NPIECES + NPIECES) % NPIECES);
     take_with_current_voice();
 }
@@ -501,6 +616,7 @@ void project_set_genre(int g)
     if (g == proj.genre)
         return;
     keep(0);
+    active_song = song_dirty = 0;
     if (pending)
         project_flush();                     /* (a piece saved but not yet written goes first) */
     proj.genre = (uint8_t)g;
@@ -511,6 +627,7 @@ void project_set_genre(int g)
 
 void project_piece_save(void)
 {
+    if (active_song) return;
     keep(1);
     pack_slot(&proj.slot[proj.piece], proj.piece);
     saved |= (uint16_t)(1u << proj.piece);
@@ -520,6 +637,7 @@ void project_piece_save(void)
 
 void project_piece_factory(void)
 {
+    if (active_song) return;
     recipe(proj.piece, &proj.slot[proj.piece]);
     take_with_current_voice();
     if (saved >> proj.piece & 1u) {
@@ -541,11 +659,12 @@ void project_globals(void)
 
 int project_saved(int i) { return (unsigned)i < NPIECES && (saved >> i & 1u); }
 int project_usb_audio(void) { return glob.sl_rsv[2] % 5u; }   /* (0.16.25: the global record's third spare byte) */
-int project_pending(void) { return pending || pending_glob || pending_knd; }
+int project_pending(void) { return pending_song || pending || pending_glob || pending_knd; }
 int project_pending_globals(void) { return pending_glob; }
 
 int project_flush(void)
 {
+    if (pending_song && song_commit()) return -1;
     if (!pending && !pending_glob && !pending_knd)
         return 0;
     if (pending) {

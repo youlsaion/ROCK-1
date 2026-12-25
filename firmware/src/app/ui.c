@@ -10,16 +10,10 @@
  *   SEQ            Drums, then Links; held, the sequencer (six lanes, sixteen steps); with SEL held, the
  *                  links (the drums into the voices) on and off
  *   GLO            Global (root, theme, tune, MIDI out); Mixer and Space are on the SELECT dial only.
- *                  On Global, SAVE stores the piece as it is (patterns and all); held, the piece goes
- *                  back to its factory settings and out of the store
+ *                  SEL + SAVE held here restores a genre piece to factory settings.
  *   KNOB 1-4       the page's four values (in the sequencer: the lane's level, tune, decay; the pattern)
  *   FX             the effects menu, on and off: while it is on, each key is an effect while held.
- *                  SAVE held is lock mode: each key tapped locks its effect on (or, locked, off again),
- *                  one at a time or together; keys held as SAVE goes down lock too. A locked effect's
- *                  key tapped (no SAVE) turns that one off; closing FX lets them all go. SAVE tapped
- *                  alone is still the breakdown
- *   SAVE           the breakdown on the next bar; again, a four-bar build and the drop; held, the drop
- *                  (on Global: the piece stored, above)
+ *   SAVE           tap on any page to store the piece, hold while stopped for My Songs.
  *   OCT- / OCT+    the octave (3 down .. 3 up) of the voice whose page it is (pad, drone, acid); on any
  *                  other page, the whole song's; in the sequencer, the lane
  *   keys           the scale (each adds or removes its note); in the sequencer, the sixteen white keys
@@ -415,7 +409,7 @@ static const uint8_t WHITE_KEY[16] = {0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19, 
 static const uint8_t BLACK_KEY[11] = {1, 3, 5, 8, 10, 13, 15, 17, 20, 22, 25};
 #define TAP_MS 250u                    /* an FX key let go within this: latched; held longer: only played */
 #define SEQ_HOLD 400u                  /* SEQ held this long: the sequencer */
-#define DROP_HOLD 500u                 /* SAVE held this long: the drop, on the next bar */
+
 #define HELP_HOLD 900u
 #define KIT_QUIET 3000u                /* anything left unwritten: this long after a change, while stopped */
 #define GLOB_QUIET 2000u               /* the theme, Tune, MIDI out: written this long after a change */
@@ -482,7 +476,7 @@ static struct {
     uint32_t down_t[NB];               /* when each button went down */
     uint32_t turn_t;                   /* the last knob turn */
     uint8_t help;                      /* a button's card is up: the button + 1 */
-    uint8_t save_held;                 /* SAVE held long enough: the drop was asked for this hold */
+
     uint8_t seq_held;                  /* SEQ held long enough: the sequencer opened this hold */
     uint8_t fx_menu;                   /* the FX menu is on: the keys are effects, the knobs the FX knobs */
     int8_t fxk[4];                     /* the FX knobs' values (filter -50..50, crush, throw, wash): not stored */
@@ -615,7 +609,8 @@ static struct {
     uint8_t as_off[16], as_oct[16];    /* its working copy of the line while it is edited (the engine takes the edits a chunk later) */
     uint16_t as_gate, as_acc, as_slide;
     uint32_t as_t;                     /* when it was last edited */
-    uint8_t save_global;               /* SAVE went down on Global: the piece is stored when it comes up */
+    uint8_t song_menu, song_index, song_confirm;
+    uint8_t save_armed;               /* SAVE pending until release or long press */
     uint8_t store_wait;                /* a store while playing: the music fading out to write it (store_tick) */
     uint8_t store_kind;                /* and what: 0 the piece's, 1 the settings, 2 the globals (quiet_write) */
     uint32_t store_t;
@@ -665,7 +660,7 @@ static void itoa_u(uint32_t v, char *b)
 
 int ui_dirty(void) { return project_pending(); }
 
-static void edited(void) { proj.edited |= (uint16_t)(1u << proj.piece); }   /* the piece changed */
+static void edited(void) { if (active_song) song_dirty = 1; else proj.edited |= (uint16_t)(1u << proj.piece); }   /* the piece changed */
 /* THE SET LIST (0.15.21): sixteen slots, each a genre's piece (glob.sl, kept with the player's three). With Play on, the auto-DJ's next piece is
  * the list's next slot (across genres), and PRESETS steps through the list instead of the bank (with SEL: on the next bar). */
 static int sl_find(void)                        /* the slot of the piece playing, or 0xFF */
@@ -1878,7 +1873,7 @@ static void scene_tick(void)                   /* a scene key down: held long en
  * bar before it ends a drum fill; then a breakdown (half as long, 4 bars at least), a build (four bars, the
  * riser rising, and the engine drops by itself), and the groove again. With new pieces on (G5), the next piece
  * comes in on that fill's bar, so the breakdown and the drop belong to it. It follows the engine's section, so
- * SAVE pressed by hand just moves it on from there. */
+ * Manual section changes also advance the arrangement. */
 static void dj_next(void)                       /* the auto-DJ's next piece, on the bar: the set list's next slot when it plays, else the bank's next */
 {
     const int s = sl_play() ? sl_step(ui.sl_pos, 1) : -1;
@@ -2060,7 +2055,7 @@ static void dj_bar(void)                       /* a new bar (while playing) */
     const int ph = en_sec == EN_SEC_GROOVE ? 0 : en_sec == EN_SEC_BREAK ? 1 : 2;
     const int last_round = ui.dj_round + 1 >= rounds;   /* the piece's last round: the next piece follows its drop */
     const int b = dj_brk_now();
-    if (ph != ui.dj_phase) {                   /* the engine moved on (the DJ's request, or SAVE): so does the count */
+    if (ph != ui.dj_phase) {                   /* the engine moved on (the DJ's request, or manual): so does the count */
         if (ph == 1 && sm_on() && !ui.sm_shape)
             ui.sm_shape = MV_NORMAL;
         if (ph == 0 && !ui.mv_keep) {
@@ -2356,7 +2351,7 @@ static void key_tick(void)
     }
 }
 
-/* DJ MOVES (0.16.19): the sections, by the auto-DJ or by hand (SAVE), move two more things. THE MOOD RIDES THEM (Gentle 15, Deep 30, on top of
+/* DJ MOVES (0.16.19): the sections, by the auto-DJ or by hand, move two more things. THE MOOD RIDES THEM (Gentle 15, Deep 30, on top of
  * the player's mood, which the dial still sets): the breakdown sinks to chill, the build climbs back through the middle to peak by its last bar,
  * the drop lands at peak and stays there 8 bars, then settles back to the player's mood over 8 more. It glides a step every RIDE_MS (the drop
  * jumps: it is the point); stopped, it is gone. THE SCENES FOLLOW THEM: scene 1 in the groove, 2 in the breakdown, 3 in the build, 4 on the
@@ -3654,7 +3649,8 @@ static void store_now(const char *done)
         ui.store_t = plat_ms();
         say("STORING", 0);
     } else {
-        say(ui.store_msg, project_flush() == 0 ? 0 : "NOT WRITTEN");
+        if (project_flush()) say("SAVE FAILED", "NOT WRITTEN");
+        else say(ui.store_msg, 0);
     }
 }
 static void settings_save(void);
@@ -3711,8 +3707,8 @@ static void store_tick(int force)               /* the music faded out (or long 
         rs_state = plat_store_restore(rs_obj, rs_buf, rs_len) == 0 ? 2 : 3;
     } else {
         const int r = project_flush();
-        if (ui.store_msg[0])
-            say(ui.store_msg, r == 0 ? 0 : "NOT WRITTEN");
+        if (r) say("SAVE FAILED", "NOT WRITTEN");
+        else if (ui.store_msg[0]) say(ui.store_msg, 0);
     }
     ui.store_kind = 0;
     en_hush(0);
@@ -3760,17 +3756,24 @@ void ui_flush(void)
     en_hush(0);
 }
 
-static void piece_store(void)                   /* Global, SAVE: the piece as it is, stored */
+static void piece_store(void)                   /* SAVE: the piece as it is, stored */
 {
-    char t[12] = "STORED ";
+    char t[12] = "SAVED ";
+    if (active_song) {
+        if (!song_stage(active_song-1)) { say("SAVE FAILED", "CHECK BANK"); return; }
+        song_dirty = 0;
+        store_now("SAVED");
+        return;
+    }
     project_piece_save();
-    caps(t + 7, piece_name(proj.piece), 4);
+    caps(t + 6, piece_name(proj.piece), 4);
     store_now(t);
 }
 
-static void piece_factory(void)                 /* Global, SAVE held: back to the factory settings */
+static void piece_factory(void)                 /* Global, SEL + SAVE held: back to the factory settings */
 {
     char t[12] = "FACTORY ";
+    if (active_song) { say("MY SONGS", "USE RELOAD"); return; }
     project_piece_factory();
     ui.transpose = 0;
     project_apply();
@@ -4240,21 +4243,6 @@ static void button(int b)
             knob_set(p, proj.par[p] + (b == B_OCTUP ? 1 : -1));
             en_param_text(p, proj.par[p], t);
             say(p == P_PAD_OCT ? "KEYBOARD OCTAVE" : p == P_BASSOCT ? "BASS OCTAVE" : p == P_AC_OCT ? "ACID OCTAVE" : p == P_CM_OCT ? "PLUCK OCTAVE" : "SONG OCTAVE", t);
-        }
-        break;
-    case B_SAVE:                                 /* nothing is saved by it: SAVE is the breakdown (and the build) */
-        if (en_sec == EN_SEC_GROOVE && en_sec_req == EN_CMD_BREAK + 1) {
-            en_section(EN_CMD_DROP);             /* asked twice before the bar: never mind */
-            say("BREAKDOWN", "OFF");
-        } else if (en_sec == EN_SEC_GROOVE) {
-            en_section(EN_CMD_BREAK);
-            say("BREAKDOWN", en_playing ? "NEXT BAR" : 0);
-        } else if (en_sec == EN_SEC_BREAK) {
-            en_section(EN_CMD_BUILD);
-            say("BUILD", "4 BARS, DROP");
-        } else {
-            en_section(EN_CMD_DROP);
-            say("DROP", "NEXT BAR");
         }
         break;
     default: break;
@@ -5055,10 +5043,88 @@ static void vox_toggle(void)
     say("VOX", take_controls[TK_MIX] == TK_MUTE ? "MUTE" : "ON");
 }
 
+static void song_tag(char *out, int id)
+{
+    out[0]='M'; out[1]=(char)('0'+id/10); out[2]=(char)('0'+id%10); out[3]=0;
+}
+
+enum { SM_LOAD=1, SM_COPY, SM_RELOAD };
+static void song_input(uint32_t btn, uint32_t keys)
+{
+    uint32_t press = btn & ~ui.btn;
+    ui.btn = btn;
+    ui.btn_used |= btn;
+    ui.keys = keys;
+    ui.shift_keys |= keys;
+    if (press) ui.act_t = plat_ms();
+    for (int r=0; r<NE; r++) {
+        int d = plat_enc(r);
+        if (d && r == EN_SELECT) {
+            ui.turn_t = plat_ms();
+            ui.song_index = (uint8_t)((ui.song_index + d%SONG_COUNT + SONG_COUNT)%SONG_COUNT);
+            ui.song_confirm = 0;
+        }
+    }
+    if (press & (1u<<B_HOME) || en_playing) {
+        ui.song_menu = 0;
+        if (!en_playing) set_view(V_TEMPO);
+        return;
+    }
+    int op = press == 1u<<B_SAVE ? SM_COPY : press == 1u<<B_EDIT ? SM_RELOAD :
+             press == 1u<<B_PLAY ? SM_LOAD : 0;
+    if (!op) return;
+    int index = ui.song_index;
+    if (op == SM_LOAD && !song_source[index]) { ui.song_confirm = 4; return; }
+    if ((op == SM_COPY ? song_source[index] != 0 : current_dirty()) && ui.song_confirm != op) {
+        ui.song_confirm = (uint8_t)op;
+        return;
+    }
+    ui.song_menu = 0;
+    if (pending_song || pending || pending_knd || ui.store_wait) { say("STORE BUSY", "TRY AGAIN"); return; }
+    if (op == SM_COPY) {
+        if (!song_stage(index) || song_commit()) {
+            pending_song = 0;
+            say("SAVE FAILED", "NOT WRITTEN");
+            return;
+        }
+        if (!active_song) restore_original();
+        active_song = (uint8_t)(index+1);
+    } else {
+        uint16_t tone = take_controls[TK_TONE];
+        if (op == SM_RELOAD && !active_song) {
+            restore_original();
+            take(proj.piece);
+        } else {
+            if (op == SM_RELOAD) index = active_song-1;
+            if (!song_decode(index)) { say("LOAD FAILED", "CHECK BANK"); return; }
+            int src = song_source[index]-1;
+            if (!active_song) restore_original();
+            if (src/NPIECES != proj.genre) {
+                project_set_genre(src/NPIECES);
+                en_genre(proj.genre);
+                genre_fx(proj.genre);
+            }
+            proj.piece = (uint8_t)(src%NPIECES);
+            active_song = (uint8_t)(index+1);
+            take_from(&song_slot);
+        }
+        take_controls[TK_TONE] = tone;
+        ui.key_on = ui.transpose = ui.piece_q = 0;
+        project_apply();
+        mood_apply();
+        en_regrow();
+    }
+    song_dirty = 0;
+    set_view(V_TEMPO);
+    say(op == SM_COPY ? "SAVED" : op == SM_RELOAD ? "RELOADED" : "LOADED",
+        en_piece_name_g(proj.genre, proj.piece));
+}
+
 static void input(void)
 {
     uint32_t btn = plat_buttons(), keys = plat_keys(), ch, i;
     int32_t e;
+    if (ui.song_menu) { song_input(btn, keys); return; }
     if (runner_on()) {                           /* the secret: the game has the panel */
         runner_input(btn, keys);
         return;
@@ -5090,23 +5156,19 @@ static void input(void)
             ui.btn_used &= ~m;
             ui.down_t[i] = plat_ms();
             if (i == B_SAVE) {
-                ui.save_held = 0;
-                ui.save_global = 0;
-            }
-            if (i == B_SAVE && btn == ((1u << B_HOME) | m) && !ui.fx_menu) {
-                ui.btn_used |= btn;
-                ui.save_held = 1;
-                favorite_toggle();
-                continue;
-            }
-            if (i == B_SAVE && ui.view == V_GLOBAL && !ui.fx_menu) {   /* Global: store the piece */
-                ui.save_global = 1;
+                ui.btn_used |= m;
+                ui.save_armed = 0;
+                if (btn == ((1u << B_HOME) | m) && !ui.fx_menu) {
+                    ui.btn_used |= btn;
+                    favorite_toggle();
+                    continue;
+                }
+                /* Only the unmodified key saves. Never turn a shortcut into a write. */
+                ui.save_fact = ui.view == V_GLOBAL && !ui.fx_menu && btn == (sel | m);
+                if (ui.save_fact) ui.btn_used |= sel;
+                ui.save_armed = btn == m || ui.save_fact;
                 ui.factory_done = 0;
-                ui.save_fact = (uint8_t)(btn >> B_SEL & 1u);
-                if (ui.save_fact)
-                    ui.btn_used |= 1u << B_SEL;       /* SEL as the modifier: letting go of it does nothing */
-                ui.btn_used |= m;              /* not a breakdown */
-                ui.save_held = 1;              /* nor a drop */
+                continue;
             }
             if (i == B_FX && (btn >> B_SEL & 1u)) {   /* shift: the effects' edit pages, one by one, then the keys again */
                 {   /* (the walk's order, then the keys again) */
@@ -5189,8 +5251,8 @@ static void input(void)
             }
             if (i == B_PLAY)                   /* transport on the press */
                 button((int)i);
-        } else if (i == B_SAVE && ui.save_global) {
-            ui.save_global = 0;                /* Global: SAVE let go, the piece stored (unless held to factory) */
+        } else if (i == B_SAVE && ui.save_armed) {
+            ui.save_armed = 0;                /* release after a tap saves in place */
             if (!ui.factory_done && !ui.save_fact)
                 piece_store();
         } else if (!(ui.btn_used & m) && i != B_PLAY && i != B_SEL) {
@@ -5561,7 +5623,20 @@ static void input(void)
         if (ui.tx_q)                             /* (a piece chosen by hand under a transition: it is the transition's end) */
             tx_swapped(-1);
     }
-    if (ui.save_global && ui.save_fact && !ui.factory_done && (btn >> B_SAVE & 1u)) {
+    if (ui.save_armed && !ui.save_fact && btn != (1u<<B_SAVE)) ui.save_armed = 0;
+    if (ui.save_armed && !ui.save_fact && plat_ms()-ui.down_t[B_SAVE] >= 600u) {
+        ui.save_armed = 0;
+        if (en_playing) { say("MY SONGS", "STOP FIRST"); return; }
+        ui.song_index = active_song ? active_song-1 : 0;
+        for (int j=0; j<SONG_COUNT; j++)
+            if (!song_source[j]) { ui.song_index = (uint8_t)j; break; }
+        ui.fx_menu = ui.fx_page = ui.fx_open_t = 0;
+        ui.song_menu = 1;
+        ui.song_confirm = 0;
+        ui.msg_until = 0;
+        return;
+    }
+    if (ui.save_armed && ui.save_fact && !ui.factory_done && (btn >> B_SAVE & 1u)) {
         uint32_t held = plat_ms() - ui.down_t[B_SAVE];
         if (held >= FACTORY_HOLD) {
             ui.factory_done = 1;
@@ -5569,16 +5644,6 @@ static void input(void)
         } else if (held >= 400u && plat_ms() >= ui.msg_until) {
             say("KEEP HOLDING:", "FACTORY");   /* what holding on does */
             ui.msg_until = ui.down_t[B_SAVE] + FACTORY_HOLD;
-        }
-    }
-    if ((btn >> B_SAVE & 1u) && !ui.save_held && plat_ms() - ui.down_t[B_SAVE] >= DROP_HOLD) {
-        ui.save_held = 1;                      /* held: straight to the drop, no build */
-        ui.btn_used |= 1u << B_SAVE;
-        if (en_sec != EN_SEC_GROOVE) {
-            en_section(EN_CMD_DROP);
-            say("DROP", "NEXT BAR");
-        } else {
-            button(B_SAVE);
         }
     }
     for (i = 0; i < 4; i++)
@@ -5891,7 +5956,7 @@ static void draw_header(void)
     h = hash(hash(hash(2166136261u, proj.piece | (uint32_t)proj.par[P_ROOT] << 8 | (uint32_t)proj.pool << 12),
                            en_playing | (uint32_t)en_sec << 2 | (uint32_t)en_sec_req << 9 | (uint32_t)msg << 5 |
                                (uint32_t)en_ext << 6 | (uint32_t)proj.par[P_MODE] << 12 | (uint32_t)project_pending() << 16 |
-                               (uint32_t)(proj.edited >> proj.piece & 1u) << 17),
+                               (uint32_t)(current_dirty()) << 17 | (uint32_t)active_song << 18),
                       (uint32_t)proj.par[P_TEMPO] | (uint32_t)ui.theme << 8 | (uint32_t)(ui.fx_lock != 0) << 12 | (uint32_t)ui.dj_on << 13 | (uint32_t)ui.scene_q << 14 | (uint32_t)ui.key_on << 19 |
                           (uint32_t)((ui.fxk[0] | ui.fxk[1] | ui.fxk[2] | ui.fxk[3]) != 0) << 18);
     h = hash(h, (uint32_t)en_sec_bars | (uint32_t)ui.dj_n << 8 | (uint32_t)ui.dj_len << 24);
@@ -6015,16 +6080,18 @@ static void draw_header(void)
             for (j = 0; j < 5; j++)
                 cv_rect(x + 2 + j, 9 + j, 1, 11 - 2 * j, K_DIM);
         }
-        w = text_w(&FONT_B, piece_name(proj.piece)) + 12;   /* the piece, in a tag with a cut corner; a */
-        if (proj.edited >> proj.piece & 1u)                   /* mark in it while it has unstored changes */
+        char tag[4];
+        song_tag(tag,active_song);
+        w = text_w(&FONT_B, active_song ? tag : piece_name(proj.piece)) + 12;   /* the piece, in a tag with a cut corner; a */
+        if (current_dirty())                   /* mark in it while it has unstored changes */
             w += 7;
         cv_rect(4, 4, w, 20, K_PAD);
         cv_rect(4 + w - 4, 4, 4, 1, K_BG);
         cv_rect(4 + w - 3, 5, 3, 1, K_BG);
         cv_rect(4 + w - 2, 6, 2, 1, K_BG);
         cv_rect(4 + w - 1, 7, 1, 1, K_BG);
-        cv_text(10, 5, &FONT_B, piece_name(proj.piece), K_BG);
-        if (proj.edited >> proj.piece & 1u)
+        cv_text(10, 5, &FONT_B, active_song ? tag : piece_name(proj.piece), K_BG);
+        if (current_dirty())
             cv_round(4 + w - 10, 12, 4, 4, 1, K_BG);
         w = cv_text(w + 10, 8, &FONT_XS, EN_NOTE_NAME[proj.par[P_ROOT]], K_TEXT);
         w = cv_text(w + 3, 8, &FONT_XS, mode_name(), K_DIM);
@@ -7779,7 +7846,20 @@ static void draw_piece_title(void)
             for (int x=0; x<9; x++)
                 if (star[y] & (1u<<x)) cv_rect(5+x,6+y,1,1,K_ACC);
     }
-    cv_text(fav ? 18 : 6, 2, &FONT_B, title, K_TEXT);
+    int x = fav ? 18 : 6;
+    int right = 234 - text_w(&FONT_XS, genre);
+    int dirty = current_dirty();
+    const char *state = dirty ? "EDITED" : "SAVED";
+    int w = text_w(&FONT_XS, state)+8;
+    int mark = dirty || current_saved();
+    const felucca_font_t *font = &FONT_B;
+    if (mark && x + text_w(font,title) + w + 8 > right) font = &FONT_S;
+    if (mark && x + text_w(font,title) + w + 8 > right) font = &FONT_XS;
+    x = cv_text(x, font == &FONT_XS ? 4 : 2, font, title, K_TEXT) + 5;
+    if (mark) {
+        cv_rect(x, 3, w, 15, dirty ? K_ACC : K_FROST);
+        cv_text(x+4, 4, &FONT_XS, state, K_BG);
+    }
     cv_text(234 - text_w(&FONT_XS, genre), 4, &FONT_XS, genre, K_PAD);
     cv_rect(6, 21, 228, 1, K_LINE);
 }
@@ -7927,6 +8007,32 @@ static void draw_main(void)
     if (ui.frame % 2u)                           /* 30 frames a second is plenty */
         return;
     h = hash(h, ui.theme);
+    if (ui.song_menu) {
+        h = hash(0x534e4700u, ui.song_index | ui.song_confirm<<8 | ui.theme<<16);
+        if (ui.sig[1] == h) return;
+        ui.sig[1] = h;
+        cv_begin(240, MAIN_H, K_BG);
+        cv_text(6, 1, &FONT_B, "MY SONGS", K_ACC);
+        cv_text(140, 4, &FONT_XS, "SELECT  SLOT", K_DIM);
+        int start = ui.song_index < 2 ? 0 : ui.song_index > SONG_COUNT-3 ? SONG_COUNT-5 : ui.song_index-2;
+        for (int j=start; j<start+5; j++) {
+            int y = 24+(j-start)*23, src = song_source[j]-1, sel = j==ui.song_index;
+            char tag[4];
+            song_tag(tag,j+1);
+            cv_rect(4,y,232,21,sel ? K_ACC : K_PANEL);
+            cv_text(9,y+3,&FONT_S,tag,sel ? K_BG : K_ACC);
+            const char *title = src < 0 ? "Empty" : en_piece_name_g(src/NPIECES,src%NPIECES);
+            int compact = text_w(&FONT_S,title) > 126;
+            cv_text(46,y+(compact ? 4 : 3),compact ? &FONT_XS : &FONT_S,title,
+                    sel ? K_BG : src<0 ? K_DIM : K_TEXT);
+            if (src>=0) {
+                const char *g = en_genre_name(src/NPIECES);
+                cv_text(230-text_w(&FONT_XS,g),y+4,&FONT_XS,g,sel ? K_BG : K_DIM);
+            }
+        }
+        cv_blit(0, MAIN_Y);
+        return;
+    }
     if (!mix_show() && shift_show()) {           /* SEL held: what the shift does */
         h = hash(0x53484654u, (uint32_t)ui.shift_hint << 10 | (uint32_t)take_controls[TK_MODE] << 12 | (uint32_t)take_controls[TK_MIX] << 14 | (uint32_t)ui.theme | (uint32_t)(ui.view == V_SEQ) << 8 | (uint32_t)(ui.fx_menu && !ui.fx_page) << 9);
         if (h != ui.sig[1]) {
@@ -8157,7 +8263,7 @@ static void draw_main(void)
         cv_blit(0, MAIN_Y);
         return;
     }
-    h = hash(h, favorite_has(favorite_id()));
+    h = hash(h, favorite_has(favorite_id()) | current_dirty()<<1 | current_saved()<<2 | active_song<<3);
     if (ui.start_hint && ui.view == V_TEMPO && !en_playing && !en_count_beat) {
         static const uint8_t bounce[] = {0, 1, 3, 4, 3, 1, 0, 1, 2, 1, 0, 0, 0, 0, 0, 0};
         int lift = bounce[(plat_ms()/96u) % sizeof bounce];
@@ -8239,6 +8345,21 @@ static void imp_tabs(void)
 static void draw_knobs(void)
 {
     uint32_t h = hash(2166136261u, ui.view | (uint32_t)ui.touched << 8 | (uint32_t)ui.lane << 16 | (uint32_t)ui.theme << 24), i;
+    if (ui.song_menu) {
+        static const char *const prompt[] = {"HOME   Cancel", "Discard edits? Press PLAY", "Replace slot? Press SAVE",
+                                             "Discard edits? Press EDIT", "Empty slot. SAVE to copy"};
+        h = hash(0x534e4701u, ui.song_confirm | ui.theme<<8);
+        if (ui.sig[2] == h) return;
+        ui.sig[2] = h;
+        cv_begin(240, KNB_H, K_BG);
+        cv_rect(4,0,232,1,K_LINE);
+        cv_text(8,5,&FONT_S,"PLAY  Load",K_TEXT);
+        cv_text(117,5,&FONT_S,"SAVE  Save As",K_TEXT);
+        cv_text(8,25,&FONT_S,"EDIT  Reload current",K_TEXT);
+        text_c(120,48,&FONT_S,prompt[ui.song_confirm],ui.song_confirm ? K_ACC : K_DIM);
+        cv_blit(0,KNB_Y);
+        return;
+    }
     h = hash(h, (uint32_t)proj.par[P_PADTONE] | (uint32_t)proj.par[P_DR_INST] << 3 | (uint32_t)proj.par[P_AC_WAVE] << 6 |
                 (uint32_t)(proj.par[P_KIT_KICK] | proj.par[P_KIT_SNARE] << 3 | proj.par[P_KIT_HAT] << 6) << 9 |
                 (uint32_t)proj.par[P_KIT_PERC] << 18);
@@ -8246,8 +8367,8 @@ static void draw_knobs(void)
                 (uint32_t)proj.par[P_LINKS] << 8 |
                     (uint32_t)(proj.par[oct_par(ui.view)] + 8) << 12);
     if (ui.view == V_GLOBAL)
-        h = hash(h, (uint32_t)proj.piece | (uint32_t)(proj.edited >> proj.piece & 1u) << 8 |
-                        (uint32_t)project_saved(proj.piece) << 9);
+        h = hash(h, (uint32_t)proj.piece | (uint32_t)(current_dirty()) << 8 |
+                        (uint32_t)current_saved() << 9);
     int now_touch = plat_ms() < ui.touch_until;
     for (i = 0; i < 4; i++)
         h = hash(h, (uint32_t)knob_get(view_knob((int)i)) + 100u);
@@ -8274,27 +8395,9 @@ static void draw_knobs(void)
         int32_t xl = 0;                          /* where the left text ends: the page's name only if it clears it */
         xt = xd - 5 - text_w(&FONT_XS, t);
         if (ui.view == V_GLOBAL) {               /* Global: the piece's state, and what SAVE does */
-            char u[24];
             int32_t xs;
-            caps(u, piece_name(proj.piece), 4);
-            if (proj.edited >> proj.piece & 1u) {
-                const char *q = " SAVE: STORE";
-                int j = 0;
-                while (u[j])                     /* (after the tag, "01" or "L03") */
-                    j++;
-                while (*q && j < 23)
-                    u[j++] = *q++;
-                u[j] = 0;
-            } else {
-                const char *q = project_saved(proj.piece) ? " STORED" : " FACTORY";
-                int j = 0;
-                while (u[j])
-                    j++;
-                while (*q && j < 23)
-                    u[j++] = *q++;
-                u[j] = 0;
-            }
-            xs = cv_text(4, -1, &FONT_XS, u, proj.edited >> proj.piece & 1u ? K_TEXT : K_DIM);
+            xs = cv_text(4,-1,&FONT_XS,current_dirty() ? "EDITED" : current_saved() ? "SAVED" : "FACTORY",K_ACC);
+            xs = cv_text(xs+6,-1,&FONT_XS,"HOLD SAVE: MY SONGS",K_TEXT);
             if (xt - 9 > xs + 4)
                 cv_rect(xs + 4, 5, xt - 9 - xs - 4, 1, K_LINE);
             xl = xs;
@@ -8422,7 +8525,7 @@ static void leds(void)
         b |= 1u << B_REC;
     if (ui.fx_lock && !ui.fx_menu && (ui.frame / 16u) & 1u)
         b |= 1u << B_FX;                         /* effects locked on, the menu closed: FX blinks */
-    if (en_sec != EN_SEC_GROOVE || (en_sec_req && (ui.frame / 8u) & 1u))   /* a section; blinking: on its way */
+    if (ui.save_armed || ui.song_menu || (ui.store_wait && !ui.store_kind))
         b |= 1u << B_SAVE;
     if ((ui.btn >> B_SEL & 1u) && !(ui.view == V_JAM && !ui.fx_menu)) {   /* shift: the pattern chosen; the one playing blinks if not (on JAM SEL is the accent) */
         b |= 1u << B_SEL;
@@ -8725,6 +8828,7 @@ static void voices_load(void)
 }
 int ui_restore_valid(uint32_t obj, const uint8_t *b, uint32_t len)
 {
+    if (obj == OBJ_SONG_A || obj == OBJ_SONG_B) return song_valid(obj-OBJ_SONG_A,b,len);
     if (obj == OBJ_PROJ || (obj >= OBJ_G1 && obj <= OBJ_G18) || (obj >= OBJ_G19 && obj <= OBJ_G21)) {   /* a genre's pieces (the original genre's may still be the old bank) */
         const int g = obj == OBJ_PROJ ? 0 : obj >= OBJ_G19 ? (int)(obj - OBJ_G19) + 19 : (int)(obj - OBJ_G1) + 1;
         if (obj >= OBJ_NOBJ || g >= EN_NGENRE || len < 20u)

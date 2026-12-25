@@ -1,5 +1,12 @@
 # ROCK-1 release notes
 
+## 0.9.5 — My Songs
+
+- HOME shows SAVED or EDITED next to the title. M01–M18 identify personal copies.
+- Tap SAVE on any page to store the current arrangement. Hold SAVE while stopped for My Songs. SAVE no longer triggers breakdowns, builds or drops. SELECT chooses a slot. SAVE copies, PLAY loads and EDIT reloads the active arrangement.
+- Personal songs use two new backup objects. Existing genre banks keep their original format.
+- The maintainer tested v0.9.5 on a physical M-VAVE FM-1. The unit reported `FM-1_821` after reboot.
+
 ## 0.9.4 — Vocal profiles, favorites and Humanize
 
 - **Choose a singer.** On Vocal, turn K2 for AAH, OOH, HUM, MALE, FEM, HUSKY or CHOIR. The FM-1 remembers the voice across songs and restarts. Leave the controls idle for a few seconds before switching off.

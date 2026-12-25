@@ -53,7 +53,7 @@ Select CLASSIC 09, Burning Tires. Read ahead on HOME before the first chord chan
 
 ## Keep your version
 
-Check the genre and slot first. Open **GLO**, then tap **SAVE**. Wait for the stored confirmation before unplugging the FM-1. Browser saves stay in that browser. They do not automatically transfer to the hardware.
+Stop playback and hold **SAVE** on any page for 0.6 seconds to open MY SONGS. Choose an empty M slot with SELECT and press SAVE to keep a separate copy. PLAY loads a selected copy. EDIT reloads the current song. To update the active slot in place, tap **SAVE** on any page. Wait for SAVED before unplugging the FM-1. Browser saves stay in that browser. They do not automatically transfer to the hardware.
 
 [Quick reference](QUICK.md) · [Full manual](MANUAL.md) · [Piece list](PIECES.md)
 

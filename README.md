@@ -1,6 +1,6 @@
 # ROCK-1
 
-**Rock backing tracks for the M-VAVE FM-1** · v0.9.4 · [Nate Park](mailto:youlsa@i-on.net) · I-ON SIDE-B
+**Rock backing tracks for the M-VAVE FM-1** · v0.9.5 · [Nate Park](mailto:youlsa@i-on.net) · I-ON SIDE-B
 
 **[Play ROCK-1 in your browser](https://youlsaion.github.io/ROCK-1/emu/)** · Click **Switch on**, choose a piece and press **PLAY**. No hardware or download required.
 
@@ -12,11 +12,27 @@ ROCK-1 plays drums, bass and keyboard while you play along. Choose one of 220 pi
   <img src="docs/img/midnight-stage.jpg" width="400" alt="ROCK-1 — a red guitar under stage lights with drums, an organ and a guitar amp">
 </p>
 
-## New in v0.9.4
+## New in v0.9.5
+
+**Tap SAVE on any page** to update the current piece, even during playback. HOME shows a yellow **EDITED** badge for unsaved changes and a blue **SAVED** badge for a stored arrangement. Factory pieces start without a badge.
+
+![Edited piece, My Songs slot picker and saved copy on HOME](docs/img/rock-songs.png)
+
+**Keep the original.** Stop playback and hold **SAVE** for 0.6 seconds. Turn **SELECT** to choose one of 18 personal slots (M01–M18), then tap **SAVE** to copy the song there. Subsequent saves update that copy.
+
+| In MY SONGS | What happens |
+|---|---|
+| PLAY | Load the selected copy. Press PLAY again on HOME to start. |
+| EDIT | Reload the active song and discard unsaved changes after confirmation. |
+| HOME | Cancel and return to HOME. |
+
+SAVE no longer triggers a breakdown, build or drop. **HOME + SAVE** still bookmarks a genre piece. [Saving, recall and backups](docs/MANUAL.md#7-storage-and-compatibility)
+
+## Vocal controls and favorites
 
 - **Choose a singer.** On Vocal, turn K2 for AAH, OOH, HUM, MALE, FEM, HUSKY or CHOIR. The FM-1 remembers the voice across songs and restarts. Leave the controls idle for a few seconds before switching off.
 - **Keep a performance or try another.** K1 selects OFF, KEEP or RAND. Hold **SEL** and turn **K1** for a new vocal seed or **K3** for variation. Hold SEL alone for 0.8 seconds and release to mute or restore the voice.
-- **Edit one track at a time.** Turn SELECT past Bass line for Vocal, then Seeds. On Seeds, K1 picks the highlighted track. K2 adjusts variation, K3 locks the seed and K4 sets its number. Use **Global → SAVE** to store the piece and its seeds.
+- **Edit one track at a time.** Turn SELECT past Bass line for Vocal, then Seeds. On Seeds, K1 picks the highlighted track. K2 adjusts variation, K3 locks the seed and K4 sets its number. Use **SAVE** to store the piece and its seeds.
 - **Mark favorites.** With FX closed, press **HOME + SAVE** to toggle the gold star. Hold **HOME** and turn **PRESETS** to browse favorites across genres.
 - **Adjust Humanize.** On HOME, hold **SEL** and turn **K1** for timing and touch variation. The extra timing offsets leave the first step of each bar and the kick anchored.
 - **Find VOX faster.** BASS and VOX have separate, fixed tabs. Press **ARP** for Jam.
@@ -29,21 +45,21 @@ ROCK-1 plays drums, bass and keyboard while you play along. Choose one of 220 pi
 
 ## Hardware compatibility
 
-The maintainer tested the 0.9.3-voxmem release candidate on a physical M-VAVE FM-1. The unit reported `FM-1_821` after reboot. The v0.9.4 package was rebuilt from the same firmware sources with the release version and passed automated tests. Versions 0.7.1 through 0.9.4 share the fixed USB and package identity `FM-1_821`. Check the boot screen for the version. The application recognizes the Puya P25Q80 and UC25HQ80 flash IDs. For v0.7.1 the maintainer tested installation from stock V15 and custom firmware, and a return to SLOOP 2.8.5. Both MIDI identity queries were verified on hardware. Testing on both flash chip variants has not been confirmed.
+The maintainer tested ROCK-1 v0.9.5 on a physical M-VAVE FM-1. After installation and reboot, the device reported `FM-1_821` over USB. Versions 0.7.1 through 0.9.5 share the fixed USB and package identity `FM-1_821`. Check the boot screen for the version. The application recognizes the Puya P25Q80 and UC25HQ80 flash IDs. For v0.7.1 the maintainer tested installation from stock V15 and custom firmware, and a return to SLOOP 2.8.5. Both MIDI identity queries were verified on hardware. Testing on both flash chip variants has not been confirmed.
 
 Back up your projects before switching firmware. Storage formats and sound assignments can differ between builds. A saved slot can override the factory arrangement, and restoring a factory slot erases its saved version. Do not assume projects from another firmware will load unchanged.
 
 ## Downloads
 
-Choose the installer to update an FM-1 or the emulator to play in a browser. Both include v0.9.4. To compile your own copy, follow the [build instructions](BUILDING.md).
+Choose the installer to update an FM-1 or the emulator to play in a browser. Both include v0.9.5. To compile your own copy, follow the [build instructions](BUILDING.md).
 
-[ROCK-1 v0.9.4 release notes](https://github.com/youlsaion/ROCK-1/releases/tag/v0.9.4) · [SHA-256 checksums](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.4/SHA256SUMS.txt)
+[ROCK-1 v0.9.5 release notes](https://github.com/youlsaion/ROCK-1/releases/tag/v0.9.5) · [SHA-256 checksums](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.5/SHA256SUMS.txt)
 
 | Download | How to use it |
 |---|---|
-| [FM-1 installer](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.4/ROCK-1-0.9.4-Install.html) | Open the downloaded HTML file in Chrome or Edge. The firmware is included. |
-| [Web emulator](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.4/ROCK-1-0.9.4-Emulator.html) | Open the standalone HTML file and click **Switch on**. No hardware required. |
-| [Firmware package (.fwsc)](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.4/ROCK-1-0.9.4.fwsc) | Choose this file if you already use a compatible FM-1 updater. |
+| [FM-1 installer](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.5/ROCK-1-0.9.5-Install.html) | Open the downloaded HTML file in Chrome or Edge. The firmware is included. |
+| [Web emulator](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.5/ROCK-1-0.9.5-Emulator.html) | Open the standalone HTML file and click **Switch on**. No hardware required. |
+| [Firmware package (.fwsc)](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.5/ROCK-1-0.9.5.fwsc) | Choose this file if you already use a compatible FM-1 updater. |
 
 **M-VAVE FM-1 only.** Back up your pieces before flashing. Keep power and USB connected until the installer confirms the restart. See [installation and recovery](docs/MANUAL.md#1-installation-and-recovery).
 
@@ -62,7 +78,7 @@ ROCK-1 opens with I-ON SIDE-B and “The other side of I-ON Communications.”
 
 ![Choosing a piece, counting in and playing the Intro](docs/img/rock-ready.png)
 
-## Practice with v0.9.4
+## Practice with ROCK-1
 
 On HOME, select **BPM** and close FX. If the band is playing, stop it with **PLAY**. The default count-in is one bar. Use **SEL + F4** to change it. Press **PLAY** again and come in after four clicks. Use **SEL + OCT− / OCT+** to move the whole band down or up one semitone. **SEL + A4** returns to the key you started from.
 
