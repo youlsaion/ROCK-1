@@ -12,7 +12,7 @@ a `<!-- footer: ... -->` line is the running footer (version, date, where the fu
 library only: the Markdown converter below handles the subset the sheet uses (headings, paragraphs, bold,
 italic, code, tables, lists, rules, raw HTML lines). After the PDF is written the page count is printed
 (pypdf if it is installed, else counted in the PDF's bytes) with each page's first line, so an overflow
-onto a ninth page is seen at once."""
+onto a third page is seen at once."""
 import html
 import os
 import re
@@ -23,7 +23,7 @@ from pathlib import Path
 
 SRC = Path(__file__).resolve().parents[1]
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
-WANT_PAGES = 8
+WANT_PAGES = 2
 IMG_BASE = None                                     # the Markdown file's folder (images are relative to it)
 
 CSS = """
@@ -50,7 +50,8 @@ th { font-weight: 700; border-bottom: .7pt solid #000; }
 td:first-child { white-space: nowrap; }
 .cols { columns: 2; column-gap: 4.5mm; }
 figure { margin: 1.5mm 0 2.5mm; break-inside: avoid; }
-figure img { display: block; max-width: 40%; image-rendering: pixelated; border: .3pt solid #999; }
+figure img { display: block; max-width: 55%; image-rendering: pixelated; border: .3pt solid #999; }
+figure img[src*="rock-pc-"] { max-width: 68%; image-rendering: auto; }
 figure img[src*="panel"] { max-width: 78%; image-rendering: auto; }
 a { color: inherit; }
 figcaption { font-size: .85em; color: #444; margin-top: .6mm; }
@@ -243,6 +244,14 @@ def main(argv):
     global IMG_BASE
     IMG_BASE = md_path.resolve().parent
     html_text = convert(md_path.read_text(encoding="utf-8"))
+    # PDFs are distributed without the Markdown files or the local build directory.
+    if IMG_BASE == (SRC / "docs").resolve():
+        html_text = re.sub(r'href="([\w.-]+\.md)(?=["#])',
+                           r'href="https://github.com/youlsaion/ROCK-1/blob/main/docs/\1', html_text)
+    if md_path.resolve() == (SRC / "docs" / "QUICK.md").resolve():
+        html_text = html_text.replace("</head>", "<style>.page + .page { break-before: page; margin: 0; padding: 0; border: 0; } th, td { padding-block: .12mm; } li { margin: 0; }</style></head>")
+    elif md_path.name in ("GUIDE.md", "JAM-RECORDER.md"):
+        html_text = html_text.replace("</head>", "<style>.page + .page { break-before: page; margin: 0; padding: 0; border: 0; }</style></head>")
     if font:                                        # (another sheet, e.g. the beginner's guide, in a larger type)
         html_text = html_text.replace("html { font-size: 9pt; }", "html { font-size: %s; }" % font, 1)
     html_path.write_text(html_text, encoding="utf-8", newline="\n")
@@ -254,7 +263,7 @@ def main(argv):
     print("wrote", pdf_path, "(%d bytes)" % pdf_path.stat().st_size)
     for i, f in enumerate(firsts, 1):
         print("  page %d: %s" % (i, f))
-    print("pages:", n, "" if n == WANT_PAGES else "(wanted %d)" % WANT_PAGES)
+    print("pages:", n, "" if n == WANT_PAGES or stem != "quick-manual" else "(wanted %d)" % WANT_PAGES)
     if do_measure:
         measure(pdf_path)
     return 0 if n == WANT_PAGES or stem != "quick-manual" else 1

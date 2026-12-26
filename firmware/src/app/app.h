@@ -58,6 +58,7 @@ int project_usb_audio(void);             /* (0.16.25) the USB audio's layout as 
 
 void ui_init(void);
 uint32_t ui_title_revision(void);
+int ui_create_song(const uint8_t *data, uint32_t len, uint32_t revision);
 int ui_sync_names(const uint8_t *data, uint32_t len, uint32_t revision);
 int ui_restore_valid(uint32_t obj, const uint8_t *b, uint32_t len);   /* a backup's object, as its loader would take it (1) */
 void ui_restore_start(uint32_t obj, const uint8_t *b, uint32_t len);    /* write it (the music fades out for it) */

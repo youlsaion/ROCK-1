@@ -52,7 +52,7 @@ int main(void)
     remember_played(); project_flush(); project_start(0);
     assert(active_song==1 && proj.par[P_TEMPO]==tempo+6);
     project_piece(p);
-    knob_set(P_TEMPO,tempo+1); piece_store();
+    knob_set(P_TEMPO,tempo+1); project_piece_save(); project_flush(); /* legacy bank */
     assert(project_saved(p));
     knob_set(P_TEMPO,tempo+5);
     library(ACT_RELOAD); hit(B_SAVE,60);
@@ -89,16 +89,21 @@ int main(void)
     knob_set(P_TEMPO,tempo+3);
     library(ACT_RELOAD); hit(B_SAVE,60);
     assert(!current_saved() && !current_dirty() && proj.par[P_TEMPO]==tempo);
+    hit(B_SAVE,60);
+    assert(!active_song && !strcmp(ui.msg[0],"MY SONGS FULL"));
+    assert(song_decode(0) && song_slot.par[P_TEMPO]==tempo+6);
+    library(ACT_LOAD); hit(B_PLAY,60);
+    assert(active_song==1);
     /* A tap saves without navigation or queued section changes, even with FX open. */
     for (int v=0; v<=NVIEWS; v++) {
         int page = v==NVIEWS ? V_TEMPO : v;
         set_view(page);
         ui.fx_menu = v==NVIEWS;
-        knob_set(P_TEMPO,110+(v&1));
+        knob_set(P_TEMPO,proj.par[P_TEMPO]==110 ? 111 : 110);
         assert(current_dirty());
         int req = en_sec_req;
         hit(B_SAVE,60);
-        assert(project_saved(p) && !current_dirty() && ui.view==page && !ui.song_menu);
+        assert(active_song==1 && !current_dirty() && ui.view==page && !ui.song_menu);
         assert(en_sec_req==req && ui.fx_menu==(v==NVIEWS));
         hit(B_SAVE,750);
         assert(ui.song_menu && !ui.fx_menu && en_sec_req==req);

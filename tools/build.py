@@ -257,6 +257,18 @@ def build_app():
     return bytes(img), syms, dis, rt
 
 
+MIN_FREE = dict(image=16384, RAM=2048, POOL=8192, RAMTEXT=1024, NOINIT=512)
+
+
+def memory_errors(report):
+    errors = []
+    for name, minimum in MIN_FREE.items():
+        free = report["limits"][name] - report["used"][name]
+        if free < minimum:
+            errors.append(f"{name} headroom {free} B < {minimum} B")
+    return errors
+
+
 def memory_report(img, syms):
     # A clean checkout compares against the last published hardware build.
     baseline = {"image": 472024, "RAM": 95556, "POOL": 322860,
@@ -276,7 +288,7 @@ def memory_report(img, syms):
         delta = f"{size-previous[name]:+d}" if previous else "n/a"
         print(f"  {name:8} {size:7}  {limit:7}  {limit-size:8}  {size/limit:7.1%}"
               f"  {size-baseline[name]:+10}  {delta:>14}")
-    return dict(version=VERSION, used=used, limits=limits)
+    return dict(version=VERSION, used=used, limits=limits, minimum_free=MIN_FREE)
 
 
 def check(img, syms, dis, rt):
@@ -316,9 +328,6 @@ def check(img, syms, dis, rt):
     notes.append(f"image {len(img)} B; RAM .data+.bss {bss} B of 98304; pool {pool} B of {0x54000}")
     if bss > 96 * 1024:
         errors.append("RAM region overflow")
-    spare = 4096                                  # (8192 until the reverb's predelay line grew a chunk for the second core)
-    if 0x54000 - pool < spare:                    # keep some of the pool spare
-        errors.append(f"pool headroom {0x54000 - pool} B < {spare} B")
     return errors, notes
 
 
@@ -391,6 +400,7 @@ def main():
     img, syms, dis, rt = build_app()
     report = memory_report(img, syms)
     errors, notes = check(img, syms, dis, rt)
+    errors += memory_errors(report)
     hal_err = mmio_check()
     errors += hal_err
     if not hal_err:

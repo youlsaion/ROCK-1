@@ -38,6 +38,13 @@ int main(void)
     check(m.in_ep == 1 && m.in_type == 2 && m.in_mps == 64 && m.out_ep == 1 && m.out_mps == 64, "its IN and OUT endpoints (bulk, 64 bytes)");
     check(!uh_parse_midi(audio, sizeof audio, &m), "an audio-only device: no MIDI");
     check(!uh_parse_midi(pads, 40, &m), "a configuration cut short before the endpoints: nothing");
+    static const uint8_t multi[] = {
+        9,2,41,0,2,1,0,0x80,50,
+        9,4,0,0,1,1,3,0,0, 7,5,1,2,64,0,0,
+        9,4,1,1,1,1,3,0,0, 7,5,0x82,2,32,0,0};
+    check(uh_parse_midi(multi,sizeof multi,&m) && m.iface==1 && m.alt==1 && m.in_ep==2 && !m.out_ep,
+          "prefer a later input without mixing interfaces");
+    check(uh_parse_midi(multi,25,&m) && m.out_ep==1 && !m.in_ep, "output-only synth still usable");
     /* packets, low byte first: cable << 4 | CIN, status, data, data */
     check(uh_midi_ok(0x643C9909u) == 0x643C9909u, "a note on passes");
     check(uh_midi_ok(0x643C9919u) == 0x643C9909u, "a note on from cable 1 passes as cable 0");

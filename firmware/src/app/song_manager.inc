@@ -11,7 +11,7 @@ static struct {
 _Static_assert(sizeof names<=PLAT_STORE_MAX, "song name table");
 #define NAMES_MAGIC 0x314d414eu
 static struct {
-    uint8_t action, cursor, replace, copying, queued;
+    uint8_t action, cursor, replace, queued, take, source, personal;
     char draft[NAME_LEN+1];
 } manager;
 static int name_valid(const uint8_t *b, unsigned n)
@@ -93,52 +93,60 @@ static int erase_take(int s)
     jr.slot[s]=empty;
     return 1;
 }
-static void finish_song_save(int slot)
+#include "compose.inc"
+
+static int free_song(void)
 {
+    for (int i=0;i<SONG_COUNT;i++)
+        if (!song_source[i] && take_slot(0,i+1)<0) return i;
+    return -1;
+}
+static void finish_my_save(void)
+{
+    int dst=manager.queued, slot=manager.take-1, src=jr_source();
+    int changed=dst!=active_song, old=take_slot(src,dst), with=here();
     manager.queued=0;
-    if (!here() || !jr.dirty || project_flush() || !jr_save(slot)) {
-        say("SAVE FAILED","RETRY JAM SAVE"); return;
+    if (src!=manager.source || active_song!=manager.personal ||
+        (jr.dirty && !with) || (with && (changed || jr.dirty) && slot<0)) {
+        say("SONG CHANGED","SAVE AGAIN"); return;
     }
-    say("SONG + JAM SAVED",song_title(jr_source(),active_song));
-}
-static void commit_song(int slot)
-{
-    /* During transport, let the normal piece store fade the hardware first. */
-    if (!jr.dirty) { piece_store(); return; }
-    if (!here() || ui.store_wait || pending_song) { say("SAVE BUSY","TRY AGAIN"); return; }
-    remember_played();
-    piece_store();
-    if (ui.store_wait) { manager.queued=slot+1; return; }
-    if (current_dirty()) { say("SAVE FAILED","RETRY SONG SAVE"); return; }
-    finish_song_save(slot);
-}
-static void after_piece_flush(int failed)
-{
-    if (!manager.queued) return;
-    if (failed) { manager.queued=0; say("SAVE FAILED","JAM UNSAVED"); }
-    else finish_song_save(manager.queued-1);
-}
-static void copy_song(int slot)
-{
-    int dst=ui.song_index+1, src=jr_source(), old=take_slot(src,dst), with=here();
-    if (dst==active_song) { commit_song(slot); return; }
     if (!song_stage(dst-1) || song_commit()) {
         pending_song=0; say("SAVE FAILED","CHECK MY SONGS"); return;
     }
-    int renamed=set_title(title_id(src,dst),names.title[title_id(src,active_song)]);
-    if (!active_song) restore_original();
-    active_song=dst;
+    int renamed=1;
+    if (changed) {
+        renamed=set_title(title_id(src,dst),names.title[title_id(src,active_song)]);
+        if (!active_song) restore_original();
+        active_song=dst;
+        jr.personal=dst;
+    }
     song_dirty=0;
-    set_view(V_TEMPO);
+    if (shuffle.patched)
+        for (unsigned j=0;j<sizeof shuffle_param;j++)
+            shuffle.before[j]=proj.par[shuffle_param[j]];
     remember_played();
-    if (with) {
+    if (with && changed) {
         jr_page[0].h.personal=dst;
         jr.dirty=1;
-        if (project_flush() || !jr_save(slot)) { say("COPY SAVED","RETRY JAM SAVE"); return; }
-    } else if (old>=0 && !erase_take(old)) {
-        say("COPY SAVED","CHECK OLD JAM"); return;
     }
-    say(!renamed ? "CHECK NAME" : with ? "SONG + JAM SAVED" : "SAVED",song_title(src,dst));
+    int failed=project_flush();
+    if (with && jr.dirty && !jr_save(slot)) { say("SONG SAVED","RETRY JAM SAVE"); return; }
+    if (!with && changed && old>=0 && !erase_take(old)) {
+        say("SONG SAVED","CHECK OLD JAM"); return;
+    }
+    char msg[]="SAVED M00";
+    msg[7]+=(char)(dst/10); msg[8]+=(char)(dst%10);
+    say(msg,!renamed ? "CHECK NAME" : failed ? "CHECK SETTINGS" : song_title(src,dst));
+}
+static void queue_my_save(int slot)
+{
+    manager.queued=ui.song_index+1;
+    manager.take=slot+1;
+    if (en_playing && !plat_store_seamless()) {
+        en_hush(1);
+        ui.store_kind=5; ui.store_wait=1; ui.store_t=plat_ms();
+        say("STORING",0);
+    } else finish_my_save();
 }
 static void save_request(int copy)
 {
@@ -148,14 +156,23 @@ static void save_request(int copy)
     if (jr.dirty && !here()) {
         say("SAVE JAM ON",song_title(jr_page[0].h.source,jr_page[0].h.personal)); return;
     }
-    int dst=copy ? ui.song_index+1 : active_song;
+    if (!copy) {
+        int index=active_song ? active_song-1 : free_song();
+        if (index<0) { say("MY SONGS FULL","HOLD SAVE: SAVE AS"); return; }
+        ui.song_index=index;
+    }
+    manager.source=jr_source();
+    manager.personal=active_song;
+    int dst=ui.song_index+1;
     int slot=take_slot(jr_source(),dst);
-    if (here() && (copy || jr.dirty) && slot<0) {
+    /* Promote a legacy take in its own physical slot. Personal Save As
+       keeps the original M slot and its independent take. */
+    if (here() && !active_song && slot<0) slot=take_slot(jr_source(),0);
+    if (here() && (dst!=active_song || jr.dirty) && slot<0) {
         if (!jr.slot[0].count) slot=0;
         else if (!jr.slot[1].count) slot=1;
         else {
             if (ui.keys) { say("RELEASE KEYS","SAVE AGAIN"); return; }
-            manager.copying=copy;
             manager.replace=take_slot(jr_source(),active_song)==0;
             ui.song_menu=LIB_FULL;
             ui.song_confirm=0;
@@ -163,8 +180,7 @@ static void save_request(int copy)
             return;
         }
     }
-    if (copy) copy_song(slot);
-    else commit_song(slot);
+    queue_my_save(slot);
 }
 static void manager_open(int action)
 {
@@ -183,7 +199,7 @@ static void manager_select(void)
     ui.song_confirm=0;
     if (a==ACT_LOAD || a==ACT_COPY) {
         ui.song_index=active_song ? active_song-1 : 0;
-        if (a==ACT_COPY) for (int i=0;i<SONG_COUNT;i++) if (!song_source[i]) { ui.song_index=i; break; }
+        if (a==ACT_COPY && free_song()>=0) ui.song_index=free_song();
         ui.song_menu=a==ACT_COPY ? LIB_COPY : LIB_LOAD;
     } else if (a==ACT_NAME) {
         manager.cursor=0;
@@ -201,7 +217,7 @@ static void manager_select(void)
 static void load_song(int reload)
 {
     int index=reload ? active_song-1 : ui.song_index;
-    uint16_t tone=take_controls[TK_TONE];
+    uint16_t tone=(proj.prg[5]&128) && glob.voice ? glob.voice-1 : take_controls[TK_TONE];
     if (index<0) { restore_original(); take(proj.piece); }
     else {
         if (!song_decode(index)) { say("LOAD FAILED","CHECK BANK"); return; }
@@ -216,7 +232,7 @@ static void load_song(int reload)
         active_song=index+1;
         take_from(&song_slot);
     }
-    take_controls[TK_TONE]=tone;
+    if (!active_song || !(proj.prg[5]&128)) take_controls[TK_TONE]=tone;
     ui.key_on=ui.transpose=ui.piece_q=song_dirty=0;
     project_apply(); mood_apply(); en_regrow();
     jr.dirty=jr.seen=0;
@@ -269,8 +285,7 @@ static void song_input(uint32_t btn,uint32_t keys)
         if (!save) return;
         if (!ui.song_confirm) { ui.song_confirm=1; return; }
         ui.song_menu=0;
-        if (manager.copying) copy_song(manager.replace);
-        else commit_song(manager.replace);
+        queue_my_save(manager.replace);
         return;
     }
     if (pending_song || pending || pending_knd) { ui.song_menu=0; say("STORE BUSY","TRY AGAIN"); return; }
@@ -286,7 +301,7 @@ static void song_input(uint32_t btn,uint32_t keys)
     }
     ui.song_index=(ui.song_index+d%SONG_COUNT+SONG_COUNT)%SONG_COUNT;
     if (mode==LIB_COPY && save) {
-        if (song_source[ui.song_index] && ui.song_confirm!=2) { ui.song_confirm=2; return; }
+        if ((song_source[ui.song_index] || take_slot(0,ui.song_index+1)>=0) && ui.song_confirm!=2) { ui.song_confirm=2; return; }
         ui.song_menu=0;
         save_request(1);
     } else if (mode==LIB_LOAD && play) {

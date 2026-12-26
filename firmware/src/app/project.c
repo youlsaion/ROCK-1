@@ -180,8 +180,8 @@ static void capture_slot(slot_t *s, int saving)
         for (p = 0; p < 16; p++)
             s->mod[l][p] = en_mod[l][p];
     take_write(s->acl,saving || project_saved(proj.piece));
-    if (proj.par[P_CM_LOCK])
-        en_pluck_pack(s->cml);
+    if (active_song && en_order_size(proj.cml)) memcpy(s->cml,proj.cml,sizeof s->cml);
+    else if (proj.par[P_CM_LOCK]) en_pluck_pack(s->cml);
     memcpy(s->prg, proj.prg, sizeof s->prg);
     memcpy(s->prk, proj.prk, sizeof s->prk);
 }
@@ -432,7 +432,20 @@ typedef struct {
 typedef struct {
     uint8_t header[8];
     song_row_t row[SONG_ROWS];
+    uint8_t charts[SONG_ROWS][EN_SECTION_BYTES];
+    uint8_t lengths[SONG_ROWS][3];
 } song_bank_t;
+#define SONG_ORIGINAL (8u+SONG_ROWS*sizeof(song_row_t))
+#define SONG_CHARTS (SONG_ORIGINAL+SONG_ROWS*EN_SECTION_BYTES)
+static uint8_t current_lengths[3];
+static uint8_t current_chart[EN_SECTION_BYTES];
+static unsigned song_bytes(const song_bank_t *b) {
+    for (int j=0;j<SONG_ROWS;j++) for (int i=0;i<3;i++)
+        if (b->lengths[j][i]) return sizeof *b;
+    for (int j=0;j<SONG_ROWS;j++) for (int i=0;i<EN_SECTION_BYTES;i++)
+        if (b->charts[j][i]) return SONG_CHARTS;
+    return SONG_ORIGINAL;
+}
 _Static_assert(sizeof(song_bank_t) <= PLAT_STORE_MAX && SONG_BASE <= 255, "song bank size");
 static song_bank_t song_bank __attribute__((section(".pool.bk")));
 static slot_t song_slot __attribute__((section(".pool.bk")));
@@ -441,7 +454,7 @@ static uint8_t song_source[SONG_COUNT];
 
 static int song_valid(int bank, const uint8_t *b, uint32_t n)
 {
-    if (n != sizeof(song_bank_t) || rd32(b) != SONG_MAGIC || b[4] != bank ||
+    if ((n != sizeof(song_bank_t) && n != SONG_CHARTS && n != SONG_ORIGINAL) || rd32(b) != SONG_MAGIC || b[4] != bank ||
         rd16(b+6) != P_NPARAMS) return 0;
     for (int j=0; j<SONG_ROWS; j++)
         if (b[8+j*sizeof(song_row_t)] > SONG_BASE) return 0;
@@ -451,11 +464,85 @@ static int song_valid(int bank, const uint8_t *b, uint32_t n)
 static int song_read(int bank)
 {
     int n = plat_store_load(OBJ_SONG_A + bank, &song_bank, sizeof song_bank);
+    if (n == SONG_ORIGINAL || n==SONG_CHARTS) memset(song_bank.lengths,0,sizeof song_bank.lengths);
+    if (n == SONG_ORIGINAL) memset(song_bank.charts,0,sizeof song_bank.charts);
     if (n > 0) return song_valid(bank, song_bank.header, n);
     memset(&song_bank, 0, sizeof song_bank);
     wr32(song_bank.header, SONG_MAGIC);
     song_bank.header[4] = (uint8_t)bank;
     wr16(song_bank.header+6, P_NPARAMS);
+    return 1;
+}
+
+/* Personal songs only. Tag the unused high nibble of the 12-bit pool.
+ * Freeze the parameter widths for this format. Never truncate a parameter
+ * or expand the 3833-byte bank. Unmarked rows remain byte compatible. */
+static uint8_t current_variants[EN_VAR_BYTES];
+static int variant_io(uint8_t *rec,uint8_t *v,int write)
+{
+    static const uint8_t widths[]={
+        7,7,7,7,7,7,7,7,7,7,5,7,7,7,7,7,
+        4,7,3,3,3,3,7,3,7,7,3,7,7,7,4,7,
+        3,3,7,7,7,7,7,7,5,7,4,2,7,3,7,7,
+        3,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,
+        7,7,7,7,3,7,7,4,3,7,1,3,1,1,7,7,
+        7,1,3,3,4,5,5,5,5,1,1,1,3,1,2,3,
+        3,2,7,6,7,3,7,4,2,2,7,7,7,7,7,7,
+        7,7,7,7,7,7,7,7,7,7,1,2,7,7,7,7,
+        3,7,7,7,4,4,4,4,4,4,7,7,7,7,7,7,
+        3,3,3,3,3,3,3,6,5,7,7,7,7,2,7,2,
+        4,7,7,7,4,4,2,3,3,3,3,3,3,1,7,1,
+    };
+    int j=0;
+    if (write) {
+        int i=0;
+        while (i<EN_VAR_BYTES && !v[i]) ++i;
+        if (i==EN_VAR_BYTES) return 1;
+        if (rec[1]&240) return 0;
+        rec[1]|=160;
+    } else {
+        memset(v,0,EN_VAR_BYTES);
+        if (!(rec[1]&240)) return 1;
+        if ((rec[1]&240)!=160) return 0;
+        rec[1]&=15;
+    }
+    for (unsigned p=0;p<sizeof widths;p++) {
+        uint8_t *b=rec+REC_PAR+p;
+        for (int k=p==P_DR_INST?7:widths[p];k<8 && j<8*EN_VAR_BYTES;k++,j++) {
+            unsigned mask=1u<<k, bit=1u<<(j%8);
+            if (write) {
+                if (*b&mask) return 0;
+                if (v[j/8]&bit) *b|=mask;
+            } else if (*b&mask) {
+                v[j/8]|=bit;
+                *b&=~mask;
+            }
+        }
+    }
+    if (j!=8*EN_VAR_BYTES) return 0;
+    for (int i=0;i<24;i++) {
+        int x=(v[i/2]>>(4*(i%2)))&15;
+        if (x>6 && x<10) return 0;
+    }
+    unsigned seen=0;
+    for (int i=12;i<EN_VAR_BYTES && v[i];) {
+        int id=v[i++];
+        if (id>24 || (seen&(1u<<id)) || i==EN_VAR_BYTES) return 0;
+        seen|=1u<<id;
+        int n=v[i++];
+        if (!n || n>16 || i+n>EN_VAR_BYTES || !(v[i]&7)) return 0;
+        i+=n;
+    }
+    return 1;
+}
+static int song_unpack(const song_row_t *r,uint8_t *variants,int strict)
+{
+    uint8_t rec[IMG_REC], v[EN_VAR_BYTES];
+    memcpy(rec,r->rec,IMG_REC);
+    if (!variant_io(rec,v,0)) return 0;
+    if (strict) for (int p=0;p<P_NPARAMS;p++) if (rec[REC_PAR+p]==REC_RECIPE) return 0;
+    if (!unpack_record(rec,P_NPARAMS,&song_slot)) return 0;
+    if (variants) memcpy(variants,v,sizeof v);
     return 1;
 }
 
@@ -467,7 +554,10 @@ static int song_decode(int index)
     memset(&song_slot, 0, sizeof song_slot);
     memcpy(song_slot.prg, r->prg, EN_PRG_LEN);
     memcpy(song_slot.prk, r->prk, EN_PRK_LEN);
-    return unpack_record(r->rec, P_NPARAMS, &song_slot);
+    if (!song_unpack(r,current_variants,0)) return 0;
+    memcpy(current_lengths,song_bank.lengths[index%SONG_ROWS],3);
+    memcpy(current_chart,song_bank.charts[index%SONG_ROWS],sizeof current_chart);
+    return 1;
 }
 
 static void restore_original(void)
@@ -490,6 +580,14 @@ static int song_stage(int index)
     memcpy(r->prg, song_slot.prg, EN_PRG_LEN);
     memcpy(r->prk, song_slot.prk, EN_PRK_LEN);
     pack_record(&song_slot, r->rec);
+    if (active_song && !variant_io(r->rec,current_variants,1)) return 0;
+    if (!active_song) memset(current_lengths,0,3);
+    memcpy(song_bank.lengths[index%SONG_ROWS],current_lengths,3);
+    if (active_song) memcpy(song_bank.charts[index%SONG_ROWS],current_chart,sizeof current_chart);
+    else {
+        memset(song_bank.charts[index%SONG_ROWS],0,sizeof current_chart);
+        memset(current_chart,0,sizeof current_chart);
+    }
     pending_song = (uint8_t)(index+1);
     return 1;
 }
@@ -497,7 +595,7 @@ static int song_stage(int index)
 static int song_commit(void)
 {
     int index = pending_song-1;
-    if (plat_store_save(OBJ_SONG_A + index/SONG_ROWS, &song_bank, sizeof song_bank)) return -1;
+    if (plat_store_save(OBJ_SONG_A + index/SONG_ROWS, &song_bank, song_bytes(&song_bank))) return -1;
     song_source[index] = song_bank.row[index%SONG_ROWS].source;
     pending_song = 0;
     return 0;
@@ -556,7 +654,9 @@ void project_start(uint32_t seed)
     else take(proj.piece);
     /* A pre-voice record starts with its saved singer. No flash write on
      * boot: the next global change will carry this value forward. */
-    if (glob.voice && glob.voice <= VOX_COUNT)
+    if (active_song && (proj.prg[5] & 128)) { /* PC song carries its own singer */
+        if (!glob.voice) glob.voice=1;
+    } else if (glob.voice && glob.voice <= VOX_COUNT)
         take_controls[TK_TONE] = glob.voice - 1;
     else
         glob.voice = (uint8_t)(take_controls[TK_TONE] + 1);
@@ -566,6 +666,10 @@ void project_start(uint32_t seed)
 
 void project_apply(void)
 {
+    en_variants(active_song?current_variants:0);
+    en_order(active_song?proj.cml:0);
+    en_lengths(active_song?current_lengths:0);
+    en_sections(active_song?current_chart:0);
     en_load_params(proj.par);
     en_take_load(take_controls);
     en_pool(proj.pool);
@@ -594,7 +698,7 @@ void project_apply(void)
  * set list, and when restoring the factory settings of a single piece. */
 static void take_with_current_voice(void)
 {
-    const uint16_t tone = take_controls[TK_TONE];
+    const uint16_t tone = (proj.prg[5]&128) && glob.voice ? glob.voice-1 : take_controls[TK_TONE];
     take(proj.piece);
     take_controls[TK_TONE] = tone;
 }

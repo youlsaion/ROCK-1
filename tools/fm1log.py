@@ -6,6 +6,7 @@
     python tools/fm1log.py                        log to telemetry/fm1_<time>.csv until Ctrl-C (and a live line)
     python tools/fm1log.py --port FM-1 --out x.csv
     python tools/fm1log.py --duration 28800 --quiet --out telemetry/soak.csv
+    python tools/fm1log.py --ble                  read wireless JAM counters once
     python tools/fm1log.py --bench                time float / int / table / flash-versus-RAM loops on the chip (once; a glitch in the music)
     python tools/fm1log.py --selftest             the decoder, without a device
 
@@ -225,6 +226,9 @@ def main():
     ap.add_argument("--port", default="")
     ap.add_argument("--out", default="")
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--worker", action="store_true", help="read worker fault, job counters and boot image CRC")
+    ap.add_argument("--fault", action="store_true", help="read the retained exception and current boot status")
+    ap.add_argument("--ble", action="store_true", help="read BLE MIDI status once")
     ap.add_argument("--bench", action="store_true")
     ap.add_argument("--duration", type=int, default=0, help="seconds to log (default until Ctrl-C)")
     ap.add_argument("--quiet", action="store_true", help="suppress per-frame console output")
@@ -245,6 +249,46 @@ def main():
     if not pin or not pout:
         sys.exit("no FM-1 MIDI port found (ports: in %s, out %s). Use --port NAME." % (ins, outs))
     out = a.out or os.path.join("telemetry", time.strftime("fm1_%Y%m%d_%H%M%S.csv"))
+    if a.ble or a.fault or a.worker:
+        with mido.open_input(pin) as fin, mido.open_output(pout) as fout:
+            fout.send(mido.Message("sysex", data=PREFIX + [5 if a.worker else 4 if a.fault else 3]))
+            deadline = time.monotonic() + 3
+            while time.monotonic() < deadline:
+                msg = fin.poll()
+                if msg is None:
+                    time.sleep(.01)
+                    continue
+                if msg.type != "sysex" or list(msg.data[:3]) != [125, 80, 75 if a.worker else 74 if a.fault else 73]:
+                    continue
+                raw = bytes(unpack7(msg.data[3:]))
+                if len(raw) != 64:
+                    continue
+                w = struct.unpack("<16I", raw)
+                if a.worker:
+                    print(f"Uptime {w[0]} ms  text CRC 0x{w[1]:08X}  faults {w[2]}  CPU {w[3]}")
+                    print(f"DBG 0x{w[4]:08X} EMU 0x{w[5]:08X} PC 0x{w[6]:08X} RETS 0x{w[7]:08X}")
+                    print(f"Jobs {w[8]}  timeouts {w[9]}  rejected {w[10]}  misread {w[11]}  barred {w[12]}  ready {w[13]}  max job/wait ticks {w[14]}/{w[15]}")
+                    return
+                if a.fault:
+                    status = w[15]
+                    print(f"Uptime {w[0]} ms  view {status & 255}  BLE initialized {(status >> 8) & 255}  core2 {(status >> 16) & 255}  boot failures {status >> 24}")
+                    if w[1]:
+                        print(f"Retained fault #{w[1]} at {w[10]} ms, vector {w[2]} (may predate this boot or image)")
+                        print(" ".join(f"{key}=0x{value:08X}" for key, value in zip(("pc","rets","emu","dbg","sp","psr","icfg","etm0","etm1","etm2","etm3"), w[3:10]+w[11:15])))
+                    else:
+                        print("No retained exception")
+                    return
+                state = ("searching", "connecting", "setup", "ready")[w[2]] if w[1] and w[2]<4 else "off"
+                print(f"BLE {state}  uptime {w[0]/1000:.1f}s  reports {w[4]}  attempts {w[7]}  setup timeouts {w[8]}")
+                print(f"Links {w[12]}  losses {w[13]}  MIDI events {w[10]}  subscription read pending {w[11]}")
+                if state == "ready":
+                    print(f"Interval {(w[15]&65535)*1.25:g} ms  link event {w[15]>>16}")
+                if w[9]:
+                    print(f"Last failure {w[9]&255} code 0x{w[9]>>8:02X}")
+                if w[13]:
+                    print(f"Last loss {w[14]&255} code 0x{w[14]>>8:02X}  last RX {w[5]} ms into link  event {w[6]}")
+                return
+        sys.exit("No diagnostics reply. Check the firmware and USB MIDI port.")
     print("in:", pin, "| out:", pout, "| csv:", out)
     if a.bench:
         fin, fout = mido.open_input(pin), mido.open_output(pout)

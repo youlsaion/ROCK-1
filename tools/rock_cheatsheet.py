@@ -47,7 +47,7 @@ gold = '#FFDA55'
 box(0, 0, 409, 58, navy)
 label(24, 39, 'ROCK-1', 30, 'C', white)
 label(163, 25, 'LIVE CHEAT SHEET', 13, 'C', gold)
-label(163, 42, 'M-VAVE FM-1    /    v0.9.7', 10, 'B', white)
+label(163, 42, 'M-VAVE FM-1    /    v0.9.8-BLE', 10, 'B', white)
 c.saveState()
 clip = c.beginPath()
 clip.rect(409, h-49, w-409, 49)
@@ -107,7 +107,7 @@ box(297,120,48,21,gold)
 for i,(title,control,tip) in enumerate([
         ('01   Choose genre','GLO + PRESETS','Hold GLO and turn.'),
         ('02   Pick a piece','PRESETS','Release GLO. Pick 01–10.'),
-        ('03   Play one song','PLAY','Count in, then play along.'),
+        ('03   Play one song','PLAY','Play along with the band.'),
         ('Smart DJ','SEL + PLAY','Look for the DJ badge.')]):
     x=(24,158,292,446)[i]
     fg=white if i==3 else navy
@@ -118,7 +118,7 @@ for i,(title,control,tip) in enumerate([
 box(24,177,547,18,mist)
 for left,right,key,action in [
         (24,280,'Hold OCT− / OCT+ (0.6 s)','Previous / next song'),
-        (280,419,'ARP','Jam on the keys'),
+        (280,419,'ARP','Jam screen'),
         (419,571,'FX','Effects')]:
     width=fonts.stringWidth(key,'B',10.8)+7+fonts.stringWidth(action,'M',10.8)
     x=(left+right-width)/2
@@ -127,12 +127,11 @@ for left,right,key,action in [
 for x in (280,419):
     box(x,181,0.8,10,'#A6BCC8')
 
-# Keep the recorder workflow together, directly after playback.
 label(24,220,'Record a Jam',17,'C',navy)
 label(148,219,'2 slots · 1,400 notes each',11,'B',blue,limit=382)
 for i,(title,line1,line2) in enumerate([
-        ('1   ARP   /   REC','Use K1 for VOX, KEYS or BASS.','Tap REC. Play after the count-in.'),
-        ('2   PLAY   /   SAVE','Press PLAY to stop. Release the keys.','Tap SAVE to keep the song and JAM.'),
+        ('1   ARP   /   REC','Use K1 for VOX, KEYS or BASS.','Tap REC and play the keys.'),
+        ('2   PLAY   /   SAVE','Press PLAY to stop. Release the keys.','Tap SAVE. Look for SAVED M01.'),
         ('3   HOME   /   PLAY','Press HOME to check the note icon.','Press PLAY to hear your part.')]):
     x=24+184*i
     box(x,229,179,57,paper if i!=1 else mist)
@@ -140,7 +139,7 @@ for i,(title,line1,line2) in enumerate([
     label(x+8,262,line1,10.5,'M',ink,limit=163)
     label(x+8,277,line2,10.5,'M',ink,limit=163)
 c.saveState()
-c.translate(32, h-299)
+c.translate(379, h-215)
 c.scale(0.875, 0.875)
 c.translate(0, 295.5-h)
 for x, color, status in [(0, red, 'Unsaved JAM'), (102, '#126BB2', 'Saved JAM')]:
@@ -156,6 +155,18 @@ for x, color, status in [(0, red, 'Unsaved JAM'), (102, '#126BB2', 'Saved JAM')]
     label(x+17, 300, status, 12, 'B', color)
 c.restoreState()
 
+# Keyboard setup follows the three recording steps.
+box(24,291,547,34,navy)
+label(32,305,'External MIDI Keyboard JAM',11,'C',gold,limit=149)
+label(32,318,'Push ARP for Jam screen',10,'B',white,limit=109)
+label(190,305,'BLE MIDI   /   Power on BLE MIDI Keyboard. Wait for "BT ON" on screen. Play.',10.9,'B',white,limit=373)
+label(190,318,'USB MIDI   /   Connect MIDI Keyboard with USB cable. Wait for "USB ON" on screen. Play.',10.6,'M',white,limit=373)
+
+# Fit the navigation block between the recorder and the manager.
+c.saveState()
+c.translate(0,h-331)
+c.scale(1,0.89)
+c.translate(0,310-h)
 box(24,310,547,0.9,'#A6BCC8')
 label(24,329,'Navigate ROCK-1',16,'C',navy,limit=150)
 label(184,328,'Turn SELECT to switch pages. The underline shows your current page.',11.8,'M',navy,limit=387)
@@ -179,34 +190,37 @@ shortcuts(24,410,[
     ('FX','Effects'),
     ('GLO','Global pages')],pitch=15)
 shortcuts(307,410,[
-    ('ARP','Jam on the keys'),
+    ('ARP','Jam screen'),
     ('Hold SEQ','16-step drum sequencer'),
     ('Hold EDIT','Edit chord progression'),
     ('Hold HOME','Settings')],col=90,pitch=22.5)
 
+c.restoreState()
 box(24,505,547,0.9,'#A6BCC8')
 section(24,511,'Song Manager on FM-1')
 section(307,511,'PC Song Manager')
-c.linkURL('https://github.com/youlsaion/ROCK-1/releases/download/v0.9.7/ROCK-1-0.9.7-PC-Song-Manager.zip',(305,h-518,560,h-497),relative=0)
+c.linkURL('https://github.com/youlsaion/ROCK-1/blob/main/docs/PC-SONG-MANAGER.md',(305,h-518,560,h-497),relative=0)
 for x,rows in [(24,[
+    'Tap SAVE   /   First free slot in My Songs (M01–M18).',
+    'SAVED M01   /   Tap SAVE again to update M01.',
     'Stop. Hold SAVE for 0.6 s. SELECT chooses, SAVE opens.',
-    'Save As   /   SELECT M01–M18, then SAVE to copy.',
-    'My Songs   /   SELECT a copy, then PLAY to load.',
-    'HOME + SAVE stars a piece.',
-    'HOME + PRESETS browses stars.']),
+    'My Songs   /   SELECT a slot. PLAY to load, again to start.',
+    'Save As   /   Choose M01–M18. SAVE copies with JAM.',
+    'HOME + SAVE stars a piece. HOME + PRESETS lists stars.']),
     (307,[
-    'Connect FM-1 or Open backup. Saved opens first.',
-    'Load Song, then Download MIDI for a multitrack file.',
-    'Play MIDI or click a bar. Pause / Resume. ROCK-1 or GM.',
-    'Print / PDF includes your choice of Pattern A–E.',
-    'Rename, then Apply. Sync FM-1 sends names only.'])]:
+    '+ New Song or Edit Song   /   Drag steps in Song order.',
+    'Verse 2   /   Make unique to edit only this Verse.',
+    'Last Chorus   /   Step key +2 st raises it a whole tone.',
+    'Load Song   /   Play MIDI or Download MIDI.',
+    'Save song   /   Keep an editable .rock1song on your PC.',
+    'Stop. Connect FM-1   /   Send to FM-1 or Update Mxx.'])]:
     for i,line in enumerate(rows):
-        y=530+i*16
-        if x==307 and i==1:
-            box(x,y,264,16,gold)
+        y=529+i*15
+        if (x==307 and i==3) or (x==24 and i==0):
+            box(x,y,264,15,gold)
             label(x+5,y+12,line,11,'B',navy,limit=254)
             continue
-        if i%2==0: box(x,y,264,16,mist)
+        if i%2==0: box(x,y,264,15,mist)
         label(x+5,y+12,line,10.7,'B' if i==0 else 'M',navy if i==0 else ink,limit=254)
 
 box(24,624,547,0.9,'#A6BCC8')

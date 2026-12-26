@@ -18,7 +18,12 @@ def data(mime, data):
 
 
 page = re.sub(r'<link [^>]*https://fonts\.[^>]*>', '', page)
-page = re.sub(r'<nav>.*?</nav>', '<nav>Hold O and turn PRESETS to change genre</nav>', page)
+page = page.replace('href="../manager/"', 'href="https://youlsaion.github.io/ROCK-1/manager/"')
+page = page.replace('id="mapsend"', 'id="mapsend" style="display:none"')
+backup = (src.parent / "fm1backup.js").read_text(encoding="utf8").replace("export ", "")
+library = (src / "library.js").read_text(encoding="utf8")
+library = re.sub(r'^import .*?from "./fm1backup.js";', lambda _: backup, library, flags=re.M)
+page = page.replace('<script type="module" src="library.js"></script>', '<script type="module">\n' + library + '\n</script>')
 page = page.replace('href="../"', 'href="#"')
 page = page.replace('fetch("amb.wasm")', 'fetch("' + data("application/wasm", wasm) + '")')
 page = page.replace('addModule("worklet.js")', 'addModule("' + data("text/javascript", worklet) + '")')

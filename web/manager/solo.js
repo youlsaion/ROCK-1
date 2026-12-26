@@ -20,7 +20,9 @@ function guitarPosition(guide,index){
   return {pairs,first,last:first+4};
 }
 let selectedPattern=0;
-function soloGuide(take){
+function soloGuide(songData,shift=0){
+  const active=songData.guides?.[shift]||songData.guide;
+  const take={...songData,guide:active,key:active.names[active.root]+' '+active.mode};
   const {root,scale,pool,pattern,minor,blue,names}=take.guide;
   const notes=mask=>Array.from({length:12},(_,i)=>(root+i)%12)
     .filter(pc=>mask>>pc&1).map(pc=>names[pc]).join(' · ');
@@ -107,9 +109,10 @@ function soloGuide(take){
     if(c.part!=='Solo'||seen.has(c.name))continue;
     seen.add(c.name);
     const pitch=c.name.match(/^[A-G][#b]?/)?.[0];
+    const labels=take.guides?.[c.shift||0]?.names||names;
     const start=pitchIndex(pitch||names[root]);
     const list=mask=>Array.from({length:12},(_,i)=>(start+i)%12)
-      .filter(pc=>mask>>pc&1).map(pc=>names[pc]).join(' ');
+      .filter(pc=>mask>>pc&1).map(pc=>labels[pc]).join(' ');
     const item=node('span');
     item.append(node('strong',c.name),'  /  '+list(c.tones));
     if(c.avoid)item.append(node('em','   × '+list(c.avoid)));
@@ -122,6 +125,13 @@ function soloGuide(take){
     panel.append(hint);
   }
   panel.update=change=>{
+    const next=change?.shift||0;
+    if(next!==shift&&songData.guides?.[next]){
+      const replacement=soloGuide(songData,next);
+      panel.replaceWith(replacement);
+      replacement.update(change);
+      return;
+    }
     if(change===previous)return;
     previous=change;
     panel.classList.toggle('playing',!!change);

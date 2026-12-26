@@ -93,21 +93,30 @@ function spellChord(chord,names){
 }
 
 // Rebuild one FULL pass. Keep the MIDI and score tied to this exact take.
+function sectionLabel(s){return s.part+(s.shift?' ('+(s.shift>0?'+':'')+s.shift+')':'')}
 function renderSong(mod,objects,row,progress){
   const e=engine(mod,objects), bpm=e.setup_song(row.id);
   if(bpm<=0)throw Error('Cannot open song or linked JAM.');
-  for(let i=0;i<180;i++){
+  const passes=Math.max(360,2*e.form_bars()+8);
+  for(let i=0;i<passes;i++){
     const done=e.render_pass();
-    if(done<0||i===179)throw Error('Incomplete performance. Check the song data.');
+    if(done<0||(!done&&i===passes-1))throw Error('Incomplete performance. Check the song data.');
     if(done)break;
     progress(Math.floor(e.time_now()/384));
   }
   const meter=meters[e.meter_id()], [num,den]=meter.split('/').map(Number), span=384*num/den;
   const size=Math.round((e.time_now()+1)/span), end=span*size;
   if(!size||Math.abs(end-e.time_now())>8)throw Error('Unexpected performance length.');
-  const guide={root:e.guide_root(),pool:e.song_pool(),scale:e.guide_pool(),first:e.guide_fret(),mode:textAt(e,e.guide_mode()),
-    windowStart:e.guide_window(),pattern:e.guide_pattern(),minor:!!e.guide_minor(),blue:e.guide_blue()};
-  guide.names=spellGuide(guide,textAt(e,e.root_name()));
+  const guides={};
+  function guideAt(shift){
+    if(guides[shift])return guides[shift];
+    e.preview_shift(shift);
+    const g={root:e.guide_root(),pool:e.song_pool(),scale:e.guide_pool(),first:e.guide_fret(),mode:textAt(e,e.guide_mode()),
+      windowStart:e.guide_window(),pattern:e.guide_pattern(),minor:!!e.guide_minor(),blue:e.guide_blue()};
+    g.names=spellGuide(g,shift?sharpNames[g.root]:textAt(e,e.root_name()));
+    return guides[shift]=g;
+  }
+  const guide=guideAt(0);
   const changes=[];
   for(let i=0;i<e.change_count();i++){
     const p=e.change_data()+e.change_stride()*i,[tick,part]=new Uint32Array(e.memory.buffer,p,2);
@@ -115,8 +124,10 @@ function renderSong(mod,objects,row,progress){
     const at=Math.round(tick/24)*24;
     if(at>=end)continue;
     if(changes.at(-1)?.at===at)changes.pop();
-    changes.push({at,part:parts[part],name:spellChord(textAt(e,p+8),guide.names),tones,avoid});
+    const shift=new DataView(e.memory.buffer).getInt32(p+36,true);
+    changes.push({at,...(shift?{shift}:{}),part:parts[part],name:spellChord(textAt(e,p+8),guideAt(shift).names),tones,avoid});
   }
+  e.preview_shift(0);
   const sections=[];
   let last;
   for(let bar=0;bar<size;bar++){
@@ -126,7 +137,9 @@ function renderSong(mod,objects,row,progress){
     if(!group[0])throw Error('Missing downbeat.');
     last=group.at(-1);
     const part=group[0].part;
-    if(sections.at(-1)?.part!==part)sections.push({part,bar:bar+1,bars:[]});
+    // With Solo, Bridge and Fill off, two Chorus passes are adjacent.
+    const prior=sections.at(-1);
+    if(prior?.part!==part||prior.bars.length>=e.section_length(parts.indexOf(part)))sections.push({part,...(group[0].shift?{shift:group[0].shift}:{}),bar:bar+1,bars:[]});
     sections.at(-1).bars.push(group.map(c=>({chord:c.name,offset:Math.max(0,c.at-start)})));
   }
   const data=new Uint32Array(e.memory.buffer,e.event_data(),e.event_count()*2);
@@ -153,7 +166,7 @@ function renderSong(mod,objects,row,progress){
     notes.push({ch:[4,5,6][n.vc],key,vel:n.vel,start:n.start,end:n.start+n.length});
     length=Math.max(length,n.start+n.length);
   }
-  return {guide,sections,changes,notes,span,bpm,meter,end,length,key:guide.names[guide.root]+' '+guide.mode};
+  return {guide,...(Object.keys(guides).length>1?{guides}:{}),sections,changes,notes,span,bpm,meter,end,length,key:guide.names[guide.root]+' '+guide.mode};
 }
 function midiFile(title,song){
   const tracks=[], be=(v,n)=>Array.from({length:n},(_,i)=>(v>>>((n-i-1)*8))&255);
@@ -169,7 +182,7 @@ function midiFile(title,song){
   const [num,den]=song.meter.split('/').map(Number);
   const info=[{t:0,msg:[255,81,3,...be(Math.round(60000000/song.bpm),3)]},
     {t:0,msg:[255,88,4,num,Math.log2(den),[6,12].includes(num)&&den===8?36:24,8]}];
-  for(const s of song.sections)info.push({t:(s.bar-1)*song.span,msg:meta(6,s.part)});
+  for(const s of song.sections)info.push({t:(s.bar-1)*song.span,msg:meta(6,sectionLabel(s))});
   for(const c of song.changes)info.push({t:c.at,msg:meta(1,c.name)});
   track(title,info);
   for(const [ch,label,program] of [[9,'Drums',null],[2,'Bass',33],[0,'Keys',0],[1,'VOX',53],[4,'JAM VOX',53],[5,'JAM Keys',0],[6,'JAM Bass',33]]){

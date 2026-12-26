@@ -21,4 +21,33 @@ for (let i = 0; i < 3400; i++) {
   for (const v of l) peak = Math.max(peak, Math.abs(v));
 }
 console.log("peak", peak.toFixed(3), "blits", ex.web_blits());
-process.exit(peak > 0.05 && peak < 1 ? 0 : 1);
+if (!(peak > 0.05 && peak < 1)) throw Error("Unexpected audio peak");
+
+function advance(ms) {
+  for (let i=0;i<ms*44.1;i+=128) ex.web_render(128);
+}
+function tap(bit) {
+  ex.web_buttons(1<<bit); advance(80);
+  ex.web_buttons(0); advance(120);
+}
+tap(8); // ARP
+if (!ex.web_jam()) throw Error("Jam did not open");
+tap(11); // REC
+const midi=(st,d1,d2)=>ex.web_midi((st<<8)|(d1<<16)|(d2<<24));
+midi(0xb2,64,127);
+midi(0x92,42,120); advance(80);
+midi(0x82,42,0); advance(300);
+midi(0xb2,64,0);
+midi(0x92,90,79); advance(80);
+ex.web_midi(0); // disconnect
+advance(100);
+tap(10); advance(900); tap(7); advance(1500);
+const len=ex.web_store_len(30);
+if (len<26) throw Error("No saved JAM");
+const jam=new Uint8Array(mem.buffer,ex.web_store(30),len);
+if (jam[8]!==2 || (jam[20]&127)!==42 || (jam[25]&127)!==90 ||
+    jam[18]<=jam[23] || !(jam[20]&128) || (jam[25]&128))
+  throw Error("Expected original pitch, pedal and velocity from MIDI");
+new Uint8Array(mem.buffer,ex.web_buffer(),len).set(jam);
+if (!ex.web_valid(30,len) || ex.web_valid(30,2)) throw Error("Invalid JAM validation");
+console.log("External MIDI recording, sustain, release, storage and backup validation passed");

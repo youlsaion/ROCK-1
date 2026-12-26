@@ -29,6 +29,7 @@ static struct {
     float bars[24], caps[24], spec[24];
     float cf[3];
     union {
+        vox_t boot_voices; /* only during ui_init, before the first frame */
         uint8_t life[2][VZ_CH][VZ_CW];
         uint8_t fb[2][60][60];                 /* FLUX's and KALEIDO's picture, two frames (60 x 36 cells on the page, 60 x 60 whole screen) */
     } buf;

@@ -47,3 +47,7 @@ not affiliated with, endorsed by or supported by any of them.
 ## Radio
 
 ROCK-1 never enables the Bluetooth / Wi-Fi radio of the hardware.
+
+## Bluetooth MIDI
+
+The BLE implementation in `firmware/hal/ble/` comes from [fm1-base bt/ble](https://github.com/charlesvestal/fm1-base/tree/6701f09b64f5ae2ec0f1a79f69b8b72af5f19bd5/bt/ble) and [felucca-bsp chip](https://github.com/hugelton/felucca-bsp/tree/c29b16931fa017a0ec4ede14c96d4176b1fa294f/chip). ROCK-1 uses the GPL-3.0-only option for the dual-licensed stack and drivers. The two Apache-2.0 headers retain their notices. Ship `LICENSES/Apache-2.0.txt` and `NOTICE.md` with distributions. No proprietary Bluetooth library is linked.

@@ -88,13 +88,15 @@ uint32_t plat_battery(void) { return host_batt; }
 static int host_usb;
 int plat_usb_power(void) { return host_usb; }
 static uint32_t keys_dim, dim_keys;
-void plat_keys_dim(uint32_t k) { keys_dim = k; }
+static int keys_scale, scale_lit;
+void plat_keys_dim(uint32_t k, int scale_guide) { keys_dim = k; keys_scale = scale_guide; }
 void plat_leds(uint32_t b, uint32_t k)
 {
     lit_btn = b;
     lit_keys = k;
+    scale_lit = keys_scale;
     dim_keys = keys_dim & ~k;            /* the keys lit dim (plat_keys_dim, for this call only) */
-    keys_dim = 0;
+    keys_dim = keys_scale = 0;
 }
 static int glow_on = 1;                 /* the device's button glow (plat_glow); the lights printed are the bright ones */
 void plat_glow(int on) { glow_on = on; }

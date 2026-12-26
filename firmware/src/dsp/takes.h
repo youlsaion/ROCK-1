@@ -185,9 +185,61 @@ static void take_trigger(int note, float vel)
     cm_trigger(note,vel);
     take_internal = 0;
 }
+/* Keep a four-bar contour in chord degrees, not absolute pitches. The
+ * seed is independent of the verse RNG and the accompaniment. */
+static struct {
+    uint32_t signature;
+    uint8_t main[4], answer[4], offset[4];
+} hook;
+static void chorus_hook(int st, int32_t sw)
+{
+    if (!chord_nt || st>=16) return;
+    int bar=(en_part_bar-1)&3;
+    uint32_t sig=1u+tk[TK_ID]+(tk[TK_VAR]<<14)+(par[P_CM_DENS]<<21);
+    if (sig!=hook.signature) {
+        hook.signature=sig;
+        uint32_t h=take_hash(sig);
+        int degree=(h>>8)%3;
+        for (int i=0;i<4;i++) {
+            h=take_hash(h+i+1);
+            if (i==3) degree=hook.main[0];
+            else if (i) degree+=degree<=1 ? 1 : degree>=4 ? -1 : (h&1) ? 1 : -1;
+            hook.main[i]=degree;
+            hook.answer[i]=degree+((degree && (h&2)) ? -1 : 1);
+            hook.offset[i]=i==3 || (i && (h>>8)%100>=(unsigned)par[P_CM_DENS]) ?
+                0 : (h&4) ? 6 : 8;
+        }
+    }
+    int degree=hook.main[bar];
+    if (st) {
+        if (st==hook.offset[bar]) degree=hook.answer[bar];
+        else {
+            /* One extra response near the end of the last repeated chorus. */
+            if (!en_song || !tk[TK_VAR] || st!=12 ||
+                en_part_bar!=en_part_length(PART_CHORUS) || bar_steps()<=12) return;
+            int earlier=0;
+            for (int i=0;form_at(i)!=PART_END;i++) if (form_at(i)==PART_CHORUS) {
+                if (i>form_i) return;
+                if (i<form_i) earlier=1;
+            }
+            if (!earlier) return;
+            degree=hook.answer[bar];
+        }
+    }
+    int arp[12], n=cm_ladder(arp);
+    if (!n) return;
+    int note=arp[degree%n];
+    while (note>86) note-=12;
+    while (note<54) note+=12;
+    float vel=st ? .76f : bar ? .86f : .96f;
+    take_internal=1;
+    if (sw>0) { cm_wait=sw; cm_pnote=note; cm_pvel=vel; }
+    else take_trigger(note,vel);
+}
 static void take_step(int st, int32_t sw)
 {
     if (!take_audible()) return;
+    if (en_part==PART_CHORUS) { chorus_hook(st,sw); return; }
     /* Reuse the built-in Long style, its current chart and its theme memory.
      * Never let an imported legacy patch or manual line take over this slot. */
     uint32_t saved = rng;

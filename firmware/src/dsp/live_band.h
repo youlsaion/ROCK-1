@@ -43,7 +43,7 @@ static const ending_t endings[EN_NGENRE] = {
 static int end_hit(int st)
 {
     const ending_t *e = &endings[chord_genre];
-    return ((en_part_bar == 3 ? e->finish : e->lead) >> st) & 1;
+    return ((en_part_bar == en_part_length(PART_OUTRO) ? e->finish : e->lead) >> st) & 1;
 }
 static int band_level(void)
 {

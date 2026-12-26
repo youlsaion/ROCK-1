@@ -37,7 +37,9 @@ class Amb extends AudioWorkletProcessor {
       if (this.ex._initialize) this.ex._initialize();
       const max = this.ex.web_store_max();
       for (const [obj, bytes] of Object.entries(m.store || {})) {
-        const b = new Uint8Array(bytes).subarray(0, max);
+        if (!Number.isInteger(+obj) || +obj < 0 || +obj >= this.ex.web_nobj()) continue;
+        const b = new Uint8Array(bytes);
+        if (!b.length || b.length > max) continue;
         new Uint8Array(this.mem.buffer, this.ex.web_store(+obj), b.length).set(b);
         this.ex.web_store_set_len(+obj, b.length);
       }
@@ -55,6 +57,44 @@ class Amb extends AudioWorkletProcessor {
       this.port.postMessage({ type: "ready", genres });
     } else if (!this.ex) {
       return;
+    } else if (m.type === "midi") {
+      this.ex.web_midi(m.packet >>> 0);
+    } else if (m.type === "song") {
+      const ex = this.ex, b = m.song;
+      const p = new Uint8Array(this.mem.buffer, ex.web_buffer(), ex.web_store_max());
+      p.fill(0);
+      p.set(b.title, 3);
+      if (b.record.length !== ex.web_record_size()) {
+        this.port.postMessage({type:"imported", slot:-2});
+        return;
+      }
+      p.set(b.record, 24);
+      let at = 24 + b.record.length;
+      for (const [values,bits] of [[b.chart,6],[b.lengths,3]]) {
+        values.forEach((v,i) => {
+          const j = at + ((bits*i)>>3), x = v << ((bits*i)%8);
+          p[j] |= x;
+          p[j+1] |= x>>8;
+        });
+        at += values.length * bits / 8;
+      }
+      const slot = ex.web_import(b.schema);
+      if (slot > 0) this.publish();
+      this.port.postMessage({type:"imported", slot});
+    } else if (m.type === "validate") {
+      const ex = this.ex;
+      const p = new Uint8Array(this.mem.buffer, ex.web_buffer(), ex.web_store_max());
+      const valid = m.items.every(({id,data}) => {
+        if (!data.length || data.length > p.length) return false;
+        p.fill(0);
+        p.set(data);
+        return !!ex.web_valid(id,data.length);
+      });
+      this.port.postMessage({type:"validated",valid,busy:!!ex.web_busy()});
+    } else if (m.type === "snapshot") {
+      this.sentWrites = -1;
+      this.publish();
+      this.port.postMessage({type:"snapshot",busy:!!this.ex.web_busy()});
     } else if (m.type === "foot") {
       this.ex.web_foot_cc(m.channel, m.cc, m.value);
     } else if (m.type === "buttons") {
@@ -73,7 +113,7 @@ class Amb extends AudioWorkletProcessor {
   publish() {
     const ex = this.ex;
     const blits = ex.web_blits();
-    const msg = { type: "frame", genre: ex.web_genre(), buttons: ex.web_lit_buttons() >>> 0, keys: ex.web_lit_keys() >>> 0 };
+    const msg = { type: "frame", genre: ex.web_genre(), jam: !!ex.web_jam(), buttons: ex.web_lit_buttons() >>> 0, keys: ex.web_lit_keys() >>> 0 };
     if (ex.web_bg) msg.bg = Array.from(new Float32Array(this.mem.buffer, ex.web_bg(), 12));   // for the stream view's background
     if (this.frames >= 44100) {                       // the share of real time spent running the device
       msg.load = Math.round(100 * this.busy / (this.frames / 44.1));
@@ -91,7 +131,7 @@ class Amb extends AudioWorkletProcessor {
       msg.store = {};
       for (let o = 0; o < ex.web_nobj(); o++) {
         const n = ex.web_store_len(o);
-        if (n >= 0) msg.store[o] = new Uint8Array(this.mem.buffer, ex.web_store(o), n).slice();
+        if (n > 0) msg.store[o] = new Uint8Array(this.mem.buffer, ex.web_store(o), n).slice();
       }
     }
     this.port.postMessage(msg, transfer);

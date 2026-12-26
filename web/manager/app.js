@@ -8,9 +8,14 @@ function node(type,text,cls){const el=document.createElement(type);if(text!=null
 function controls(){
   for(const id of ['open','read','backup','rename','generate','search','filter','genre'])$(id).disabled=busy;
   $('results').inert=busy;
-  $('generate').disabled=busy||!!song;
-  for(const id of ['mid','txt','pdf'])$(id).disabled=!song||busy;
-  $('preview').disabled=!song;
+  $('editSong').hidden=!!draft;
+  $('editSong').disabled=busy;
+  draftControls();
+  $('loopVerse').hidden=!draft||!song;
+  $('loopVerse').disabled=busy||!!(draft&&song&&!song.sections.some(s=>s.part===parts[draft.part]));
+  $('generate').disabled=busy;
+  for(const id of ['mid','wav','txt','pdf'])$(id).disabled=!song||busy;
+  $('preview').disabled=busy||!song;
   $('sync').disabled=busy||!online||!changed||!connected;
   $('read').textContent=connected?'Disconnect':'Connect FM-1';
   $('backup').textContent=changed?'Save edited backup':'Save backup';
@@ -25,6 +30,7 @@ function library(data,label,live=false,metadata={}){
   $('origin').textContent=label;
   $('search').value='';$('filter').value='saved';$('genre').value='';
   if($('genre').length===1)for(const genre of new Set(rows.map(r=>r.genre)))$('genre').add(new Option(genre,genre));
+  if(draft){draftControls();return}
   select(rows.find(r=>r.jam)||rows.find(r=>r.saved));
   $('results').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
 }
@@ -65,12 +71,13 @@ function list(){
 function heading(){
   $('tag').textContent=[row.genre,row.number,row.m?'My Songs':row.saved?'Saved arrangement':'Factory',row.sets.map(s=>'S'+pad2(s)).join(' ')].filter(Boolean).join('   /   ');
   $('title').textContent=row.title;
-  $('summary').textContent=[row.title!==row.base?'Original · '+row.base:'',row.jam?'JAM · '+row.jam.notes.length+' notes · '+['VOX','Keys','Bass'].filter((_,i)=>row.jam.mask&(1<<i)).join(' + '):'Automatic band',song?metrics():''].filter(Boolean).join('    /    ');
+  if(draft)$('tag').textContent='SONG STUDIO  /  '+(draft.target?'M'+pad2(draft.target)+'  /  ':'')+row.genre+'  /  '+row.base+(draftDirty()?'  ·  EDITED':'');
+  $('summary').textContent=[!draft&&row.title!==row.base?'Original · '+row.base:'',row.jam?'JAM · '+row.jam.notes.length+' notes · '+['VOX','Keys','Bass'].filter((_,i)=>row.jam.mask&(1<<i)).join(' + '):'Automatic band',song?metrics():''].filter(Boolean).join('    /    ');
 }
 function metrics(){return song.key+'   ·   '+song.bpm+' BPM   ·   '+song.meter+'   ·   '+song.end/song.span+' bars'}
 function select(r){
   stopPreview();
-  worker?.terminate();worker=null;song=null;row=r;
+  clearRender();row=r;
   $('editor').hidden=true;$('sheet').hidden=true;
   if(!r){list();controls();return}
   $('empty').hidden=false;$('empty').textContent='Click Load Song to listen, view chords and export MIDI.';
@@ -112,10 +119,10 @@ function chart(){
   stickySizes.observe(el.querySelector('.guide'));
   for(const s of song.sections){
     const block=node('section',null,'group'),grid=node('div',null,'bars');
-    block.append(node('h3',s.part+'   /   '+s.bars.length+(s.bars.length===1?' bar':' bars')),grid);
+    block.append(node('h3',sectionLabel(s)+'   /   '+s.bars.length+(s.bars.length===1?' bar':' bars')),grid);
     s.bars.forEach((bar,i)=>{
       const box=node('div',null,'bar');box.append(node('small',s.bar+i));
-      box.dataset.part=s.part;
+      box.dataset.part=sectionLabel(s);
       const number=s.bar+i;
       box.tabIndex=0;
       box.setAttribute('role','button');
@@ -146,29 +153,85 @@ function beat(t){return 1+t/(song.meter.endsWith('/8')?48:96)}
 function chartText(){
   let lines=[row.title,row.genre+'  /  '+row.number+'    '+metrics(),''];
   for(const s of song.sections){
-    lines.push('['+s.part+']');
+    lines.push('['+sectionLabel(s)+']');
     for(let i=0;i<s.bars.length;i+=4)lines.push(String(s.bar+i).padStart(3)+'  | '+s.bars.slice(i,i+4).map(b=>b.map(c=>c.chord+(c.offset?'@'+beat(c.offset):'')).join(' ').padEnd(12)).join(' | ')+' |');
     lines.push('');
   }
   return lines.join('\r\n');
 }
-$('generate').onclick=()=>{
-  if(worker){select(row);return}
+// Only the latest render may publish its chart, audio and export data.
+let reloadTimer;
+let wavJob;
+function cancelWav(){
+  wavJob?.terminate();
+  wavJob=null;
+  $('wav').textContent='Download WAV ↓';
+}
+$('wav').onclick=()=>{
+  if(wavJob){cancelWav();status('WAV export cancelled.');return}
+  if(!song||busy)return;
+  stopPreview();
+  const name=stem()+'.wav';
   const url=URL.createObjectURL(new Blob([$('workerSource').textContent],{type:'text/javascript'}));
-  worker=new Worker(url);URL.revokeObjectURL(url);
+  try{
+    const job=wavJob=new Worker(url);
+    $('wav').textContent='Cancel WAV · 0%';
+    job.onerror=e=>{if(job===wavJob){cancelWav();status(e.message||'WAV export failed.',true)}};
+    job.onmessage=({data})=>{
+      if(job!==wavJob)return;
+      if(data.error){cancelWav();status(data.error,true);return}
+      if(data.file){
+        cancelWav();
+        download(name,data.file);
+        status('WAV ready · ROCK-1 stereo · 44.1 kHz / 16-bit');
+      }else $('wav').textContent='Cancel WAV · '+data.percent+'%';
+    };
+    job.postMessage({wav:true,mod,objects:draft?.preview||objects,id:row.id,ticks:song.length});
+  }catch(e){cancelWav();status(e.message,true)}
+  finally{URL.revokeObjectURL(url)}
+};
+function clearRender(){
+  cancelWav();
+  clearTimeout(reloadTimer);reloadTimer=null;
+  worker?.terminate();worker=null;song=null;
+  stickySizes.disconnect();
+  $('sheet').hidden=true;$('sheet').replaceChildren();
+}
+function queueReload(){
+  $('empty').textContent='Updating the arrangement…';
+  $('generate').textContent='Reload Song';
+  status('Updating the chart and MIDI…');
+  reloadTimer=setTimeout(()=>{reloadTimer=null;loadSong()},450);
+}
+function loadSong(){
+  if(!row)return;
+  stopPreview();clearRender();
+  $('empty').hidden=false;
+  heading();controls();
+  const url=URL.createObjectURL(new Blob([$('workerSource').textContent],{type:'text/javascript'}));
+  const job=worker=new Worker(url);URL.revokeObjectURL(url);
   $('generate').textContent='Cancel';$('empty').textContent='Loading song…';
   function done(error){
-    worker?.terminate();worker=null;$('generate').textContent='Load Song';
-    if(error){$('empty').textContent=error;status(error,true)}
+    job.terminate();worker=null;$('generate').textContent='Load Song';
+    if(error){$('empty').textContent=error;status(error,true);controls()}
   }
-  worker.onerror=e=>done(e.message);
-  worker.onmessage=({data})=>{
+  job.onerror=e=>{if(worker===job)done(e.message||'Could not load song.')};
+  job.onmessage=({data})=>{
+    if(worker!==job)return;
     if(data.error){done(data.error);return}
     if(!data.song){$('empty').textContent='Loading song… '+data.bars+' bars';return}
-    song=data.song;done();$('generate').textContent='Loaded ✓';
+    song=data.song;done();$('generate').textContent='Reload Song';
     heading();chart();controls();
+    if(draft&&!busy)status('Chart and MIDI ready. Play the song or loop the selected section.');
   };
-  worker.postMessage({mod,objects,row});
+  job.postMessage({mod,objects:draft?.preview||objects,row});
+}
+$('generate').onclick=()=>{
+  if(worker){
+    if(!draft)return select(row);
+    invalidateDraft();controls();status('Loading cancelled. Click Load Song to try again.');return;
+  }
+  loadSong();
 };
 const stem=()=>row.genre+'-'+row.number+'-'+row.title.replace(/[^A-Za-z0-9_-]+/g,'-');
 $('mid').onclick=()=>download(stem()+'.mid',midiFile(row.title,song));
@@ -199,7 +262,8 @@ $('file').onchange=async()=>{
 };
 async function disconnect(){
   const device=connected;
-  connected=null;online=false;controls();
+  if(draft)draft.target=0;
+  canVariants=canOrder=canLengths=canSections=canEdit=canCreate=false;connected=null;online=false;controls();
   if(device)await device.close();
 }
 async function usb(write){
@@ -221,13 +285,18 @@ async function usb(write){
         disconnect();$('origin').textContent='Local copy';status('FM-1 disconnected. Save local edits before reconnecting.',true);
       });
       const data=await readLibrary(device,status),supported=await canWrite(device);
+      canCreate=supported&&await supportsSongs(device);
+      canEdit=canCreate&&await supportsEdits(device);
+      canSections=canEdit&&await supportsSections(device);
+      canLengths=canSections&&await supportsLengths(device);
+      canOrder=canLengths&&await supportsOrder(device);
+      canVariants=canOrder&&await supportsVariants(device);
       if(connected!==device)throw Error('FM-1 disconnected.');
       library(data,'FM-1 USB',supported,{id:'FM-1_821'});
-      status(supported?'Connected. Sync FM-1 sends edited names only.':'Read only. Live sync requires v0.9.7 or later. Export and local backups are available.');
+      status(canEdit?'Connected. Edit a song or create a new one.':canCreate?'Connected. Send a copy to an empty My Songs slot.':supported?'Connected. Sync FM-1 sends edited names only.':'Read only. Live sync requires v0.9.7 or later. Export and local backups are available.');
     }
   }catch(e){if(!write)await disconnect();status(e.message,true)}
   finally{busy=false;controls()}
 }
 $('read').onclick=()=>usb(false);$('sync').onclick=()=>usb(true);
-window.addEventListener('beforeunload',e=>{if(changed||busy){e.preventDefault();e.returnValue=''}});
-library(new Map(),'Factory library');
+window.addEventListener('beforeunload',e=>{if(changed||busy||draftDirty()){e.preventDefault();e.returnValue=''}});

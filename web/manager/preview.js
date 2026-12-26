@@ -14,6 +14,7 @@ function stopPreview(){
   s.worker?.terminate();
   if(s.gm)clearInterval(s.gm.schedulerId);
   s.ctx.close().catch(()=>{});
+  $('loopVerse').setAttribute('aria-pressed','false');
   $('preview').textContent='▶ Play MIDI';
   $('preview').classList.remove('playing');
   $('pause').hidden=true;
@@ -93,7 +94,9 @@ function followChords(s,take,start){
   $('pause').disabled=false;
   const update=()=>{
     if(s.paused||s!==previewSession)return;
-    const tick=s.from+Math.max(0,s.ctx.currentTime-start)/s.tickSeconds;
+    const elapsed=Math.max(0,s.ctx.currentTime-start)/s.tickSeconds;
+    const tick=s.from+(s.loopTicks?elapsed%s.loopTicks:elapsed);
+    if(index>=0&&take.changes[index].at>tick)index=-1;
     updatePlayhead(s,take,tick);
     while(index+1<take.changes.length&&take.changes[index+1].at<=tick)index++;
     document.querySelector('#sheet .solo')?.update(tick<take.end?take.changes[index]:null);
@@ -114,6 +117,8 @@ function streamRock(s,take){
   const skip=Math.round(rate*s.from*s.tickSeconds);
   const totalFrames=Math.ceil(rate*(take.length*s.tickSeconds+1));
   let frames=totalFrames-skip,next=0;
+  const loop=s.loopTicks?ctx.createBuffer(2,Math.round(rate*s.loopTicks*s.tickSeconds),rate):null;
+  if(loop)frames=loop.length;
   // Limit each loaded song to eight seek points. Selecting a new song
   // releases the previous take and its cached engine states.
   const interval=8192*Math.ceil(totalFrames/(8*8192));
@@ -133,6 +138,16 @@ function streamRock(s,take){
         return;
       }
       const count=Math.min(frames,data.block[0].length);
+      if(loop){
+        data.block.forEach((samples,i)=>loop.copyToChannel(samples.subarray(0,count),i,loop.length-frames));
+        frames-=count;
+        if(frames){s.worker.postMessage({audio:true});return}
+        s.worker.terminate();
+        const source=ctx.createBufferSource();
+        source.buffer=loop;source.loop=true;source.connect(ctx.destination);
+        const at=ctx.currentTime+.05;
+        source.start(at);followChords(s,take,at);return;
+      }
       const buf=ctx.createBuffer(2,count,rate);
       data.block.forEach((samples,i)=>buf.copyToChannel(samples,i));
       const src=ctx.createBufferSource();
@@ -156,15 +171,16 @@ function streamRock(s,take){
       }
     }catch(e){previewError(s,e)}
   };
-  s.worker.postMessage({audio:true,mod,objects,id:row.id,skip,checkpoint,interval});
+  s.worker.postMessage({audio:true,mod,objects:draft?.preview||objects,id:row.id,skip,checkpoint,interval});
 }
-async function startPreview(take,from=0){
+async function startPreview(take,from=0,loopTicks=0){
   if(!take||previewSession)return;
   let s;
   try{
     const ctx=new AudioContext();
     const rock=$('sound').value==='rock';
-    s=previewSession={ctx,from,paused:false,tickSeconds:rock?60/(96*take.bpm):Math.round(60000000/take.bpm)/96000000};
+    $('loopVerse').setAttribute('aria-pressed',String(!!loopTicks));
+    s=previewSession={ctx,from,loopTicks,paused:false,tickSeconds:rock?60/(96*take.bpm):Math.round(60000000/take.bpm)/96000000};
     s.bars=document.querySelectorAll('#sheet .bar');
     $('pause').hidden=false;
     $('pause').disabled=true;

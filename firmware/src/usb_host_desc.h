@@ -3,8 +3,8 @@
  * Retains USB host descriptor parsing contributed by recursivefieldinstruments (2026). */
 /* USB host (from Melodee 1.5.0; PERF-1 0.15.9): what the host reads from an attached device, with no register access (usb_host.c uses it; the host
  * tests include it alone).
- *   uh_parse_midi   a configuration descriptor -> the first MIDI 1.0 streaming alternate setting with usable
- *                   IN and/or OUT endpoints (an output-only synth is usable too)
+ *   uh_parse_midi   a configuration descriptor -> prefer a MIDI 1.0 streaming interface with input,
+ *                   falling back to the first output-only interface
  *   uh_midi_ok      one USB-MIDI event packet -> 1 when it is a channel message or a clock / transport byte */
 #pragma once
 #include <stdint.h>
@@ -27,6 +27,7 @@ static int uh_parse_midi(const uint8_t *d, uint32_t len, uh_midi_t *m)
 {
     uint32_t i = 0;
     uint8_t cfg = 0, in_midi = 0;
+    uh_midi_t output = {0};
     *m = (uh_midi_t){0};
     while (i + 2u <= len) {
         uint32_t l = d[i];
@@ -35,7 +36,9 @@ static int uh_parse_midi(const uint8_t *d, uint32_t len, uh_midi_t *m)
         if (d[i + 1] == 2u && l >= 9u) {
             cfg = d[i + 5];
         } else if (d[i + 1] == 4u && l >= 9u) {
-            if (m->found) break;                        /* never combine interfaces or alternate settings */
+            if (m->in_ep) break;
+            if (m->out_ep && !output.found) output=*m;
+            *m=(uh_midi_t){0};  /* never mix endpoints from different interfaces */
             m->cfg = cfg;
             m->iface = d[i + 2];
             m->alt = d[i + 3];
@@ -64,6 +67,7 @@ static int uh_parse_midi(const uint8_t *d, uint32_t len, uh_midi_t *m)
         }
         i += l;
     }
+    if (!m->in_ep && output.found) *m=output;
     return m->found;
 }
 

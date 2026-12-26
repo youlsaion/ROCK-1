@@ -103,7 +103,7 @@ int main(void)
         attacks += keys > 0;
         dyads += keys == 2;
     }
-    assert(attacks == 6 && dyads == 2);
+    assert(attacks == 7 && dyads == 3);
     assert(toms > 0);
     keys = 0;
     steps(1);

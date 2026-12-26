@@ -89,6 +89,7 @@ static uint8_t fm1_led_dim[FM1_NCOL];
 static volatile uint8_t fm1_led_dim_div;
 static uint8_t fm1__dim_frame;
 /* a second dim set with its own divisor (PERF-1 0.15.24: the keys' scale fainter than the buttons' glow, so the chord's keys stand out) */
+#define FM1_KEYS_SCALE_DIV 5u /* JAM SCALE lights one frame in five (20%) */
 static uint8_t fm1_led_dim2[FM1_NCOL];
 static volatile uint8_t fm1_led_dim2_div;
 static uint8_t fm1__dim2_frame;

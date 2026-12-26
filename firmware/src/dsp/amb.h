@@ -22,6 +22,16 @@
  * elsewhere (the drum patterns, en_pats, are the exception: the UI edits them, the render reads them).
  * Float only, no libm: fastmath.h. */
 #pragma once
+
+/* The FM-1 and its two web renderers share the same two-bit room control.
+ * Standalone reference renders can still exercise the original full tank. */
+#ifndef EN_COMPACT_ROOM
+#if defined(EN_HOST) && !defined(EN_WEB)
+#define EN_COMPACT_ROOM 0
+#else
+#define EN_COMPACT_ROOM 1
+#endif
+#endif
 #include <stdint.h>
 
 #define EN_SR 44100.0f
@@ -424,8 +434,29 @@ extern volatile uint8_t en_pat_now, en_pat_next;
 enum { PART_INTRO, PART_VERSE, PART_PRE, PART_CHORUS, PART_BRIDGE, PART_FILL, PART_OUTRO, PART_SOLO, PART_END };
 extern volatile uint8_t en_part, en_part_bar, en_part_next, en_song;
 int en_part_length(int part);
+#define EN_SECTION_BYTES 36
+#define EN_ORDER_MAX 24
+#define EN_VAR_BYTES 58
+extern volatile int en_step_shift;
+void en_variants(const uint8_t *v);
+int en_display_duration(int slot,int fallback);
+static inline int en_order_size(const uint8_t *b) {
+    return b && b[0]==0x52 && b[1]==0xb2 && b[2]<=EN_ORDER_MAX ? b[2] : 0;
+}
+void en_order(const uint8_t *b);
+int en_first_part(void);
+void en_lengths(const uint8_t *packed);
+int en_form_length(int p);
+int en_form_bars(void);
+int en_chart_span(int p);
+void en_sections(const uint8_t *packed);
+int en_section_default(int part,int bar);
+int en_section_kind(int index);
 enum { LIVE_NONE, LIVE_BREAK, LIVE_STOP, LIVE_DRUMS, LIVE_TRADE };
-enum { BAND_DYNAMIC, BAND_SOLO, BAND_CUE, BAND_FEEL, BAND_METER, BAND_ENDING, BAND_EXTEND, BAND_SONG, BAND_COUNT, BAND_SHUFFLE };
+enum { BAND_DYNAMIC, BAND_SOLO, BAND_CUE, BAND_FEEL, BAND_METER, BAND_ENDING, BAND_EXTEND, BAND_SONG, BAND_COUNT, BAND_SHUFFLE, BAND_COUNT_CLICK,
+       BAND_MARK_A, BAND_MARK_B, BAND_CLEAR_AB, BAND_TRAIN_START, BAND_TRAIN_GOAL, BAND_TRAIN_STEP, BAND_TRAIN_REPS };
+extern volatile uint16_t en_loop_a, en_loop_b;
+extern volatile uint8_t en_train_bpm;
 enum { SONG_FULL, SONG_REPEAT, SONG_VERSE, SONG_CHORUS, SONG_SOLO, SONG_MANUAL };
 extern volatile uint8_t en_song_pick, en_shuffle_end;
 int en_repeats_after_outro(void);

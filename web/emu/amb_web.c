@@ -12,6 +12,10 @@ static void web_audio(const int32_t *blk, uint32_t n);
 #include "../../host/amb_host.c"
 
 #undef __attribute__
+#if !defined(ROCK_MANAGER) && !defined(ROCK_SMK)
+#define WEB_JAM
+#include "browser.inc"
+#endif
 
 /* output ring, stereo float, filled by run_ms, drained by web_render */
 #define RING 4096u
@@ -35,6 +39,10 @@ __attribute__((used, visibility("default"))) float *web_out_r(void) { return out
 __attribute__((used, visibility("default"))) void web_render(uint32_t n)
 {
     uint32_t k;
+#ifdef WEB_JAM
+    smk_usb_input=usb_jam.route=1;
+    smk_poll();
+#endif
     if (n > 1024u)
         n = 1024u;
     while (ring_w - ring_r < n)

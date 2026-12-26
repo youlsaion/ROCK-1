@@ -170,5 +170,7 @@ static void ota_commit(const uint8_t *parm)
 #include "backup_proto.h"
 #include "app/plat_fm1.c"
 #include "app/project.c"
+#define ROCK_SMK 1
+#include "smk_ble.inc"
 #include "app/ui.c"
 #include "app/main_fm1.c"

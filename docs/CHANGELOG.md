@@ -1,5 +1,36 @@
 # ROCK-1 release notes
 
+## 0.9.8 — Song Studio and external MIDI JAM
+
+Smart DJ ran for [over eight hours on a physical FM-1](MEMORY.md#smart-dj-endurance-test) with zero recorded audio overruns or crashes on the v0.9.8 candidate.
+
+- **Recovery** no longer counts a deliberate restart after a successful backup restore as a failed boot.
+- **Web emulator** accepts external MIDI and editable song files. Import a song, play along and open the emulator backup in PC Song Manager.
+
+The maintainer tested the updated Intros and compact stereo reverb on a physical M-VAVE FM-1. Earlier v0.9.8 tests covered the hi-hat count-in, custom song order, independent progressions and key changes.
+
+- **Stereo reverb** adds ROOM, STAGE, PLATE and HALL. Use Space K3/K4 for level and size, then Reverb K1–K4 for type, damping, predelay and stereo width.
+- **FULL mode fix** keeps the softer Intro attack without forcing every piece into the same keyboard and bass rhythm at DYNAM 50.
+- **New Intros** give all 220 factory pieces their own opening parts for bass, keys and drums. Compare the keyboard opening on Painted Sky with the bass entrance on Liquid Sun. The [piece list](PIECES.md) describes the openings and transitions. Custom section lengths and chord edits still apply.
+- **SAVE and My Songs** were tested on a physical FM-1. Tap SAVE on a genre piece to create a personal arrangement in the first free M slot. Further saves update that slot. Existing genre arrangements remain available. Saving a linked legacy JAM to a free slot reuses its recording space.
+
+![SAVED M01 for Painted Sky, My Songs in Song Manager, and the saved take in M01](img/rock-save.png)
+
+- **JAM SCALE** maps white keys to consecutive scale tones and black keys to separate pitches. C plays the root on seven-note scales. K2 controls the panel and K4 controls USB and Bluetooth.
+- **External MIDI JAM** supports USB and Bluetooth keyboards. K4 selects FREE, SCALE or CHORD. Use CC64 for sustain and CC1 for vibrato.
+- **A–B repeat** and **Tempo Trainer** let you rehearse a passage at progressively faster tempos.
+- **VOX** recalls a four-bar hook in repeated Choruses. **Download WAV** renders the full band and JAM in Song Manager.
+- The count-in now opens the hi-hat on the last beat of each bar. Hold HOME and turn SETTINGS K3 to switch between HIHAT and the original CLICK. The sound is saved across restarts.
+- **Make unique** gives a single step its own progression. **Use shared chords** reconnects it. Repeated sections still share length.
+- **Step key** transposes any occurrence by −6 to +6 semitones. Playback, the live guitar guide, chord sheets and MIDI follow the change. Existing JAM notes stay at their recorded pitches and times.
+
+- Arrange up to 24 steps in **Song order**. Move, duplicate, insert or remove occurrences and loop the selected one.
+- Edit chords across all eight sections. Set lengths, skip optional sections or match the Verse to its slots. The chart and MIDI refresh after edits.
+- Open a connected My Songs slot with **Edit Song**. Update it with its linked JAM or save a new arrangement without the recording.
+- Adjust the rhythm section, keys and VOX. **Make Another Take** varies the performance over the same progression. PC songs store their own singer and lock all four seeds.
+- Save and reopen an editable **.rock1song** independently of library backups, MIDI and chord sheets.
+- **Send to FM-1** creates a personal copy in an empty M01–M18 slot. The manager requests a backup download before writing and checks the stored bank and title afterward. No reboot is required.
+
 ## 0.9.7 — JAM Recorder, Solo Guide and PC Song Manager
 
 The maintainer tested v0.9.7-frets on a physical M-VAVE FM-1, including a Smart DJ session of over eight hours. The release uses the same firmware source with the final version label.

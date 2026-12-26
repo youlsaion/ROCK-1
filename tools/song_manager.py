@@ -35,6 +35,7 @@ lib = read("../fm1backup.js").replace("export ","")+"\n"+read("library.js")
 worker = lib + "\n" + read("preview-worker.js") + """
 onmessage=({data})=>{
   try{
+    if(data.wav) return renderWav(data);
     if(data.audio) return renderAudio(data);
     postMessage({song:renderSong(data.mod,data.objects,data.row,bars=>postMessage({bars}))})
   }
@@ -42,7 +43,7 @@ onmessage=({data})=>{
 };
 """
 html = read("index.html").replace("WORKER_SOURCE",worker).replace("MAIN_SOURCE",
-    lib+"\n"+read("usb.js")+"\n"+read("solo.js")+"\n"+read("preview.js")+"\n"+read("app.js")).replace("WASM_DATA",encoded(out/"engine.wasm"))
+    lib+"\n"+read("usb.js")+"\n"+read("solo.js")+"\n"+read("preview.js")+"\n"+read("app.js")+"\n"+read("compose.js")).replace("WASM_DATA",encoded(out/"engine.wasm"))
 html=html.replace("TINY_SOURCE",read("tinysynth/webaudio-tinysynth.js")).replace("TINY_LICENSE",read("tinysynth/LICENSE"))
 for key,name in [("CHAKRA","ChakraPetch-Bold"),("BARLOW","BarlowSemiCondensed-Medium")]:
     html = html.replace(key+"_DATA",encoded("assets/fonts/"+name+".ttf"))

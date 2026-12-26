@@ -1,13 +1,199 @@
 # ROCK-1 PC Song Manager
 
-[Open PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/) in desktop Chrome or Edge. For offline use, [download the ZIP](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.7/ROCK-1-0.9.7-PC-Song-Manager.zip), extract it and open **ROCK-1-Song-Manager.html**. Both versions run the ROCK-1 engine locally. Your songs stay on your computer.
+**v0.9.8** · Open the matching `ROCK-1-Song-Manager.html` in desktop Chrome or Edge. You can compose and export without a device. For USB transfer, use an FM-1 running v0.9.8. Earlier builds may lack support for custom lengths, song order or individual section changes.
 
-**v0.9.7** · The maintainer tested this build on a physical FM-1.
+## Play a song in the web emulator
+
+Use v0.9.8 of both tools. In Song Manager, choose **Save song ↓** to download an editable `.rock1song`. In the emulator, click **Switch on**, wait for HOME and choose **Open song**. The emulator loads a new copy into the first empty My Songs slot. Press **Play**. Importing another revision uses another slot.
+
+For an external keyboard, click **Connect MIDI**, allow access and select the input. Press **Jam**. K1 chooses the instrument and K4 selects Free, Scale or Chord (Keys and Bass only). Use **Rec** to record, **Play / Stop** to stop and **Save** to keep the take. Use **Release notes** if a key sticks.
+
+**Save backup** downloads a `.p1bak` with the saved arrangements, JAM takes and settings. Use **Open backup** in Song Manager to export the performance as MIDI. **Restore backup** replaces the emulator library after confirmation. Browser storage is local to the page and browser profile. Keep a backup before moving the HTML file, clearing browser data or changing computers.
+
+![An emulator backup opened in Song Manager. M01 contains eight JAM notes and is ready for MIDI or WAV export.](img/rock-pc-roundtrip.png)
+
+## Start here
+
+| What you want to do | Where to start |
+| --- | --- |
+| Write a song | **+ New Song** → choose **Genre** and **Style** first |
+| Revise a song you sent to the FM-1 | **Connect FM-1 → My Songs → select M01–M18 → Edit Song** |
+| Rearrange a factory or saved genre piece | Select it in the library → **Edit Song** → **Save As · New M slot** |
+| Resume a draft on your PC | **Open song** → choose a `.rock1song` file |
+| Explore a device backup offline | **Open backup** → choose a `.p1bak` file |
+| Listen, print or export without editing | Select a song → **Load Song** → **Play MIDI**, **Download MIDI**, **Download WAV** or **Print / PDF** |
+
+**Which version am I using?** Open the editor. Look for **Song order** above **Chord progression** and **v0.9.8** in the footer. Save any draft before refreshing an old browser tab. Download links are listed at the end of this guide.
+
+**Before connecting**, stop the band, save any pending JAM, leave the JAM screen with HOME and close the FM-1 song menu. Turn off manual USB host mode if you enabled it. Use a USB data cable and close other tools using the MIDI ports. Choose **Connect FM-1** and allow MIDI SysEx. Select **Save backup** to keep a copy of the device library.
+
+## Arrange a song
+
+**Song order** controls when a section plays. **Chord progression** controls what it plays. For example, you can move just the second Verse. Verse chords start out shared. Each occurrence can have its own chords and key. The length still applies to all Verses.
+
+### Try a second Verse and a longer Solo
+
+**1. Set up the band.** Choose **+ New Song → PSYROCK → Painted Sky**. Name the song *Midnight Run* and set **Tempo** to 120 BPM. Leave the key at E and the mode at Dorian.
+
+**2. Repeat the Verse.** Select step **02 · Verse** in **Song order** and press **Duplicate**. The new Verse starts at bar 13. Under **Length**, choose **Auto · match slots**. Four two-bar slots make an eight-bar Verse. The full song now has 13 steps and 88 bars, about 2:56 in 4/4.
+
+![Midnight Run with the second Verse selected at bar 13. All three Verses share the eight-bar loop.](img/rock-pc-studio.png)
+
+**3. Extend the Solo.** Select **Solo** at step 09 and choose **Length → 32 bars**. Select bar 1 and choose degree IV. The Solo changes to **Custom**. Its 16-bar pattern plays twice. The full song now lasts 104 bars, about 3:28.
+
+![The 32-bar Solo uses a 16-bar pattern. Restore Auto returns its chords to the generated progression.](img/rock-pc-section.png)
+
+**4. Rehearse one occurrence.** Click **Load Song**. Select step **03** in the order and press **Loop Verse** to hear the second Verse from bar 13. Using the Verse tab instead selects the first Verse. Click the loop button again to stop.
+
+**5. Save the arrangement.** Choose **Save song** to keep the order, chords, lengths and band settings. Use **Download MIDI** to take the entire performance into your DAW.
+
+![After loading, Reload Song, Loop Verse and the full-song export buttons are available.](img/rock-pc-exports.png)
+
+### Play the Pedalboard demo
+
+This 29-bar example uses **+ New Song → SHOEGAZ → Pedalboard** in E Lydian at 120 BPM. It is a custom arrangement. If you already have **Pedalboard.rock1song**, use **Open song** to load it. Otherwise follow these steps.
+
+1. In **Song order**, use **Remove**, **Earlier** and **Later** to build the eight steps below. Remove both Pre-choruses, Bridge and one Chorus. Keep two Verses and two Choruses. Put Solo between the Verses and both Choruses after Fill.
+2. Set **Length** to four bars for Intro, Verse, Solo, Chorus and Outro. Leave Fill at one bar. Each length applies to every occurrence of that section.
+3. On Verse 1, set slots 1 and 2 to I and II, two bars each. Leave slots 3–8 at their defaults. With Length fixed at four bars, only the first two slots play. Leave the other section patterns on Auto.
+4. Give Verse 2 its own chords and raise Chorus 2 by two semitones as described below. Click **Load Song**, then click bar 13 or 22 to check the changes.
+
+| Starts at bar | Step | Length | What to listen for |
+| --- | --- | --- | --- |
+| 1 | Intro | 4 | E · E · F# · F# |
+| 5 | Verse 1 | 4 | E · E · F# · F# |
+| 9 | Solo | 4 | E · E · F# · F#. Follow the blue dots on the FM-1. |
+| 13 | Verse 2 | 4 | B · F# · E · E |
+| 17 | Fill | 1 | B leads into the chorus. |
+| 18 | Chorus 1 | 4 | B · B · E · E |
+| 22 | Chorus 2 | 4 | Db · Db · Gb · Gb |
+| 26 | Outro | 4 | F# · F# · B · E. The key returns to E Lydian. |
+
+![Pedalboard on HOME](img/rock-pedal-home.png) ![Solo guide in E Lydian](img/rock-pedal-solo.png) ![Second Chorus in Gb Lydian](img/rock-pedal-chorus.png)
+
+### Give Verse 2 its own chords
+
+1. In **Song order**, select **Verse 2**. The Verse tab below the order selects the first occurrence.
+2. Click **Make unique**. Edit the chord slots and their durations. After loading the song, click **Loop Verse** to rehearse that occurrence. Select Verse 1 to check the original progression.
+3. **Use shared chords** reconnects this step to the shared progression and keeps its key shift. **Undo** recovers the local edits.
+
+For *Pedalboard*, use degrees **V, II, I, I** with one bar per slot. Set slots 5–8 to **Hold / empty**. The step reads **Unique**. The first Verse keeps its shared chords.
+
+![Step 04 at bar 13 with an independent progression and 10 of 46 bytes used](img/rock-pc-unique.png)
+
+**Length** remains shared. **Auto · match slots** follows the shared Verse. A shorter local loop repeats and a longer loop is cut at the section boundary. A unique progression uses 2 bytes plus 1 per pattern cell, or 10 bytes for a Verse. The 46-byte meter covers unique chords only. When full, the editor rejects the change and keeps your previous arrangement.
+
+### Lift the last Chorus
+
+Select the last **Chorus** in **Song order**. Set **Step key** to **+2 st** for a whole tone up, or **+1 st** for a semitone. The chord names change immediately. You can leave chords shared. A local shift can range from −6 to +6 semitones on any of the 24 steps. Each shift starts from the song key. Set the Outro to the same shift to keep the lift through the ending, or leave it on **Original** to return to the song key.
+
+![Step 07 at bar 22 with shared Chorus chords shifted up two semitones](img/rock-pc-lift.png)
+
+**Load Song** renders the changes into the backing, MIDI and chord sheet. The live guitar guide follows the key during playback. Use FULL or REPEAT on the FM-1 to hear the order. Recorded JAM notes keep their original timing and do not follow local key changes. Check them before updating an existing song. Use this manager and the matching firmware to reopen songs with variations.
+
+### Change the order
+
+| Control | What it changes |
+| --- | --- |
+| Drag a step, **Earlier** or **Later** | Moves one occurrence. The start bars update automatically. |
+| Section menu → **+ Insert after** | Adds the chosen section after the highlighted step. Inserting an Off section enables every occurrence of that section. |
+| **Duplicate** | Places the same section immediately after the selected step. Shared steps stay linked. A unique step gets an independent copy, including its key shift. |
+| **Remove** | Removes only that occurrence. The section remains available in the editor. |
+| **Length → Off** | Skips all occurrences of that section and keeps their places in the order. |
+| **Restore default order** | Clears unique chords and step keys. Keeps shared chords, lengths and sounds. |
+| **Undo / Redo** | Steps through edits, including order and length changes. |
+
+You can use up to **24 steps**, including Off steps. Keep at least one enabled step. A section marked **Outside full song** can still be edited. To hear it in the song, insert it if absent or enable its length if Off.
+
+A song can start on a Chorus, repeat a section consecutively, or finish on a Solo. An Outro in the middle plays its ending pattern and continues to the next step. The last enabled step determines where a full pass ends.
+
+## Create a song · v0.9.8
+
+1. Press **+ New Song**. A selected library piece supplies the starting factory style. Give the song a name of up to 12 printable ASCII characters. Choose **Genre** and **Style** first. Changing Genre or Style resets the band, chords, section lengths, order and step variations. **Undo** restores the previous draft.
+2. Set the key, mode and tempo (70–190 BPM). Changing key transposes the progression. Switching to a pentatonic mode maps degrees VI and VII back to I and II.
+3. Select one of eight Verse slots. Pick a degree, chord type and duration of 1, 2, 4 or 8 bars. **Chord** plays a quick pitch reference. **Copy →** duplicates a slot into the next position. **Move** swaps neighbors. Hold sustains the previous chord between occupied slots. Trailing empty slots do not add bars. A dashed border marks a partially played slot or one outside the Verse. **Fit to Verse** shortens slot durations to fit all programmed chords within the current Verse. It keeps the section length unchanged. Use **Undo** to restore the previous timing.
+4. By default each Verse lasts eight bars, or twelve in BLUES. Short progressions repeat. Longer progressions stop at the section boundary. Choose Intro, Pre-chorus, Chorus, Solo, Bridge, Fill or Outro to edit the other sections. Each cell covers one bar. Choose **Hold** to continue the preceding chord.
+5. Expand **Band settings** to change the kit, swing, ghost notes, humanization, bass sound and line, keyboard sound and comping, levels, motion and singer. **Make Another Take** changes the Seed while keeping your harmony and instruments. Undo returns to the previous take. A new composition locks the four track seeds for recall. **Make Another Take** also replaces and locks all four seeds when editing a device song. It leaves the recorded JAM untouched.
+6. Click **Load Song** once. Further edits stop playback and automatically rebuild the chart and MIDI after a brief pause. **Reload Song** runs the preview again on demand. **Cancel** stops the current render. Select a section and click its loop button, such as **Loop Chorus**, to repeat the selected occurrence with ROCK-1 sounds. Click it again to stop. **Play MIDI** plays the full song. MIDI, text and print exports always cover the full arrangement.
+7. Use **Save song** to keep an editable `.rock1song` on your PC. **Open song** loads it later. The file includes the versioned settings and a reference record for compatibility checks. It excludes JAM notes and device backups. Keep the editable file even after sending a copy to the device.
+
+### Automatic and custom sections
+
+A new song uses the Verse loop or Walk. The other sections start in **Auto**. The first edit captures its current progression. A dot marks the edited section. Changing the Verse still updates automatic sections. **Restore Auto** removes just the selected override. Undo and Redo include section changes.
+
+### Set the length of a section
+
+Select a tab and use **Length**. The total includes every repeated section and estimates one pass at the current tempo and meter, excluding count-in. A change to Chorus length applies to every Chorus, including unique steps.
+
+| Section | Length in bars |
+| --- | --- |
+| Intro | Off, 2, 4, 8, 16 |
+| Verse | Auto, 4, 8, 12, 16, 24, 32 |
+| Pre-chorus | Off, 2, 4, 8 |
+| Chorus | 4, 8, 12, 16 |
+| Solo | Off, 4, 8, 12, 16, 24, 32 |
+| Bridge | Off, 4, 8, 12, 16 |
+| Fill | Off, 1, 2 |
+| Outro | 2, 3, 4, 8 |
+
+- **Default** is available for every section and uses the original style. BLUES uses twelve bars for Verse, Chorus and Solo. Choose a numeric length to include Pre-chorus or Bridge in a blues song.
+- **Auto** on Verse follows the programmed duration through the last occupied slot. Five two-bar chords give ten bars per Verse. Walk uses the default until a progression is enabled.
+- **Off** skips that section in a full performance. Its chart remains available for manual cues. Select a length to bring it back.
+- Long sections repeat the displayed pattern. A longer Outro holds the opening chord until its last two bars. Shortening a section hides the unused bars. **Restore Auto** resets the chord pattern independently of length.
+- JAM notes keep their original times. Changes to earlier sections may shift the backing under them. Use **Save As** to preserve a recorded arrangement. In 4/4 a JAM can cover up to 170 complete bars or 1,400 notes, whichever comes first.
+
+Older songs without a custom order keep the default sequence. Existing section edits and lengths still apply. Use the latest manager to reopen custom arrangements.
+
+### Send a new copy to FM-1
+
+Choose **Save song** first to keep an editable draft. **Send to FM-1** and **Save As · New M slot** both require an empty M slot. **Update Mxx** can replace the connected original even if all 18 slots are full. A backup file alone cannot authorize a write.
+
+Stop playback and recording, save any pending JAM, and exit the FM-1 song menu. Choose **Connect FM-1**, allow SysEx and select an empty M01–M18 slot. **Send to FM-1** starts a backup download before it writes the new arrangement. Allow downloads and keep the cable connected. The manager reads the bank and names back before confirming success. On the stopped FM-1, release the keys and hold **SAVE** for 0.6 seconds. Select **My Songs**, tap **SAVE** and choose the M number shown on the PC. Press **PLAY** once to load the copy and again to hear it. No restart is needed.
+
+If USB is interrupted, reconnect and check My Songs before retrying. The song and its title use separate writes. If only the title failed, use **Sync FM-1** to retry it. To replace an existing song, open its device slot as described below.
+
+### Edit a song from the FM-1
+
+Use a matching Song Manager and firmware with editing support. Stop playback, save any pending JAM and close the song menu. Connect the FM-1, choose **My Songs**, select a song and click **Edit Song**. The original style stays fixed. Change the chords, tempo, singer or band settings and audition the arrangement.
+
+- **Update Mxx** replaces the selected device slot after confirmation. The JAM stays linked. Transposing the entire song shifts JAM playback. A local **Step key** change leaves the recorded notes alone. Moving or resizing sections does not move the JAM with them. Check the fit before replacing the song.
+- **Save As · New M slot** copies the arrangement to an empty slot. The recording stays with the original. Use it for factory pieces, saved genre pieces and backup arrangements. A reopened draft may show **Send to FM-1** instead. Either action creates a copy.
+- **Save song** keeps an editable .rock1song file on your computer. It contains the arrangement only. To update an original slot later, reopen that slot from the connected FM-1.
+
+After an update, look for **Mxx saved and verified**. Reload the M slot from **My Songs** on the FM-1 before listening. No restart is needed.
+
+### If a transfer control is unavailable
+
+| What you see | What to do |
+|---|---|
+| Edit Song asks about pending names | Sync staged titles to the connected FM-1. For an offline backup, save the edited backup and reopen it. |
+| Send or Save As is disabled | Finish any render, check the firmware message, sync pending names and select an empty slot. |
+| Update Mxx is missing | Reconnect, choose the original M slot under My Songs and click Edit Song. Opening a draft or backup does not reconnect it to the original. |
+| Update Mxx is disabled | Make a change to the name or arrangement and wait for processing to finish. |
+| The library changed while editing | Save the draft on your PC, reconnect and reopen the current device song before editing again. |
+| The song was saved but the title failed | Keep the device connected and retry the name with Sync FM-1. |
+
+### Which action should I use?
+
+| Goal | Action | Result |
+| --- | --- | --- |
+| Continue composing later | Save song → Open song | One editable .rock1song on your PC |
+| Hear a different performance | Make Another Take | A new seed with the same chords and sounds. Undo returns to the previous take. |
+| Play a new song on hardware | Send to FM-1 | A new M slot with its own singer and locked seeds |
+| Replace a connected song | Edit Song → Update Mxx | Keeps the JAM linked to the original slot |
+| Keep the original and edit a copy | Edit Song → Save As · New M slot | A separate arrangement without the original JAM |
+| Change an existing title | Rename → Apply → Sync FM-1 | Titles only |
+| Keep a copy of the device library | Save backup | A .p1bak file with the stored arrangements, titles and JAM data |
+| Keep the ROCK-1 sound | Load Song → Download WAV | A stereo mix of the band and linked JAM |
+| Edit the performance in a DAW | Load Song → Download MIDI | One multitrack .mid file |
+
+In **Band settings**, choose a bass line independently of the instrument sound. Adjust swing and ghost notes for the drums, Comp for the keyboard and Singer for VOX. Section looping uses the ROCK-1 sound engine even if GM was selected. The loop does not shorten exports. See [how the vocal line is generated](VOX.md#how-vox-builds-a-melody).
 
 ## Choose a source
 
-- **Connect FM-1** loads the connected device's saved arrangements, titles, favorites, setlist, personal copies and JAM performances. Save pending edits, close other MIDI tools and allow MIDI with SysEx. Use one connected FM-1 running ROCK-1 v0.9.7.
+- **Connect FM-1** loads the connected device's saved arrangements, titles, favorites, setlist, personal copies and JAM performances. Save pending edits, close other MIDI tools and allow MIDI with SysEx. Use one connected FM-1 running ROCK-1 v0.9.7 or later. Writing an arrangement from the PC requires compatible v0.9.8 firmware.
 - **Open backup** loads a local ROCK-1 `.p1bak` file. You can work without USB. A backup only contains the data the installer captured.
+- **SAVED M01** on the FM-1 means the song is in **My Songs → M01**. On the FM-1, Save As between M slots also copies a linked JAM and needs space for that recording. PC Save As copies only the arrangement.
 - **Saved** opens by default and shows saved arrangements, personal copies and pieces with JAM takes. When the library is empty, click **Browse all songs**. Choose **All songs** to browse all 220 genre pieces and any personal copies. Filter by genre, Saved, My Songs, JAM takes, Favorites or Setlist. A blue **♪ 70** badge means the JAM take contains 70 recorded notes. Search checks both the original and edited title.
 
 ![Saved opens with six songs in this example. A blue note beside M01 shows 53 JAM notes.](img/rock-pc-manager.png)
@@ -16,7 +202,7 @@
 
 1. Select the song. An M number refers to a personal copy. Renaming the copy leaves the genre piece alone.
 2. Click **Rename**, enter up to 12 printable ASCII characters and click **Apply**. **Use original** clears the custom title when you apply it.
-3. Click **Save edited backup** to keep a local copy. Changes remain in the browser tab until you save them or sync them. Keep the original backup too.
+3. Click **Save edited backup** to keep a local copy. Downloading a backup keeps your edits on disk. It does not sync titles or clear the pending changes in this tab. Keep the original backup too.
 4. To sync, start from **Connect FM-1** on v0.9.7 or later, make the edits and click **Sync FM-1**. The manager compares device data with its initial read. If the saved library changed, it stops before writing. Save your local edits as a backup and read the device again.
 5. Keep USB connected. The manager sends only the title bank and reads it back. Look for **NAME UPDATED** on the FM-1 and **✓ Synced** on the PC. You can rename another song immediately. Click **Disconnect** before using another MIDI tool.
 
@@ -28,22 +214,23 @@ These examples use an FM-1 backup and a simulated USB connection. The example re
 
 The band can keep playing on hardware that supports seamless flash writes. If the FM-1 is busy, close the device rename editor, stop recording or playback, then click **Sync FM-1** again. Your staged titles stay on the PC. A full backup restore through the installer still requires a restart.
 
-The v0.9.7-song and v0.9.7-pc builds support reading and export in this manager. Live sync requires v0.9.7 or later. Sync is deliberately unavailable for a file opened from disk so another device's titles cannot replace your library.
+If you opened a backup from disk, **Sync FM-1** is unavailable. To change titles on a device, connect it and edit the titles in the live library.
 
 ## Export one performance
 
-Select a song and click **Load Song**. The offline engine runs one FULL arrangement through the Outro without a count-in. It uses a repeatable seed. The chart and MIDI refer to the same pass. A live RAND performance can differ. The FM-1 saves the arrangement and JAM notes, not a recording of every generated event.
+Select a song and click **Load Song**. The offline engine runs one FULL arrangement through the last enabled step without a count-in. It uses a repeatable seed. The chart and MIDI refer to the same pass. A live RAND performance can differ. The FM-1 saves the arrangement and JAM notes, not a recording of every generated event.
 
 | Button | Result |
 |---|---|
 | Play MIDI / Pause / Resume / Stop | Listen on your PC before downloading. Choose **ROCK-1** (default) or **GM** beside Play MIDI. Switching engines restarts playback from the beginning. |
+| Download WAV | A stereo 44.1 kHz, 16-bit PCM mix of the full arrangement, including a linked JAM and one second of decay. Uses ROCK-1 sounds even when GM is selected. Click the progress button to cancel. |
 | Download MIDI | Standard MIDI file, type 1, 96 ticks per quarter. Includes tempo, meter, section markers, chord text and separate tracks for the band and any recorded JAM parts. |
 | Print / PDF | Use the browser print dialog to print or save a PDF. Choose A4 and disable headers and footers. |
 | Chord sheet | UTF-8 text chart with section names and numbered bars. An @ number marks a change within the bar. |
 
 **ROCK-1** runs the firmware sound engine on your PC with the song's instrument settings. **GM** plays the exported MIDI file through the bundled WebAudio TinySynth synthesizer. Both work offline and include recorded JAM parts. The selector affects playback only. Your DAW may use different sounds.
 
-Recorded voices replace the corresponding automatic parts, including rests. JAM pitches follow the song key and instrument register. A linked take supplies the meter. Other songs use 4/4 because the live meter control is temporary. If a recording extends beyond the Outro, its remaining notes stay in the MIDI. Synth timbre, effects, bends and live knob movements are not encoded. Your DAW or General MIDI player supplies the sounds.
+Recorded voices replace the corresponding automatic parts, including rests. JAM pitches follow the song key and instrument register. A linked take supplies the meter. If a recorded part seems silent, check where the first played note falls. Silence before that note is part of the take. Other songs use 4/4 because the live meter control is temporary. If a recording extends beyond the last enabled step, its remaining notes stay in the MIDI. Synth timbre, effects, bends and live knob movements are not encoded. Your DAW or General MIDI player supplies the sounds.
 
 Click any bar to start from its first beat, even while paused. You can also focus a bar with Tab and press Enter or Space. **Pause** holds your exact position. **Resume** continues from there. **Stop** resets the preview. The first jump to a later bar can take a few seconds with ROCK-1. Downloads always include the full arrangement.
 
@@ -59,9 +246,9 @@ The guide starts on **Pattern A**. Choose **Pattern A–E** beside Solo Guide to
 
 In A Dorian, Pattern A spans frets 4–8. The main pentatonic shape stays on frets 5–8. Fret 4 adds B on the G string and F# on the D string. Smaller dots can also show notes from the adjacent position.
 
-The diagram uses standard tuning, with high E at the top. Follow the two large dots on each string. In Pattern A on low E, the minor root sits under your index finger and the major root under your little finger. Smaller dots add notes from the piece. Blues uses minor pentatonic with the flat fifth in purple. During playback, teal highlights chord tones within the guide. The gold ring marks the key center. The fingering stays fixed through chord changes.
+The diagram uses standard tuning, with high E at the top. Follow the two large dots on each string. In Pattern A on low E, the minor root sits under your index finger and the major root under your little finger. Smaller dots add notes from the piece. Blues uses minor pentatonic with the flat fifth in purple. During playback, teal highlights chord tones within the guide. The gold ring marks the key center. The fingering stays fixed through chord changes in the same key. A Step key change moves the guide to the new key.
 
-**Print / PDF** always prints the stable scale diagram with filled roots and a list of target notes for each Solo chord. An **×** marks a scale note one semitone above the current chord's root, major third or perfect fifth, unless it belongs to the chord. Try it as a passing tone. For example, A can rub against G# over E major, then become a target over D major.
+**Print / PDF** always prints the stable scale diagram with filled roots and a list of target notes for each Solo chord. A **×** marks a scale note one semitone above the current chord's root, major third or perfect fifth, unless it belongs to the chord. Try it as a passing tone. For example, A can rub against G# over E major, then become a target over D major.
 
 ![Pattern C for the same Am chord](img/rock-pc-pattern-c.png)
 
@@ -69,6 +256,12 @@ For a paper copy like the example below, return to Pattern A before printing. Th
 
 ![Top of the printed Wrong Exit chart with Pattern A and Solo chord targets](img/rock-pc-print.png)
 
+## Downloads
+
+[Open PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/) in desktop Chrome or Edge. For offline use, [download the ZIP](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.8/ROCK-1-0.9.8-PC-Song-Manager.zip), extract it and open **ROCK-1-Song-Manager.html**. Both versions run the ROCK-1 engine locally. You choose when to download files or sync titles to the FM-1.
+
+
+
 ## Build and check
 
-Run `python tools/song_manager.py` with clang and wasm-ld available, or use `python tools/song_manager.py --zig PATH_TO_ZIG`. The standalone file appears in `build/manager/`. Use `--pack-only` after changes limited to the web interface. Run `node tests/song_manager_test.cjs` to check the engine, MIDI output and simulated USB name sync.
+Run `python tools/song_manager.py` with clang and wasm-ld available, or use `python tools/song_manager.py --zig PATH_TO_ZIG`. The standalone file appears in `build/manager/`. Use `--pack-only` after changes limited to the web interface. Run `node tests/song_manager_test.cjs` to check the engine, MIDI output and simulated USB name sync. Run `node tests/create_song_test.cjs` for template packing, file validation, seed changes and simulated single-song transfers.

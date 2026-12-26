@@ -1,68 +1,82 @@
-# ROCK-1 v0.9.7 · VOX and seeds
+# ROCK-1 · VOX and seeds
 
-The V meter on HOME shows the new instrumental voice. Start a song and listen for it in Verse. Intro, Solo, Outro and live band cues leave space for the player. The AAH, OOH and HUM settings shape three vocal formants on a single synth voice. Connected notes glide briefly without a fresh attack. Longer vowels acquire a little vibrato, and a gap allows the voice to start again cleanly. There are no recordings, sung words or network calls.
+**v0.9.8** · The FM-1 synthesizes a wordless lead locally. It uses no recorded vocals, lyrics or network service.
 
-## Navigation
+## Hear the singer
 
-**BASS** and **VOX** have separate, fixed tabs. Press **LFO** to open Vocal. Press **ARP** to play the selected singer by hand. Jam starts on VOX after boot. Turn K1 to switch to KEYS or BASS. The two marks under VOX correspond to Vocal and Seeds.
+1. On HOME, choose **PSYROCK 01 · Painted Sky** and set **K4 SONG** to **FULL**. Press **PLAY** and wait for Verse. The automatic singer rests during Intro, Solo, Outro and live band cues.
+2. Press **LFO** to open Vocal. Choose **RAND** with K1, a voice with K2, a comfortable level with K3 and **ON** with K4. The **V** meter on HOME shows the vocal level.
+3. Hold **SEL** alone for 0.8 seconds and release at **RELEASE: VOX MUTE**. Repeat to bring the singer back. In the browser, hold and release **N**. Moving another control while holding SEL cancels the shortcut.
 
-![Vocal and Seeds](img/rock-vox.png)
+![Mute the automatic vocal by holding and releasing SEL during Verse](img/rock-vox-toggle.png)
 
-## VOX Personality
+## Vocal and Seeds
 
-Turn **K2** on Vocal to change the sound of the current take. **SEL + ALGORITHM** also cycles through the seven choices on the VOX pages. AAH, OOH and HUM keep the original vowel sounds. MALE sounds an octave below FEM with a slower attack and a deeper, slower vibrato. FEM keeps the original register and adds bright upper harmonics, light breath and faster vibrato. HUSKY adds irregular pulses, breath noise and a soft drive. CHOIR layers two slightly detuned voices around the centre voice. They enter about 14 and 31 ms later. Use stereo headphones to hear the spread. The mono USB vocal stem contains the centre mix. All four profiles follow the same take and preserve its note sequence.
+Turn **SELECT** one step right from Vocal for Seeds. Turn left to return, or press **LFO** from any performance page.
 
-The FM-1 remembers the last **K2** voice automatically across pieces, genres, favorites, Set list entries and power cycles. No **SAVE** is needed. Before switching off, stop playback and leave the controls idle for a few seconds so the write can finish. Restoring a single factory piece leaves the global voice unchanged. Mode, level, mix and seeds still belong to the piece.
-
-On the first startup after upgrading from firmware without a global voice setting, the opening piece supplies its saved voice or AAH.
-
-## Quick controls on Vocal
-
-**K1 (MODE)** chooses OFF, KEEP or RAND. **NEXT PLAY** shows whether the vocal seed will change or stay fixed. A seed is the number that drives the variation for one track.
-
-Hold **SEL** and turn **K1** to request a new vocal seed, even when keeping the current one. While stopped, the new take starts on PLAY. Hold **SEL** and turn **K3** to change vocal variation without changing volume. Only **Seeds**, the second VOX page, shows the seed numbers.
-
-## Reload a saved piece
-
-While stopped, hold **SAVE** for 0.6 seconds to open Song Manager. Choose **Reload** with SELECT, press **SAVE** and confirm to discard pending changes, including an unsaved JAM. To load an M slot, open **My Songs** with SAVE, turn **SELECT** and press **PLAY**. The live K2 voice follows you.
-
-## Quick mute
-
-Hold **SEL** alone for 0.8 seconds, then release when the VOX prompt appears. Repeat to turn the voice back on. In the browser, hold and release **N**. Using any key, button or encoder while holding SEL cancels the toggle, even after the prompt appears. This changes Vocal K4 directly, so muting does not start a new take. From SOLO the first hold and release mutes the voice and restores the backing. In OFF select RAND or KEEP first.
-
-## Quick comparison
-
-1. Turn SELECT past Bass line to Vocal. Set K1 to RAND and K4 to ON.
-2. Play the same piece twice from the start. Compare the VOX seeds and listen for different phrasing over the same chart.
-3. Switch to KEEP to retain the vocal take while the backing touch changes. Use MUTE for guitar practice. SOLO isolates VOX, so the instrumental intro will be quiet.
-4. Tap **SAVE** on HOME to store the piece with its settings and four seeds.
-5. Restore a saved piece to hear the stored seeds on its first pass. Lock the parts you want to keep across further repeats.
-
-## SELECT pages between Bass line and Drums
+![Vocal with CHOIR in KEEP mode and the Seeds page with BASS locked](img/rock-vox.png)
 
 | Page | K1 | K2 | K3 | K4 |
-| --- | --- | --- | --- | --- |
-| Vocal | OFF / KEEP / RAND | AAH / OOH / HUM / MALE / FEM / HUSKY / CHOIR | Level | ON / MUTE / SOLO |
+|---|---|---|---|---|
+| Vocal | OFF / KEEP / RAND | Voice | Level | ON / MUTE / SOLO |
 | Seeds | Track | Variation (0–100) | FREE / LOCK | Seed (0–9999) |
 
-On **Seeds**, use K1 to highlight VOX, Drums, Bass or Keys. The other three knobs edit only that row. For example, to keep the bass part, select BASS with K1 and turn K3 to LOCK. Set K4 to zero to request a new seed for the highlighted track.
+**MUTE** silences the automatic singer and keeps the band playing. **SOLO** isolates VOX, so the Intro can be silent. For guitar practice, leave Vocal K4 on ON and set **HOME K4 → SOLO** to loop the instrumental Solo section. **OFF** disables the automatic singer and the extra variation in the band’s touch. Choose KEEP or RAND before using the mute shortcut.
 
-**RAND** requests a fresh unlocked take when playback starts from the top and when FULL or REPEAT restarts a song. It keeps the same take through section changes. **KEEP** retains the vocal seed. **OFF** disables VOX and the new touch variation. Use OFF to compare with the previous firmware.
+## How VOX builds a melody
 
-Each free track has its own seed from 1 to 9999. Select zero for a new seed. For a clean replay, set the seed while stopped, then start from the beginning. LOCK retains that track's seed. A zero Variation setting also holds the seed. The VOX setting controls the existing motif engine's variation amount. A new seed can produce a similar phrase.
+Listen to the first Verse. The voice often starts a bar with a long note, adds a second note around the middle and brings back the same rhythm a few bars later. The chord underneath may have changed by then.
 
-Defaults are 75 for VOX, 25 for drums, 30 for bass and 25 for keys. Backing variation affects drum attack, bass pick attack and keyboard touch. Keys also make a little space while VOX is audible. The new controls leave the underlying chord chart and rhythmic patterns alone.
+1. **Build a four-bar idea.** A seeded generator chooses when to sing and how far to move up or down. It favors nearby chord tones. Sometimes the final bar returns to the starting position.
+2. **Fit it to the harmony.** The idea stores relative movement. At each note the engine lays out the current chord tones across octaves and finds the corresponding pitch. At the edge of its range the line turns back.
+3. **Bring the idea back in the Verse.** An eight-bar phrase can repeat the four-bar idea with a different ending. The engine has two themes and uses an A–A–B–A pattern across groups of phrases. Choruses have a separate four-bar hook. Its rhythm and relative pitches come from the VOX seed and variation. Repeated Choruses reuse the idea over the current chords, even after a key change. With variation enabled, the last repeated Chorus can add a short answer near the end.
+4. **Give it a voice.** The synth shapes vowels with resonant filters and adds transitions, breath and vibrato. The automatic singer leaves the Intro, Solo and Outro open.
 
-A take stores control values and seeds. It does not record audio or freeze the existing Humanize, generated chord walks, live cues or effects. For the closest repeat, keep the same piece, progression, transpose, song mode and section order.
+**Try it.** In PC Song Manager, choose **+ New Song**, click **Load Song → Play MIDI** and listen to Verse. Change **Band settings → Singer**, wait for the chart to refresh and play the same bar again. Click **Make Another Take** to hear a different performance over the same chords. The seed drives the choices locally. No online model, recorded vocal or lyric track is involved.
+
+The motif engine comes from ROCK-1’s PERF-1 lineage. For implementation details see [theme generation and playback](../firmware/src/dsp/amb.c) (`mo_make`, `mo_step`, `cm_step`) and [seed and voice handling](../firmware/src/dsp/takes.h) (`take_step`, `take_filter`).
+
+## Choose a voice
+
+On Vocal, turn **K2**. On either VOX page, hold **SEL** and turn **ALGORITHM**. Set K1 to **KEEP** before comparing voices so the melody stays familiar.
+
+| Voice | What changes |
+|---|---|
+| AAH / OOH / HUM | Open vowel, rounded vowel or closed-mouth hum. |
+| MALE | An octave below FEM, with a slower attack and deeper, slower vibrato. |
+| FEM | The original register, brighter harmonics, light breath and faster vibrato. |
+| HUSKY | Uneven pulses, breath noise and mild distortion. |
+| CHOIR | Two slightly detuned voices join the center voice about 14 and 31 ms later. Try stereo headphones. |
+
+The register change in MALE is part of the sound. The exported MIDI notes stay at their original pitch. Connected notes glide into each other. A gap allows a fresh attack.
+
+## Keep a melody or ask for another
+
+A seed is a number that guides one track’s musical choices. On **Seeds**, select VOX, DRUMS, BASS or KEYS with K1. The other knobs affect only the selected row. The default variations are 75, 25, 30 and 25 respectively.
+
+1. **Try a new melody each pass.** On Vocal, set K1 to RAND. On Seeds, choose VOX, set Variation above zero and K3 to FREE. Compare the number on two consecutive starts of the same piece. A new seed can still produce a similar phrase.
+2. **Keep the singer and vary the band.** Set Vocal K1 to KEEP. The VOX seed stays fixed. Free backing tracks can still vary drum attack, bass pick attack and keyboard touch.
+3. **Keep one backing part consistent.** On Seeds, select the track and set K3 to LOCK. A zero Variation setting also holds an existing seed. Locking the seed does not freeze Humanize, generated chord changes or live cues.
+4. **Request one new idea.** On Vocal, hold SEL and turn K1, even in KEEP or with VOX locked. Look for **ON PLAY** while stopped or **NEXT PHRASE** during playback. **SEL + K3** adjusts vocal variation without changing the level.
+
+**NEXT PLAY** summarizes the vocal setting. A saved song can recall its stored seeds on the first pass even when the display says RANDOM. Later full starts and repeats can refresh free seeds. Changing sections within a pass keeps the current seeds. On Seeds, K4 selects 1–9999. Zero requests a new seed. For a specific repeatable starting point, set a number while stopped and lock the track.
+
+## Save and recall
+
+Tap **SAVE** to store the arrangement and seeds in the first free My Songs slot or update the active M slot. To hear it again, stop, release the keys and hold **SAVE** for 0.6 seconds. Choose **My Songs → SAVE**, select the M number and press **PLAY** to load. Press PLAY again to listen. **Reload** discards pending edits to the current song, including an unsaved JAM.
+
+- **Ordinary pieces** share your preferred K2 voice. Stop and leave the controls idle for a few seconds before powering off. Smart DJ can temporarily choose a different singer.
+- **New PC compositions** store their own singer and start with all four seeds locked. Tap SAVE to keep a voice change on the FM-1. For fresh vocal ideas, set Vocal to RAND and the VOX row to FREE with Variation above zero.
+- **A recorded VOX performance** replaces the automatic melody, including rests. To compare it with the automatic singer, press **ARP**, tap **SEL + REC** to mute the recording and return to HOME. This mutes the whole JAM, including any recorded Keys or Bass.
 
 ## Play a vocal line yourself
 
 Press **LFO** and turn K2 to choose a singer. Press **ARP** and select VOX with K1. Play the keys for a live lead, even during an Intro. Leaving Jam returns control to the automatic singer unless a recorded VOX part is active. Press SEL + REC in Jam to mute or restore a take. In Smart DJ, a new song can change the singer temporarily.
 
-To keep the melody, tap **REC** before playing, stop with **PLAY**, release the keys and tap **SAVE**. The [PC Song Manager](PC-SONG-MANAGER.md) exports a recorded lead on its own JAM VOX track in the full MIDI file.
+To record your own notes, tap **REC** in JAM, play after the count if starting from a stop, release the keys and pedal, then press **PLAY** to stop. Tap **SAVE** and check the M number and blue note on HOME. The [PC Song Manager](PC-SONG-MANAGER.md) exports a recorded lead on its own JAM VOX track in the full MIDI file.
 
 ![VOX, KEYS and BASS in Jam](img/rock-jam.png)
 
-## Hardware checks
+## If VOX is silent
 
-The maintainer tested v0.9.7-frets on a physical M-VAVE FM-1, including a Smart DJ session of over eight hours. The release uses the same firmware source with the final version label. Check CPU and XR while playing dense arrangements with effects, then check USB audio, external clock, repeated count-ins and recall after power cycling. Back up existing pieces before testing. The voice preference and favorites are stored in global settings. Back up your pieces before downgrading. Older versions cannot preserve the new controls reliably when saving a piece again.
+Return to HOME to leave manual control. Wait for Verse. If Freeze is active, tap REC on HOME to release it. Press LFO and check Vocal K1, K3 and K4. If the song has a JAM, check for a recorded VOX part. See the [JAM Recorder guide](JAM-RECORDER.md) for the note colors and recording limits.

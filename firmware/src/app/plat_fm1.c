@@ -64,7 +64,8 @@ static void led_pos_init(void)
 static uint8_t glow_on = 1;
 void plat_glow(int on) { glow_on = (uint8_t)(on != 0); }
 static uint32_t keys_dim;               /* (plat_keys_dim: the next plat_leds only) */
-void plat_keys_dim(uint32_t keys) { keys_dim = keys; }
+static int keys_scale;
+void plat_keys_dim(uint32_t keys, int scale_guide) { keys_dim = keys; keys_scale = scale_guide; }
 /* PLAY has two LEDs: its red at the button's own position, a green at the keyless matrix position
  * column 8, row PA5 (found on the device). Green, unless recording. */
 static uint8_t play_red;
@@ -94,7 +95,7 @@ void plat_leds(uint32_t buttons, uint32_t keys)
         fm1_led_dim2[c] = dk[c];
     }
     fm1_led_dim_div = glow_on ? GLOW_DIV : 0u;
-    fm1_led_dim2_div = keys_dim ? KEYS_DIV : 0u;
+    fm1_led_dim2_div = keys_dim ? (keys_scale ? FM1_KEYS_SCALE_DIV : KEYS_DIV) : 0u;
     keys_dim = 0;
 }
 
@@ -190,8 +191,9 @@ void plat_usb_host_diag(char *b)
     static const char HX[16] = {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F'};
     char *p = b;
     *p = 0;
+    if (uh.low_speed) { diag_put(p,"LOW SPEED"); return; }
     if (!uh_d.root) {                            /* nothing answered the first request: the error, the line and DEVCTL (0.15.11) */
-        p = diag_put(p, "NO ANSWER E");
+        p = diag_put(p, uh.frames ? "NO ANSWER E" : "NO SOF E");
         p = diag_num(p, uh_d.err);
         p = diag_put(p, " L");
         p = diag_num(p, uh_d.line);

@@ -101,10 +101,14 @@ p.printable a { font-weight: 600; }
 @media print {                                   /* the PDF (Edge headless prints this page): paper colours, no site chrome, sections on new pages */
   :root { --paper: #fff; --sheet: #f3f1ee; --green-1: #e8e2e6; --green-3: #7a1030; --river: #8c1028; --river-2: #a03050; --ink: #111; --muted: #555; --rule: #bbb; }
   header.site, p.printable, a.home { display: none; }
-  body { font-size: 10.5pt; }
+  :root { --cream: #222; --orange: #8c1028; color-scheme: light; }
+  body { font-size: 10.5pt; padding: 0; }
+  .figs { display: block; }
+  h3 { break-after: avoid; }
   main { max-width: none; padding: 0; }
   h2 { break-before: page; }
-  h1 + h2, nav.contents + h2 { break-before: auto; }
+  h1 + h2, nav.contents h2, nav.contents + h2 { break-before: auto; }
+  #s8 + p + .table :is(th, td) { padding-block: .16rem; }
   figure, table, pre, li { break-inside: avoid; }
   a { color: inherit; text-decoration: none; }
 }
@@ -197,7 +201,7 @@ def convert(md):
             if t == NAME:                               # the site's header (home, the other pages), then the title
                 out.append('<p class="kofi" style="margin:0 0 .5rem;text-align:right;font-size:.88rem">Nate Park · <a href="mailto:youlsa@i-on.net">youlsa@i-on.net</a></p>')
                 out.append('<header class="site"><a class="home" href="../"><img src="' + data_uri(WEB_IMG / "rock.png") + '" width="46" height="46" alt="">ROCK-1</a><nav><a href="../emu/">Emulator</a><a href="../editor/">Editor</a><a href="../install/">Install</a><a href="../manual/" aria-current="page">Manual</a></nav></header>')
-                out.append('<h1>Manual</h1>')
+                out.append('<h1>ROCK-1 Manual</h1>')
             else:
                 out.append(f'<a class="home" href="../">{NAME}</a>\n<h1>{inline(t)}</h1>')
         elif ln.startswith("## "):
@@ -270,6 +274,11 @@ def main():
     h1 = re.search(r"^# (.+)$", md, re.M)
     title, what = (f"{NAME} Manual", "The manual") if not h1 or h1.group(1) == NAME else (f"{NAME}: {h1.group(1)}", h1.group(1))
     body = convert(md)
+    # Pages and the PDF ship without the companion Markdown files.
+    if src.resolve() == (SRC / "docs" / "MANUAL.md").resolve():
+        body = re.sub(r'href="(\.\./)?([\w.-]+\.md)(?=["#])',
+                      lambda m: 'href="https://github.com/youlsaion/ROCK-1/blob/main/'
+                      + ('' if m[1] else 'docs/') + m[2], body)
     FAVICON = data_uri(WEB_IMG / "favicon.png")
     page = (f"<title>{html.escape(title)}</title>\n"
             f'<meta name="description" content="{html.escape(what)} for {NAME}, live-performance firmware for the M-VAVE FM-1 (based on PERF-1).">\n'

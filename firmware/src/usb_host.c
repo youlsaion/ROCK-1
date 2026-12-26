@@ -9,7 +9,7 @@
  *
  *   main loop (uh_task)   waits for a device, resets the bus, and enumerates it with blocking EP0 transfers
  *                         (hub: powers the ports, resets those with something on them, and tries each device
- *                         until one has a USB-MIDI streaming interface). Failed direct probes wait for unplug;
+ *                         until one has a USB-MIDI streaming interface). Unanswered probes have bounded retries;
  *                         idle hubs are polled for downstream connection changes. The ISR does nothing until uh.run.
  *   TIMER5 (uh_poll)      once uh.run is 1 the SIE is the ISR's alone: optional IN and OUT endpoints share host
  *                         EP1 in separate directions. IN is asked for a packet (ReqPkt), read when RxPktRdy, and its channel / clock events
@@ -49,6 +49,7 @@ static struct {
     volatile uint8_t run;                               /* TIMER5 owns the active MIDI endpoints */
     volatile uint8_t fault;                             /* TIMER5 -> main loop: reset the bus and look again */
     uint8_t seen, next_addr, dev, tried;
+    uint8_t attempt, recovering, frames, low_speed;
     uint8_t hub_addr, hub_mps, hub_ports, hub_poll_port;
     uint8_t in_ep, out_mps, tx_count, tx_errors, line_idle;
     volatile uint8_t msg;                               /* one UH_MSG_* for the UI to show (plat_usb_host_msg) */
@@ -196,7 +197,8 @@ static int uh_probe(uint8_t depth, uh_midi_t *m)
     if (cls == 9u)                                      /* a hub */
         return depth == 0u ? uh_hub_probe(addr, mps, uh_cfg[5], m) : 0;
     uh_d.step = UH_D_NOMIDI;
-    if (!uh_parse_midi(uh_cfg, total, m))
+    /* In automatic JAM mode keep searching the hub past output-only synths. */
+    if (!uh_parse_midi(uh_cfg, total, m) || (depth && !uh.want && !m->in_ep))
         return 0;
     uh_d.step = UH_D_SETCFG;
     if (uh_ctl(addr, 0x00, 9, m->cfg, 0, 0, 0, mps) < 0)   /* SET_CONFIGURATION */
@@ -306,7 +308,7 @@ static void uh_start_ep(const uh_midi_t *m)
     uh.errors = 0;
     uh.fault = 0;
     mo_r = mo_w;                                        /* nothing stale for the new device */
-    uh_out = m->out_ep != 0;                            /* midi_out_event queues for it from now */
+    uh_out = uh.want && m->out_ep != 0;                            /* midi_out_event queues for it from now */
     RING_PUBLISH();
     uh.run = 1;
 }
@@ -344,73 +346,44 @@ static void uh_host_up(void)
     sie_wr(S_FADDR, 0);
     sie_wr(S_POWER, 0x40u);
     sie_wr(S_DEVCTL, 0x01u);
+    uh.attempt = uh.recovering = uh.low_speed = uh.tried = 0;
     uh.seen = 0;
     uh.line_idle = 0;
     uh.hub_addr = 0;
 }
 
-/* a device is on the line: reset the bus and find the MIDI endpoint */
-static void uh_connect(void)
-{
-    uh_midi_t m;
-    const uint8_t line = (uint8_t)fm1_usb_line();
-    uint8_t devctl = (uint8_t)sie_rd(S_DEVCTL);
-    uint32_t t0 = fm1_ms;
-    /* as the SDK's usb_h_chirp_and_reset: the bus is reset only once DEVCTL says a full- or low-speed device is there, waited for up to a second */
-    while (!(devctl & 0x60u) && fm1_ms - t0 < 1000u) {
-        fm1_wdt_feed();
-        devctl = (uint8_t)sie_rd(S_DEVCTL);
-    }
-    if (devctl & 0x20u) {                               /* low speed (FSDev is bit 6, LSDev bit 5) */
-        if (!uh.tried)
-            uh.msg = UH_MSG_LOW;                        /* said once per attach, as NO MIDI is */
-        uh.tried = 1;
-        return;
-    }
-    sie_wr(S_POWER, 0x48u);                             /* bus reset */
-    uh_wait(60);
-    sie_wr(S_POWER, 0x40u);
-    uh_wait(60);
-    uh.next_addr = UH_FIRST_ADDR;
-    uh_d = (__typeof__(uh_d)){0};
-    uh_d.line = line;
-    uh_d.devctl = devctl;
-    if (uh_probe(0, &m)) {
-        uh_start_ep(&m);
-        uh.msg = UH_MSG_MIDI;
-        uh.tried = 0;
-    } else {
-        if (!uh.tried)
-            uh.msg = UH_MSG_NOMIDI;                     /* said once per attach */
-        uh.tried = 1;
-    }
-}
+#include "usb_host_probe.inc"
 
 /* Main loop. The menu's USB HOST (uh.want) switches the port; as a host this finds and keeps a controller. */
+#include "jam_usb.h"
 static void uh_task(uint32_t now)
 {
-    if (uh.want != uh.on) {
+    static uint8_t temporary;
+    int want=uh.want || usb_jam.automatic;
+    if (uh.want) temporary=0;
+    if (want != uh.on) {
         usb.up = 0;                                     /* TIMER5 leaves the SIE to this context */
         usb.config = 0;
         usb.suspended = 0;
         uh_session_end();
         uh.fault = 0;
         uh.tried = 0;
-        if (uh.want) {
+        if (want) {
 #if FELUCCA_UAC
             uac_stream(0);                              /* (usb_poll and uac_service leave the SIE alone while usb.up is 0) */
 #endif
             usb.sx_on = 0;
             fm1_usb_off();
+            temporary=!uh.want;
             uh.on = 1;
             uh_host_up();
             uh.retry_ms = now;
-            uh.msg = UH_MSG_ON;
+            uh.msg = uh.want ? UH_MSG_ON : UH_MSG_NONE;
         } else {
             uh.on = 0;
             fm1_usb_off();
             usb_retry_t = now - 1000u;                  /* usb_retry makes the port a device again at once */
-            uh.msg = UH_MSG_OFF;
+            uh.msg = temporary ? UH_MSG_NONE : UH_MSG_OFF;
         }
         return;
     }
@@ -434,11 +407,18 @@ static void uh_task(uint32_t now)
         if (uh.line_idle < 5u) uh.line_idle++;
         if (uh.line_idle >= 5u) {                       /* debounce root disconnect while idle too */
             uh.tried = 0;
+            if (uh.attempt>2u) sie_wr(S_DEVCTL,0x01u);
+            uh.attempt=uh.recovering=uh.low_speed=0;
             uh.hub_addr = 0;
         }
         return;
     }
     uh.line_idle = 0;
+    if (usb.timeouts>=3u || !fm1_usb_sie_on()) {
+        uh_host_up();  /* a cable may have supplied VBUS after ARP */
+        uh.retry_ms=now+500u;
+        return;
+    }
     if (uh.tried) {
         if (uh.hub_addr && uh.hub_ports && (uint32_t)(now - uh.hub_poll_ms) >= 100u) {
             uint8_t b[4], p = uh.hub_poll_port;
@@ -456,12 +436,13 @@ static void uh_task(uint32_t now)
         }
         return;                                        /* direct failures wait for root unplug/replug */
     }
+    if (uh.recovering) { uh_finish_probe(); return; }
     if (uh.seen < 5u) {                                 /* 100 ms of a steady line before the bus reset */
         uh.seen++;
         return;
     }
     uh.seen = 0;
-    uh_connect();
+    uh_begin_probe();
 }
 
 /* ------------------------------------------------------ TIMER5 ISR --- */
@@ -545,6 +526,7 @@ static void uh_poll(void)
         for (i = 0; i + 3u < n; i += 4u) {
             uint32_t p = uh_midi_ok((uint32_t)uh_rx[i] | (uint32_t)uh_rx[i + 1] << 8 |
                                     (uint32_t)uh_rx[i + 2] << 16 | (uint32_t)uh_rx[i + 3] << 24);
+            if (p && usb_jam_push(p)) { uh.events++; continue; }
             if (p) {
                 midi_in_q[mi_w % MQ] = p;
                 RING_PUBLISH();

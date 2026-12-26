@@ -138,51 +138,97 @@ body.stream .held .btnface { stroke: #ff9a3c; stroke-width: 6; filter: drop-shad
 body.stream .held .keyface { stroke: #ff9a3c; stroke-width: 6; filter: drop-shadow(0 0 8px #ff9a3c); }
 body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-width: 6; filter: drop-shadow(0 0 8px #ff9a3c); }
 /* stream view css: end */
+
+body { padding-top:16px }
+.midi details {margin-top:.55rem}
+@media(max-width:700px){header p{display:none} header {justify-content:space-between}}
+
+main {max-width:960px}
+header {margin-bottom:.6rem}
+.transport,.library {gap:.45rem;margin:.6rem 0}
+.transport button,.library button {padding:.4rem .7rem;font-weight:600}
+.transport button:first-child {background:var(--accent);color:#20121a}
+.transport kbd {color:inherit;opacity:.78;background:transparent;border:0;margin-left:.4rem;padding:0}
+.bar button:disabled {opacity:.48;cursor:default}
+.bar select {max-width:15rem;color:var(--ink);background:var(--card);padding:.4rem;border:1px solid var(--rule);border-radius:5px}
+#savedState {color:#94dccc;margin-left:auto}
+#libraryStatus {color:var(--orange);font-size:.92rem;min-height:1.3rem}
+.midi {margin:.6rem 0}
+summary {cursor:pointer;font-weight:600;color:var(--river-2)}
+#guide {margin-top:1rem}
+#guide p,.aux {font-size:.92rem;color:var(--muted)}
+#guide kbd {white-space:nowrap}
+#guide details {margin:1rem 0}
+@media(max-width:700px){header nav{margin-left:0}.transport button{padding:.32rem .55rem}.transport kbd{display:none}#savedState{margin:0}}
 </style>
 </head>
 <body>
 <main>
-<p class="kofi" style="text-align:right">Nate Park · <a href="mailto:youlsa@i-on.net">youlsa@i-on.net</a></p>
+
 <header>
   <h1><a href="../"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFwAAABcCAYAAADj79JYAAACIklEQVR42u2aMS8EQRiGd0WhobhEJEJOS0FDBFcoREmhuIKIhL9AoqCgUPgLJCIUJApKUSgup9FQ0JITiUiucI1utWYk85nM7t7N7vN0e7Ob27x589x3sxsG4MTXeyUyrXf1lsLfx21Eli4ETuDZpp0I3BzdWd+1up6GoxQChxgJiSBeZzcKW8zhKIXAgTm8STzeXSvHwxOzTs6m4SiFwAGHJ0flYluZu8urJ8r62WGgOd3O2TQcpRA4JEju9lJkZy8px6WFnZCGoxQgcByeT2fTcJRC4IDD/XU2DUcpBA4+O/xldN74nsfA/aXTPbS6s2k4SiFwSJDYn2nqzi4uTpvPD4LIxum+OZuGEziBg08Oj/s34G1zJEjS2fr3uf4voOEohcAhyw5/Pb1VjgtX68bzp4aWjc7u23swOpmGoxQg8AzjPHPaOlNy9qDmbJ3np2Pj+vn4hnF9pqc7SHPupuEohcChmXO45Ghpv7tRHkvU2fW5feP6Wq2qOrpGw1EKEHh2HW77TNJ2b8TV2RJ/nE3DUQoQeIYd7ruzaTgQOIEzh//f2RKSs/VnkhLSXonOQf9k1MpzOQ0ncAKHJB0uOVuau13nbMnZxaNv9X5XOmg4EDiB55VQn1v19zYkbJ3u6uibj0/j9eyHA4ETeJ4crn+gO13H1vG2SI72zdk0nMAJHNJ0eNpO932upuEEDgTeyg53dXzW5mgaTuBA4AAAADHwA0mXwxGCWl7ZAAAAAElFTkSuQmCC" width="46" height="46" alt="" style="image-rendering:pixelated;vertical-align:middle;margin-right:.5rem">ROCK-1</a></h1>
   <label>Genre <select id="genre" disabled><option>Switch on</option></select></label>
-  <p>22 styles · 220 pieces</p>
-  <nav><a href="../">Home</a><a href="../install/">Install</a><a href="../editor/">Editor</a><a href="../pieces/">Library &amp; pieces</a><a href="../manual/">Manual</a></nav>
+  <p>v0.9.8 · 22 styles</p>
+  <nav><a id="managerLink" href="../manager/" target="_blank" rel="noopener">Song Manager ↗</a><a href="#guide">Shortcuts</a></nav>
 </header>
 
 <p class="turn">Turn your phone sideways for bigger controls.</p>
+<div class="bar transport" aria-label="Quick controls">
+  <button data-tap="PLAY" disabled>Play / Stop <kbd>Space</kbd></button>
+  <button data-tap="DJ" disabled>Smart DJ <kbd>N + Space</kbd></button>
+  <button data-tap="ARP" disabled>Jam <kbd>P</kbd></button>
+  <button data-tap="REC" disabled>Rec <kbd>Enter</kbd></button>
+  <button data-tap="SAVE" disabled>Save <kbd>B</kbd></button>
+  <button data-tap="HOME" disabled>Home <kbd>Esc</kbd></button>
+  <button data-step="-1" disabled aria-label="Previous piece">‹</button>
+  <button data-step="1" disabled aria-label="Next piece">›</button>
+</div>
 <div class="device" id="device">
   <svg id="panel" viewBox="0 0 1000 640" role="application" aria-label="The FM-1: knobs, buttons, screen and keys"></svg>
   <canvas id="screen" width="240" height="240" aria-label="The FM-1 screen"></canvas>
   <div class="start" id="start"><button id="go">Switch on</button></div>
 </div>
 
-<div class="bar">
-  <span id="status">Off. Sound starts when you switch it on.</span>
-  <span class="cpu" id="cpu"></span>
-  <button id="reset" type="button" title="Restart with the last piece played">New start</button>
-  <button id="forget" type="button" title="Forget every stored piece and the theme">Forget stored</button>
+<div class="bar library">
+  <button id="songOpen" disabled>Open song</button>
+  <input id="songInput" hidden type="file" accept=".rock1song">
+  <button id="backupSave" disabled>Save backup</button>
+  <button id="backupOpen" disabled>Restore backup</button>
+  <input id="backupInput" hidden type="file" accept=".p1bak">
+  <span id="savedState">Local library</span>
 </div>
-
+<div role="status" id="libraryStatus">Open a .rock1song from Song Manager to add it to an empty My Songs slot.</div>
 <section class="midi" id="midi" aria-labelledby="midi-h">
-  <h2 id="midi-h">Play it from your FM-1, or any MIDI controller</h2>
-  <p>Plug the FM-1 in by USB and press Connect MIDI (Chrome, Edge or Firefox; Safari has no Web MIDI). <b>With ROCK-1 on the FM-1</b>, press <kbd>SEL</kbd> + <kbd>GLO</kbd> on it: its panel then plays this emulator exactly (buttons, the 27 keys, every knob and MASTER), its own sound goes quiet, its screen says REMOTE, and its lights follow the screen here. <kbd>SEL</kbd> + <kbd>GLO</kbd> again gives it back, stopped. (It speaks MIDI channel 16: keys are notes 48 up, buttons CC 102 up, knobs CC 85 up, MASTER CC 7; the lights come back through the FM-1's own MIDI output, which the browser has to see under the same name.)</p>
-  <p><b>With M-VAVE's firmware, or any other keyboard or controller</b>, its notes play the keys here straight away (any channel, folded into F3 to G5). For the rest use MIDI learn: press MIDI learn, click a knob, button or key on the panel, then move or press the control you want on your controller. A knob needs a knob or slider (a CC); a button or key takes a note or a CC (64 and over is down). A learned knob can be absolute or relative (64 &plusmn; n, or 1 up and 127 down): pick it in the list below, which also lets you forget one. What you learn is kept in this browser. MIDI clock, SysEx and program changes are ignored.</p>
-  <p><b>Foot controller</b> Select FOOT under Notes on the MIDI IN page, then connect MIDI. Send CC80–83 from momentary switches. Tap for Play/Stop, Fill, Chorus or Solo. Hold for 600 ms for Ending, Break, Verse or one extra Solo (12 bars in BLUES, 16 elsewhere). CC11 sets band dynamics. Learned controls take priority.</p>
-  <p><b>Your map on the FM-1 itself</b> (experimental): what you learn here can play the real ROCK-1 too. Press <b>Send it to your FM-1</b> (the Install page's MIDI map section, in this browser) and your controller plays the FM-1's buttons, keys and knobs with no computer in between. <b>Download map</b> saves it as a .perfmap file to share or keep; <b>Load map</b> reads one.</p>
-  <p>Nothing learns? Your controller may keep its pads off MIDI. On an <b>MPC Sample</b>: SHIFT + pad 8 (MIDI Config), <b>MIDI Port</b> USB, <b>Pad MIDI Out</b> Always. While learning, anything heard shows above.</p>
+  <h2 id="midi-h">MIDI keyboard</h2>
   <div class="bar">
     <button id="midiOn" type="button">Connect MIDI</button>
-    <span id="midiStatus">Not connected.</span>
+    <select id="midiSource" aria-label="MIDI input" hidden></select>
+    <button id="panic" hidden>Release notes</button>
+    <span id="midiStatus">Connect a keyboard, then press Jam. K1 selects the voice. K4 selects Free, Scale or Chord.</span>
+  </div>
+  <details><summary>Controller mapping and foot switches</summary>
+  <p>Choose a MIDI input above. Jam uses the original notes, velocity, CC64 sustain, CC1 vibrato and pitch bend. Outside Jam, notes trigger the nearest panel octave. Release notes clears held MIDI keys and pedals.</p>
+  <p>Use MIDI learn for custom controls. Select FOOT on MIDI IN for CC80–83. On a connected FM-1, press SEL + GLO for remote control.</p>
+  <div class="bar">
     <button id="learn" type="button" aria-pressed="false" hidden>MIDI learn</button>
     <button id="unlearn" type="button" hidden>Forget learned</button>
     <button id="mapsave" type="button" hidden>Download map</button>
     <label class="btnlike"><input type="file" id="mapload" accept=".perfmap,.json" hidden>Load map</label>
     <a id="mapsend" href="../install/#midimap" hidden>Send it to your FM-1 &rarr;</a>
   </div>
-  <ul id="maps" aria-label="Learned controls"></ul>
+  <ul id="maps" aria-label="Learned controls"></ul></details>
 </section>
 
+<section id="guide">
+  <p><kbd>Q–I</kbd> / <kbd>A–K</kbd> White keys &nbsp; <kbd>1–0</kbd> / <kbd>−</kbd> Black keys &nbsp; <kbd>↑ ↓</kbd> Pages &nbsp; <kbd>N</kbd> SEL &nbsp; <kbd>Z X</kbd> Octave</p>
+  <p><b>Song Manager</b> · Save a .rock1song in the editor. Stop playback and use Open song here to import a new copy. Use Save backup to open your library in Song Manager, including recorded JAM notes.</p>
+  <p>Drag or scroll a knob. Shift-click a button to hold it. Press Jam before Rec to capture a take. Save before leaving. Browser storage is local to this page and profile. Download a backup to move your songs and JAM takes.</p>
+  <div class="bar aux"><span id="status">Switch on to enable sound.</span><span id="cpu"></span>
+    <button id="reset" type="button">Restart</button>
+    <button id="forget" type="button">Clear library</button>
+  </div>
+</section>
+<details><summary>Full control reference</summary>
 <section class="help">
   <div class="knobs">
     <h2>Pages and knobs</h2>
@@ -315,7 +361,7 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
     <ul>
       <li><b>The keys set the scale</b> on every page that does not say otherwise: each key adds or removes its note (the root stays, and at least three notes remain). They are lit where the scale is. <b>ALGORITHM</b> picks the mode (Ionian, Dorian, Phrygian, Lydian, Mixolydian, Aeolian, Pent maj, Pent min; the page says Custom once you have edited the scale).</li>
       <li>On Keyboard or Bass pages, press <b>SEL + ENV</b> for manual playing. Press again to resume automatic playing.</li>
-      <li><b>Jam</b> (the last page on the dial) opens with VOX. Turn K1 to play KEYS or BASS.</li>
+      <li><b>ARP</b> opens Jam. Turn K1 to switch between VOX, KEYS and BASS. K4 maps MIDI input to FREE, SCALE or CHORD. CHORD requires KEYS or BASS.</li>
     </ul>
   </div>
   <div>
@@ -335,12 +381,12 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
     <h2>Buttons</h2>
     <ul>
       <li><b>Keys</b> (27, F3 to G5): the scale. On the pages of a voice taken off the algorithm they play that voice; in the sequencer the white ones are the steps; in the FX menu they are effects; on Perform and the visualizers, or with GLO held, they are the track mix; on Jam, an instrument.</li>
-      <li><b>PLAY</b> plays / stops. <b>REC</b> freezes: the chord holds and the reverb rings on (REC lights; press again to thaw). <b>EDIT</b> the next chord, on the next bar.</li>
+      <li><b>PLAY</b> plays / stops. <b>REC</b> records a take in Jam. On HOME it freezes the chord. While frozen, the chord holds and the reverb rings on (REC lights; press again to thaw). <b>EDIT</b> the next chord, on the next bar.</li>
       <li><b>HOME</b> Tempo; on Tempo, again for Perform; <b>twice quickly</b> from anywhere for the visualizers; <b>held</b> 0.7 s for the settings page.</li>
       <li><b>ENV</b> Keyboard, Keys env, Keys LFO, Chords, Progression. <b>LFO</b> Vocal. Turn SELECT left for Bass line or right for Seeds. <b>ARP</b> Jam. <b>SEQ</b> Drums first page (hold for the sequencer). <b>GLO</b> Global (held: the track mix).</li>
       <li><b>SEL + PLAY</b> starts Smart DJ. It shuffles 220 complete songs and changes sounds after each Outro. Watch HOME for the DJ badge and the next title during the count-in, or in the first Intro bar with count-in off. Press PLAY to stop or SEL + PLAY again for FULL. Hold <b>OCT− / OCT+</b> for 0.6 seconds to move back or forward outside FX and the sequencer.</li>
       <li><b>OCT−</b> / <b>OCT+</b>: an octave down or up, to three either way. On a Keyboard or Bass page, that voice; on any other page, the whole song. The line above the knobs shows OCT+1 or SONG+1. In the FX menu, OCT− puts everything back: locks off, mutes and solos clear, the FX knobs home (an undo is on GLO + B3).</li>
-      <li>Tap <b>SAVE</b> on any page to store the current song. While stopped, hold SAVE for 0.6 seconds to open My Songs. Turn SELECT to choose a slot. SAVE copies, PLAY loads, EDIT reloads the current song and HOME cancels.</li>
+      <li>Tap <b>SAVE</b> to create or update a My Songs slot. Stop playback, hold <b>SAVE</b> and choose My Songs with SELECT. Tap SAVE, select a slot and press PLAY to load. Press PLAY again to listen.</li>
       <li><b>FX</b> opens and closes the effects menu (below). <b>ALGORITHM</b> the mode; <b>PRESETS</b> the piece (01 to 10). On Perform and the visualizers ALGORITHM is the mood instead. <b>MASTER</b> is the volume.</li>
       <li>On <b>BPM</b>, turn <b>K3</b> for Band Dynamics or <b>SEL + K3</b> for Motion. Hold <b>SEL</b> and tap G4 for a looping Solo, B4 for Break, C5 for Stop Time, D5 for half or double time, E5 for a drum solo or F5 to trade fours. While stopped, use <b>SEL + G5</b> to cycle through 4/4, 3/4, 6/8, 12/8, 5/4 and 7/8.</li>
       <li>On the <b>BPM</b> page, hold <b>SEL</b> and tap <b>F4</b> for count-in (one bar by default, also two, four or off) or <b>OCT− / OCT+</b> to transpose. <b>SEL + A4</b> undoes the current transpose steps. Press PLAY during the count to cancel.</li>
@@ -473,7 +519,7 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
   </div>
   <div>
     <h2>Power-on, and what is remembered</h2>
-    <p>Each start shows the I-ON SIDE-B logo, then ROCK-1, then recalls the last genre and piece played without starting playback. First use opens PSYROCK 01 (Painted Sky). Choose a genre and piece or keep the default, then press <b>PLAY</b>. For Smart DJ, hold <b>SEL</b> and press <b>PLAY</b>. It uses your saved arrangement if present, otherwise the factory settings. Any button or key skips the splash. New start powers it off and on. Kept in this browser across power-offs: stored pieces, the theme, Tune and MIDI out, the effects' settings (every settings page), the performing settings (scene timing, auto-DJ, key change, saver, lights, Jam) and the visualizer. Not kept: what is latched on, the FX knobs, the mood, the scenes, mutes and solos. Forget stored clears everything kept. It is the firmware, not a recording: what you hear is ROCK-1 running, at the FM-1's 44.1 kHz.</p>
+    <p>ROCK-1 starts silently. Choose a genre and use ‹ or › for a piece. Press Play to start the count-in. Restart recalls saved songs and settings. Clear library erases local songs, JAM takes and settings. Back up before clearing or switching browsers.</p>
   </div>
   <div>
     <h2>What the emulator cannot do</h2>
@@ -488,8 +534,10 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
     <p>ROCK-1 by Nate Park builds on PERF-1 by deamonSLINKY, a fork of <b>HYP-1</b> by <a href="https://www.redtail.works">RedtailWorks</a> (GPL-3.0). The idea of running FM-1 firmware in the browser comes from <a href="https://www.groove-os.com/">Groove OS</a>'s emulator.</p>
   </div>
 </section>
+</details>
 <footer class="foot"><span>ROCK-1 by Nate Park, based on PERF-1 by deamonSLINKY, based on HYP-1 by <a href="https://www.redtail.works">RedtailWorks</a> (GPL-3.0)</span><span><a href="mailto:youlsa@i-on.net" target="_blank" rel="noopener">Comments, ideas and bug reports</a></span><span><a href="https://github.com/youlsaion/ROCK-1" target="_blank" rel="noopener">ROCK-1 on GitHub</a></span></footer>
 </main>
+<script type="module" src="library.js"></script>
 
 <script>
 "use strict";
@@ -602,6 +650,19 @@ keys.forEach((k, i) => { k.hit.dataset.t = "k" + i; });
 // ---------------------------------------------------------------- state and input
 let node = null, btnMask = 0, keyMask = 0, latched = 0, master = 2800;
 const btnHeldBy = new Map(), keyHeldBy = new Map();      // pointer / key id -> bit
+for (const control of document.querySelectorAll(".transport button")) {
+  control.onclick = () => {
+    control.blur();
+    if (control.dataset.step) return turn(knobs.PRESETS, Number(control.dataset.step));
+    const action=control.dataset.tap, dj=action==="DJ";
+    if (dj) hold("quickSEL","b"+BTN.SEL,true);
+    hold("quick"+action,"b"+BTN[dj?"PLAY":action],true);
+    setTimeout(()=>{
+      hold("quick"+action,"b"+BTN[dj?"PLAY":action],false);
+      if (dj) setTimeout(()=>hold("quickSEL","b"+BTN.SEL,false),45);
+    },90);
+  };
+}
 function send(m) { if (node) node.port.postMessage(m); }
 function syncButtons() {
   let m = latched;
@@ -707,7 +768,7 @@ Object.assign(KEYMAP, { Space: { btn: BTN.PLAY }, Enter: { btn: BTN.REC }, KeyV:
                         Backquote: { btn: BTN.FX }, KeyB: { btn: BTN.SAVE }, KeyL: { btn: BTN.LFO }, KeyP: { btn: BTN.ARP },
                         KeyM: { btn: BTN.SEQ }, KeyO: { btn: BTN.GLO }, KeyN: { btn: BTN.SEL }, KeyC: { btn: BTN.EDIT } });
 addEventListener("keydown", (e) => {
-  if (e.target.id === "genre" || !node || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.matches("select,input,textarea,summary") || !node || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.code === "ArrowUp" || e.code === "ArrowDown") { turn(knobs.SELECT, e.code === "ArrowUp" ? 1 : -1); e.preventDefault(); return; }
   const m = KEYMAP[e.code];
   if (!m) return;
@@ -843,10 +904,23 @@ function remoteStop() {
   midiStatusText();
 }
 
+const midiSource = document.getElementById("midiSource");
+function panic() {
+  releaseFrom("n"); releaseFrom("m"); releaseFrom("r");
+  send({type:"midi",packet:0});
+}
+document.getElementById("panic").onclick=panic;
+midiSource.onchange=()=>{panic(); if(remote)remoteStop(); midiSource.blur(); midiStatusText();};
+addEventListener("blur",panic);
 function onMidi(e, input) {
+  if (input.id!==midiSource.value && midiSource.value!=="*") return;
   const [st, d1 = 0, d2 = 0] = e.data;
   if (st >= 0xF0) return;                  // clock, SysEx: not ours
   const type = st & 0xF0, ch = st & 15, on = type === 0x90 && d2 > 0, off = type === 0x80 || (type === 0x90 && d2 === 0);
+  if (type===0xE0 && !learning) {
+    send({type:"midi",packet:(st<<8)|(d1<<16)|(d2<<24)});
+    return;
+  }
   if (type !== 0x90 && type !== 0x80 && type !== 0xB0) return;
   const isRemote = ch === 15 && ((type === 0xB0 && (d1 === 116 || d1 === 7 || (d1 >= 85 && d1 <= 91) || (d1 >= 102 && d1 <= 115))) ||
                                  (type !== 0xB0 && d1 >= 48 && d1 < 75));
@@ -890,7 +964,13 @@ function onMidi(e, input) {
     } else hold("rk" + (d1 - 48), "k" + (d1 - 48), on);
     return;
   }
-  // any other note: the key of its pitch, folded into F3 .. G5
+  // In JAM, pass raw channel, pitch and velocity to the shared FM-1 recorder.
+  if (type===0xB0 || window.ambLast?.jam) {
+    if (off) hold("n"+input.id+":"+d1,"k0",false);
+    send({type:"midi",packet:(st<<8)|(d1<<16)|(d2<<24)});
+    return;
+  }
+  // Outside JAM keep the panel shortcuts.
   if (type !== 0xB0) {
     let n = d1;
     while (n < 53) n += 12;
@@ -902,11 +982,18 @@ function onMidi(e, input) {
 function midiStatusText() {
   if (!midi) return;
   const ins = [...midi.inputs.values()].filter((i) => i.state === "connected");
-  if (remote) midiUI.status.innerHTML = `<span class="live">${remote.input.name}: ROCK-1 remote, playing this one</span>${remote.out ? "" : " (its lights: no matching output)"}`;
+  if (remote) midiUI.status.textContent = remote.input.name+" · ROCK-1 remote";
   else if (learning) midiUI.status.textContent = picked ? `${targetName(picked.dataset.t)}: now move or press a control on your controller.` : "Click a control here to learn it.";
-  else midiUI.status.textContent = ins.length ? `Listening to ${ins.map((i) => i.name).join(", ")}.` : "No MIDI devices. Plug one in.";
+  else midiUI.status.textContent = ins.length ? "Press Jam to play. K1 voice · K4 Free / Scale / Chord" : "No MIDI devices. Plug one in.";
 }
 function attachInputs() {
+  const previous=midiSource.value;
+  const inputs=[...midi.inputs.values()].filter(i=>i.state==="connected");
+  midiSource.replaceChildren(...inputs.map(i=>new Option(i.name||"MIDI keyboard",i.id)),new Option("All inputs","*"));
+  if (inputs.some(i=>i.id===previous) || previous==="*") midiSource.value=previous;
+  if (previous!==midiSource.value) panic();
+  midiSource.hidden=!inputs.length;
+  document.getElementById("panic").hidden=!inputs.length;
   for (const input of midi.inputs.values()) input.onmidimessage = (e) => onMidi(e, input);
   if (remote && remote.input.state !== "connected") remoteStop();
   if (remote && !remote.out) remote.out = outFor(remote.input);
@@ -916,7 +1003,10 @@ async function midiConnect(quiet) {
   if (!navigator.requestMIDIAccess) { if (!quiet) midiUI.status.textContent = "This browser has no Web MIDI: use Chrome, Edge or Firefox."; return; }
   try {
     midi = await navigator.requestMIDIAccess({ sysex: false });
-    midi.onstatechange = attachInputs;
+    midi.onstatechange = e => {
+      if (e.port.type==="input" && e.port.state==="disconnected") panic();
+      attachInputs();
+    };
     attachInputs();
     midiUI.on.hidden = true;
     midiUI.learn.hidden = false;
@@ -963,21 +1053,6 @@ if (navigator.permissions && navigator.requestMIDIAccess)                       
   navigator.permissions.query({ name: "midi" }).then((p) => { if (p.state === "granted") midiConnect(true); }).catch(() => {});
 
 // ---------------------------------------------------------------- storage
-function loadStore() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "{}"), out = {};
-    for (const [o, b64] of Object.entries(raw)) out[o] = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)).buffer;
-    return out;
-  } catch { return {}; }
-}
-function saveStore(store) {
-  try {
-    const raw = {};
-    for (const [o, u8] of Object.entries(store)) { let s = ""; for (const c of u8) s += String.fromCharCode(c); raw[o] = btoa(s); }
-    localStorage.setItem(STORE_KEY, JSON.stringify(raw));
-  } catch { /* storage unavailable: this session only */ }
-}
-
 // ---------------------------------------------------------------- switching on
 const status = document.getElementById("status"), cpu = document.getElementById("cpu");
 const genreSelect = document.getElementById("genre");
@@ -985,8 +1060,12 @@ genreSelect.onchange = () => {
   node.port.postMessage({ type: "genre", index: genreSelect.selectedIndex });
   genreSelect.blur();
 };
+if (location.protocol==="file:" && location.pathname.endsWith("/emu/ROCK-1.html"))
+  document.getElementById("managerLink").href="../manager/ROCK-1-Song-Manager.html";
+let lastGenreReady=false;
 async function switchOn() {
   const go = document.getElementById("go");
+  if (!window.rockLibrary) {status.textContent="Library module missing. Open the standalone ROCK-1.html build.";return;}
   go.disabled = true;
   go.textContent = "Starting...";
   try {
@@ -998,6 +1077,7 @@ async function switchOn() {
     const ready = new Promise((res) => {
       node.port.onmessage = (e) => {
         const m = e.data;
+        window.rockLibrary.message(m);
         if (m.type === "ready") {
           genreSelect.replaceChildren(...m.genres.map(name => new Option(name)));
           res();
@@ -1010,11 +1090,14 @@ async function switchOn() {
           midiLights(m.buttons, m.keys);
           window.ambLast = m;
           if (m.load !== undefined) cpu.textContent = `ROCK-1 uses ${m.load}% of this computer's time`;
-          if (m.store) saveStore(m.store);
+          if (lastGenreReady !== (m.genre >= 0)) {
+            lastGenreReady = m.genre >= 0;
+            for (const b of document.querySelectorAll("[data-step],[data-tap]")) b.disabled=!lastGenreReady;
+          }
         }
       };
     });
-    node.port.postMessage({ type: "load", wasm, store: loadStore(), master, seed: (Math.random() * 4294967295) >>> 0 || 1 }, [wasm]);
+    node.port.postMessage({ type: "load", wasm, store: window.rockLibrary.readStore(), master, seed: (Math.random() * 4294967295) >>> 0 || 1 }, [wasm]);
     await ready;
     await ac.resume();
     document.getElementById("start").hidden = true;
@@ -1029,14 +1112,12 @@ async function switchOn() {
 document.getElementById("go").addEventListener("click", switchOn);
 document.getElementById("reset").addEventListener("click", () => location.reload());
 document.getElementById("forget").addEventListener("click", () => {
-  const f = document.getElementById("forget");
-  if (f.dataset.armed) {
-    try { localStorage.removeItem(STORE_KEY); } catch {}
+  if (!confirm("Clear this browser’s songs, JAM takes and settings? This cannot be undone.")) return;
+  try {
+    localStorage.removeItem(STORE_KEY);
+    if (node) node.port.onmessage=null;
     location.reload();
-  } else {
-    f.dataset.armed = "1";
-    f.textContent = "Click again: forget all stored pieces";
-  }
+  } catch { status.textContent="Cannot clear browser storage."; }
 });
 /* stream view js: begin */
 (function streamView() {

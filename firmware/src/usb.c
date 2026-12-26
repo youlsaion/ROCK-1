@@ -680,6 +680,9 @@ static void px_end(void)
     else if (n == 7u && m[0] == 0x7Du && m[1] == 0x50u && m[2] == 0x42u &&
              m[3] == 0x07u && m[4] == 36u)       /* live song names only, never a restore */
         e = 8u << 28 | (uint32_t)((m[5] << 7 | m[6]) & 0x3FFF);
+    else if (n == 7u && m[0]==0x7Du && m[1]==0x50u && m[2]==0x42u &&
+             m[3]==8u && m[4]==125u) /* create one personal arrangement */
+        e = 9u << 28 | (uint32_t)((m[5] << 7 | m[6]) & 0x3FFF);
     if (e && px_w - px_r < PX_N) {
         px_q[px_w % PX_N] = e;
         RING_PUBLISH();
@@ -780,7 +783,7 @@ static void sysex_byte(uint8_t b)
                  usb.sysex[4] == 0x7F)
             usb.ota_req = 1;
         else if (usb.sx_len == 6u && usb.sysex[1] == 0x7D && usb.sysex[2] == 0x50 && usb.sysex[3] == 0x46)
-            usb.tel_req = usb.sysex[4] == 2u ? 3u : (uint8_t)(1u + (usb.sysex[4] & 1u));   /* the telemetry (main_fm1.c): 1 off, 2 on / keep alive, 3 the bench */
+            usb.tel_req = usb.sysex[4] == 5u ? 6u : usb.sysex[4] == 4u ? 5u : usb.sysex[4] == 3u ? 4u : usb.sysex[4] == 2u ? 3u : (uint8_t)(1u + (usb.sysex[4] & 1u));   /* the telemetry (main_fm1.c): 1 off, 2 on / keep alive, 3 the bench */
         else if (sx_collect && sx_pos) {
             sx_frame_len = sx_pos;
             RING_PUBLISH();

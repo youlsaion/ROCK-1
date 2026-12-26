@@ -26,6 +26,7 @@ run encoder sh -c "$CC -O2 -w -Ifirmware/hal -o $OUT/encoder_test tests/host/enc
 run uac sh -c "$CC -O2 -w -Ifirmware/src -Ifirmware/hal -o $OUT/uac_test tests/host/uac_test.c -lm && $OUT/uac_test"
 run trs sh -c "$CC -O2 -w -Ifirmware/src -Ifirmware/hal -o $OUT/trs_test tests/host/trs_test.c && $OUT/trs_test"
 run usbhost sh -c "$CC -O2 -Wall -Wextra -Werror -Ifirmware/src -o $OUT/usbhost_test tests/host/usbhost_test.c && $OUT/usbhost_test"
+run compact_room sh -c "$CC -O2 -ffp-contract=off -std=c99 -DEN_HOST -Ifirmware/src/dsp -o $OUT/compact_room_test tests/host/compact_room_test.c -lm && $OUT/compact_room_test"
 run amb sh -c "$CC -O2 -ffp-contract=off -std=c99 -Wall -Wextra -Wdouble-promotion -Werror -DEN_HOST -Ifirmware/src/dsp \
     -o $OUT/amb_test tests/host/amb_test.c firmware/src/dsp/amb.c -lm && $OUT/amb_test"
 # the stems (0.16.25): each part apart, a muted track's stem silent, the main output unchanged by asking for them
@@ -36,7 +37,7 @@ run introstart sh -c "$CC -O2 -ffp-contract=off -std=c99 -DEN_HOST -Ifirmware/sr
 run twins sh -c "$CC -O2 -ffp-contract=off -std=c99 -DEN_HOST -Ifirmware/src/dsp -o $OUT/gtwin tests/host/gtwin.c firmware/src/dsp/amb.c -lm && \
     $OUT/gtwin 7 | tee /dev/stderr | tail -1 | grep -q '^0 pairs'"
 run core2 sh -c "$CC -O2 -ffp-contract=off -std=c11 -Wall -Wextra -DEN_HOST -Ifirmware/src/dsp -o $OUT/core2_test tests/host/core2_test.c firmware/src/dsp/amb.c -lm -pthread && \
-    s=\$($OUT/core2_test 0) && d=\$($OUT/core2_test 1) && t=\$($OUT/core2_test 2) && m=\$($OUT/core2_test 3) && $OUT/core2_test 4 && $OUT/core2_test 5 && \
+    s=\$($OUT/core2_test 0) && d=\$($OUT/core2_test 1) && t=\$($OUT/core2_test 2) && m=\$($OUT/core2_test 3) && $OUT/core2_test 4 && $OUT/core2_test 5 && $OUT/core2_test 6 && \
     [ \"\$($OUT/core2_test 0 - 1 | cut -d' ' -f2)\" = \"\$($OUT/core2_test 2 - 1 | cut -d' ' -f2)\" ] && \
     [ \"\$($OUT/core2_test 0 - 2 | cut -d' ' -f2)\" = \"\$($OUT/core2_test 2 - 2 | cut -d' ' -f2)\" ] && \
     [ \"\$($OUT/core2_test 0 | cut -d' ' -f2)\" = \"\$($OUT/core2_test 2 - 0 0 | cut -d' ' -f2)\" ] && \
@@ -72,6 +73,7 @@ else
     echo "  skip update-path tests (no build/amb.fwsc: run ./build.sh)"
 fi
 run host-build sh host/build_host.sh
+run stability sh tests/run_stability.sh
 if command -v node >/dev/null 2>&1; then run webpiece node tests/web_piece_test.js build/host/amb_host; fi
 if command -v emcc >/dev/null 2>&1; then
     run emu sh -c "sh web/emu/build.sh >/dev/null && node tests/host/emu_test.mjs build/emu/amb.wasm"

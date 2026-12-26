@@ -26,6 +26,12 @@ static uint32_t stk_used(const uint32_t *lo, const uint32_t *top)
         p++;
     return (uint32_t)(top - p) * 4u;
 }
+static void fm1_health(uint32_t *main_free, uint32_t *irq_free, uint32_t *crashes)
+{
+    *main_free = (STK_W(_ustack_top)-STK_W(_ustack_lo))*4u - stk_used(STK_W(_ustack_lo),STK_W(_ustack_top));
+    *irq_free = (STK_W(_sstack_top)-STK_W(_sstack_lo))*4u - stk_used(STK_W(_sstack_lo),STK_W(_sstack_top));
+    *crashes = fm1_crash.magic == FM1_CRASH_MAGIC ? fm1_crash.count : 0;
+}
 
 /* --------------------------------------------------------------- audio --- */
 /* Felucca's 256-frame halves (5.8 ms): AMB-1's render is light, and a strum wants the short latency */
@@ -463,7 +469,7 @@ static void dx_service(void)
         uint8_t f[8];
         int st = bk_parse_chunk(dx_buf, dx_pos, &c);
         const uint32_t obj = dx_pos > 4u ? dx_buf[4] & 0x7Fu : 0u;
-        if (st == 0 && (!bk_obj_ok(c.obj) || bk_rd_obj!=0xffffffffu || ui_restore_state() == 1 || bk_accept(&bk_sess, bk_buf, &c) != 0))
+        if (st == 0 && ((!bk_obj_ok(c.obj) && c.obj!=125u) || bk_rd_obj!=0xffffffffu || ui_restore_state() == 1 || bk_accept(&bk_sess, bk_buf, &c) != 0))
             st = 2;
         dx_state = 0;
         usb_sysex_try(f, bk_build_ack(f, obj, st == 0 ? c.idx : 0x7Eu, (uint32_t)st));
@@ -512,7 +518,7 @@ static void px_service(void)
 {
     static uint32_t dump_i = 0xFFFFFFFFu, vox_req = 0xFFFFFFFFu;
     static uint32_t names_revision;
-    static uint8_t names_read;
+    static uint8_t names_read, create_ready;
     static uint8_t about_req;                        /* the pieces page asked what this firmware is */
     uint8_t f[PX_FRAME_MAX];                         /* the longest frame (a voice) fits: dx_proto.h, checked by tests/host/dxproto_test.c */
     while (px_r != px_w) {
@@ -528,7 +534,12 @@ static void px_service(void)
         else if (e >> 28 == 4u) {                        /* backup: send an object (a restore under way is dropped) */
             const uint32_t obj = e & 0x7Fu;
             /* Read-only probes: 127 = seven-bit restore, 126 = live title sync. */
-            if ((obj==0x7fu || obj==0x7eu) && bk_rd_obj==0xffffffffu && ui_restore_state()!=1) {
+            if ((obj==125u || obj==124u || obj==123u || obj==122u || obj==121u || obj==120u) && bk_rd_obj==0xffffffffu && ui_restore_state()!=1) {
+                bk_sess.mask=0;
+                create_ready=(uint8_t)(126u-obj);
+                bk_buf[0]=create_ready; /* 125 recipe, 124 full-row edit, 123 section chart, 122 lengths, 121 order */
+                bk_rd_len=1; bk_rd_i=0; bk_rd_obj=obj;
+            } else if ((obj==0x7fu || obj==0x7eu) && bk_rd_obj==0xffffffffu && ui_restore_state()!=1) {
                 bk_rd_len=bk_rd_i=0;
                 bk_rd_obj=obj;
             } else if (bk_obj_ok(obj) && bk_rd_obj == 0xFFFFFFFFu && ui_restore_state() != 1) {
@@ -542,6 +553,15 @@ static void px_service(void)
                 bk_rd_i = 0;
                 bk_rd_obj = obj;
             }
+        } else if (e >> 28 == 9u) {
+            const uint32_t len=e & 0x3fffu;
+            int result=1;
+            if (create_ready && create_ready==bk_buf[0] && names_read && bk_rd_obj==0xffffffffu && !bk_restored &&
+                bk_complete(&bk_sess,125u,len))
+                result=ui_create_song(bk_buf,len,names_revision);
+            create_ready=names_read=0;
+            bk_sess.mask=0;
+            bk_ack_put(125u,0x7fu,(uint32_t)result);
         } else if (e >> 28 == 8u) {
             const uint32_t len=e & 0x3fffu;
             int result=1;
@@ -565,6 +585,7 @@ static void px_service(void)
         } else if (e >> 28 == 6u && bk_restored && ui_restore_state() == 2) {   /* restore: restart, once something was written */
             usb_detach();
             fm1_delay_ms(30);
+            bootguard.pending = 0;  /* Requested restore restart, even during the first 30 s. Keep earlier failures. */
             fm1_reboot();
         } else if (e >> 28 == 7u) {                      /* about: answered below, as the queue has room */
             about_req = 1;
@@ -604,19 +625,53 @@ static void px_service(void)
 }
 
 static uint32_t prof_clk(void) { return fm1_ticks(); }
+static uint32_t boot_text_crc;
 static void tel_service(void)
 {
     static uint8_t on, extra;
     static uint32_t until, next, seq;
     uint8_t r = usb.tel_req;
-    if (r == 3u) {                                  /* the bench, once */
+    if (r == 3u || r == 4u || r == 5u || r == 6u) {           /* bench, BLE counters or last fault */
         uint32_t w[16], i;
         uint8_t f[4 + 16 * 5 + 2], b[16 * 4];
         usb.tel_req = 0;
-        bench_run(w);
+        if (r==3u) bench_run(w);
+        else if (r==6u) {
+            for (i=0;i<16u;++i) w[i]=0;
+            w[0]=fm1_ms; w[1]=boot_text_crc;
+#if EN_CORE2
+            w[2]=fm1_core1_fault.count; w[3]=fm1_core1_fault.cpu;
+            w[4]=fm1_core1_fault.dbg; w[5]=fm1_core1_fault.emu;
+            w[6]=fm1_core1_fault.pc; w[7]=fm1_core1_fault.rets;
+            w[8]=aw.jobs; w[9]=aw.timeouts; w[10]=aw.rejected;
+            w[11]=aw.misread; w[12]=fm1_core1_barred(); w[13]=aw.ready;
+            w[14]=aw.max_job_ticks; w[15]=aw.max_wait_ticks;
+#endif
+        }
+        else if (r==5u) {
+            /* Last hardware exception survives a soft restart only. Never
+             * expose uninitialised NOINIT bytes after a cold boot. */
+            for (i=0; i<16u; ++i) w[i]=0;
+            w[0]=fm1_ms;
+            if (fm1_crash.magic==FM1_CRASH_MAGIC) {
+                w[1]=fm1_crash.count; w[2]=fm1_crash.vec;
+                w[3]=fm1_crash.pc; w[4]=fm1_crash.rets;
+                w[5]=fm1_crash.emu; w[6]=fm1_crash.dbg; w[7]=fm1_crash.sp;
+                w[8]=fm1_crash.psr; w[9]=fm1_crash.icfg; w[10]=fm1_crash.uptime_ms;
+                for (i=0;i<4u;++i) w[11+i]=fm1_crash.etm[i];
+            }
+            w[15]=ui.view | ((uint32_t)smk_started<<8) | (plat_core2()<<16) | (bootguard.failed<<24);
+        }
+        else {
+            w[0]=fm1_ms; w[1]=smk_started; w[2]=ble_central_state(); w[3]=drv.scan_evts;
+            w[4]=smk_seen; w[5]=smk_last_rx; w[6]=smk_last_evt; w[7]=smk_tries;
+            w[8]=smk_timeouts; w[9]=smk_last_error; w[10]=smk_head; w[11]=bgc.probing;
+            w[12]=smk_links; w[13]=smk_losses; w[14]=smk_last_loss;
+            w[15]=bll.interval | ((uint32_t)bll.last_evt<<16);
+        }
         for (i = 0; i < 16u; i++)
             b[4 * i] = (uint8_t)w[i], b[4 * i + 1] = (uint8_t)(w[i] >> 8), b[4 * i + 2] = (uint8_t)(w[i] >> 16), b[4 * i + 3] = (uint8_t)(w[i] >> 24);
-        f[0] = 0xF0, f[1] = 0x7D, f[2] = 0x50, f[3] = 0x47;
+        f[0] = 0xF0, f[1] = 0x7D, f[2] = 0x50, f[3] = r==6u ? 0x4b : r==5u ? 0x4a : r==4u ? 0x49 : 0x47;
         i = 4u + ota_pack7(b, sizeof b, f + 4);
         f[i++] = 0xF7;
         usb_sysex_try(f, i);
@@ -816,8 +871,10 @@ static void fm1_main(void)
         memset(&en_dbg, 0, sizeof en_dbg);
         en_dbg.magic = DBG_MAGIC;
     }
-    if (safe_mode)
+    if (safe_mode) {
+        fm1_guard_enable(FM1_GUARD_PC);
         safe_main();                                /* never returns */
+    }
     if (fm1_crash.magic == FM1_CRASH_MAGIC && fm1_crash.count != en_dbg.crash_seen) {
         char b[16];                                 /* a crash since the last boot: say so, a moment */
         en_dbg.crash_seen = fm1_crash.count;
@@ -833,6 +890,10 @@ static void fm1_main(void)
         fm1_delay_ms(2500);
         fm1_wdt_feed();
     }
+    /* Compare the installed executable with the matching text.bin. */
+    fm1_wdt_feed();
+    boot_text_crc = st_crc32(fm1_xip_ptr(0x4120u), (uintptr_t)_etext - (uintptr_t)fm1_xip_ptr(0x4120u));
+    fm1_wdt_feed();
     en_dbg.boots++;
     en_dbg.max_us = 0;
     fm1_input_init();
@@ -842,13 +903,33 @@ static void fm1_main(void)
     en_init();
     en_prof_clock = prof_clk;
 #if EN_CORE2
-    en_core2_attach(fm1_core1_submit, fm1_core1_join, fm1_core1_fence, fm1_core1_alive);   /* the reverb runs on CPU1 while it is online */
+    en_core2_attach(fm1_core1_submit, fm1_core1_join, fm1_core1_fence, fm1_core1_alive);   /* CPU1 renders bass and keyboards while online */
 #endif
     project_start(plat_seed());                     /* last played slot, saved or factory */
 #if FELUCCA_UAC
     uac_mode_set(project_usb_audio());              /* (0.16.25) the USB audio's layout as it was left (Mix, Parts, Parts 2, Parts 3, Set): before USB starts, so the host sees it at once */
 #endif
     project_apply();
+    /* Keep the audio worker parked during radio calibration. If the radio
+     * reset us, skip only that peripheral on the first recovery boot. */
+    const uint32_t radio_stage = 0x52464331u;
+    volatile uint32_t *stage = &en_dbg.stage;
+    int radio_retry = bootguard.failed == 1u && *stage == radio_stage;
+    if (!radio_retry) {
+        *stage = radio_stage;
+        smk_start();
+    }
+    *stage = 0;
+#if EN_CORE2
+    /* CPU1 enters through mask ROM, so set PC limits after its handshake.
+     * A failed radio start happened before CPU1 ran. Keep every other
+     * failed-boot and explicit CPU1 bar on the original fallback path. */
+    /* The radio and the audio worker repeatedly faulted together on the
+     * FM-1. Keep automatic BLE MIDI, park CPU1 before the first DMA block. */
+    if (!smk_pending && !fm1_core1_barred() && (!bootguard.failed || radio_retry))
+        fm1_core1_boot();
+    fm1_guard_enable(FM1_GUARD_PC);
+#endif
     audio_init();
     usb_start();
 #if EN_TRS
@@ -864,6 +945,7 @@ static void fm1_main(void)
         panel_setup();                              /* OCT- + OCT+ held at power-on */
     fm1_delay_ms(400);
     ui_init();
+    if (plat_core2()==2u) en_shed(1);
 
     for (;;) {
         {   /* telemetry: the longest gap between turns of this loop (a flash write, a long frame: what the audio felt) */
@@ -875,9 +957,26 @@ static void fm1_main(void)
         }
         fm1_wdt_feed();
         usb_retry(fm1_ms);
+        smk_begin_scan(fm1_ms);
+        smk_scan(fm1_ms);
 #if PERF_USB_HOST
-        uh_task(fm1_ms);                            /* the port as a MIDI host, when the MIDI IN page asks */
+        /* Keep the panel setting independent of JAM's temporary host role. */
+        {
+            static uint32_t last_bus, resets, setups;
+            uint32_t now=fm1_ms;
+            int pc=plat_usb_power();
+            if (pc || resets!=usb.resets || setups!=usb.setups) {
+                last_bus=now;
+                resets=usb.resets;
+                setups=usb.setups;
+            }
+            usb_jam.automatic=jam_host_wanted(ui.view==V_JAM,pc,usb.detached,now-last_bus);
+            usb_jam.route=ui.view==V_JAM;
+            uh_task(now);
+            smk_usb_input=uh.run && uh.in_ep;
+        }
 #endif
+        smk_poll();
         if (fm1_ms > 30000u && bootguard.pending) {     /* a crash or hang in the first 30 s counts */
             bootguard.pending = 0;
             bootguard.failed = 0;
@@ -1004,12 +1103,6 @@ void fm1_cstart(void)
     stk_paint(STK_W(_cpu1_stacks_lo), STK_W(_cpu1_stacks_lo + 8192));
 #if EN_CORE2
     fm1_guard_enable(FM1_GUARD_STACK | FM1_GUARD_WRITE | FM1_GUARD_BUS);
-    /* One core after a crash (CPU1's data can go bad where no check reaches), in safe mode, or after CPU1
-     * was retired: the bar stays until power-off. CPU1 starts through mask ROM before it reaches our RAM
-     * worker, so the instruction-fetch limits come after it. */
-    if (!fm1_core1_barred() && bootguard.failed == 0u)
-        fm1_core1_boot();
-    fm1_guard_enable(FM1_GUARD_PC);
 #else
     fm1_guard_enable(FM1_GUARD_STACK | FM1_GUARD_WRITE | FM1_GUARD_BUS | FM1_GUARD_PC);
 #endif

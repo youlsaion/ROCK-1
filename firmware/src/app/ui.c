@@ -50,7 +50,10 @@ enum { K_FXP = K_FXW + 1 };   /* (0.15.16: it was a fixed 230, and the Progressi
                                 * GATE page's pattern and length) */
 _Static_assert((int)K_FXP > (int)K_FXW, "the FX pages' knob codes come after every other knob code");
 enum { KN_PLAIN, KN_PRESET, KN_LEN, KN_TGT, KN_PTGT, KN_NAME, KN_SEC, KN_RANGE, KN_PAR, KN_NONE };   /* KN_RANGE: 2 .. n; KN_PAR: an engine parameter (idx), the dial pages' knob code; KN_NONE: no knob */
-#define NFXP 38
+#define NFXP 40
+#define FXP_HEALTH 39
+#define FXP_JAM 38
+#define FXP_TRAIN 37
 #define FXP_DJMOVES 34                      /* the DJ MOVES page (0.16.19): the mood rides the sections, the scenes follow them */
 #define FXP_SMART 35                        /* the SMART DJ page (0.16.21): the set's energy arc, the auto-DJ's own timing and choice of piece */
 #define FXP_SMIX 36                         /* the SMART MIX page (0.16.23): the journey across genres, the transitions between pieces */
@@ -81,10 +84,12 @@ static const char *const FXM_NAME[2] = {"ONE SHOT", "LOOP"};
 enum { JAM_VOX, JAM_KEYS, JAM_BASS, JAM_COUNT };
 static const char *const JV_NAME[JAM_COUNT];
 static const char *const JM_NAME[3];
+static const char *const EXT_NAME[] = {"FREE","SCALE","CHORD"};
 static const char *const JO_NAME[5];
 static const char *const SAVER_NAME[4] = {"OFF", "1 MIN", "3 MIN", "10 MIN"};                  /* the screensaver: left alone this long while playing */
 static const char *const LIGHTS_NAME[2] = {"OFF", "SHOW"};                                       /* the keys' lights on the visualizers */
 static const char *const USBL_NAME[2] = {"KNOB", "FIXED"};
+static const char *const COUNT_NAME[2] = {"HIHAT", "CLICK"};
 static const char *const VOICES_NAME[2] = {"DX", "DY"};                                          /* the thirty built-in DX7 voices: Melodee's set, or the human-made one */
 static const char *const RPP_NAME[25] = {"-12", "-11", "-10", "-9", "-8", "-7", "-6", "-5", "-4", "-3", "-2", "-1", "0",
                                          "+1", "+2", "+3", "+4", "+5", "+6", "+7", "+8", "+9", "+10", "+11", "+12"};   /* the repeat's pitch, semitones reached over four beats held */
@@ -176,7 +181,7 @@ static const struct {
     /* the performing settings: no effect on this page (31), and the settings are the UI's (uiv) */
     {"AUTO DJ", 63, 0, {{"Scenes", KN_NAME, 0, SCQ_NAME, 2}, {"Groove", KN_NAME, 1, DJG_NAME, 5},
                         {"Break", KN_NAME, 2, DJB_NAME, 3}, {"Fill", KN_NAME, 3, ONOFF_NAME, 2}}},
-    {"SETTINGS", 63, 0, {{"Key", KN_NAME, 4, KEYSET_NAME, 5}, {"Voices", KN_NAME, 13, VOICES_NAME, 2}, {"", KN_NONE, 0, 0, 0},
+    {"SETTINGS", 63, 0, {{"Key", KN_NAME, 4, KEYSET_NAME, 5}, {"Voices", KN_NAME, 13, VOICES_NAME, 2}, {"Count In", KN_NAME, 29, COUNT_NAME, 2},
                          {"", KN_NONE, 0, 0, 0}}},   /* (the genre moved to Global's fourth knob in 0.14.7); Voices: the DX or the DY set; Saver and Lights on SCREEN (0.16.1) */
     {"FLEX", 62, 0, {{"Quant", KN_NAME, EN_FXS_FX_QUANT, FXQ_NAME, 3}, {"Mode", KN_NAME, EN_FXS_FX_MODE, FXM_NAME, 2},
                      {"Mix", KN_PLAIN, EN_FXS_FX_MIX, 0, 0}, {"", KN_NONE, 0, 0, 0}}},
@@ -219,7 +224,10 @@ static const struct {
     {"SMART MIX", FX_SPARE9, 0, {{"Journey", KN_NAME, EN_FXS_SX_JOURNEY, JY_NAME, 3}, {"Mixes", KN_NAME, EN_FXS_SX_MIXES, SXM_NAME, 4},
                                  {"Blend", KN_NAME, EN_FXS_SX_BLEND, SXB_NAME, 2}, {"", KN_NONE, 0, 0, 0}}},   /* (0.16.23; a spare effect bit: nothing held)
                                                     * SMART DJ's journey across the genres and its transitions from piece to piece (tx_*, jy_*) */
-    {"JAM", 63, 0, {{"Voice", KN_NAME, 7, JV_NAME, JAM_COUNT}, {"Keys", KN_NAME, 8, JM_NAME, 3}, {"Octave", KN_NAME, 9, JO_NAME, 5}, {"", KN_NONE, 0, 0, 0}}},   /* (the last: ui_knob_param counts on it) */
+    {"TEMPO TRAINER", 63, 0, {{"Start",KN_PLAIN,30,0,190},{"Target",KN_PLAIN,31,0,190},
+                              {"BPM step",KN_PLAIN,32,0,20},{"Passes",KN_PLAIN,33,0,8}}},
+    {"JAM", 63, 0, {{"Voice", KN_NAME, 7, JV_NAME, JAM_COUNT}, {"Keys", KN_NAME, 8, JM_NAME, 3}, {"Octave", KN_NAME, 9, JO_NAME, 5}, {"Ext MIDI", KN_NAME, 10, EXT_NAME, 3}}},
+    {"SYSTEM HEALTH",63,0,{{"",KN_NONE,0,0,0},{"",KN_NONE,0,0,0},{"",KN_NONE,0,0,0},{"",KN_NONE,0,0,0}}},
 };
 /* the gate's patterns (the loop's length in sixteenths; a pattern of 12 or 10 against the bar of 16 is a polymeter),
  * the last "CUSTOM": the keys' own. euc: a Euclidean pattern of that many hits instead of pat. And its targets. */
@@ -305,7 +313,7 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Ghosts", "Accents", "Keys comp", "Humanize"},
     {"Chain", "Slice", "Time", "Cond"},
     {"Echo", "Echo time", "Reverb", "Size"},
-    {"Type", "Damping", "Predelay", "Amount"},
+    {"Type", "Damping", "Predelay", EN_COMPACT_ROOM ? "Width" : "Amount"},
     {"Ratio", "Thresh", "Make-up", "Ceiling"},
     {"Track", "Level", "Pan", "Send"},
     {"Root", "Theme", "Tune", "Genre"},
@@ -505,7 +513,7 @@ static struct {
     uint8_t scene_quant, scene_q;      /* a scene waits for the next bar (1) or comes at once (0); the one waiting: slot + 1 */
     uint8_t key_set, key_on, sec_last; /* the drop's key change (0 same, 1 +2, 2 +3, 3 +5, 4 +7); it is on; the section last seen */
     uint8_t viz;                       /* the visualizer on the SELECT dial (VZ_*) */
-    uint8_t count_bars, dynamics, feel;
+    uint8_t count_bars, count_click, dynamics, feel, trainer[4];
     int8_t transpose;
     uint8_t start_hint;                /* HOME only, until the first transport start */
     uint8_t home_degrees;              /* SEL + HOME toggles chord names and degrees in the progression */
@@ -543,7 +551,7 @@ static struct {
     uint32_t pat_t;
     uint8_t scene_g[4][13];            /* a scene's groove: the lanes' densities, their sources, the pattern */
     uint8_t jam_man;                   /* the voice the JAM page has taken off its line (1 + voice), 0 none */
-    uint8_t jam_voice, jam_mode, jam_oct, jam_ans;   /* the JAM page: the voice (VOX, keys, bass), the keys (scale, chords, harp), the octave (0..4: -2..+2), the answer */
+    uint8_t jam_voice, jam_mode, jam_oct, jam_ext;   /* the JAM page: the voice (VOX, keys, bass), the keys (scale, chords, harp), the octave (0..4: -2..+2), external MIDI mapping */
     uint8_t jam_n[NKEYS], jam_vc[NKEYS], jam_note[NKEYS][4];   /* what each key is sounding, to let go */
     uint32_t home_t;                   /* when HOME last went down (twice quickly: the visualizers) */
     uint8_t mood;                      /* the mood macro, 0 (chill) .. 100 (peak); 50 leaves the piece as it is */
@@ -708,7 +716,7 @@ static int pool_count(uint32_t p)
 static const uint8_t KEY_SH[5] = {0, 2, 3, 5, 7};   /* the drop's key change: semitones up */
 static int sound_root(void)                     /* the root that sounds: the piece's, or while the drop's key change is on, moved up (the keys, the ring and JAM follow it) */
 {
-    return ui.key_on ? (proj.par[P_ROOT] + KEY_SH[ui.key_set % 5]) % 12 : proj.par[P_ROOT];
+    return (proj.par[P_ROOT]+(ui.key_on?KEY_SH[ui.key_set % 5]:0)+en_step_shift+12)%12;
 }
 #include "notation.inc"
 static uint32_t pool_abs(void)                 /* the pool as absolute pitch classes */
@@ -948,7 +956,7 @@ static const char *const take_mix[] = {"ON","MUTE","SOLO"};
 static int view_knob(int i)
 {
     if (ui.view == V_JAM && !ui.fx_menu)
-        return i == 3 ? K_NONE : K_FXP + 4 * (NFXP - 1) + i;      /* the JAM page: the last of the FXP table's pages */
+        return K_FXP + 4 * FXP_JAM + i;
     if (ui.fx_menu) {
         if (ui.fx_page && FXP[ui.fx_page - 1].c[i].kind == KN_NONE)
             return K_NONE;
@@ -964,7 +972,7 @@ static int view_knob(int i)
 static const char *view_label(int i)
 {
     if (ui.view == V_JAM && !ui.fx_menu)
-        return FXP[NFXP - 1].c[i].label;
+        return FXP[FXP_JAM].c[i].label;
     if (ui.fx_menu)
         return ui.fx_page ? FXP[ui.fx_page - 1].c[i].label : FXK_LABEL[i];
     return KNOB_LABEL[ui.view][i];
@@ -991,14 +999,16 @@ static void gx_step(int s)                     /* a step of the gate's pattern o
 static uint8_t *uiv(int i)                     /* the PERFORM page's settings (the UI's own) */
 {
     return i == 0 ? &ui.scene_quant : i == 1 ? &ui.dj_len : i == 2 ? &ui.dj_break : i == 3 ? &ui.dj_fillon : i == 4 ? &ui.key_set :
-           i == 5 ? &ui.saver : i == 6 ? &ui.lights : i == 7 ? &ui.jam_voice : i == 8 ? &ui.jam_mode : i == 9 ? &ui.jam_oct : i == 10 ? &ui.jam_ans :
+           i == 5 ? &ui.saver : i == 6 ? &ui.lights : i == 7 ? &ui.jam_voice : i == 8 ? &ui.jam_mode : i == 9 ? &ui.jam_oct : i == 10 ? &ui.jam_ext :
            i == 12 ? &ui.usb_fixed : i == 13 ? &ui.fm_dy : i == 14 ? &ui.scan : i == 15 ? &ui.dj_rounds : i == 16 ? &ui.dj_ramp : i == 17 ? &ui.intro :
            i == 18 ? &ui.midi_map : i == 19 ? &ui.min_ch : i == 20 ? &ui.min_pads : i == 21 ? &ui.usb_host : i == 22 ? &ui.cc_mode :
-           i == 23 ? &glob.sl_rsv[0] : i == 24 ? &glob.sl_rsv[1] : i == 25 ? &ui.smp_mode : i == 26 ? &ui.smp_fx : i == 27 ? &ui.smp_gap : i == 28 ? &glob.sl_rsv[2] : &proj.genre;   /* 23 zoom, 24 the mix (0.16.1: the global record's spare bytes) */   /* 11: the genre (proj's own); 12: the USB audio's level, 13: the voice set, 14: scanlines, 15-17 the SET page, 18 the MIDI map (kept in set_t.usb) */
+           i == 23 ? &glob.sl_rsv[0] : i == 24 ? &glob.sl_rsv[1] : i == 25 ? &ui.smp_mode : i == 26 ? &ui.smp_fx : i == 27 ? &ui.smp_gap : i == 28 ? &glob.sl_rsv[2] : i == 29 ? &ui.count_click : &proj.genre;   /* 23 zoom, 24 the mix (0.16.1: the global record's spare bytes) */   /* 11: the genre (proj's own); 12: the USB audio's level, 13: the voice set, 14: scanlines, 15-17 the SET page, 18 the MIDI map (kept in set_t.usb) */
 }
 #define FXP_UI(k) (FXP[((k) - K_FXP) / 4].bit == 63)   /* the PERFORM page: no effect, the UI's own settings */
+static int trainer_knob(int k) { return (k-K_FXP)/4==FXP_TRAIN; }
 static int fxp_get(int k)
 {
+    if (trainer_knob(k)) return ui.trainer[FXP_CTL(k).idx-30];
     switch (FXP_CTL(k).kind) {
     case KN_PAR: return knob_get(FXP_CTL(k).idx);
     case KN_PRESET: return ui.gx_preset;
@@ -1009,6 +1019,14 @@ static int fxp_get(int k)
 }
 static void fxp_range(int k, int *lo, int *hi)
 {
+    if (trainer_knob(k)) {
+        int index=FXP_CTL(k).idx-30;
+        *lo=index<2 ? 70 : index==3;
+        *hi=FXP_CTL(k).n;
+        if (index==0) *hi=ui.trainer[1];
+        if (index==1) *lo=ui.trainer[0];
+        return;
+    }
     const int kind = FXP_CTL(k).kind;
     if (kind == KN_PAR) {
         knob_range(FXP_CTL(k).idx, lo, hi);
@@ -1024,6 +1042,12 @@ static void fxp_set(int k, int v)
     int lo, hi;
     fxp_range(k, &lo, &hi);
     v = v < lo ? lo : v > hi ? hi : v;
+    if (trainer_knob(k)) {
+        int index=FXP_CTL(k).idx-30;
+        ui.trainer[index]=v;
+        en_band(BAND_TRAIN_START+index,v);
+        return;
+    }
     if (v != fxp_get(k) && FXP_CTL(k).kind != KN_PAR)
         ui.set_dirty = 1;                        /* a setting changed: written when it has been left alone a moment (settings_save) */
     switch (FXP_CTL(k).kind) {
@@ -1058,6 +1082,8 @@ static void fxp_set(int k, int v)
             if (FXP_CTL(k).idx == 19 || FXP_CTL(k).idx == 20)
                 ui.pedal_down = ui.pedal_used = 0;
             /* A singer follows one key. Skip CHORDS in either direction. */
+            if (FXP_CTL(k).idx == 10 && ui.jam_voice == JAM_VOX && v == 2) v = 1;
+            if (FXP_CTL(k).idx == 7 && v == JAM_VOX && ui.jam_ext == 2) ui.jam_ext = 1;
             if (FXP_CTL(k).idx == 8 && ui.jam_voice == JAM_VOX && v == 1)
                 v = ui.jam_mode == 0 ? 2 : 0;
             *uiv(FXP_CTL(k).idx) = (uint8_t)v;
@@ -1069,6 +1095,8 @@ static void fxp_set(int k, int v)
                 en_fm_set_dy(v);                 /* the DX or the DY voices: the names change at once, the patch at the next chunk */
             else if (FXP_CTL(k).idx == 23 || FXP_CTL(k).idx == 24)
                 project_globals();               /* (zoom and the mix: the global record, stored at once) */
+            else if (FXP_CTL(k).idx == 29)
+                en_band(BAND_COUNT_CLICK, v);
             else if (FXP_CTL(k).idx == 28) {     /* (0.16.25) the USB audio's layout: stored, and the port comes back with it */
                 static const char *const AS[5] = {"MIX: 2 CHANNELS", "PARTS: 6 CHANNELS", "SYNTHS + FX: 6 CH", "DRUMS + FX: 6 CH", "SET: 6 CHANNELS"};
                 project_globals();
@@ -1094,7 +1122,8 @@ static void fxp_text(int k, char *b)
         knob_text(FXP_CTL(k).idx, b);
         return;
     }
-    if (FXP_CTL(k).kind == KN_PRESET)
+    if (trainer_knob(k) && !v) s="OFF";
+    else if (FXP_CTL(k).kind == KN_PRESET)
         s = GX_PRE[v].name;
     else if (FXP_CTL(k).kind == KN_TGT || FXP_CTL(k).kind == KN_PTGT)
         s = GX_TGT[v].name;
@@ -1364,6 +1393,7 @@ static void knob_range(int k, int *lo, int *hi)
 }
 static void knob_text(int k, char *b)
 {
+    if (k==P_TEMPO && en_train_bpm) { itoa_u(en_train_bpm,b); return; }
     if (k == K_SEED_TRACK) {
         const char *name = seed_tracks[ui.seed_track];
         while ((*b++ = *name++) != 0) {}
@@ -1574,6 +1604,7 @@ static void ps_freeze(void)                     /* the pluck line held: deja vu'
 }
 static void knob_set(int k, int v)
 {
+    if (k==P_TEMPO && en_train_bpm) { say("TEMPO TRAINER","CLEAR A-B FIRST"); return; }
     if (k == K_SEED_TRACK) {
         ui.seed_track = (uint8_t)(v < 0 ? 0 : v > 3 ? 3 : v);
         return;
@@ -1584,7 +1615,7 @@ static void knob_set(int k, int v)
         if (v == knob_get(k)) return;
         take_controls[i] = (uint16_t)v;
         en_take_set(i,v);
-        if (i == TK_TONE) {
+        if (i == TK_TONE && !(active_song && (proj.prg[5]&128))) {
             glob.voice = (uint8_t)(v + 1);
             project_globals();
         } else edited();
@@ -2189,7 +2220,9 @@ static void dj_tick(void)                    /* each new bar while playing: a sc
                                               "LOW SPEED: NOT SUPPORTED", "DEVICE LOST: LOOKING"};
             const int m = plat_usb_host_msg();
             if (m == PLAT_UH_NOMIDI) {           /* what it found instead is on the MIDI IN page (the header has no room for it) */
-                say("NO MIDI DEVICE", "SEE MIDI IN");
+                char diag[40];
+                plat_usb_host_diag(diag);
+                say("NO MIDI DEVICE", diag);
                 ui.msg_until = plat_ms() + 4000u;
             } else if (m > 0 && m < 7) {
                 say("USB HOST", HM[m]);
@@ -3852,7 +3885,7 @@ static void quiet_write(int kind)
     ui.store_wait = 1;
     ui.store_t = plat_ms();
 }
-static void after_piece_flush(int failed);
+static void finish_my_save(void);
 static void store_tick(int force)               /* the music faded out (or long enough): write, then back in */
 {
     static uint32_t hushed_at;
@@ -3881,11 +3914,13 @@ static void store_tick(int force)               /* the music faded out (or long 
         project_flush_globals();
     } else if (ui.store_kind == 4) {
         rs_state = plat_store_restore(rs_obj, rs_buf, rs_len) == 0 ? 2 : 3;
+    } else if (ui.store_kind == 5) {
+        finish_my_save();
     } else {
         const int r = project_flush();
         if (r) say("SAVE FAILED", "NOT WRITTEN");
         else if (ui.store_msg[0]) say(ui.store_msg, 0);
-        after_piece_flush(r);
+
     }
     ui.store_kind = 0;
     en_hush(0);
@@ -3931,23 +3966,6 @@ void ui_flush(void)
     if (project_pending())
         project_flush();
     en_hush(0);
-}
-
-static void piece_store(void)                   /* SAVE: the piece as it is, stored */
-{
-    char t[12] = "SAVED ";
-    /* An explicit SAVE keeps the current patch, never the temporary singer. */
-    if (active_song) {
-        if (!song_stage(active_song-1)) { say("SAVE FAILED", "CHECK BANK"); return; }
-        song_dirty = 0;
-    } else {
-        project_piece_save();
-        caps(t + 6, piece_name(proj.piece), 4);
-    }
-    if (shuffle.patched)
-        for (unsigned j=0; j<sizeof shuffle_param; j++)
-            shuffle.before[j] = proj.par[shuffle_param[j]];
-    store_now(active_song ? "SAVED" : t);
 }
 
 static void piece_factory(void)                 /* Global, SEL + SAVE held: back to the factory settings */
@@ -4047,7 +4065,7 @@ static void pat_name(int i, char *t)
  * The settings are a walk of their own since 0.16.1 (HOME held opens it; the dial walks it): the unit's, the auto-DJ's, the set's, USB and MIDI, the synths'
  * filters, the screen's, the sampling helper. */
 static const uint8_t FX_ORDER[] = {1, 2, 3, 21, 22, 4, 5, 6, 7, 8, 9, 10, 11, 23, 12, 13, 14, 15, 16, 28, 29, 30, 19, 20};   /* (23: the Repeat page, with the beat effects; 28-30: the punch-ins on tracks, FILTER, DELAY, PHASE (SEL + their key opens each)) */
-static const uint8_t ST_ORDER[] = {18, 17, 34, FXP_DJMOVES + 1, FXP_SMART + 1, FXP_SMIX + 1, 25, 24, 26, 27, 33, 31, 32};   /* SETTINGS, AUTO DJ, AUTO FX, DJ MOVES, SMART DJ,
+static const uint8_t ST_ORDER[] = {18, FXP_TRAIN + 1, 17, 34, FXP_DJMOVES + 1, FXP_SMART + 1, FXP_SMIX + 1, 25, 24, 26, 27, 33, 31, 32, FXP_HEALTH + 1};   /* SETTINGS, AUTO DJ, AUTO FX, DJ MOVES, SMART DJ,
                                                                                                 * SMART MIX, SET, USB & MIDI, MIDI IN, FILTERS, SCREAM, SCREEN, SAMPLE */
 #define FX_N ((int)sizeof FX_ORDER)
 #define ST_N ((int)sizeof ST_ORDER)
@@ -4094,7 +4112,7 @@ static void transpose_key(int step)
     if (shift >= 12 || shift <= -12) shift = 0;
     knob_set(P_ROOT, root);
     ui.transpose = (int8_t)shift;
-    if (ui.key_on) en_set(P_ROOT, sound_root());
+    if (ui.key_on) en_set(P_ROOT, (proj.par[P_ROOT]+KEY_SH[ui.key_set % 5])%12);
     msg[10] = shift < 0 ? '-' : '+';
     itoa_u((uint32_t)(shift < 0 ? -shift : shift), msg+11);
     say(msg, song_spelling()[sound_root()]);
@@ -4118,6 +4136,22 @@ static void shift_key(int key)                  /* a key pressed with SEL held *
         return;
     }
     if (ui.view == V_TEMPO && !ui.fx_menu) {
+        if (key==BLACK_KEY[0] || key==BLACK_KEY[1] || key==BLACK_KEY[2]) {
+            if (key==BLACK_KEY[2]) {
+                en_band(BAND_CLEAR_AB,0);
+                say("A-B OFF","RESUME SONG");
+            } else if (!en_playing || !en_song || en_ext || shuffle.active || ui.dj_on || en_ending || en_extend) {
+                say("PLAY FULL SONG","LOCAL CLOCK / DJ OFF");
+            } else if (key==BLACK_KEY[0]) {
+                en_band(BAND_MARK_A,0);
+                say("A: THIS BAR","SEL + BLACK 2 FOR B");
+            } else if (!en_loop_a || en_loop_b) say("SET A FIRST","SEL + BLACK 1");
+            else {
+                en_band(BAND_MARK_B,0);
+                say("B: END OF BAR",ui.trainer[2]?"TEMPO TRAINER":"A-B REPEAT");
+            }
+            return;
+        }
         if (key == WHITE_KEY[7]) {
             if (en_count_beat) en_play(0);
             ui.count_bars = ui.count_bars == 4 ? 0 : ui.count_bars ? ui.count_bars * 2 : 1;
@@ -4563,11 +4597,80 @@ static void cc_out(void)                        /* each frame: an FX knob moved 
 
 /* An Akai MPK mini (MIDI IN's Notes: MPK, 0.15.23; its factory program: keys on channel 1, pads on 10 from note 36, knobs CC 24-31 on the MK4 (70-77 on
  * older ones: both are taken), the mod wheel CC 1).
- * The keys play the JAM page's voice, with their velocity, snapped down to the scale (the JAM page's Chords: a triad of the scale); the pads are the
+ * The keys play the JAM page's voice, with their velocity, white keys following the scale (the JAM page's Chords: a triad of the scale); the pads are the
  * pads' bank A (pads_in: 1-6 the drums, 7 all the drums muted, 9 breakdown .. 16 the next piece: the MPK's bank B is pads 9-16); the knobs Filter,
  * Crush, Throw, Wash, the acid's cutoff and reso, the bass's cutoff and the mood (0.15.26; it was the reverb); the pitch bend and the mod wheel (a vibrato)
  * on the voice the keys play (en_bend, en_modw). */
 static int jam_snap(int m, uint32_t pool);
+
+/* C4 is the tonic nearest middle C. Rank white and black keys separately:
+ * a white key always advances one scale degree. Chromatic neighbours can
+ * exchange places, but never share the same pitch. */
+static int jam_scale_pitch(int input)
+{
+    static const uint8_t white_rank[12]={0,0,1,0,2,3,0,4,0,5,0,6};
+    static const uint8_t black_rank[12]={0,0,0,1,0,0,2,0,3,0,4,0};
+    unsigned mask=proj.pool | 1u;
+    int size=pool_count(mask), pc=input%12, oct=input/12-5;
+    int root=sound_root();
+    int tonic=60+(root>6 ? root-12 : root);
+    /* For larger custom pools, keep seven evenly spaced scale members on
+     * white keys. The other members remain available on black keys. */
+    if (size>7) {
+        unsigned selected=0;
+        int seen=0, next=0;
+        for (int i=0;i<12;i++) if (mask>>i&1u) {
+            if (seen==next*size/7) { selected|=1u<<i; ++next; }
+            ++seen;
+        }
+        mask=selected;
+        size=7;
+    }
+    int rank=oct*7+white_rank[pc];
+    if (!(EN_MODE_POOL[MODE_IONIAN]>>pc&1u)) { /* black keys occupy the complement */
+        int pos=(oct*5+black_rank[pc])*7*(12-size), denom=5*size;
+        rank=pos/denom-(pos%denom<0);
+        mask^=0xfffu;
+        size=12-size;
+    }
+    int octave=rank/size-(rank%size<0);
+    rank-=octave*size;
+    for (int i=0;i<12;i++)
+        if (mask>>i&1u) {
+            if (!rank) return tonic+12*octave+i;
+            --rank;
+        }
+    return tonic;
+}
+
+/* Move the panel as a unit at the instrument limits. Folding individual
+ * pitches would make the last keys double earlier ones at high K3 settings. */
+static int jam_panel_pitch(int i)
+{
+    int shift=12*((int)ui.jam_oct-2);
+    int bass=ui.jam_voice==JAM_BASS;
+    int lo=0,hi=bass ? 103 : 127;
+    if (bass || ui.jam_voice==JAM_KEYS) {
+        int transpose=12*(proj.par[P_OCT]+proj.par[bass ? P_BASSOCT : P_PAD_OCT]);
+        if (lo<24-transpose) lo=24-transpose;
+        if (hi>(bass?83:108)-transpose) hi=(bass?83:108)-transpose;
+    }
+    int first=jam_scale_pitch(53),last=jam_scale_pitch(79);
+    int low_black=jam_scale_pitch(54),high_black=jam_scale_pitch(78);
+    if (low_black<first) first=low_black;
+    if (high_black>last) last=high_black;
+    while (first+shift<lo) shift+=12;
+    while (last+shift>hi) shift-=12;
+    int note=jam_scale_pitch(53+i)+shift;
+    while (note<0) note+=12;
+    return note;
+}
+static int jam_key_pc(int i)
+{
+    if (ui.jam_mode) return (5+i)%12;
+    if (ui.jam_n[i]) return ui.jam_note[i][0]%12;
+    return (jam_scale_pitch(53+i)%12+12)%12;
+}
 #define MPK_N 8
 /* THE SAMPLING HELPER (the SAMPLE settings page, 0.16.1): PERF's sounds one at a time for a sampler (an MPC sampling its input, say), so a project keeps
  * them without the FM-1. ALL, DRUMS or SYNTHS: a key starts a run (a key again stops it): the music stops, a count-in of 1.5 s, then each sound once,
@@ -4681,13 +4784,40 @@ static int mpk_voice(void)
 {
     return ui.jam_voice == JAM_VOX && ui.view != V_JAM ? JAM_KEYS : ui.jam_voice;
 }   /* the JAM page's voice, as the engine's */
-static struct { uint8_t in, n, vc, out[3]; } mpk[MPK_N];   /* the keys held: the note in, and the notes played for it */
+typedef struct { uint8_t in, n, vc, out[3]; } jam_input_t;
+static jam_input_t mpk[MPK_N];
+static void jam_external_notes(jam_input_t *key,int n,int vc,int mode)
+{
+    const uint32_t pool = pool_abs();
+    int k,m,cnt,t[5],r;
+    if (mode==1) {
+        r=jam_scale_pitch(n);
+        while (r<0) r+=12;
+        while (r>(vc==JAM_BASS ? 103 : 127)) r-=12;
+    } else r=mode==2 ? jam_snap(n,pool) : n;
+    key->in = (uint8_t)n;
+    key->vc = MPK_VC[vc];
+    key->out[0] = (uint8_t)(r < 0 ? 0 : r);
+    key->n = 1;
+    if (mode == 2 && vc != JAM_VOX) {     /* a triad of the scale: its third and fifth */
+        for (m = r + 1, cnt = 0; m < r + 25 && cnt < 5; m++)
+            if (pool >> ((m + 12) % 12) & 1u)
+                t[cnt++] = m;
+        if (cnt >= 4) {
+            key->out[1] = (uint8_t)(t[1] > 127 ? 127 : t[1]);
+            key->out[2] = (uint8_t)(t[3] > 127 ? 127 : t[3]);
+            key->n = 3;
+        }
+    }
+    for (k = 0; k < key->n; k++) {
+        m = key->out[k] + (vc == JAM_BASS ? 24 : 0);
+        key->out[k] = (uint8_t)(m > 127 ? 127 : m);
+    }
+}
 static void mpk_key(int on, int n, int v)
 {
-    const uint8_t *const VC = MPK_VC;
-    const uint32_t pool = pool_abs();
     const int vc = mpk_voice();
-    int s, k, m, cnt, t[5], r;
+    int s, k;
     for (s = 0; s < MPK_N; s++)                  /* this note let go (or played again) */
         if (mpk[s].n && mpk[s].in == n) {
             for (k = 0; k < mpk[s].n; k++)
@@ -4703,26 +4833,9 @@ static void mpk_key(int on, int n, int v)
         for (k = 0; k < mpk[0].n; k++)
             en_note(mpk[0].vc, mpk[0].out[k], 0);
     }
-    r = jam_snap(n, pool);
-    mpk[s].in = (uint8_t)n;
-    mpk[s].vc = VC[vc];
-    mpk[s].out[0] = (uint8_t)(r < 0 ? 0 : r);
-    mpk[s].n = 1;
-    if (ui.jam_mode == 1 && vc != JAM_VOX) {     /* a triad of the scale: its third and fifth */
-        for (m = r + 1, cnt = 0; m < r + 25 && cnt < 5; m++)
-            if (pool >> (m % 12) & 1u)
-                t[cnt++] = m;
-        if (cnt >= 4) {
-            mpk[s].out[1] = (uint8_t)(t[1] > 127 ? 127 : t[1]);
-            mpk[s].out[2] = (uint8_t)(t[3] > 127 ? 127 : t[3]);
-            mpk[s].n = 3;
-        }
-    }
-    for (k = 0; k < mpk[s].n; k++) {
-        m = mpk[s].out[k] + (vc == JAM_BASS ? 24 : 0);
-        mpk[s].out[k] = (uint8_t)(m > 127 ? 127 : m);
-        en_note_v(VC[vc], mpk[s].out[k], v);
-    }
+    jam_external_notes(&mpk[s],n,vc,ui.jam_mode==1 ? 2 : 1);
+    for (k=0;k<mpk[s].n;k++)
+        en_note_v(mpk[s].vc,mpk[s].out[k],v);
 }
 static void mpk_cc(int cc, int v)               /* the knobs: CC 24-31 (the MK4's factory program, found on the maker's: 0.15.25), or 70-77 (older MPK minis') */
 {
@@ -4937,7 +5050,10 @@ static void foot_action(unsigned action)
     case 7:
         if (en_song && en_part == PART_SOLO && !en_ending) {
             en_band(BAND_EXTEND, 1);
-            say("SOLO", en_part_length(PART_SOLO) == 12 ? "+12 BARS" : "+16 BARS");
+            int n=en_part_length(PART_SOLO);
+            char extra[]="+00 BARS";
+            extra[1]+=n/10; extra[2]+=n%10;
+            say("SOLO",extra);
         } else say("EXTEND", "IN SONG SOLO");
         break;
     }
@@ -5238,6 +5354,9 @@ static void song_tag(char *out, int id)
 }
 
 #include "jam_rec.inc"
+#ifdef ROCK_SMK
+#include "smk_jam.inc"
+#endif
 #include "song_manager.inc"
 
 static void input(void)
@@ -5381,7 +5500,7 @@ static void input(void)
             if (i == B_PLAY)                   /* transport on the press */
                 button((int)i);
         } else if (i == B_SAVE && ui.save_armed) {
-            ui.save_armed = 0;                /* release after a tap saves in place */
+            ui.save_armed = 0;                /* a tap creates or updates a My Songs slot */
             if (!ui.factory_done && !ui.save_fact) {
                 save_request(0);
             }
@@ -5631,7 +5750,10 @@ static void input(void)
             fx_bank = (uint8_t)(e > 0 ? (fx_bank < 3 ? fx_bank + 1 : 3) : (fx_bank > 0 ? fx_bank - 1 : 0));
             say(fx_bank == 3 ? "DJ SNIPS" : fx_bank == 2 ? "FLEX BEAT" : fx_bank ? "BEAT FX" : "FX", "HOLD A KEY");
         } else if (!(btn >> B_HOME & 1u) && ui.fx_menu && ui.fx_page) {   /* the FX edit pages: the dial walks them */
-            const int st = st_pos(ui.fx_page) >= 0, pos = fx_pos(ui.fx_page) + (e > 0 ? 1 : -1);
+            const int st = st_pos(ui.fx_page) >= 0;
+            int pos = fx_pos(ui.fx_page) + (e > 0 ? 1 : -1);
+            if (st && pos < 0) pos = ST_N - 1;
+            if (st && pos == ST_N) pos = 0;
             if (pos >= 0 && pos < (st ? ST_N : FX_N)) {   /* (a setting: the settings' walk; an effect: the effects') */
                 ui.fx_page = st ? ST_ORDER[pos] : FX_ORDER[pos];
                 say(FXP[ui.fx_page - 1].name, st ? "SETTINGS" : "EDIT");
@@ -6116,6 +6238,7 @@ static void draw_header(void)
                                (uint32_t)(current_dirty()) << 17 | (uint32_t)active_song << 18),
                       (uint32_t)proj.par[P_TEMPO] | (uint32_t)ui.theme << 8 | (uint32_t)(ui.fx_lock != 0) << 12 | (uint32_t)ui.dj_on << 13 | (uint32_t)ui.scene_q << 14 | (uint32_t)ui.key_on << 19 |
                           (uint32_t)((ui.fxk[0] | ui.fxk[1] | ui.fxk[2] | ui.fxk[3]) != 0) << 18);
+    h = hash(h,en_train_bpm);
     h = hash(h, (uint32_t)en_sec_bars | (uint32_t)ui.dj_n << 8 | (uint32_t)ui.dj_len << 24);
     h = hash(h, (uint32_t)(en_intro_k * 64.0f) | (uint32_t)ui.dj_round << 8 | (uint32_t)ui.dj_rounds << 12);   /* the intro's countdown, the round */
     h = hash(h, (plat_battery() >= 591u ? 3u : plat_battery() >= 561u ? 2u : plat_battery() >= 531u ? 1u : 0u) | (uint32_t)plat_usb_power() << 4 | (uint32_t)(plat_battery() != 0xFFFFFFFFu) << 5);
@@ -6234,7 +6357,7 @@ static void draw_header(void)
             t[2] = 'T';
             t[3] = 0;
         } else {
-            itoa_u((uint32_t)proj.par[P_TEMPO], t);
+            itoa_u(en_train_bpm ? en_train_bpm : (uint32_t)proj.par[P_TEMPO], t);
         }
         x -= text_w(&FONT_S, t);
         cv_text(x, 6, &FONT_S, t, en_playing ? K_TEXT : K_DIM);
@@ -6325,7 +6448,8 @@ static void draw_kit(void)                       /* right: the pattern playing, 
     static const char *const live[] = {"","BREAK","STOP","DRUMS","TRADE"};
     cv_text(170, 56, &FONT_B, en_live ? live[en_live] : PART_NAME[p], K_ACC);
     cv_text(170, 70, &FONT_XS, t, K_TEXT);
-    if (en_song) cv_text(207, 70, &FONT_XS, "SONG", K_ACC);
+    if (en_loop_a) cv_text(207,70,&FONT_XS,en_loop_b ? "A-B" : "A...",K_ACC);
+    else if (en_song) cv_text(207, 70, &FONT_XS, "SONG", K_ACC);
     else if (en_meter) cv_text(207, 70, &FONT_XS, METER_NAME[en_meter], K_ACC);
     else if (ui.feel) cv_text(207, 70, &FONT_XS, ui.feel == 1 ? "HALF" : "DBL", K_ACC);
     if (en_live_queue) {
@@ -6333,11 +6457,26 @@ static void draw_kit(void)                       /* right: the pattern playing, 
         cv_text(180, 82, &FONT_XS, live[en_live_queue], K_PAD);
         return;
     }
-    cv_text(170, 82, &FONT_XS, en_extend ? (en_part_length(PART_SOLO) == 12 ? "+12" : "+16") : next == p ? "LOOP" : ">", K_DIM);
+    if (en_loop_a) {
+        char range[16];
+        int n=0;
+        range[n++]='A';
+        itoa_u(en_loop_a,range+n);
+        while (range[n]) ++n;
+        if (en_loop_b) {
+            range[n++]='-';range[n++]='B';
+            itoa_u(en_loop_b,range+n);
+        }
+        cv_text(170,82,&FONT_XS,range,K_PAD);
+        return;
+    }
+    char plus[]="+00";
+    plus[1]+=en_part_length(PART_SOLO)/10;plus[2]+=en_part_length(PART_SOLO)%10;
+    cv_text(170, 82, &FONT_XS, en_extend ? plus : next == p ? "LOOP" : ">", K_DIM);
     if (next != p) {
         const char *label = PART_NAME[next];
         if (next == PART_END && en_repeats_after_outro())
-            label = en_song_pick == SONG_FULL && ui.count_bars ? "COUNT" : "INTRO";
+            label = en_song_pick == SONG_FULL && ui.count_bars ? "COUNT" : PART_NAME[en_first_part()];
         cv_text(180, 82, &FONT_XS, label, K_PAD);
     }
 }
@@ -6522,10 +6661,72 @@ static int gx_head(void)                       /* the gate's step playing now */
     const uint32_t len = ui.fxs[EN_FXS_GX_LEN] < 2u ? 2u : ui.fxs[EN_FXS_GX_LEN];
     return en_playing ? (int)((en_bars - 1u) % len) : -1;
 }
+/* Sample the existing CPU gauge on the UI thread. Never scan stack paint
+ * in the audio interrupt or while the diagnostic page is closed. */
+static struct {
+    uint32_t cool, hot, last_draw, peak;
+    int limited;
+} health;
+
+static int ui_pressure(uint32_t now, uint32_t cpu, int playing)
+{
+    if (cpu > health.peak) health.peak = cpu;
+    if (!playing) {
+        health.hot = health.cool = now;
+        health.limited = 0;
+    } else if (cpu >= 88) {
+        health.cool = now;
+        if (now - health.hot >= 1000u) health.limited = 1;
+    } else {
+        health.hot = now;
+        if (cpu >= 83) health.cool = now;
+        if (now - health.cool >= 3000u) health.limited = 0;
+    }
+    return health.limited;
+}
+
+#ifdef ROCK_SMK
+static void fm1_health(uint32_t *main_free, uint32_t *irq_free, uint32_t *crashes);
+#endif
+static void health_value(int x, int y, const char *label, uint32_t value, int warn)
+{
+    char n[12];
+    cv_text(x,y,&FONT_XS,label,K_DIM);
+    if (value == ~0u) { cv_text(x+61,y,&FONT_XS,"--",K_DIM); return; }
+    itoa_u(value,n);
+    cv_text(x+61,y,&FONT_XS,n,warn ? RGB(255,90,72) : K_TEXT);
+}
+static void draw_health(void)
+{
+    uint32_t main_free=~0u, irq_free=~0u, crashes=~0u, sec=plat_ms()/1000u;
+#ifdef ROCK_SMK
+    fm1_health(&main_free,&irq_free,&crashes);
+#endif
+    char time[14];
+    itoa_u(sec/3600,time);
+    int i=0;
+    while(time[i]) ++i;
+    time[i++]=':'; time[i++]='0'+sec/600%6; time[i++]='0'+sec/60%10;
+    time[i++]=':'; time[i++]='0'+sec/10%6; time[i++]='0'+sec%10; time[i]=0;
+    cv_text(5,2,&FONT_B,"SYSTEM HEALTH",K_ACC);
+    cv_text(153,3,&FONT_S,time,K_TEXT);
+    cv_rect(5,23,230,1,K_LINE);
+    health_value(5,30,"CPU %",plat_cpu_pct(),health.limited);
+    health_value(123,30,"PEAK %",health.peak,0);
+    health_value(5,50,"XRUN",plat_xruns(),plat_xruns()!=0);
+    health_value(123,50,"LATE",plat_late(),0);
+    health_value(5,70,"CRASH",crashes,crashes!=0);
+    health_value(123,70,"SHED",en_shed_level,en_shed_level>=2);
+    cv_text(5,94,&FONT_XS,"MIN STACK FREE / BYTES",K_ACC);
+    health_value(5,113,"MAIN",main_free,main_free<2048);
+    health_value(123,113,"IRQ",irq_free,irq_free<1024);
+}
+
 static int draw_fxscope(int p);
 static void draw_fxedit(void)
 {
     const int p = ui.fx_page - 1;
+    if (p == FXP_HEALTH) { draw_health(); return; }
     const int32_t cw = 14;
     int s;
     cv_text(4, 1, &FONT_XS, st_pos(ui.fx_page) >= 0 ? "SETTINGS: DIAL FOR THE NEXT" : "FX EDIT: DIAL OR SEL + FX", K_ACC);
@@ -6664,6 +6865,12 @@ static void draw_fxedit(void)
                 cv_text(4, 96, &FONT_XS, "CC80-83 SWITCHES   CC11 DYNAM", K_ACC);
             cv_text(4, 116, &FONT_XS, "USB HOST NEEDS A POWERED HUB; ITS", K_DIM);
             cv_text(4, 128, &FONT_XS, "COMPUTER USB IS OFF WHILE IT'S ON.", K_DIM);
+        } else if (p==FXP_TRAIN) {
+            cv_text(4,48,&FONT_B,"HOME / PLAY FULL SONG",K_ACC);
+            cv_text(4,68,&FONT_XS,"HOLD SEL + BLACK KEYS",K_TEXT);
+            cv_text(4,84,&FONT_XS,"1: SET A   2: SET B   3: CLEAR",K_TEXT);
+            cv_text(4,105,&FONT_XS,"K3 OFF: LOOP AT SONG TEMPO",K_DIM);
+            cv_text(4,121,&FONT_XS,"K4: PASSES BEFORE EACH STEP",K_DIM);
         } else {
             const int spare = FXP[p].bit >= FX_SPARE5 && FXP[p].bit <= FX_SPARE14;   /* (a settings page on a spare bit: FILTERS, SCREAM, AUTO FX; nothing held) */
             cv_text(4, 50, &FONT_XS, p == 16 ? "THE AUTO-DJ AND SCENES: NO EFFECT HERE." : p == 17 ? "THE UNIT'S SETTINGS: NO EFFECT HERE." :
@@ -6963,7 +7170,7 @@ static void draw_shift(void)
     static const char *const HOME_KEYS[8] = {
         "F3-D4 SECTIONS   E4 SONG", "F4 COUNT IN   G4 SOLO", "A4 RESET   OCT +/- KEY",
         "B4 BREAK   C5 STOP TIME", "D5 HALF / DOUBLE TIME", "E5 DRUM SOLO   F5 TRADE",
-        "G5 METER WHEN STOPPED", "K1 HUMANIZE   K3 MOTION"};
+        "G5 METER   K1 HUMAN   K3 MOTION", "BLACK 1/2/3  A / B / CLEAR"};
     static const char *const GEN[8] = {"F3 - D4   SECTIONS 1-6", "PRESETS   PIECE, NEXT BAR", "ALGO      SOUND / KIT",
                                        "ENV       VOICE BY HAND", "SEQ       LINKS ON / OFF", "FX        EDIT PAGES",
                                        "GLO       REMOTE (BROWSER)", "E4        SONG MODE"};
@@ -7384,20 +7591,24 @@ static void draw_scope(int kind)
     sc_oy = SC_Y, sc_oh = SC_H;
     if (kind == SCOPE_REVERB) {                  /* the reverb: the gap of the predelay, then the tail by its type */
         static const char *const TY[3] = {"PLATE", "SHIMMER", "GATED"};
-        const int ty = proj.par[P_RV_TYPE] < 0 ? 0 : proj.par[P_RV_TYPE] > 2 ? 2 : proj.par[P_RV_TYPE];
+        static const char *const rooms[] = {"ROOM","STAGE","PLATE","HALL"};
+        static const char *const desc[] = {"TIGHT EARLY REFLECTIONS","WIDE LIVE STAGE","BRIGHT DENSE TAIL","LONG SOFT TAIL"};
+        static const float scale[] = {.42f,.70f,.88f,1.25f};
+        const int ty = (unsigned)proj.par[P_RV_TYPE] < (EN_COMPACT_ROOM ? 4u : 3u) ? proj.par[P_RV_TYPE] : 0;
         const float len = 0.25f + 0.75f * (float)proj.par[P_SIZE] * 0.01f, amt = (float)proj.par[P_RV_X] * 0.01f,
                     gap = (6.0f + 24.0f * (float)proj.par[P_RV_PRE] * 0.01f) * (1.0f / 30.0f) * 0.2f, hold = 0.12f + 0.45f * amt;
         col = IMP_TEAL;
         cv_text(6, 2, &FONT_B, "REVERB", col);
-        cv_text(6 + text_w(&FONT_B, "REVERB") + 8, 6, &FONT_XS, TY[ty], K_TEXT);
-        cv_text(6, SC_Y + SC_H + 6, &FONT_XS, ty == 1 ? "AN OCTAVE UP, BLOOMING IN THE TAIL" : ty == 2 ? "CUT OFF AFTER THE HOLD" : "THE PLATE'S TAIL, AFTER THE PREDELAY", K_DIM);
+        cv_text(6 + text_w(&FONT_B, "REVERB") + 8, 6, &FONT_XS, EN_COMPACT_ROOM ? rooms[ty] : TY[ty], K_TEXT);
+        cv_text(6, SC_Y + SC_H + 6, &FONT_XS, EN_COMPACT_ROOM ? desc[ty] : ty == 1 ? "AN OCTAVE UP, BLOOMING IN THE TAIL" : ty == 2 ? "CUT OFF AFTER THE HOLD" : "THE PLATE'S TAIL, AFTER THE PREDELAY", K_DIM);
         for (x = 0; x < SC_W; x++) {
             const float u = (float)x / (float)(SC_W - 1);
             float y = 0.0f;
             if (u >= gap) {
                 const float tt = (u - gap) / (1.0f - gap);
                 y = 0.8f * scope_expo(tt / len, 4.0f);
-                if (ty == 1) {                   /* the bloom: humps late in the tail, as high as the amount */
+                if (EN_COMPACT_ROOM) y = 0.8f * scope_expo(tt / (len * scale[ty]), 4.0f);
+                else if (ty == 1) {              /* the bloom: humps late in the tail, as high as the amount */
                     const float b1 = tt - 0.3f, b2 = tt - 0.55f;
                     y += amt * 0.35f * (fm_expf(-b1 * b1 * 90.0f) + 0.7f * fm_expf(-b2 * b2 * 90.0f));
                 } else if (ty == 2) {
@@ -7971,6 +8182,7 @@ static void draw_scope(int kind)
     }
 }
 
+typedef struct { uint32_t magic, n; uint8_t v[EN_NUSER][128]; } vox_t;
 #include "viz.c"
 
 static uint32_t chord_pcs(void)                 /* the chord playing: a bit a pitch class (0 C) */
@@ -8116,13 +8328,43 @@ static int solo_window(void)
     }
     return balance>0?first-1:first;
 }
-static uint32_t solo_cautions(uint32_t tones)
+static uint32_t chord_cautions(unsigned r, uint32_t tones)
 {
     /* Semitone above a sounding root, major third or perfect fifth.
      * A suspension or other explicitly voiced tension always wins. */
-    unsigned r=en_chord_root%12, base=(1u|16u|128u);
+    unsigned base=(1u|16u|128u);
     unsigned anchors=tones & ((base<<r)|(base>>(12-r)));
-    return ((anchors<<1)|(anchors>>11)) & solo_pool() & ~tones;
+    return ((anchors<<1)|(anchors>>11)) & 0xfffu & ~tones;
+}
+static uint32_t solo_cautions(uint32_t tones)
+{
+    return chord_cautions(en_chord_root%12, tones) & solo_pool();
+}
+
+/* Both the panel LEDs and the LCD follow the pitches assigned to the keys. */
+typedef struct { uint32_t full, dim; unsigned root; } jam_guide_t;
+static jam_guide_t jam_guide(uint32_t pool)
+{
+    const int playing = en_playing;
+    const unsigned root = playing ? en_chord_root % 12 : sound_root();
+    const uint32_t tones = playing ? en_live_tones() : pool;
+    const uint32_t guided = tones | (pool & ~chord_cautions(root, tones));
+    jam_guide_t g = {ui.keys, 0, root};
+    for (unsigned i = 0; i < NKEYS; ++i) {
+        const unsigned pc = jam_key_pc(i);
+        const uint32_t key = 1u << i;
+        if (ui.keys & key || pc == root) g.full |= key;
+        else if (guided >> pc & 1u) g.dim |= key;
+    }
+    return g;
+}
+static uint16_t jam_guide_color(const jam_guide_t *g, unsigned i, uint16_t off)
+{
+    const uint32_t key = 1u << i;
+    if (ui.keys & key) return K_TEXT;
+    if (g->full & key) return K_ACC;
+    if (g->dim & key) return mix(K_BG, K_ACC, 3);
+    return off;
 }
 static void draw_solo(const uint8_t *b,int pos,int scripted)
 {
@@ -8171,7 +8413,7 @@ static void draw_solo(const uint8_t *b,int pos,int scripted)
     int first=pos>=4?4:0;
     for (int j=0;j<4;j++) {
         int s=first+j,d=scripted?en_prg_get(b,3*s,3):b[s];
-        const char *ch=s==pos?name:d?pg_name(d,scripted?pk_get(s):0,label):"-";
+        const char *ch=s==pos?name:d?pg_name(d,scripted?pk_get(s):en_section_kind(s),label):"-";
         int x=5+j*58;
         cv_rect(x,118,56,25,s==pos?K_ACC:K_PANEL);
         const felucca_font_t *font=text_w(&FONT_B,ch)>53?&FONT_XS:&FONT_B;
@@ -8213,14 +8455,14 @@ static void draw_harmony(const uint8_t *b, int pos, int scripted, int duration, 
         const int d = (scripted ? en_prg_get(b, 3*s, 3) : b[s]), active = s == pos;
         const int width = 232 / columns, x = 5 + s%columns * width, y = 97 + s/columns * height;
         const char *ch = !d ? (active ? name : "-") : ui.home_degrees && d <= 7 ? pg_roman(d, label) :
-            active ? name : pg_name(d, scripted ? pk_get(s) : 0, label);
+            active ? name : pg_name(d, scripted ? pk_get(s) : en_section_kind(s), label);
         const felucca_font_t *font = height > 23 && text_w(&FONT_M, ch) <= width-6 ? &FONT_M :
                                       text_w(&FONT_B, ch) <= width-6 ? &FONT_B : &FONT_XS;
         const uint16_t fg = active ? K_BG : K_TEXT;
         cv_rect(x, y, width-2, height-2, active ? accent : K_PANEL);
         text_c(x + width/2 - 1, y + (height-2-font->h)/2 - (height > 23 ? 4 : 0), font, ch, fg);
         if (height > 23) {
-            int j, bars = scripted ? 1 << en_prg_get(b, 24+2*s, 2) : duration;
+            int j, bars = scripted ? 1 << en_prg_get(b, 24+2*s, 2) : en_display_duration(s,duration);
             for (j = 0; j < bars; j++)
                 cv_rect(x + width/2 - bars*3 + j*6, y+34, 4, 2, active ? K_BG : K_DIM);
         }
@@ -8366,7 +8608,9 @@ static void draw_main(void)
                                        (uint32_t)(ui.smp_t0 && plat_ms() - ui.smp_t0 < SMP_COUNT) << 12);
         if (ui.fx_page == FXP_MIDIIN + 1)         /* MIDI IN: what comes in, the host */
             h = hash(hash(h, ui.min_last ^ ui.min_n << 3), (uint32_t)plat_usb_host_state() | (uint32_t)en_ext << 4 | (uint32_t)plat_ms() / 500u << 5);
-        if (ui.fx_page > 1) {                     /* a page's drawing follows its settings, and moves */
+        if (ui.fx_page == FXP_HEALTH + 1)
+            h = hash(0x4845414cu, plat_ms()/1000u);
+        else if (ui.fx_page > 1) {                /* a page's drawing follows its settings, and moves */
             int j;
             h = hash(h, scope_tick());
             for (j = 0; j < EN_NFXS; j++)
@@ -8398,6 +8642,10 @@ static void draw_main(void)
     if (ui.view == V_JAM) {                      /* the JAM page: the keyboard, its scale, what is held */
         h = hash(hash(0x4A414D31u, ui.keys | (uint32_t)ui.jam_voice << 27 | (uint32_t)ui.theme << 29), pool_abs() | (uint32_t)ui.jam_mode << 12 | (uint32_t)ui.jam_oct << 14);
         h = hash(h, (en_playing ? chord_pcs() : 0u) | (uint32_t)en_chord_root << 12);   /* (the chord playing) */
+        if (!ui.jam_mode) h = hash(h, (en_playing ? en_live_tones() : 0u) | (uint32_t)sound_root() << 12);
+#ifdef ROCK_SMK
+        h=hash(h,jam_link_status() | jam_usb_status()<<4);
+#endif
         h=hash(h,jr_page[0].h.count | jr.recording<<12 | jr.armed<<13 | jr.dirty<<14 |
                jr.playing<<15 | jr.muted<<20 | jr.linked<<21);
         if (h != ui.sig[1]) {
@@ -8576,7 +8824,8 @@ static void draw_main(void)
                             en_part == PART_INTRO && en_part_bar == 1;
     h = hash(h, shuffle.active | (intro_title << 1) | (proj.piece << 2));
     h = hash(h, beat | sound_root() << 7 | (uint32_t)proj.pool << 11);
-    h = hash(h, en_part | en_part_bar << 4 | en_part_next << 9 | en_song << 13 | en_live << 14 | en_live_queue << 17 | en_meter << 20 | ui.feel << 23 | en_extend << 25);
+    h = hash(h,en_loop_a | (uint32_t)en_loop_b<<12 | (uint32_t)en_train_bpm<<24);
+    h = hash(h, en_part | (en_part_bar&31) << 4 | en_part_next << 9 | en_song << 13 | en_live << 14 | en_live_queue << 17 | en_meter << 20 | ui.feel << 23 | en_extend << 25);
     const uint8_t *chart = scripted ? proj.prg : walk;
     h = hash(h, chord_pcs() | (uint32_t)en_chord_root << 12 | (uint32_t)proj.genre << 16);
     h = hash(h, (uint32_t)pos | (uint32_t)scripted << 8 | (uint32_t)ui.home_degrees << 9 |
@@ -8661,7 +8910,7 @@ static void draw_knobs(void)
         h = hash(h, (uint32_t)knob_get(view_knob((int)i)) + 100u);
     if (is_take_page(ui.view)) h = hash(h, take_controls[TK_MODE]);
     h = hash(h, (uint32_t)now_touch | (uint32_t)ui.fx_menu << 1 | (uint32_t)ui.fx_page << 2 | (uint32_t)fx_bank << 10 | (uint32_t)(ui.btn >> B_SEL & 1u) << 20);
-    h = hash(h,shuffle.active);
+    h = hash(h,shuffle.active | (uint32_t)en_train_bpm<<8);
     if (h == ui.sig[2])
         return;
     ui.sig[2] = h;
@@ -8762,6 +9011,7 @@ static void draw_knobs(void)
             int32_t bw = 0;
             knob_range(k, &lo, &hi);
             v = knob_get(k);
+            if (k==P_TEMPO && en_train_bpm) v=en_train_bpm;
             if (k == K_SONG && v == SONG_MANUAL) v = 0;
             if (i)
                 cv_rect(x, 27, 1, 40, K_LINE);
@@ -8901,11 +9151,15 @@ static void leds(void)
         for (i = 0; i < 16; i++)
             if ((bits >> i & 1u) ^ (uint32_t)(en_playing && i == en_drum_pos))
                 k |= 1u << WHITE_KEY[i];
+    } else if (ui.view == V_JAM && !ui.jam_mode) {
+        const jam_guide_t guide = jam_guide(ap);
+        k = guide.full;
+        plat_keys_dim(guide.dim, 1);
     } else {                                     /* the scale; while playing, the chord playing bright and the rest of the scale dim (0.15.21, a GitHub ask) */
         const uint32_t ch = en_playing ? chord_pcs() : 0u;
         uint32_t d = 0;
         for (i = 0; i < NKEYS; i++) {
-            const uint32_t pc = (5u + i) % 12u;
+            const uint32_t pc = ui.view==V_JAM ? (uint32_t)jam_key_pc(i) : (5u+i)%12u;
             if (ch >> pc & 1u)
                 k |= 1u << i;
             else if (ap >> pc & 1u)
@@ -8913,7 +9167,7 @@ static void leds(void)
         }
         if (ui.view == V_JAM)
             k |= ui.keys;                        /* the JAM page: the keys held too */
-        plat_keys_dim(d & ~k);
+        plat_keys_dim(d & ~k, 0);
     }
     plat_glow(1);
     plat_leds(b, k);
@@ -8971,7 +9225,7 @@ static int jam_notes(int i, uint8_t *out)       /* the notes of key i: 1 (scale,
         out[0] = 60;
         return 1;
     }
-    r = jam_snap(base, pool);
+    r = ui.jam_mode==0 ? jam_panel_pitch(i) : jam_snap(base, pool);
     if (r < 0)
         r = 0;
     out[n++] = (uint8_t)(r > 127 ? 127 : r);
@@ -9014,23 +9268,32 @@ static void jam_up(int i)
 static void draw_jam(void)
 {
     const uint32_t pool = pool_abs();
+    jam_guide_t guide = {0};
+    if (!ui.jam_mode) guide = jam_guide(pool);
     int w, j;
     cv_text(6, 2, &FONT_B, JV_NAME[ui.jam_voice], KC_MOVE);
     cv_text(6 + text_w(&FONT_B, JV_NAME[ui.jam_voice]) + 8, 6, &FONT_XS, JM_NAME[ui.jam_mode % 3], K_DIM);
+#ifdef ROCK_SMK
+    static const char *const link_names[]={"BT OFF","BT...","LINK","BT ON","USB ON"};
+    unsigned link=jam_link_status();
+    cv_text(117,6,&FONT_XS,link_names[link],link>=3 ? KC_MOVE : K_DIM);
+#endif
     const uint32_t ch = en_playing ? chord_pcs() : 0u;   /* the chord playing, in its own colour (0.15.21) */
     for (w = 0; w < 16; w++) {                   /* the keyboard: the white keys, then the black keys over them; the scale lit, the chord, the keys held bright */
-        const int idx = WHITE_KEY[w], pc = (5 + idx) % 12, held = (int)(ui.keys >> idx & 1u), in = (int)(pool >> pc & 1u);
-        cv_rect(8 + w * 14, 30, 13, 66, held ? KC_MOVE : ch >> pc & 1u ? KC_CHORD : in ? mix(K_PANEL, K_PAD, 9) : K_PANEL);
-        if (idx == 0 || pc == 0)
-            cv_rect(8 + w * 14 + 4, 90, 5, 4, K_TEXT);   /* a C marked */
+        const int idx = WHITE_KEY[w], pc = jam_key_pc(idx), held = (int)(ui.keys >> idx & 1u), in = (int)(pool >> pc & 1u);
+        cv_rect(8 + w * 14, 30, 13, 66, !ui.jam_mode ? jam_guide_color(&guide, idx, K_PANEL) :
+                held ? KC_MOVE : ch >> pc & 1u ? KC_CHORD : in ? mix(K_PANEL, K_PAD, 9) : K_PANEL);
+        if (ui.jam_mode==0 ? (unsigned)pc==guide.root : idx==0 || pc==0)
+            cv_rect(8 + w * 14 + 4, 90, 5, 4, K_TEXT);
     }
     for (j = 0; j < 11; j++) {
-        const int idx = BLACK_KEY[j], pc = (5 + idx) % 12, held = (int)(ui.keys >> idx & 1u), in = (int)(pool >> pc & 1u);
+        const int idx = BLACK_KEY[j], pc = jam_key_pc(idx), held = (int)(ui.keys >> idx & 1u), in = (int)(pool >> pc & 1u);
         int lw = 0;
         for (w = 0; w < 16; w++)
             if (WHITE_KEY[w] == idx - 1)
                 lw = w;
-        cv_rect(8 + lw * 14 + 9, 30, 10, 42, held ? KC_MOVE : ch >> pc & 1u ? KC_CHORD : in ? K_PAD : K_BG);
+        cv_rect(8 + lw * 14 + 9, 30, 10, 42, !ui.jam_mode ? jam_guide_color(&guide, idx, K_BG) :
+                held ? KC_MOVE : ch >> pc & 1u ? KC_CHORD : in ? K_PAD : K_BG);
         cv_frame(8 + lw * 14 + 9, 30, 10, 42, K_LINE);
     }
     if (ch) {                                    /* the chord's name, top right */
@@ -9049,7 +9312,8 @@ static void draw_jam(void)
         text_c(120,126,&FONT_XS,"UNSAVED JAM ON ANOTHER SONG",K_ACC);
     } else if (jr.armed || jr.recording || jr.ready) {
         char num[12];
-        int color=count>=1330 ? RGB(255,64,64) : count>=1120 ? K_ACC : K_TEXT;
+        int color=count>=JR_MAX*95/100 ? RGB(255,64,64) :
+                  count>=JR_MAX*80/100 ? RGB(255,214,48) : K_TEXT;
         cv_text(77,103,&FONT_B,jr.armed ? "ARM" : jr.recording ? "REC" : jr.muted ? "MUTE" :
             jr.dirty ? "NEW" : "JAM",jr.recording ? RGB(255,64,64) : K_ACC);
         itoa_u(count,num);
@@ -9061,11 +9325,22 @@ static void draw_jam(void)
         cv_rect(6,120,228,2,K_LINE);
         if (count) cv_rect(6,120,228*count/JR_MAX,2,color);
         text_c(120,126,&FONT_XS,jr.armed ? "WAIT FOR THE FIRST BEAT" :
+            jr.dirty && count==JR_MAX ? "JAM FULL  PLAY ON / TAP SAVE" :
             jr.recording ? "REC  FINISH TAKE" : jr.dirty ? (!jr_match(&jr_page[0].h) ? "RETURN TO SONG TO SAVE" :
             "SAVE  SONG + JAM") :
             jr_page[0].h.meter!=en_meter ? "CHECK SONG METER" :
             "SEL+REC  MUTE   HOLD SAVE  MENU",K_DIM);
     } else text_c(120,124,&FONT_XS,"REC  RECORD   HOLD SAVE  MENU",K_DIM);
+#ifdef ROCK_SMK
+    if (!jr.armed && !jr.recording && !jr.ready && jam_usb_status()) {
+        static const char *const hints[]={"","USB  PC","USB  WAIT","USB  SEARCH","USB  NO INPUT",""};
+        char diag[40];
+        unsigned state=jam_usb_status();
+        const char *msg=hints[state];
+        if (state==5) { plat_usb_host_diag(diag); msg=diag; }
+        cv_text(80,104,&FONT_XS,msg,state>=4 ? K_ACC : K_DIM);
+    }
+#endif
 }
 
 /* the screensaver (STAGE page): left alone while playing, the visualizers take the screen (the auto one); any key, button or dial turn brings the
@@ -9113,7 +9388,7 @@ static set_t set_disk;                           /* as it was last read or writt
 static int set_have;
 /* the player's DX7 voices: the engine's slots, 128 bytes each (en_user_get), in flash (OBJ_VOICES) */
 #define VOX_MAGIC 0x31584F56u                    /* "VOX1" */
-typedef struct { uint32_t magic, n; uint8_t v[EN_NUSER][128]; } vox_t;
+
 typedef char vox_fits[sizeof(vox_t) <= PLAT_STORE_MAX ? 1 : -1];
 static void voices_save(void)
 {
@@ -9128,12 +9403,12 @@ static void voices_save(void)
 }
 static void voices_load(void)
 {
-    static vox_t x;
-    uint32_t i;
-    if (plat_store_load(OBJ_VOICES, &x, sizeof x) != (int)sizeof x || x.magic != VOX_MAGIC || x.n > EN_NUSER)
-        return;
-    for (i = 0; i < x.n; i++)
-        en_user_voice((int)i, x.v[i]);
+    vox_t *x = &vz.buf.boot_voices;
+    if (plat_store_load(OBJ_VOICES, x, sizeof *x) == (int)sizeof *x &&
+        x->magic == VOX_MAGIC && x->n <= EN_NUSER)
+        for (uint32_t i = 0; i < x->n; i++)
+            en_user_voice((int)i, x->v[i]);
+    memset(x, 0, sizeof *x);
 }
 int ui_restore_valid(uint32_t obj, const uint8_t *b, uint32_t len)
 {
@@ -9216,7 +9491,8 @@ static void settings_save(void)
             s.fxs[GENRE_FXS[i]] = set_disk.fxs[GENRE_FXS[i]];
     for (i = 0; i < 11; i++)
         s.uiv[i] = *uiv(i);
-    s.uiv[11] = (uint8_t)(ui.min_ch | (ui.viz == VZ_THEORY ? 1u : ui.viz == VZ_TRIP ? 2u : 0u) << 5);   /* (the spare byte: 0 in an older record, all channels; bits 5-6, 0.16.10: THEORY 1, TRIP 2, whose 7 in set_t.viz reads as AUTO in older builds) */
+    /* Bit 7 selects the classic click. Older settings default to hi-hat. */
+    s.uiv[11] = (uint8_t)(ui.min_ch | ui.count_click << 7 | (ui.viz == VZ_THEORY ? 1u : ui.viz == VZ_TRIP ? 2u : 0u) << 5);   /* (the spare byte: 0 in an older record, all channels; bits 5-6, 0.16.10: THEORY 1, TRIP 2, whose 7 in set_t.viz reads as AUTO in older builds) */
     s.gx_preset = ui.gx_preset;
     s.gx_tgt = ui.gx_tgt;
     s.pm_tgt = ui.pm_tgt;
@@ -9270,7 +9546,7 @@ static void settings_load(void)
     for (p = 0; p < NFXP; p++)
         for (c = 0; c < 4; c++) {
             const int k = K_FXP + 4 * p + c, kind = FXP[p].c[c].kind;
-            if (kind == KN_NONE || kind == KN_PRESET || kind == KN_PAR)   /* (KN_PAR: the project's, not a setting) */
+            if (p == FXP_TRAIN || kind == KN_NONE || kind == KN_PRESET || kind == KN_PAR)   /* (KN_PAR: the project's, not a setting) */
                 continue;
             if (FXP[p].bit == 63) {              /* the UI's own (not the genre: 11) */
                 if (FXP[p].c[c].idx < 11)
@@ -9291,6 +9567,8 @@ static void settings_load(void)
                     fxp_set(k, (s.usb & 0x8000u) && (s.viz & 8u) ? 5 : (s.viz >> 6 & 1u) ? ((s.viz >> 3 & 1u) ? 4 : 3) : (s.viz >> 3 & 1u) ? 2 : s.usb >> 15 & 1);   /* (SMC: both bits, 2026-11-14) */   /* (M:S in set_t.viz's bit 3, 0.15.22; MPK bit 6, 0.15.23) */
                 else if (FXP[p].c[c].idx == 22)
                     fxp_set(k, s.viz >> 4 & 3u);
+                else if (FXP[p].c[c].idx == 29)
+                    fxp_set(k, s.uiv[11] >> 7);
             } else if (kind == KN_TGT) {
                 fxp_set(k, s.gx_tgt);
             } else if (kind == KN_PTGT) {
@@ -9479,6 +9757,8 @@ static void splash_tick(void)                    /* the ROCK-1 card's steps, fil
 
 void ui_init(void)
 {
+    health.peak = health.limited = 0;
+    health.hot = health.cool = health.last_draw = plat_ms();
     memset(&jr,0,sizeof jr);
     jr_scan();
     manager_init();
@@ -9489,6 +9769,7 @@ void ui_init(void)
     memset(&ui, 0, sizeof ui);
     ui.dynamics = 50;
     ui.count_bars = 1;
+    ui.trainer[0]=80; ui.trainer[1]=120; ui.trainer[2]=0; ui.trainer[3]=1;
     ui.start_hint = 1;
     rs_state = 0;
     ui.pat_key = -1;                             /* (no pattern key held) */
@@ -9518,6 +9799,7 @@ void ui_init(void)
     voices_load();                               /* and the player's DX7 voices */
     ui.jam_voice = JAM_VOX; /* older settings used slot 7 for a two-way instrument choice */
     if (ui.jam_mode == 1) ui.jam_mode = 0;
+    if (ui.jam_ext == 2) ui.jam_ext = 1;
     mm_load();                                   /* and their MIDI map (0.16.11) */
     ui.sl_pos = (uint8_t)sl_find();              /* the set list: the slot of the piece playing (0xFF none) */
     ui.touched = -1;
@@ -9599,6 +9881,7 @@ void ui_frame(void)
         static uint32_t calm_t, step_t, last_xr, last_late, win_t, win_n;
         const uint32_t now = plat_ms(), xr = plat_xruns(), lt = plat_late();
         const int lost = xr != last_xr;
+        const int limited = ui_pressure(now, plat_cpu_pct(), en_playing);
         win_n += lt - last_late;
         last_xr = xr;
         last_late = lt;
@@ -9606,18 +9889,24 @@ void ui_frame(void)
             calm_t = step_t = win_t = now;
             win_n = 0;
         } else {
+            /* A retired worker stays offline until power-off. Avoid
+             * restoring full reverb periodically on the remaining core. */
+            const int floor_level = plat_core2() == 2u ? 1 : 0;
+            if (en_shed_level < floor_level) en_shed(floor_level);
             if (now - win_t > 10000u) {             /* the late renders of the last ten seconds */
                 win_t = now;
                 win_n = 0;
             }
-            if (lost || win_n >= 6u) {
+            /* Sustained CPU pressure first slows drawing. Only repeated
+             * late blocks or a real loss can take effects away. */
+            if (lost || win_n >= 6u || (limited && win_n >= 3u)) {
                 calm_t = now;
                 if (en_shed_level < 3 && now - step_t > (lost ? 4000u : 10000u)) {
                     en_shed(en_shed_level + 1);
                     step_t = now;
                     win_n = 0;
                 }
-            } else if (now - calm_t > 20000u && en_shed_level > 0) {
+            } else if (!limited && now - calm_t > 20000u && en_shed_level > floor_level) {
                 en_shed(en_shed_level - 1);
                 calm_t = now;
             }
@@ -9637,6 +9926,13 @@ void ui_frame(void)
         ui.frame++;
         return;
     }
+    /* Keep input, recording, MIDI, LEDs and storage at normal cadence. */
+    if (health.limited && plat_ms()-health.last_draw < 50u) {
+        leds();
+        ui.frame++;
+        return;
+    }
+    health.last_draw = plat_ms();
     cv_scan = ui.scan;
     if (!ui.saver_on)
         draw_header();                           /* (the screensaver has the whole screen) */

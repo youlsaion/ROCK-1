@@ -8,6 +8,7 @@
  *   mixed     the second core is busy for some chunks (submit refuses): in place for those, thread for the rest
  *   lost      the thread is lost at chunk 400 (join answers 0): the sound goes on, with no NaN, on one core
  *   lostpad   it stops answering at chunk 500, while the first core waits for the pad's stage (alive answers 0)
+ *   room      radio enabled, no worker submitted, compact stereo reverb on CPU0
  * Prints "<mode> <checksum of the output>"; tests/run_tests.sh compares the first four. */
 #include <pthread.h>
 #include <stdatomic.h>
@@ -42,6 +43,7 @@ static void *worker(void *a)
 
 static int submit(void (*fn)(void *), void *ctx)
 {
+    if (mode == 6) return 0;
     chunk++;
     if ((mode == 4 && chunk > 400u) || (mode == 5 && chunk > 500u))
         return 0;               /* retired: in place from here */
@@ -97,7 +99,7 @@ int main(int argc, char **argv)
 {
     static int32_t buf[2 * 256];
     static const unsigned sizes[] = {256, 173, 40, 256, 99, 256, 256, 211};
-    const char *names[] = {"serial", "deferred", "thread", "mixed", "lost", "lostpad"};
+    const char *names[] = {"serial", "deferred", "thread", "mixed", "lost", "lostpad", "room"};
     uint32_t h = 2166136261u, nan = 0;
     pthread_t th;
     unsigned b;
@@ -105,6 +107,7 @@ int main(int argc, char **argv)
     mode = argc > 1 ? atoi(argv[1]) : 0;
     en_init();
     en_play(1);
+    if (mode == 6) en_shed(1);
     en_set(P_REVERB, 100);
     en_set(P_CM_LVL, 70);               /* the DX voices play too: a stage of the other core's job */
     en_set(P_CM_SND, 12 + 3);
@@ -116,7 +119,7 @@ int main(int argc, char **argv)
     en_balance_force(argc > 4 ? atoi(argv[4]) : -1);   /* argv[4]: where the pad's chorus runs (0 the other core's, 1 the first's) */
     if (mode > 0) {
         en_core2_attach(submit, join, fence, alive);
-        if (mode != 1)
+        if (mode != 1 && mode != 6)
             pthread_create(&th, 0, worker, 0);
     }
     for (b = 0; b < 1200u; b++) {
@@ -130,7 +133,7 @@ int main(int argc, char **argv)
                 nan++;
         }
     }
-    if (mode > 0 && mode != 1) {
+    if (mode > 0 && mode != 1 && mode != 6) {
         atomic_store(&quit, 1);
         pthread_join(th, 0);
     }
@@ -138,7 +141,11 @@ int main(int argc, char **argv)
         printf("FAIL %u samples out of range\n", nan);
         return 1;
     }
-    if (mode > 0 && en_c2_jobs == 0) {
+    if (mode == 6 && (en_c2_jobs || en_c2_lost || en_shed_level != 1)) {
+        puts("FAIL radio profile");
+        return 1;
+    }
+    if (mode > 0 && mode != 6 && en_c2_jobs == 0) {
         printf("FAIL no job ran on the other core\n");
         return 1;
     }

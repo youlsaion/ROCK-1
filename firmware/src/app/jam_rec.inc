@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Included by ui.c. The UI owns the event list. Only the musical clock
  * crosses from the audio thread. No allocation or flash writes in playback. */
-enum { JR_HALF = 700, JR_MAX = 2*JR_HALF, JR_HELD = NKEYS*3 };
+enum { JR_HALF = 700, JR_MAX = 2*JR_HALF, JR_HELD = NKEYS*3 + MPK_N*3 };
 typedef struct { uint8_t lo, hi, len, tag, key; } jr_note_t;
 typedef struct {
     uint32_t magic, serial;
@@ -134,7 +134,8 @@ static void jr_finish(uint32_t now)
     jr.wait=en_playing;
     jr.ready=jr.dirty;
     if (!jr.dirty) jr_load();
-    say(jr.dirty ? "TAKE READY" : "NO NOTES",jr.dirty ? "STOP + SAVE" : 0);
+    if (jr_page[0].h.count == JR_MAX) say("JAM FULL","PLAY ON / TAP SAVE");
+    else say(jr.dirty ? "TAKE READY" : "NO NOTES",jr.dirty ? "TAP SAVE" : 0);
 }
 static void jr_down(int index,int vc,int key,int accent)
 {
@@ -153,6 +154,7 @@ static void jr_down(int index,int vc,int key,int accent)
 static void jr_record(void)
 {
     if (jr.recording || jr.armed) { jr_finish(en_jam_tick); return; }
+    if (en_loop_a) { say("CLEAR A-B FIRST","SEL + BLACK 3"); return; }
     if (ui.keys || ui.store_wait || en_ext) { say("JAM REC","RELEASE / WAIT"); return; }
     if (jr.dirty && (!jr.confirm_until || (int32_t)(plat_ms()-jr.confirm_until)>=0)) {
         jr.confirm_until=plat_ms()+1800;

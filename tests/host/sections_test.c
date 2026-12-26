@@ -6,8 +6,17 @@
 
 static int key_notes, key_attacks, single_attacks, bass_pc;
 static int first_bass;
+static unsigned patterns[EN_NGENRE * EN_NPIECES][64], *capture;
+static int pos;
 void en_midi_out(uint32_t st, uint32_t a, uint32_t b)
 {
+    if (capture && b) {
+        assert(pos<64);
+        /* Compare attack grids independent of pitch, tempo and kit level. */
+        if (st == 0x90) ++capture[pos];
+        if (st == 0x92) capture[pos] |= 16;
+        if (st == 0x99) capture[pos] |= 32u << (a % 24);
+    }
     if (st == 0x92 && b) bass_pc = (int)a % 12;
     if (st == 0x92 && b && first_bass < 0) first_bass = bass_pc;
     if (st == 0x90 && b) ++key_notes;
@@ -27,6 +36,7 @@ static void bar(void)
     for (int i = 0; i < 16; i++) {
         key_notes = 0;
         clocks(6);
+        if (capture) ++pos;
         key_attacks += key_notes > 0;
         single_attacks += key_notes == 1;
     }
@@ -51,6 +61,10 @@ int main(void)
             int16_t params[P_NPARAMS];
             uint16_t pool;
             uint8_t prog[EN_PRG_LEN];
+            uint16_t pats[EN_NPAT][EN_NLANE];
+            en_piece_pats_g(g,i,pats);
+            for(int row=0;row<EN_NPAT;row++)
+                for(int lane=0;lane<EN_NLANE;lane++) en_pats[row][lane]=pats[row][lane];
             en_piece_slot(i);
             en_piece_g(g, i, params, &pool);
             en_piece_prog_g(g, i, prog);
@@ -70,7 +84,11 @@ int main(void)
             }
             en_regrow();
             en_clock(EN_CLK_START);
+            unsigned manual[64]={0};
+            pos=0;
+            capture=manual;
             for (int b = 0; b < 14; b++) {
+                if(b==4) capture=NULL;
                 bar();
                 if (!b) {
                     arp += single_attacks == 4;
@@ -87,7 +105,10 @@ int main(void)
             bar();
             assert(en_part == PART_CHORUS && en_part_bar == 1);
             en_song_mode(1);
+            en_band(BAND_DYNAMIC,50);
             en_clock(EN_CLK_START);
+            pos=0;
+            capture=patterns[g*EN_NPIECES+i];
             int voiced = 0;
             for (int s = 0; order[s] != PART_END; s++) {
                 int p = order[s];
@@ -99,6 +120,13 @@ int main(void)
                     int duration = 0;
                     int before = en_cm_count;
                     bar();
+                    if (p==PART_INTRO && b==bars) {
+                        assert(en_song && en_song_pick==SONG_FULL && pos==64);
+                        /* FULL softens velocity but keeps the scored entrances.
+                         * Allow the final pickup to anticipate a different chord. */
+                        for (int k=0;k<62;k++) assert((capture[k]&31)==(manual[k]&31));
+                        capture=NULL;
+                    }
                     if (p == PART_INTRO || p == PART_OUTRO || p == PART_SOLO)
                         assert(en_cm_count == before);
                     else if (en_cm_count != before) voiced++;
@@ -134,7 +162,20 @@ int main(void)
             clocks(0);
         }
     }
-    assert(arp == 23 && rhythm == 51);
+    assert(arp==13 && rhythm==68);
+    int unique=0;
+    for(int i=0;i<EN_NGENRE*EN_NPIECES;i++) {
+        int j;
+        assert(patterns[i][0]);
+        for(j=0;j<i;j++) {
+            int k=0;
+            while(k<64 && patterns[i][k]==patterns[j][k]) ++k;
+            if(k==64) { printf("Same rhythm %d %d\n",j,i); break; }
+        }
+        unique+=j==i;
+    }
+    assert(unique == EN_NGENRE*EN_NPIECES);
+    printf("%d distinct four-bar attack grids\n",unique);
 
     /* A piece load does not restart the running transport. Try every
      * sixteenth, including the last step used by SEL + PRESETS. */
@@ -160,7 +201,8 @@ int main(void)
             key_notes = 0;
             bass_pc = -1;
             clocks(6);
-            assert(bass_pc == roots[i] && key_notes > 0);
+            /* Painted Sky opens on keys alone. Bass joins on bar two. */
+            assert(bass_pc == (i ? roots[i] : -1) && key_notes > 0);
             for (int j = 1; j < 16; j++) clocks(6);
             assert(en_part == PART_INTRO && en_part_bar == i+1);
             assert(en_part_chart(chart, &duration) == i && duration == 1);
@@ -228,6 +270,51 @@ int main(void)
     }
     clocks(1);
     assert(!en_playing);
+    unsigned codes=1|(2<<3)|(1<<6)|(1<<9)|(1<<12)|(1<<15)|(1<<18)|(1<<21);
+    uint8_t packed[3]={codes,codes>>8,codes>>16};
+    en_lengths(packed);
+    assert(en_form_bars()==22);
+    en_song_mode(1);
+    en_clock(EN_CLK_START);
+    for(int i=0;i<22;i++){
+        bar();
+        assert(en_playing);
+        assert(en_part==(i>=20?PART_OUTRO:(i<4||(i>=8&&i<12))?PART_VERSE:PART_CHORUS));
+    }
+    clocks(1);assert(!en_playing);
+    en_lengths(0);
+    assert(en_form_bars()==80);
+    uint8_t order[12]={0x52,0xb2,5};
+    const int ids[]={PART_SOLO,PART_CHORUS,PART_CHORUS,PART_OUTRO,PART_VERSE};
+    int code=0;
+    for(int i=0;i<5;i++)code|=ids[i]<<(3*i);
+    order[3]=code;order[4]=code>>8;
+    en_order(order);
+    uint8_t var[EN_VAR_BYTES]={[1]=2,[12]=5,8,68,5};
+    en_variants(var);
+    int total=0;
+    en_song_mode(1); en_clock(EN_CLK_START);
+    for(int j=0;j<5;j++){
+        for(int b=1;b<=en_part_length(ids[j]);b++){
+            bar();total++;
+            assert(en_step_shift==(j==2?2:0));
+            if(j==4) {
+                uint8_t deg[8];int dur;
+                assert(en_part_chart(deg,&dur)==((b-1)%3==2));
+                assert(deg[0]==4 && deg[1]==5);
+            }
+            assert(en_playing && en_part==ids[j] && en_part_bar==b);
+            assert(en_part_next==(j==4?PART_END:ids[j+1]));
+            assert(en_pat_now<EN_NPAT);
+        }
+    }
+    assert(total==en_form_bars());clocks(1);assert(!en_playing);
+    en_clock(EN_CLK_START);bar();assert(en_part==PART_SOLO);
+    en_band(BAND_ENDING,1);bar();bar();bar();clocks(1);assert(!en_playing);
+    en_variants(0);
+    en_order(0);
+    puts("Custom order, consecutive choruses, non-final Outro, restart and ending passed");
+    puts("Variable form, skipped Intro and optional sections passed");
     puts("Factory harmony, 16-bar solo extension, Bridge return and requested ending passed");
     puts("All six meters, looped solo, feel and live cues passed");
     puts("All 16 live change offsets played all four Intro chords before Verse");

@@ -82,7 +82,65 @@ form{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .guide h3{font:700 12px Chakra;letter-spacing:1px;color:#995123}
 #pattern{font:700 13px Chakra;color:#005c66;background:#edf7f6;border-color:#92bfbe;padding:3px 6px;cursor:pointer}
 @media screen{.print-pattern{display:none}}
-@media print{#pattern{display:none}}
+[hidden]{display:none!important}
+#studio{align-self:start;background:#fffefa;border:1px solid var(--rule);border-radius:12px;padding:17px}
+#studio label,#chords label{display:grid;gap:4px;font-size:14px;color:#645f55;min-width:0}
+#studio :is(input,select),#chords select{width:100%;padding:7px;color:var(--ink);font-size:16px}
+#studio .fields,#chords .fields{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+#studio .wide{grid-column:1/-1}
+#studio h3,#studio summary{font:700 17px Chakra;color:#2c312d}
+#studio details{margin:15px 0;padding:12px 0;border-block:1px solid var(--rule)}
+#studio .actions,#chords .actions{gap:6px;margin-top:10px}
+#studio button,#chords button{padding:7px 11px}
+#studio .mini{margin-top:14px;color:#82632a}
+#chords{padding:18px;background:#fffefa;border-bottom:1px solid var(--rule)}
+#chords .fields{grid-template-columns:1.3fr 1fr 1fr}
+#songOrder{padding:12px;background:#f5f2ea;border:1px solid var(--rule);border-radius:8px;margin:10px 0 16px}
+#orderList{display:grid;grid-template-columns:repeat(auto-fit,minmax(91px,1fr));gap:5px;margin:10px 0}
+#orderList button{display:grid;text-align:left;gap:2px;cursor:grab;padding:7px;border:1px solid #ded9ce;font-size:14px}
+#orderList small{font-size:12px;font-weight:500;color:#655c50}
+#orderList button[aria-pressed=true]{background:var(--gold);border-color:#b98013}
+#orderList button.over{outline:2px dashed #c54321}
+#orderList button.skip{border-style:dashed;color:#827665}
+#orderControls button,#orderControls select,#defaultOrder{padding:6px 9px;font-size:14px}
+#orderSummary{font-size:14px;color:#725119}
+#sectionTabs{margin-bottom:14px}
+#sectionTabs button{flex:1 0 auto;padding:8px 10px}
+#sectionTabs button[aria-pressed=true]{background:#272822;color:var(--gold)}
+#sectionTabs button small{display:block;font-size:12px;font-weight:500;margin-top:2px}
+#sectionTabs button.skipped{border-style:dashed;color:#886749}
+#sectionTabs button.skipped[aria-pressed=true]{color:var(--gold)}
+#formTime{font:700 15px Chakra;color:#725119}
+#sectionLength{margin-left:6px;min-width:115px}
+#sectionInfo{font:700 16px Chakra}
+#slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:14px 0}
+#slots button{display:grid;text-align:left;gap:2px;background:#f4f1e8;border:1px solid transparent}
+#slots button[aria-pressed=true]{background:#ffdf7a;border-color:#bc8315}
+#slots b{font:700 clamp(15px,1.7vw,23px) Chakra;overflow-wrap:anywhere}
+#slots button.clipped{border:1px dashed #bc5829}
+#slots .clipped small:last-child{color:#a02c10;font-weight:bold}
+#slots small{font:12px Barlow;color:#5b5141}
+#chords p,#studio p{font-size:14px;line-height:1.3;margin:8px 0;color:#665f53}
+#studio #sendHint.error{color:var(--red)}
+#studio details[open] #bandFields{margin-bottom:6px}
+#studio summary{display:list-item}
+#studio .fields label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#loopVerse[aria-pressed=true]{background:var(--gold)}
+#studio #draftStyle{font-size:15px}
+body.composing .details{padding:16px 20px}
+body.composing #summary:empty{display:none}
+#sendSong,#newTake,#updateSong{width:100%}
+#studio #jamWarning{color:#7e3516;background:#fff1ce;border-left:3px solid #eaa82d;padding:9px}
+#studio #updateSong{margin-top:8px}
+#studio #destination{display:block}
+#studio select:disabled{opacity:.85}
+#studio #destination{margin:4px 0 8px}
+body.composing main{grid-template-columns:minmax(285px,26%) minmax(0,1fr)}
+@media(max-width:840px){body.composing main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){#slots{grid-template-columns:1fr 1fr}}
+@media print{
+#studio,#chords{display:none!important}
+body.composing main{display:block}#pattern{display:none}}
 .guide h4{font:700 20px Chakra;margin:5px 0}
 .guide p{margin:3px 0;font-size:15px}
 .guide svg{width:310px;max-width:100%;height:auto}
@@ -144,6 +202,8 @@ article{overflow:visible;box-shadow:none;border:0}
 }
 </style>
 <header><div class="logo">ROCK-1</div><div class="brand">Song Manager</div>
+<button id="newSong" class="gold">+ New Song</button><button id="openSong">Open song</button>
+<input type="file" id="songFile" accept=".rock1song" hidden>
 <button id="open">Open backup</button><input type="file" id="file" accept=".p1bak" hidden>
 <button id="read" class="gold">Connect FM-1</button></header>
 <div class="nav"><span id="origin">Factory library</span><span id="status" role="status">Connect via USB or open a .p1bak file. All processing stays on this PC.</span>
@@ -155,24 +215,67 @@ article{overflow:visible;box-shadow:none;border:0}
 <div id="legend" hidden style="padding:10px 16px;border-bottom:1px solid var(--rule)"><span class="jam">♪</span> <span class="hint">Number of notes recorded in JAM</span></div>
 <div id="results"></div></aside>
 <article id="welcome" hidden style="padding:28px;align-self:start"><h2 id="welcomeTitle"></h2><p id="welcomeHint"></p><button id="browse" class="dark">Browse all songs</button></article>
-<article id="selection"><div class="details"><div id="tag" class="eyebrow"></div><div class="top"><h1 id="title"></h1><button id="rename">Rename</button></div>
+<section id="studio" hidden>
+<div class="top"><h2>Song studio</h2><button id="leave">← Library</button></div>
+<div id="mainFields" class="fields"></div>
+<details><summary>Band settings</summary><div class="fields" id="bandFields"></div></details>
+<button class="dark" id="newTake">Make Another Take</button>
+<p>Keep the chords and sounds. Change the vocal line and add subtle band variations.</p>
+<div class="mini">MY SONGS</div>
+<button id="updateSong" class="gold" hidden></button><p id="jamWarning" hidden></p>
+<select id="destination" aria-label="Empty My Songs slot"></select><button id="sendSong" class="gold">Send to FM-1</button>
+<p id="sendHint" role="status"></p>
+</section>
+<article id="selection"><div class="details"><div id="tag" class="eyebrow"></div><div class="top"><h1 id="title"></h1><div class="actions"><button id="editSong" class="gold">Edit Song</button><button id="rename">Rename</button></div></div>
 <form hidden id="editor"><input id="newTitle" aria-label="Song name" maxlength="12" placeholder="Default name"><button class="gold">Apply</button><button type="button" id="resetTitle">Use original</button><button type="button" id="cancel">Cancel</button></form>
 <div id="summary"></div></div>
+<section id="chords" hidden>
+<div class="top"><h2>Song order</h2><span id="formTime" aria-live="polite"></span></div>
+<div id="songOrder">
+<div class="top"><b id="orderSummary"></b><button id="defaultOrder">Restore default order</button></div>
+<div id="orderList" role="group" aria-label="Song order"></div>
+<div id="orderControls" class="actions">
+<select id="addPart" aria-label="Section to insert"></select><button id="insertPart" class="dark">+ Insert after</button>
+<button id="earlier">← Earlier</button><button id="later">Later →</button>
+<button id="duplicatePart">Duplicate</button><button id="removePart">Remove</button>
+</div>
+<div id="stepOptions"><div class="actions">
+<b id="stepTitle"></b><button id="uniqueStep" class="dark">Make unique</button>
+<label>Step key <select id="stepKey"></select></label><small id="variantSpace"></small>
+</div></div>
+<p>Select a step or drag to move. Make unique isolates its chords. Step key shifts only this step in semitones. Length stays shared.</p>
+</div>
+<div class="top"><h2>Chord progression</h2><button id="saveSong" class="gold">Save song ↓</button></div>
+<div id="sectionTabs" class="actions" role="group" aria-label="Edit section"></div>
+<div class="top"><b id="sectionInfo"></b><label>Length<select id="sectionLength"></select></label><button id="resetPart" hidden>Restore Auto</button></div>
+<div class="top"><p id="barInfo"></p><button id="fitVerse" hidden title="Shorten slot durations so every chord plays. Undo restores your timing.">Fit to Verse</button></div><div id="slots"></div>
+<div class="fields" id="slotFields"></div>
+<div class="actions"><button id="audition" class="dark">▶ Chord</button><button id="copyNext">Copy →</button><button id="leftSlot">← Move</button><button id="rightSlot">Move →</button><button id="undo">Undo</button><button id="redo">Redo</button></div>
+<p id="slotHelp"></p>
+</section>
 <div class="exports"><div class="actions">
 <button id="generate" class="dark">Load Song</button>
 <span class="midi-pair"><button id="mid" class="gold" disabled>Download MIDI ↓</button>
+<button id="wav" disabled title="Export the full ROCK-1 mix with JAM, stereo 44.1 kHz / 16-bit">Download WAV ↓</button>
 <button id="preview" disabled>▶ Play MIDI</button>
+<button hidden id="loopVerse" title="Repeat the selected section with ROCK-1 sounds">↻ Loop Verse</button>
 <button id="pause" hidden>Ⅱ Pause</button>
 <select id="sound" aria-label="MIDI playback engine" title="MIDI playback engine"><option value="rock">ROCK-1</option><option value="gm">GM</option></select></span>
 <button id="pdf" disabled>Print / PDF</button><button id="txt" disabled>Chord sheet ↓</button></div>
-<p class="hint" id="hint">Click any bar to play from there. ROCK-1 uses firmware sounds. GM plays the MIDI tracks.</p>
+<p class="hint" id="hint">Click any bar to play from there. ROCK-1 uses firmware sounds. GM plays the MIDI tracks. WAV always uses the full ROCK-1 mix.</p>
 <div id="transport" hidden><span id="position"></span><label><input id="follow" type="checkbox" checked> Follow chart</label></div>
 </div><div id="empty"></div><section id="sheet" hidden></section></article></main>
-<details><summary>USB, naming and export guide</summary>
+<details><summary>Song order, editing, USB and export guide</summary>
+<p><b>Start</b> with + New Song and choose a style. To revise a saved song, use Connect FM-1 → My Songs → Edit Song. Choose Open song for an editable .rock1song file.</p>
+<p><b>Song order</b> shows up to 24 steps. Select a step, then drag it or use Earlier / Later. Choose a section and click Insert after. Duplicate repeats the selected step. Remove deletes that occurrence. Restore default order clears unique chords and step keys, keeping shared chords and lengths. Use Undo or Redo to review changes.</p>
+<p><b>Length</b> applies to every occurrence of a section. Off skips all its steps but keeps their places. Inserting an Off section enables it throughout the song. Verse Auto follows the programmed bars. Fit to Verse shortens slots to fit a fixed length. Restore Auto returns a section to generated chords.</p>
+<p><b>Load Song</b> builds a chart and MIDI for the full order. Edits refresh both automatically. Click Reload Song to rebuild manually. Select a step and click Loop to rehearse that occurrence with ROCK-1 sounds. Download MIDI, Print / PDF and Chord sheet always cover the whole arrangement.</p>
+<p><b>Save song</b> downloads an editable arrangement without JAM notes. Send to FM-1 and Save As use an empty M slot. Update Mxx replaces the connected original. Its JAM stays at the recorded times, so check the fit after moving sections. Sync FM-1 sends names only.</p>
+<p><b>USB transfer</b> requires matching firmware for custom order. Stop playback, save pending JAM notes and exit the device menu. Allow the backup download before writing. Wait for verification. If interrupted, reconnect and check My Songs before retrying.</p>
 <p>Close other MIDI tools, then use Chrome or Edge and allow MIDI SysEx. Connect FM-1 loads the entire library. It replaces local edits only after confirmation. Sync FM-1 sends only the edited song names.</p>
 <p>Apply stages a title locally. Use up to 12 printable ASCII characters. Save backup includes your edits. Direct name sync requires v0.9.7 or later. The FM-1 stays connected after each update. Disconnect before using another MIDI tool. The original arrangement and JAM notes stay in place.</p>
 <p>Load Song runs one repeatable FULL pass. MIDI includes the band and any recorded JAM parts on separate tracks. JAM replaces its automatic instrument. The chart follows the band through the Outro. Extra JAM notes beyond the ending stay in MIDI. The backup does not store live FX, audio or a complete session history. Use Print / PDF to save a PDF, or Chord sheet for a plain text chart.</p></details>
-<footer>ROCK-1 &nbsp; / &nbsp; I-ON SIDE-B &nbsp; • &nbsp; FM-1 &nbsp; / &nbsp; PC PREVIEW</footer>
+<footer>ROCK-1 &nbsp; / &nbsp; I-ON SIDE-B &nbsp; • &nbsp; FM-1 &nbsp; / &nbsp; v0.9.8</footer>
 <details><summary>GM sound engine · WebAudio TinySynth</summary><pre style="white-space:pre-wrap">TINY_LICENSE</pre></details>
 <script> TINY_SOURCE </script>
 <script type="text/plain" id="workerSource">WORKER_SOURCE</script>

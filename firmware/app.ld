@@ -18,7 +18,10 @@ MEMORY
 }
 SECTIONS
 {
-    .text : { KEEP(*(.text.crt0)) *(.text*) *(.rodata*) . = ALIGN(4); _etext = .; } > XIP
+    .text : { KEEP(*(.text.crt0)) . = ALIGN(32); _worker_lo = .; *dsp_amb.o(.text*) _worker_hi = .; *(.text*) *(.rodata*) . = ALIGN(4); _etext = .; } > XIP
+    /* Keep CPU1 hot loops together in low XIP, away from the 0x0204D000
+     * fetch boundary seen in two independent FM-1 exception captures. */
+    ASSERT(_worker_hi > _worker_lo && _worker_hi <= 0x02040000, "CPU1 audio worker exceeds low XIP")
     .ram_text : { _rt_start = .; KEEP(*(.ram_text*)) . = ALIGN(4); _rt_end = .; } > RAMTEXT AT > XIP
     _rt_load = LOADADDR(.ram_text);
     /* the second core's worker loop (EN_CORE2): RAM code, copied at boot, inside the PC guard's window */
