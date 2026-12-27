@@ -126,6 +126,11 @@ const api=new Function('navigator',read('web/fm1backup.js').replace(/^export /gm
   assert.equal(s.sections.reduce((n,p)=>n+p.bars.length,0)*s.span,s.end);
   for(const ch of [0,1,2,9])assert.ok(s.notes.some(n=>n.ch===ch));
   assert.ok(s.notes.every(n=>n.start>=0 && n.end>n.start && n.end<=s.length));
+  const gates=new Map();
+  for(const n of s.notes.filter(n=>n.ch===9)){
+    assert((gates.get(n.key)||0)<=n.start,'Drum retrigger before note-off');
+    gates.set(n.key,n.end);
+  }
   const midi=Buffer.from(await api.midiFile(row.title,s).arrayBuffer());
   assert.equal(midi.toString('ascii',0,4),'MThd');
   assert.equal(midi.readUInt16BE(10),5);

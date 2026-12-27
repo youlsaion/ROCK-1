@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
-import {BK_OBJECTS, bkEncode, bkDecode} from "./fm1backup.js";
+import "./rockbridge.js";
+import {BK_OBJECTS, bkEncode, bkDecode, bkRestorePlan} from "./fm1backup.js";
 
 const el = id => document.getElementById(id);
 const notify = text => { el("libraryStatus").textContent = text; };
-const commands = ["songOpen","backupSave","backupOpen"];
+const commands = ["songOpen","backupSave","backupOpen","editManager"];
 let snapshot = {}, pending = null, restoring = false, writeFailed = false;
 const known = new Set(BK_OBJECTS.map(o => o.id));
 function encodeStore(store) {
@@ -87,12 +88,23 @@ async function openFile(input) {
       const items=bkDecode(new Uint8Array(await file.arrayBuffer())).objs;
       if (!items.length || new Set(items.map(o=>o.id)).size!==items.length ||
           items.some(o=>!known.has(o.id))) throw Error("Invalid backup contents.");
-      pending={items};
-      send({type:"validate",items});
+      // Check links first. The worklet validates each record with the firmware.
+      const {plan:supported,skipped:ignored}=bkRestorePlan(items,()=>true);
+      pending={items:supported,warning:ignored.length?"Use defaults for incompatible records ("+ignored.join(", ")+")? Keep the original backup. ":""};
+      send({type:"validate",items:supported});
     }
   } catch (err) { notify("Cannot open file. "+err.message); pending=null; lock(false); }
 }
+let selectedSong=-1, incoming=null;
 function message(m) {
+  if(m.type==="frame")selectedSong=m.songID;
+  if(incoming && m.type==="frame" && m.genre>=0 && !pending){
+    const doc=incoming;incoming=null;
+    try{
+      const packet=songPacket(doc);
+      lock(true);pending={title:doc.title};send({type:"song",song:packet});
+    }catch(err){notify(err.message)}
+  }
   if (m.type==="frame" && m.store) persist(m.store);
   if (m.type==="frame" && m.genre>=0 && !pending && el("songOpen").disabled) lock(false);
   if (!pending) return;
@@ -106,7 +118,7 @@ function message(m) {
   } else if (m.type==="validated") {
     if (!m.valid) notify("Invalid or incompatible backup. Nothing changed.");
     else if (m.busy) notify(busy);
-    else if (confirm("Replace all emulator songs, JAM takes and settings with this backup? The current saved library will download first. The emulator will restart.")) {
+    else if (confirm(pending.warning+"Replace all emulator songs, JAM takes and settings with this backup? The current saved library will download first. The emulator will restart.")) {
       try {
         backup();
         const next=Object.fromEntries(pending.items.map(o=>[o.id,o.data]));
@@ -125,3 +137,17 @@ for (const [id,input] of [["songOpen","songInput"],["backupOpen","backupInput"]]
 }
 el("backupSave").onclick=()=>{pending={};lock(true);send({type:"snapshot"});};
 window.rockLibrary={readStore,message};
+
+el('editManager').onclick=()=>{
+  const path=location.protocol==='file:'?'../manager/ROCK-1-Song-Manager.html':'../manager/';
+  notify('Opening the saved arrangement. Save on the emulator first to include edits.');
+  openRockTab(path,{id:selectedSong,library:snapshot},notify);
+};
+receiveRockTab(data=>{
+  try{
+    songPacket(data.song);
+    incoming=data.song;
+    notify('Song ready. Switch on to import into a free My Songs slot.');
+    if(!el('go').disabled)el('go').click();
+  }catch(err){notify(err.message)}
+});

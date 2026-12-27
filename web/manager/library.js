@@ -8,6 +8,7 @@ function engine(mod,objects){
   const e=new WebAssembly.Instance(mod).exports;
   for(const [id,data] of objects){
     if(!Number.isInteger(id)||id===1||id<0||id>=e.web_nobj()||!data.length||data.length>e.web_store_max())throw Error('Unsupported backup object '+id);
+    if(bkUnrelated(id,data,objects))continue;
     new Uint8Array(e.memory.buffer,e.web_store(id),data.length).set(data);
     e.web_store_set_len(id,data.length);
     if(!e.valid_object(id))throw Error('Invalid or incompatible data in '+bkName(id));
@@ -41,9 +42,9 @@ function catalogue(mod,objects){
     const base=textAt(e,e.factory_title(src)), name=objects.get(36)?.subarray(4+13*id,16+13*id);
     const title=name?.[0]?decodeUtf.decode(name).split('\0')[0]:base;
     const sets=[];
-    if(!m)for(let i=0;i<16;i++)if(e.set_entry(i)===src)sets.push(i+1);
+    for(let i=0;i<16;i++)if(e.set_entry(i)===id)sets.push(i+1);
     rows.push({id,src,m,title,base,genre:textAt(e,e.web_genre_name(g)),number:m?'M'+pad2(m):pad2(p+1),sets,
-      fav:!m&&!!e.starred(src),saved:!!m||!!(bank&&(bank[8]+256*bank[9])&(1<<p)),jam:jamInfo(objects,src,m)});
+      fav:!m&&!!e.starred(src),saved:!!m||!!(bank&&(g||!bkUnrelated(0,bank,objects))&&(bank[8]+256*bank[9])&(1<<p)),jam:jamInfo(objects,src,m)});
   }
   return rows;
 }
@@ -143,7 +144,7 @@ function renderSong(mod,objects,row,progress){
     sections.at(-1).bars.push(group.map(c=>({chord:c.name,offset:Math.max(0,c.at-start)})));
   }
   const data=new Uint32Array(e.memory.buffer,e.event_data(),e.event_count()*2);
-  const notes=[], live=new Map();
+  const notes=[], live=new Map(),drums=new Map();
   function off(code,t){
     const n=live.get(code);
     if(n){n.end=Math.min(end,Math.max(n.start+1,t));live.delete(code)}
@@ -155,8 +156,27 @@ function renderSong(mod,objects,row,progress){
     if(ch!==9)off(code,t);
     if(cmd!==144||!vel)continue;
     const n={ch,key,vel,start:t,end:ch===9?Math.min(t+10,end):end};
+    // Finish a short drum gate before the next strike of the same key.
+    // MIDI sends note-offs first at a shared tick, including fast flams.
+    if(ch===9){
+      const prior=drums.get(key);
+      if(prior?.start===t){prior.vel=Math.max(prior.vel,vel);continue}
+      if(prior?.end>t)prior.end=t;
+      drums.set(key,n);
+    }
     notes.push(n);
     if(ch!==9)live.set(code,n);
+  }
+  // A strummed key can arrive just before the previous chord releases.
+  // Keep generated keys audible (1/32 note), respecting the next attack.
+  // Recorded JAM timing below must remain sample-independent and unedited.
+  const nextKey=new Map();
+  for(let i=notes.length-1;i>=0;i--){
+    const n=notes[i];
+    if(n.ch!==0)continue;
+    const limit=nextKey.get(n.key)??end;
+    if(n.end-n.start<3 && limit>n.start)n.end=Math.min(limit,n.start+12);
+    nextKey.set(n.key,n.start);
   }
   const shift=e.shift_jam(),bass=e.bass_octave();
   let length=end;

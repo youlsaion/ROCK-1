@@ -24,6 +24,10 @@ int main(int argc,char **argv) {
     }
     uint8_t packet[CS_SIZE+23]={1,1};
     uint8_t *v=packet+2;
+    for(int src=0;src<SONG_BASE;src++){
+        const uint8_t *initial=draft_default(src);
+        assert(initial[CS_TONE]==(src&1 ? VOX_FEMALE : VOX_MALE));
+    }
     memcpy(v,draft_default(7),CS_SIZE);
     v[CS_TONE]=4;
     memcpy(v+CS_SIZE,"Night Train",12);

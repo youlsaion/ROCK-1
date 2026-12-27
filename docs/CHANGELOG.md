@@ -1,5 +1,35 @@
 # ROCK-1 release notes
 
+## 1.0.0 — Band mix, Smart DJ and live performance
+
+[Watch the 60-second ROCK-1 1.0 tour](https://www.youtube.com/watch?v=T1nXDHk6l-Y)
+
+- The offline installer checks backup records and linked JAM pages before restoring. It offers a recovery copy, checks each USB reply and reads each record back before requesting a restart. The emulator also rejects incomplete long takes.
+- All 24 keyboard sounds, bass, drums and the virtual singer have been revised and balanced for playing along.
+- Fast drum repeats in MIDI now release the previous note before the next hit. The printed scale stays in the opening key during modulation. Click ROCK-1 in Song Manager to open the project on GitHub.
+- The offline emulator and PC Song Manager use the 1.0 sound engine. Reopening a setlist in Song Manager now preserves SHUFFLE for all five DJ sources.
+- Both web apps recognize two unrelated records left in shared FM-1 storage. Song Manager preserves them in the source library. The emulator asks before omitting them on import.
+- Smart DJ defaults to SMART for genre-based sounds. Hold SEL on SET LIST and turn K2 for ORIGINAL or SHUFFLE. SMART and SHUFFLE alternate MALE and FEM.
+- From HOME, tap LFO for Vocal and again for Bass. Turn K2 on either page. On Keyboard or Drums, hold SEL and turn ALGORITHM to change the sound or kit.
+- The audio engine frees 2,048 bytes of buffer space and checks for late renders before resetting the ten-second counter. The [eight-hour Smart DJ test](MEMORY.md#smart-dj-on-the-10-release-candidate) on an FM-1 running optimized RC5 ended with zero crashes and zero XRUNs.
+
+## 1.0.0-RC1 — Musical polish
+
+- [VOX](VOX.md) sings lower in the Verse, sustains the Chorus and trades short phrases in the Bridge. Phrase endings leave room for a breath. Manual JAM keeps its original pitches and timing.
+- The default band leaves space in the Verse and Bridge, builds through the Pre-chorus and varies Chorus accents by piece. Saved notes and the song file format are unchanged. A seed can sound different across engine versions.
+- PC Song Manager protects short generated keyboard notes during MIDI export. A4 charts start at the song title even when the window was scrolled.
+- Fixed a text buffer overrun when the DJ Groove display showed WITH THE CHORDS.
+- [Catalog and export checks](RC1-CHECKS.md) cover all 220 factory arrangements. The maintainer subsequently play-tested RC1 on an FM-1.
+
+## 0.9.9 — Rehearsal & Live (development build)
+
+The maintainer completed a play test of 0.9.9-LIVE on a physical M-VAVE FM-1 before the RC1 changes.
+
+- [PC Song Manager](PC-SONG-MANAGER.md#rehearsal-and-live-performance) adds A–B and section loops, count-in, Tempo Trainer, a five-part mixer and stereo WAV stems in a ZIP. MIDI and WAV honor the mix.
+- [Set list](MANUAL.md#set-list) accepts both personal arrangements and genre pieces, with PC editing, verified transfer, WAIT cues and FOOT CC 110 / 111.
+- Smart DJ adds GENRE, FAV, MY SONGS and SETLIST alongside ALL. Version 1.0 adds SMART as the default alongside ORIGINAL and SHUFFLE.
+- Open a draft in the paired web emulator and send a saved performance back to the editor.
+
 ## 0.9.8 — Song Studio and external MIDI JAM
 
 Smart DJ ran for [over eight hours on a physical FM-1](MEMORY.md#smart-dj-endurance-test) with zero recorded audio overruns or crashes on the v0.9.8 candidate.

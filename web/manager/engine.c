@@ -25,6 +25,8 @@ API const char *factory_title(int src) { return en_piece_name_g(src/10,src%10); 
 API int source_id(int id) { return id<SONG_BASE ? id : song_source[id-SONG_BASE]-1; }
 API int starred(int src) { return favorite_has(src); }
 API int set_entry(int i) { return glob.sl[i]-1; }
+static int rehearsal_bpm;
+API void rehearsal_tempo(int bpm) { if (bpm>=70 && bpm<=190) rehearsal_bpm=bpm; }
 API int setup_song(int id)
 {
     int src=source_id(id);
@@ -49,6 +51,7 @@ API int setup_song(int id)
     en_band(BAND_METER,here() ? jr_page[0].h.meter : 0);
     en_song_mode(1); en_band(BAND_SONG,SONG_FULL);
     en_band(BAND_COUNT,0); en_band(BAND_SHUFFLE,1);
+    if (rehearsal_bpm) proj.par[P_TEMPO]=rehearsal_bpm;
     en_set(P_TEMPO,proj.par[P_TEMPO]);
     static int32_t blk[512];
     en_render(blk,256,2800);
@@ -185,6 +188,7 @@ API void *draft_default(int src)
     for (unsigned j=0;j<sizeof cs_param;j++) draft[1+j]=song_slot.par[cs_param[j]];
     for (unsigned j=0;j<sizeof cs_extra;j++) draft[CS_LINE+j]=song_slot.par[cs_extra[j]];
     draft[CS_SING]=1; draft[CS_LEVEL]=57;
+    draft[CS_TONE]=(src&1) ? VOX_FEMALE : VOX_MALE;
     wr16(draft+CS_SEED,37);
     for (int j=0;j<8;j++) {
         int d=en_prg_get(song_slot.prg,3*j,3);

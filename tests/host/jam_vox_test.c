@@ -29,9 +29,15 @@ int main(void)
     web_buttons(1u<<B_SEQ);run_ms(850);web_buttons(0);run_ms(90);
     assert(ui.view==V_SEQ);tap_jam(B_SEQ);assert(ui.view==V_DRUMS);
     set_view(V_SEEDS);tap_jam(B_LFO);assert(ui.view==V_CMEL);
+    int vox=take_controls[TK_TONE], bass=proj.par[P_DR_INST];
+    assert(view_knob(1)==K_TAKE+TK_TONE);
+    tap_jam(B_LFO);assert(ui.view==V_DRONE && view_knob(1)==P_DR_INST);
+    tap_jam(B_LFO);assert(ui.view==V_CMEL);
+    assert(take_controls[TK_TONE]==vox && proj.par[P_DR_INST]==bass);
     turn_jam(EN_SELECT,1);assert(ui.view==V_SEEDS);
     tap_jam(B_LFO);turn_jam(EN_SELECT,-1);assert(ui.view==V_DRBASS);
     tap_jam(B_ENV);assert(ui.view==V_PAD);
+    assert(view_knob(2)==P_PADTONE);
     tap_jam(B_ARP);assert(ui.view==V_JAM && ui.jam_voice==JAM_VOX);
     int mode=take_controls[TK_MODE];
     web_keys(1);run_ms(160);

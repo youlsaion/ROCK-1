@@ -4,9 +4,19 @@
 const fs = require("fs");
 const path = require("path");
 const src = fs.readFileSync(path.join(__dirname, "..", "web", "fm1backup.js"), "utf8").replace(/^export /gm, "");
-const M = new Function(src + "; return { BK_CHUNK, BK_FRAME, BK_MAX, BK_OBJECTS, bkName, bkSum, bkChunkMsg, bkReadMsg, bkCommitMsg, bkRestartMsg, bkParseFrame, bkParseAck, bkCrc32, bkEncode, bkDecode, MM_OBJ, MM_LEN, mmEncode, mmDecode };")();
+const M = new Function(src + "; return { bkRestorePlan, bkUnrelated, BK_CHUNK, BK_FRAME, BK_MAX, BK_OBJECTS, bkName, bkSum, bkChunkMsg, bkReadMsg, bkCommitMsg, bkRestartMsg, bkParseFrame, bkParseAck, bkCrc32, bkEncode, bkDecode, MM_OBJ, MM_LEN, mmEncode, mmDecode };")();
 let bad = 0;
 const check = (name, ok) => { console.log((ok ? "  ok   " : "  FAIL ") + name); if (!ok) bad++; };
+const globalRecord=new Uint8Array(64);
+globalRecord.set([80,77,71,76]);
+for(const [id,n,tag] of [[2,208,'3NWO'],[0,152,'SSY7']]){
+  const data=new Uint8Array(n),map=new Map([[4,globalRecord]]);
+  data.set(Buffer.from(tag));
+  check('Ignore unrelated record '+id+' only in mixed library',M.bkUnrelated(id,data,map)&&
+    !M.bkUnrelated(id,data,new Map())&&!M.bkUnrelated(id,data.slice(1),map)&&!M.bkUnrelated(28,data,map));
+  data[0]^=1;
+  check('Reject unknown signature '+id,!M.bkUnrelated(id,data,map));
+}
 const eq = (a, b) => JSON.stringify(Array.from(a)) === JSON.stringify(Array.from(b));
 
 // the frame bk_build_frame(f, 3, 1, 100, {0x12, 0xAB}, 2) makes (tests/host/dxproto_test.c checks the same bytes)
@@ -65,6 +75,34 @@ check("a file that is not a backup is refused", threw);
   const many = {}; for (let i = 0; i < 60; i++) many["c:0:" + i] = { t: "k" + (i % 27) };
   check("48 at most", M.mmEncode(many).n === 48 && M.mmEncode(many).left === 12);
   check("not a map: null", M.mmDecode(new Uint8Array(152)) === null && M.mmDecode(b.slice(0, 100)) === null);
+}
+{
+  const assert = require("node:assert/strict");
+  const record = (id,data=new Uint8Array(3516)) => ({id,data});
+  const head=record(30);
+  head.data.set([120,5],8); // 1,400 notes
+  const tail=record(31,head.data.slice());
+  const valid=()=>true;
+  const prepare=items=>M.bkRestorePlan(items,valid);
+  assert.throws(()=>M.bkDecode(M.bkEncode([head,head])),/directory/);
+  const extra=M.bkEncode([head]);
+  extra[5]=0;
+  new DataView(extra.buffer).setUint32(extra.length-4,M.bkCrc32(extra.slice(0,-4)),true);
+  assert.throws(()=>M.bkDecode(extra),/directory/);
+  assert.equal(prepare([record(33,new Uint8Array(16))]).plan.length,1);
+  assert.throws(()=>prepare([head]),/tail/);
+  assert.throws(()=>prepare([tail]),/head/);
+  assert.throws(()=>prepare([record(1)]),/Unsupported/);
+  assert.throws(()=>M.bkRestorePlan([head,tail],()=>false),/Invalid record/);
+  const current=new Map([[30,head.data]]);
+  const {plan}=M.bkRestorePlan([head,tail],valid,current);
+  assert.deepEqual(plan.map(o=>o.id),[32,30]);
+  assert.deepEqual(plan.map(o=>o.data[14]),[1,1]);
+  assert.equal(head.data[14]+tail.data[14],0);
+  tail.data[10]++;
+  assert.throws(()=>prepare([tail,head]),/mismatched/);
+  assert.equal(M.bkParseAck([240,125,80,68,30,0,0,0]),null);
+  check("Restore preflight, JAM pairing and safe write order",true);
 }
 console.log(bad ? "web backup: FAILED" : "web backup: ok");
 process.exit(bad ? 1 : 0);

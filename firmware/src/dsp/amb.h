@@ -507,6 +507,7 @@ const char *en_genre_name(int g);
 void en_piece_slot(int slot);               /* factory arrangement within the bank */
 void en_genre(int g);                          /* the genre playing: its chords move in its own habits (the first bank keeps the original walk) */
 const char *en_piece_name_g(int g, int i);
+int en_dj_sound(int g, int lane, unsigned pick); /* keys, bass, kit */
 void en_piece_g(int g, int i, int16_t *par, uint16_t *pool);
 void en_piece_pats_g(int g, int i, uint16_t pats[EN_NPAT][EN_NLANE]);
 void en_piece_prog_g(int g, int i, uint8_t *b);

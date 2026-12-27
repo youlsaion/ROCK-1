@@ -47,7 +47,7 @@ gold = '#FFDA55'
 box(0, 0, 409, 58, navy)
 label(24, 39, 'ROCK-1', 30, 'C', white)
 label(163, 25, 'LIVE CHEAT SHEET', 13, 'C', gold)
-label(163, 42, 'M-VAVE FM-1    /    v0.9.8-BLE', 10, 'B', white)
+label(163, 42, 'M-VAVE FM-1    /    v1.0.0', 10, 'B', white)
 c.saveState()
 clip = c.beginPath()
 clip.rect(409, h-49, w-409, 49)
@@ -108,7 +108,7 @@ for i,(title,control,tip) in enumerate([
         ('01   Choose genre','GLO + PRESETS','Hold GLO and turn.'),
         ('02   Pick a piece','PRESETS','Release GLO. Pick 01–10.'),
         ('03   Play one song','PLAY','Play along with the band.'),
-        ('Smart DJ','SEL + PLAY','Look for the DJ badge.')]):
+        ('Smart DJ','SEL + PLAY','SMART picks band sounds.')]):
     x=(24,158,292,446)[i]
     fg=white if i==3 else navy
     label(x+9,112,title,12.2,'B',fg,limit=114)
@@ -172,8 +172,8 @@ label(24,329,'Navigate ROCK-1',16,'C',navy,limit=150)
 label(184,328,'Turn SELECT to switch pages. The underline shows your current page.',11.8,'M',navy,limit=387)
 box(24,338,547,40,'#100D09')
 c.drawImage('docs/img/rock-bass-env.png',33,h-375,width=528,height=33)
-section(24,390,'Page shortcuts')
-section(307,390,'More pages')
+section(24,383,'Sounds from HOME')
+section(307,383,'More pages')
 def shortcuts(x,top,rows,col=85,pitch=18):
     for i,(key,dest) in enumerate(rows):
         y=top+pitch*i
@@ -182,18 +182,23 @@ def shortcuts(x,top,rows,col=85,pitch=18):
         label(x+8,y+pitch/2+4,key,11.8,'B',blue,limit=col-11)
         label(x+col,y+pitch/2+4,dest,11.8,'M',ink,limit=258-col)
 
-shortcuts(24,410,[
-    ('HOME','Main screen'),
-    ('ENV','Keyboard'),
-    ('LFO','Vocal (VOX)'),
-    ('SEQ','Drums'),
-    ('FX','Effects'),
-    ('GLO','Global pages')],pitch=15)
-shortcuts(307,410,[
+shortcuts(24,401,[
+    ('Tap ENV','Cycle to Keyboard   /   K3'),
+    ('LFO','Vocal   /   K2'),
+    ('LFO twice','Bass   /   K2. LFO returns to Vocal.'),
+    ('SEQ','Drums   /   Whole kit'),
+    ('HOME  /  FX','Main screen  /  Effects'),
+    ('GLO','Global pages / Set List')],pitch=13.5)
+shortcuts(307,401,[
     ('ARP','Jam screen'),
     ('Hold SEQ','16-step drum sequencer'),
     ('Hold EDIT','Edit chord progression'),
-    ('Hold HOME','Settings')],col=90,pitch=22.5)
+    ('Hold HOME','Settings'),
+    ('SET LIST','K1 slot / K2 bank / K3 song / K4 live'),
+    ('Hold SEL','K1 source / K2 sounds / K3 WAIT')],col=90,pitch=13.5)
+box(24,485,547,16,gold)
+label(32,497,'SEL + ALGORITHM',11.8,'B',navy)
+label(142,497,'Hold SEL and turn ALGORITHM to change a Keyboard, Bass or Vocal sound or a drum kit.',11.5,'M',navy,limit=423)
 
 c.restoreState()
 box(24,505,547,0.9,'#A6BCC8')
@@ -203,17 +208,17 @@ c.linkURL('https://github.com/youlsaion/ROCK-1/blob/main/docs/PC-SONG-MANAGER.md
 for x,rows in [(24,[
     'Tap SAVE   /   First free slot in My Songs (M01–M18).',
     'SAVED M01   /   Tap SAVE again to update M01.',
-    'Stop. Hold SAVE for 0.6 s. SELECT chooses, SAVE opens.',
+    'Stop. Hold SAVE. Turn SELECT, tap SAVE to open.',
     'My Songs   /   SELECT a slot. PLAY to load, again to start.',
     'Save As   /   Choose M01–M18. SAVE copies with JAM.',
     'HOME + SAVE stars a piece. HOME + PRESETS lists stars.']),
     (307,[
     '+ New Song or Edit Song   /   Drag steps in Song order.',
-    'Verse 2   /   Make unique to edit only this Verse.',
-    'Last Chorus   /   Step key +2 st raises it a whole tone.',
-    'Load Song   /   Play MIDI or Download MIDI.',
-    'Save song   /   Keep an editable .rock1song on your PC.',
-    'Stop. Connect FM-1   /   Send to FM-1 or Update Mxx.'])]:
+    'A–B   /   Click first and last bars. Click Solo to loop it.',
+    'Tempo Trainer   /   Set start, goal and BPM step.',
+    'Load Song   /   Download MIDI, WAV or stems ZIP.',
+    'Mixer   /   M mutes, S isolates. Export audible parts.',
+    'Setlist   /   Arrange up to 16 slots. Send to FM-1.'])]:
     for i,line in enumerate(rows):
         y=529+i*15
         if (x==307 and i==3) or (x==24 and i==0):
@@ -231,12 +236,16 @@ for i,values in enumerate([('SWITCH','CC','TAP','HOLD 600 ms'),
         ('A','80','Play / Stop','Three-bar ending'),
         ('B','81','Fill','One-bar break'),
         ('C','82','Chorus','Verse'),
-        ('D','83','Loop Solo','Repeat Song solo once')]):
-    y=662+i*18
-    box(24,y,547,18,navy if not i else mist if i%2 else white)
+        ('D','83','Loop Solo','Extend current Solo once')]):
+    y=662+i*15
+    box(24,y,547,15,navy if not i else mist if i%2 else white)
     for j,v in enumerate(values):
         label([34,120,196,364][j],y+13,v,11,'B' if j<2 or not i else 'M',gold if not i else ink)
 label(451,675,'127 down / 0 up',10,'M',white,limit=110)
+box(24,737,547,15,mist)
+label(34,748,'CC 110 / 111',10.7,'B',blue)
+label(120,748,'Previous / next song',10.7,'M',ink)
+label(364,748,'CC 102   /   Start a WAIT slot',10.7,'B',navy)
 box(24,752,547,20,paper)
 box(24,752,86,20,gold)
 label(34,766,'CC 11',11.5,'B',navy)

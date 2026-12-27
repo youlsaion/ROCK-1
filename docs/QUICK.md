@@ -1,6 +1,8 @@
 # ROCK-1 quick reference
 
-<!-- footer: ROCK-1 v0.9.8 · I-ON SIDE-B · youlsa@i-on.net -->
+<!-- footer: ROCK-1 v1.0.0 · I-ON SIDE-B · youlsa@i-on.net -->
+
+[Watch the 60-second ROCK-1 1.0 tour on YouTube](https://www.youtube.com/watch?v=T1nXDHk6l-Y)
 
 ## On HOME
 
@@ -37,7 +39,9 @@ ROCK-1 waits for **PLAY** with the last piece or My Songs slot selected. First u
 | SEL + F4 (white key 8) | Cycle count-in for the next PLAY start through Off, 1, 2 or 4 bars |
 | SEL + OCT− / OCT+ | Transpose the piece by one semitone on Tempo |
 | SEL + A4 (white key 10) | Undo the current sequence of transpose steps |
-| GLO → Set list | K1 slot, K2 genre, K3 piece, K4 Play. Turn Play off to browse the genre again |
+| GLO → Set list | K1 slot, K2 genre or My Songs, K3 piece or M slot, K4 Play for live navigation |
+| SEL held on Set list | K1 DJ source, K2 SMART / ORIGINAL / SHUFFLE, K3 AUTO / WAIT on arrival |
+| FOOT CC 110 / 111 | Previous / next song. CC 102 resumes a WAIT cue |
 | FX | Open or close the effects menu |
 | ARP | Jam K1 selects VOX (startup default), KEYS or BASS. K2 selects the key layout and K3 shifts octaves |
 
@@ -45,7 +49,7 @@ Use SEL shortcuts on BPM with FX closed. Count-in defaults to one bar, three clo
 
 Hold **SEL** and tap white key 1–6 to loop a section, or hold the key for a temporary change. Manual selection exits Song Mode. Return to **FULL** with K4.
 
-**Smart DJ** shuffles complete songs and varies the band sounds. Look for **DJ** and the title during the count or first Intro bar. Each new count uses the incoming tempo. Hold **OCT− / OCT+** for 0.6 s for previous / next. Outside shuffle, these holds follow normal piece order. Close FX and leave the sequencer first.
+**Smart DJ** shuffles ALL, GENRE, FAV or MY SONGS. SETLIST plays in order. SMART (default) varies sounds within the genre. ORIGINAL keeps saved sounds. SHUFFLE uses the full bank. Look for **DJ** and the title during the count or first Intro bar. Each new count uses the incoming tempo. Hold **OCT− / OCT+** for 0.6 s for previous / next. Outside shuffle, these holds follow normal piece order. Close FX and leave the sequencer first.
 
 ## Repeat a passage
 
@@ -81,7 +85,7 @@ K4 sets the external layout. FREE and SCALE work on all voices. CHORD is for KEY
 | Control | Action |
 |---|---|
 | ENV | Recall the last Keyboard page. Tap again to cycle pages. Hold EDIT for Progression |
-| LFO | Vocal. SELECT left for Bass line or right for Seeds |
+| LFO | Toggle Vocal / Bass. From Vocal, SELECT right for Seeds |
 | SELECT after Progression | Bass, Bass env, Bass LFO, Bass line |
 | Seeds K1 / K2 / K3 / K4 | Track / Variation / Lock / Seed |
 | Vocal SEL + K1 / SEL + K3 | New vocal seed / Vocal variation |
@@ -89,7 +93,7 @@ K4 sets the external layout. FREE and SCALE work on all voices. CHORD is for KEY
 | Vocal K2 on FM-1 | Ordinary pieces share a voice. PC-created songs recall their own singer. Tap SAVE to keep edits |
 | Vocal K3 / K4 | Level / ON, MUTE or SOLO |
 | SEQ | Drums first page. Turn SELECT for Links, Kit, Drum drift, Groove, Steps, Feel, Phrase |
-| SEL + ALGORITHM | Select the sound or drum kit on its page |
+| SEL + ALGORITHM | Change the sound or whole kit. Also use Keyboard K3, Bass K2 or Vocal K2 |
 | Hold SEQ | Drum sequencer. OCT− / OCT+ selects a lane. White keys toggle steps 1–16 |
 | FX tab → Space | K3 Reverb level · K4 Size |
 | FX tab → Reverb | K1 Room / Stage / Plate / Hall · K2 Damping · K3 Predelay · K4 Width |
@@ -120,6 +124,10 @@ Set HOME K4 to **SOLO** to loop the Solo. Read Pattern A across five frets with 
 **Connect FM-1** or **Open backup** → **Saved**. A blue note shows the JAM note count. [PC guide](PC-SONG-MANAGER.md)
 
 - **Load Song → Play MIDI** or click a bar. Choose ROCK-1 or GM. Pause and Resume keep your place.
+- **A–B** → first bar → last bar. Click a section heading to loop it. **Tempo Trainer** raises BPM after the chosen number of loops.
+- **Mixer** → M mutes, S solos. **Download stems ZIP** exports the audible parts separately.
+- **Setlist** → choose up to 16 songs. Check **Wait** on a destination to pause before it. Stop the band before sending.
+- **Open in Emulator** sends the arrangement. Save there, then choose **Edit in Song Manager** to bring back a linked JAM.
 - **Download MIDI** separates band and JAM tracks. **Download WAV** saves the ROCK-1 stereo mix.
 - **Print / PDF** prints the chart with the selected Pattern A–E. **Chord sheet** saves text.
 - **Rename → Apply → Sync FM-1** updates names over USB without restarting. Wait for **✓ Synced**.

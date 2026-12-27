@@ -29,7 +29,7 @@ Use a clean checkout with Python, Pillow, Node.js, clang and wasm-ld. The browse
 ```sh
 mkdir -p build
 python3 tools/make_params.py
-EN_VERSION=0.9.8 sh web/emu/build_clang.sh
+EN_VERSION=1.0.0 sh web/emu/build_clang.sh
 node tests/rock_emu_test.mjs
 node tests/host/emu_test.mjs build/emu/amb.wasm
 python3 tools/rock_offline.py
@@ -44,19 +44,22 @@ With the toolchain and SDK installed, run these commands from the repository roo
 ```sh
 mkdir -p build
 python3 tools/gen_pats.py
-sh build.sh --release 0.9.8
-python3 tools/rock_installer.py 0.9.8 --sdk "$HOME/fw-AC79_AIoT_SDK"
+sh build.sh --release 1.0.0
+EN_VERSION=1.0.0 sh web/emu/build_clang.sh
+python3 tools/rock_installer.py 1.0.0 --validator build/emu/amb.wasm --sdk "$HOME/fw-AC79_AIoT_SDK"
 ```
 
-The last command validates the app, loader and package against the SDK and creates `build/ROCK-1-0.9.8/` with the standalone installer, firmware and checksum. The internal `amb` filenames are inherited build conventions. Install only the packaged .fwsc or use the standalone installer.
+The installer embeds the matching emulator for offline validation of backup records. Build both from the same source and version. Run `node tests/web_backup_test.js` to exercise corrupt files, empty slots and JAM write order. The last command validates the app, loader and package against the SDK and creates `build/ROCK-1-1.0.0/` with the standalone installer, firmware and checksum. The internal `amb` filenames are inherited build conventions. Install only the packaged .fwsc or use the standalone installer.
 
-## Publish the emulator and cheat sheet
+## Publish the emulator, PC Song Manager and cheat sheet
 
-Upload all assets to a draft release before publishing a stable `vX.Y.Z` tag. Include the standalone `ROCK-1-X.Y.Z-Emulator.html` and `SHA256SUMS.txt` with standard SHA-256 lines (hex digest, two spaces, filename). Mark the release as Latest.
+Upload all assets to a draft release before publishing a stable `vX.Y.Z` tag. Build PC Song Manager with `python3 tools/song_manager.py --zig zig` using Zig 0.13.0. Include `ROCK-1-X.Y.Z-PC-Song-Manager.zip` with `ROCK-1-Song-Manager.html` at the archive root, the standalone `ROCK-1-X.Y.Z-Emulator.html` and `SHA256SUMS.txt` with standard SHA-256 lines (hex digest, two spaces, filename). Mark the release as Latest.
 
-The [Pages workflow](.github/workflows/pages.yml) fetches the latest stable release and compares the emulator with both the checksum file and GitHub's asset digest. It publishes the verified HTML at [the emulator URL](https://youlsaion.github.io/ROCK-1/emu/) and the current [cheat sheet](https://youlsaion.github.io/ROCK-1/cheatsheet.pdf). A failed check leaves the last deployment online. Keep GitHub Pages set to GitHub Actions.
+The [Pages workflow](.github/workflows/pages.yml) fetches the latest stable release and compares both web apps with both the checksum file and GitHub's asset digest. It publishes the verified HTML at [the emulator URL](https://youlsaion.github.io/ROCK-1/emu/), [PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/) and the current [cheat sheet](https://youlsaion.github.io/ROCK-1/cheatsheet.pdf). A failed check leaves the last deployment online. Keep GitHub Pages set to GitHub Actions.
 
-After correcting an asset, promoting a prerelease or publishing with another workflow's default GitHub token, run **Actions → Publish ROCK-1 web emulator → Run workflow** on main if no run started. Check the deployment before announcing the update.
+For the optional Offline Studio ZIP, place `manager/ROCK-1-Song-Manager.html` beside `emu/ROCK-1.html` under a common root. The [VIBE workflow](.github/workflows/vibe-release.yml) separately builds and attaches the Hub WASM, JSON and VIBE ZIP after publication. Check both workflow runs.
+
+After correcting an asset, promoting a prerelease or publishing with another workflow's default GitHub token, run **Actions → Publish ROCK-1 emulator and PC Song Manager → Run workflow** on main if no run started. Check the deployment before announcing the update.
 
 To revise the A4 sheet, install ReportLab and run `python3 tools/rock_cheatsheet.py` from the repository root. Inspect the PDF in `output/pdf/`, copy it to `docs/ROCK-1-Cheatsheet.pdf` and commit both files. A change to that PDF on main also deploys the site.
 
@@ -70,7 +73,7 @@ build/sections
 cc -O2 -std=c99 -ffp-contract=off -DEN_HOST -Ifirmware/src/dsp tests/host/practice_test.c firmware/src/dsp/amb.c -lm -o build/practice
 build/practice
 python3 tools/manual_html.py
-python3 tools/make_pages_site.py 0.9.8 build/site
+python3 tools/make_pages_site.py 1.0.0 build/site
 ```
 
 The practice test checks count-in timing, cancellation, external start, voicing, drum fills, bass pickups and transposition. The section test verifies all 16 positions for live piece changes and checks the four-bar opening, Verse loop, queued Chorus and full 80-bar song in all 220 pieces. It also tests six meters, manual Solo, live cues and both alternate feels. The preview test covers both generated pieces in every genre and all seven loop settings. The optional site build requires both builds above and **replaces the contents of the output folder**. Serve it with `python3 -m http.server 8000 --directory build/site`. The wider inherited regression suite is in `tests/run_tests.sh`.
@@ -80,7 +83,7 @@ The practice test checks count-in timing, cancellation, external start, voicing,
 From the site, or from the command line (needs `pip3 install mido python-rtmidi`):
 
 ```
-python3 tools/fm1_install.py build/amb-0.9.8.fwsc
+python3 tools/fm1_install.py build/amb-1.0.0.fwsc
 python3 tools/fm1_install.py --info          # identity of the connected FM-1
 ```
 
@@ -105,3 +108,17 @@ Run `python3 tools/song_manager.py` with clang and wasm-ld after generating the 
 Publish a stable `vX.Y.Z` release with `ROCK-1-X.Y.Z-Emulator.html`, `ROCK-1-X.Y.Z-PC-Song-Manager.zip` and `SHA256SUMS.txt`. Place `ROCK-1-Song-Manager.html` at the ZIP root. Include both asset hashes in standard SHA-256 format with two spaces before the filename.
 
 The Pages workflow verifies both downloads against the checksums and GitHub asset digests. It publishes the emulator at `/ROCK-1/emu/`, the standalone manager at `/ROCK-1/manager/` and the current Cheat Sheet at `/ROCK-1/cheatsheet.pdf`. Missing or invalid assets stop deployment. After correcting release assets, rerun the workflow manually from Actions.
+
+## Web Player and VIBE release assets
+
+Publishing a GitHub release or prerelease triggers [the VIBE workflow](.github/workflows/vibe-release.yml). It checks out the release tag, builds with the pinned SDK and Zig 0.13.0, then runs WABT and the SDK's 60-second check. The upload job attaches three files and downloads them again to compare bytes.
+
+| Release asset | Use |
+| --- | --- |
+| `rock-1.wasm` | Drop onto the [Web Player](https://play.thefirmwarehub.com/). |
+| `rock-1.json` | Manifest for this conversion. The repository's `fmhub.json` still describes the FM-1 card. |
+| `ROCK-1-<version>-VIBE.zip` | WASM and manifest at the root, with notices, licenses and corresponding source in `source.zip`. |
+
+For a local check, install Node.js, WABT and the [build prerequisites](web/hub/README.md). Use the SDK checkout with its sibling tools directory. Run `python3 tools/build_hub.py --sdk /path/to/vibe-fm-sdk/sdk --release-tag v1.0.0`. The outputs go to `build/vibe/1.0.0/`. Use the actual release tag for other versions.
+
+The release must allow asset uploads. To retry, run **Attach ROCK-1 Web Player and VIBE files** manually with an existing published tag that includes the build tools. A rerun skips identical files and stops on a conflict. If a release is published by another workflow using GITHUB_TOKEN, dispatch this workflow explicitly. The Web Player's public catalog is managed separately by the Hub.

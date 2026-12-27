@@ -7,8 +7,43 @@ static void tap(int b)
 {
     web_buttons(1u<<b); run_ms(70); web_buttons(0); run_ms(100);
 }
+static void check_load(void)
+{
+    int32_t out[512];
+    /* Cross both clock and late counter wrap. Drain commands as the ISR does. */
+    const uint32_t start = UINT32_MAX - 5000u;
+    #define STEP(ms, xr, lt, cpu, playing, expected) do { \
+        load_tick(start + (ms), xr, UINT32_MAX - 4u + (lt), cpu, playing, 1); \
+        en_render(out, 256, 2800); \
+        assert(en_shed_level == (expected)); \
+    } while (0)
+    en_shed(0);
+    STEP(0,0,0,0,0,0);
+    STEP(1,0,0,70,1,1);
+    STEP(9999,0,5,70,1,1);
+    STEP(10001,0,6,70,1,2);
+    STEP(11000,0,6,92,1,2);
+    STEP(12000,0,9,92,1,2);
+    STEP(20001,0,9,92,1,3);
+    STEP(20002,0,9,60,1,3);
+    STEP(40000,0,9,60,1,3);
+    STEP(40001,0,9,60,1,2);
+    STEP(60001,0,9,60,1,1);
+    STEP(80001,0,9,60,1,1);
+    STEP(80002,1,9,60,1,2);
+    STEP(80003,2,9,60,1,2);
+    STEP(84002,3,9,60,1,3);
+    STEP(85000,3,9,0,0,3);
+    #undef STEP
+    en_shed(0);
+    load_tick(plat_ms(),0,0,0,0,0);
+    en_render(out,256,2800);
+    puts("load windows, pressure, dropout cooldown, recovery and counter wrap passed");
+}
+
 int main(void) {
  web_boot(); run_ms(UI_SPLASH_MS+1600);
+ check_load();
  assert(!ui_pressure(0,0,0));
  assert(!ui_pressure(999,88,1));
  assert(ui_pressure(1000,88,1));

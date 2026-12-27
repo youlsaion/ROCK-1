@@ -38,16 +38,17 @@ typedef struct {
     uint32_t magic;
     int16_t tune, midi, theme;
     uint16_t last_played;                    /* formerly reserved, tagged slot number */
-    uint8_t sl[SL_N];                        /* a slot: genre * NPIECES + piece + 1; 0 empty */
+    uint8_t sl[SL_N];                        /* 0 empty, 1..220 factory, 221..238 My Songs */
     uint8_t sl_on, sl_rsv[3];                /* Play: the auto-DJ and PRESETS go through the list */
     uint8_t favorites[(EN_NGENRE*NPIECES+7)/8]; /* indexed by bank and piece, independent of Set list */
     uint8_t voice;                           /* VOX tone + 1, zero inherits the startup piece on upgrade */
-    uint8_t reserved[3];
+    uint8_t wait[2], dj;   /* per-slot start mode, then DJ scope + sound mode in bits 3..4 */
 } glob_t;
 #define GLOB_FAVORITES 60u
 #define GLOB_SETLIST 32u
 #define GLOB_MAGIC 0x4C474D50u               /* "PMGL" */
 #define GLOB_OLD 12u                         /* the record before the set list (0.15.20 and older): read, the list empty */
+_Static_assert(sizeof(glob_t)==64, "Setlist v7 uses the original globals layout");
 static glob_t glob;
 static int glob_from_old;                    /* the old bank's header had them */
 /* THE SLOTS' CHORD TYPES (0.16.6): every genre's pieces' in one object (OBJ_KINDS), as the banks have no byte left; a piece's are its slot's
@@ -114,7 +115,7 @@ static int take_limit(int i)
 }
 static void take_read(const uint8_t *b)
 {
-    static const uint16_t defaults[TK_N] = {TK_GENERATE,0,57,TK_NORMAL,75,25,30,25};
+    static const uint16_t defaults[TK_N] = {TK_GENERATE,VOX_MALE,57,TK_NORMAL,75,25,30,25};
     int ok = b[0] == 0xD7 && b[1] == 0x51 && b[9] < 48;
     for (int j = 0; j < 8; j++) {
         take_controls[j] = j < 3 ? b[2+j] : j == 3 ? b[9] >> 4 : b[1+j];
@@ -446,7 +447,7 @@ static unsigned song_bytes(const song_bank_t *b) {
         if (b->charts[j][i]) return SONG_CHARTS;
     return SONG_ORIGINAL;
 }
-_Static_assert(sizeof(song_bank_t) <= PLAT_STORE_MAX && SONG_BASE <= 255, "song bank size");
+_Static_assert(sizeof(song_bank_t) <= PLAT_STORE_MAX && SONG_BASE + SONG_COUNT <= 255, "song bank size");
 static song_bank_t song_bank __attribute__((section(".pool.bk")));
 static slot_t song_slot __attribute__((section(".pool.bk")));
 static uint8_t song_source[SONG_COUNT];
@@ -634,6 +635,16 @@ void project_start(uint32_t seed)
         if (song_read(b))
             for (int j=0; j<SONG_ROWS; j++)
                 song_source[b*SONG_ROWS+j] = song_bank.row[j].source;
+    /* Discard dangling M references before a free slot can be reused. */
+    for (unsigned j=0;j<SL_N;j++) {
+        unsigned id=glob.sl[j]-1u;
+        if (glob.sl[j] && id>=SONG_BASE && (id>=SONG_BASE+SONG_COUNT || !song_source[id-SONG_BASE])) {
+            glob.sl[j]=0;
+            glob.wait[j/8]&=~(1u<<(j%8));
+            pending_glob=1;
+        }
+    }
+    if ((glob.dj&7)>4 || glob.dj>20) glob.dj=0;
     if (slot >= SONG_BASE && slot < SONG_BASE + SONG_COUNT && song_decode(slot - SONG_BASE)) {
         active_song = (uint8_t)(slot - SONG_BASE + 1);
         slot = song_source[active_song-1] - 1;
@@ -654,12 +665,16 @@ void project_start(uint32_t seed)
     else take(proj.piece);
     /* A pre-voice record starts with its saved singer. No flash write on
      * boot: the next global change will carry this value forward. */
+    const unsigned first_voice = seed >> 31 ? VOX_FEMALE : VOX_MALE;
     if (active_song && (proj.prg[5] & 128)) { /* PC song carries its own singer */
-        if (!glob.voice) glob.voice=1;
+        if (!glob.voice || glob.voice>VOX_COUNT) glob.voice=first_voice+1;
     } else if (glob.voice && glob.voice <= VOX_COUNT)
         take_controls[TK_TONE] = glob.voice - 1;
-    else
+    else {
+        if (!active_song && !project_saved(proj.piece))
+            take_controls[TK_TONE] = first_voice;
         glob.voice = (uint8_t)(take_controls[TK_TONE] + 1);
+    }
     if (seed)
         en_seed(seed ^ seed >> 16);
 }

@@ -1,6 +1,10 @@
 # Your first session with ROCK-1
 
-<!-- footer: ROCK-1 v0.9.8 · I-ON SIDE-B · youlsa@i-on.net -->
+<!-- footer: ROCK-1 v1.0.0 · I-ON SIDE-B · youlsa@i-on.net -->
+
+[Watch the 60-second ROCK-1 1.0 tour on YouTube](https://www.youtube.com/watch?v=T1nXDHk6l-Y)
+
+The 1.0 emulator uses the updated firmware sounds and controls. Press LFO for Vocal and again for Bass.
 
 Start with the volume low. On the FM-1, plug in headphones or connect the output to a mixer. In the browser, click **Switch on**. ROCK-1 waits on HOME and recalls the last genre piece or My Songs slot you played.
 
@@ -15,6 +19,8 @@ Start with the volume low. On the FM-1, plug in headphones or connect the output
 Leave **K4** on **FULL** to hear another count-in after the 80-bar arrangement. **REPEAT** skips the count between passes. To practice just one section, choose **VERSE**, **CHORUS** or **SOLO**. For now, leave the band playing in FULL.
 
 ## Practice with and without the lead
+
+Compare the lower Verse with the longer Chorus notes. In the Bridge, listen for a short reply on the second bar. In [PC Song Manager](PC-SONG-MANAGER.md#repeat-and-speed-up), click a section heading to repeat it or mute VOX in the mixer to play the melody yourself.
 
 During Verse, listen for VOX. Watch the V meter. Hold **SEL** alone for 0.8 seconds and release to mute the lead. In the browser use N. Play your own answer, then repeat the gesture to bring VOX back without restarting the song.
 
@@ -57,7 +63,7 @@ Press **HOME** to return from Reverb to BPM. Hold **SEL** and tap the second whi
 
 ## Make room for your instrument
 
-Tap **ENV** until Keyboard appears. Hold **SEL** and turn **ALGORITHM** to compare Hammond with Rock Piano. Turn **SELECT** to Bass, just past Progression, and use the same shortcut to compare Finger with Pick. Press **SEQ**, turn SELECT two steps right to Kit and use **SEL + ALGORITHM** to change kits.
+Tap **ENV** until Keyboard appears. Hold **SEL** and turn **ALGORITHM** to compare B3 Clean with Rock Piano. From Keyboard, tap **LFO** for Vocal and again for Bass. Turn **K2** on either page to change sounds. Tap **SEQ** and use **SEL + ALGORITHM** to change the whole kit.
 
 ## Record a short answer to the band
 
@@ -80,6 +86,8 @@ Choose **BLUES 02 · Busted Slide** and press PLAY. Listen for the upright bass.
 Select **CLASSIC 09 · Burning Tires**. Tap **ENV** until **Chords** appears. Turn **K4 Loop** to **Off** and return to HOME. During Verse, the first cell stays highlighted and three upcoming chords move toward it. To repeat four chords, return to Chords and set Loop to **4**. Stop with PLAY.
 
 ## Listen to a shuffled set
+
+For a first listen, tap **GLO** until SET LIST appears. Hold **SEL**, set K1 to **ALL** and K2 to **SMART** (the default), then return HOME. SMART picks sounds that fit each genre. Choose **ORIGINAL** to keep the saved sounds or **SHUFFLE** to draw from the full sound bank.
 
 On HOME, hold **SEL** and tap **PLAY**. Look for the yellow **DJ** badge. At the end of the song, listen for the next selection and its new band sounds. The count follows the incoming tempo. Hold **OCT+** for 0.6 seconds to skip ahead or **OCT−** to go back. Tap **PLAY** to stop.
 
@@ -126,7 +134,7 @@ Choose **Print / PDF** to print the chart with your selected pattern. For your o
 
 ## Write a twelve-bar blues on the PC
 
-In the latest local v0.9.8 Song Manager, choose **+ New Song → BLUES → Tin Roof Blues**. Name it *Midnight Run*. Set the key to A and the mode to Mixolydian. Leave the first four slots at two bars each and the last four at one bar each. That gives you twelve bars from eight slots.
+In the matching PC Song Manager, choose **+ New Song → BLUES → Tin Roof Blues**. Name it *Midnight Run*. Set the key to A and the mode to Mixolydian. Leave the first four slots at two bars each and the last four at one bar each. That gives you twelve bars from eight slots.
 
 Select the second Verse chord slot and try IV instead of I. It starts in bar three because the first slot lasts two bars. Press **Chord** to hear it. Click **Load Song → Loop Verse** to hear the change with the band. Select **Make Another Take** and listen to the vocal phrasing. Use **Undo** if you preferred the first take.
 

@@ -4,7 +4,7 @@ static const struct { uint8_t steps, clicks; } meters[] = {
     {16,4}, {12,3}, {12,2}, {24,4}, {20,5}, {14,7}
 };
 volatile uint8_t en_meter, en_feel, en_live, en_live_left, en_live_queue;
-static uint8_t meter_step, solo_loop, feel_next, intensity, density, arrangement;
+static uint8_t solo_loop, feel_next, intensity, density, arrangement;
 static int base_dynamic = 50;
 int en_clicks(void) { return meters[en_meter].clicks; }
 static int bar_steps(void) { return meters[en_meter].steps; }

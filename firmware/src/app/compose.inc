@@ -68,9 +68,39 @@ static int edit_row_valid(const song_row_t *r)
 {
     return r->source && r->source<=SONG_BASE && song_unpack(r,0,1);
 }
+static int live_diff(const uint8_t *a,const uint8_t *b,int n)
+{
+    while (n--) if (*a++!=*b++) return 1;
+    return 0;
+}
 static void load_song(int reload);
 int ui_create_song(const uint8_t *data, uint32_t len, uint32_t revision)
 {
+    /* Version 7 only updates the set list. Compare old list and slot
+     * ownership before committing. Never replace unrelated global settings. */
+    if (len && data[0]==7) {
+        if (len!=63 || data[37]>1 || (data[40]&7)>4 || data[40]>20 ||
+            rd32(data+59)!=compose_check(data,59)) return 2;
+        if (ui_restore_state() || plat_store_locked() || ui.store_wait || manager.queued ||
+            ui.song_menu || jr.recording || jr.armed || jr.dirty || plat_usb_recording() ||
+            en_playing || en_count_beat || project_pending() || shuffle.active) return 4;
+        if (revision!=title_revision || live_diff(data+1,glob.sl,16) || data[17]!=glob.sl_on ||
+            live_diff(data+18,glob.wait,2) || data[20]!=glob.dj || live_diff(data+41,song_source,SONG_COUNT)) return 5;
+        for (int i=0;i<SL_N;i++) {
+            int m=data[21+i]-SONG_BASE;
+            if (m>SONG_COUNT || (m>0 && !song_source[m-1])) return 2;
+        }
+        glob_t next=glob;
+        memcpy(next.sl,data+21,16);
+        next.sl_on=data[37];
+        memcpy(next.wait,data+38,2);
+        next.dj=data[40];
+        if (plat_store_save(OBJ_GLOB,&next,sizeof next)) return 3;
+        glob=next;
+        ui.sl_pos=sl_find(); ui.sl_q=0;
+        say("SET LIST","SYNCED");
+        return 0;
+    }
     if (len<3 || !data[1] || data[1]>SONG_COUNT) return 2;
     int ordered=data[0]==5 || data[0]==6, timed=ordered || data[0]==4, chart=timed || data[0]==3, full=chart || data[0]==2, update=full && data[2]==1;
     if (full ? (len!=24+sizeof(song_row_t)+(chart?EN_SECTION_BYTES:0)+(timed?3:0) || data[2]>1) :

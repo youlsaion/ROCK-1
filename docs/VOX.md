@@ -1,6 +1,6 @@
 # ROCK-1 · VOX and seeds
 
-**v0.9.8** · The FM-1 synthesizes a wordless lead locally. It uses no recorded vocals, lyrics or network service.
+**v1.0.0** · The FM-1 synthesizes a wordless lead locally. It uses no recorded vocals, lyrics or network service.
 
 ## Hear the singer
 
@@ -12,9 +12,9 @@
 
 ## Vocal and Seeds
 
-Turn **SELECT** one step right from Vocal for Seeds. Turn left to return, or press **LFO** from any performance page.
+Turn **SELECT** one step right from Vocal for Seeds. Turn left to return. From HOME, tap **LFO** for Vocal and tap it again for Bass. Further taps alternate between Vocal and Bass.
 
-![Vocal with CHOIR in KEEP mode and the Seeds page with BASS locked](img/rock-vox.png)
+![Vocal with MALE in RAND mode and the Seeds page with VOX selected](img/rock-vox.png)
 
 | Page | K1 | K2 | K3 | K4 |
 |---|---|---|---|---|
@@ -24,6 +24,10 @@ Turn **SELECT** one step right from Vocal for Seeds. Turn left to return, or pre
 **MUTE** silences the automatic singer and keeps the band playing. **SOLO** isolates VOX, so the Intro can be silent. For guitar practice, leave Vocal K4 on ON and set **HOME K4 → SOLO** to loop the instrumental Solo section. **OFF** disables the automatic singer and the extra variation in the band’s touch. Choose KEEP or RAND before using the mute shortcut.
 
 ## How VOX builds a melody
+
+The automatic singer uses a lower register in the Verse and holds notes longer in the Chorus. Swing styles use shorter Verse gates and a later response than a straight sixteenth-note pickup. The Bridge alternates two chord-tone figures. A held pitch can continue through another attack on the same note. At phrase ends the singer leaves space before the next downbeat.
+
+These rules apply to generated notes. Playing VOX in JAM follows your keys. KEEP recalls the seed, so moving between firmware versions can change how a saved idea sounds. Export MIDI to keep the exact notes of a particular PC render.
 
 Listen to the first Verse. The voice often starts a bar with a long note, adds a second note around the middle and brings back the same rhythm a few bars later. The chord underneath may have changed by then.
 
@@ -65,7 +69,8 @@ A seed is a number that guides one track’s musical choices. On **Seeds**, sele
 
 Tap **SAVE** to store the arrangement and seeds in the first free My Songs slot or update the active M slot. To hear it again, stop, release the keys and hold **SAVE** for 0.6 seconds. Choose **My Songs → SAVE**, select the M number and press **PLAY** to load. Press PLAY again to listen. **Reload** discards pending edits to the current song, including an unsaved JAM.
 
-- **Ordinary pieces** share your preferred K2 voice. Stop and leave the controls idle for a few seconds before powering off. Smart DJ can temporarily choose a different singer.
+- **Ordinary pieces** start with MALE or FEM on a fresh FM-1 setup. All seven K2 voices remain available. Your selection carries across pieces, genres and restarts. Stop and leave the controls idle for a few seconds before powering off. RAND changes the melody while keeping your voice selection.
+- **Smart DJ** in SMART or SHUFFLE starts with MALE or FEM and alternates by playlist position. ORIGINAL keeps your usual voice or the singer stored in a PC composition.
 - **New PC compositions** store their own singer and start with all four seeds locked. Tap SAVE to keep a voice change on the FM-1. For fresh vocal ideas, set Vocal to RAND and the VOX row to FREE with Variation above zero.
 - **A recorded VOX performance** replaces the automatic melody, including rests. To compare it with the automatic singer, press **ARP**, tap **SEL + REC** to mute the recording and return to HOME. This mutes the whole JAM, including any recorded Keys or Bass.
 

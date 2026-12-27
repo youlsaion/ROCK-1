@@ -1,8 +1,10 @@
 # ROCK-1 · 220 Pieces
 
-**v0.9.8** · 22 rock styles, 10 pieces per style.
+**v1.0.0** · 22 rock styles, 10 pieces per style.
 
 Hold **GLO** and turn **PRESETS** to choose a genre. Release GLO and turn PRESETS to select 01–10. Press **PLAY** to start. If PRESETS follows a Set list, tap **GLO** until SET LIST appears and turn **K4 Play** off.
+
+In the default arrangement, listen for bass rests at the ends of Verse phrases, a build into the Chorus and alternating spaces in the Bridge. Some Chorus patterns anticipate the beat. The blues form keeps its own bass line. Custom rhythms, short forms and player overrides can change these cues. [Catalog checks](RC1-CHECKS.md)
 
 First use opens **PSYROCK 01 · Painted Sky**. Later starts recall the last genre piece or My Songs slot you played. To load a personal arrangement, stop, release the keys and hold **SAVE** for 0.6 seconds. Choose **My Songs**, tap SAVE, select an M slot and press PLAY to load it. Press PLAY again to listen.
 

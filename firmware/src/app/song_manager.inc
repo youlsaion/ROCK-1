@@ -81,7 +81,7 @@ static int take_slot(int src,int m)
 static int here(void) { return jr.ready && jr_match(&jr_page[0].h); }
 static int live_set(void)
 {
-    return sl_play() && ui.sl_pos<SL_N && !active_song && glob.sl[ui.sl_pos]==jr_source()+1;
+    return (sl_play() || (shuffle.active && shuffle.scope==4)) && ui.sl_pos<SL_N && glob.sl[ui.sl_pos]==sl_id();
 }
 static int erase_take(int s)
 {
@@ -109,6 +109,19 @@ static void finish_my_save(void)
     if (src!=manager.source || active_song!=manager.personal ||
         (jr.dirty && !with) || (with && (changed || jr.dirty) && slot<0)) {
         say("SONG CHANGED","SAVE AGAIN"); return;
+    }
+    /* SAVE AS over a different arrangement invalidates its set entries.
+     * Persist the unlink first, so a power loss cannot redirect a live cue. */
+    if (changed && song_source[dst-1]) {
+        glob_t next=glob;
+        for (int i=0;i<SL_N;i++) if (next.sl[i]==SONG_BASE+dst) {
+            next.sl[i]=0;
+            next.wait[i/8]&=~(1u<<(i%8));
+        }
+        if (live_diff(next.sl,glob.sl,SL_N)) {
+            if (plat_store_save(OBJ_GLOB,&next,sizeof next)) { say("SAVE FAILED","SET LIST"); return; }
+            glob=next; ui.sl_pos=sl_find(); ui.sl_q=0;
+        }
     }
     if (!song_stage(dst-1) || song_commit()) {
         pending_song=0; say("SAVE FAILED","CHECK MY SONGS"); return;

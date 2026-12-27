@@ -1,5 +1,46 @@
 # ROCK-1 memory and stability checks
 
+## Final 1.0.0 package
+
+The package passed the static budget checks with 17,368 bytes free in the image, 3,284 in RAM, 16,508 in POOL, 2,208 in RAMTEXT and 624 in NOINIT. The RC5 hardware readings below belong to the candidate build.
+
+## Smart DJ on the 1.0 release candidate
+
+On December 28, 2026 the maintainer completed **over eight hours of continuous Smart DJ playback** on a physical M-VAVE FM-1 running optimized RC5 (text CRC `0xBB7246BA`). USB diagnostics started after eight hours with playback still running. Uptime advanced from 8:02:05 to 8:03:12. The device reported **zero crashes, zero XRUNs, zero boot failures** and no retained exception.
+
+| Observation | Result |
+|---|---|
+| Final 65 seconds | 264 reports, all playing STONER 02 · Cactus Fuzz, no resets or missing reports |
+| CPU during that window | 59–75%, mean 66.7% |
+| Main / IRQ stack headroom | 19,984 / 5,204 bytes |
+| LATE | 70 on first and last reports, up from 22 in an earlier post-install HOME check |
+| Audio rendering | First report retained a 12.328 ms peak against an 11.609 ms budget. The next 263 reports peaked at 11.108 ms. |
+| Bluetooth MIDI | Initialized, audio worker parked and load protection at level 1 throughout the sample, as at startup |
+
+LATE counts a render that ran into the next interval. XRUN counts a missed audio buffer. The first peak accumulated since the previous diagnostic session. Its timing and the number of earlier overruns are unknown. These samples cannot establish the overnight CPU peak or rule out every audible glitch. The hardware test used RC5. The separately packaged 1.0.0 build has a different version string.
+
+## RC5 optimization and baseline
+
+The optimized FM-1 build reuses the keyboard mix buffers during filtering and writes chorus output directly to the delayed ring. Silent voices skip panning calculations. The protection logic now checks the first ten seconds of late renders before clearing the counter.
+
+| Region | Free before (bytes) | Free now (bytes) | Required minimum (bytes) |
+| --- | ---: | ---: | ---: |
+| Image | 17,204 | 17,364 | 16,384 |
+| RAM | 3,284 | 3,284 | 2,048 |
+| POOL | 14,460 | 16,508 | 8,192 |
+| RAMTEXT | 2,208 | 2,208 | 1,024 |
+| NOINIT | 624 | 624 | 512 |
+
+**Host tests.** Short stereo renders matched byte for byte across all 220 factory pieces before and after optimization. Tests covered protection and recovery, counter wrap, 3,600 JAM events at maximum reverb, a full 1,400-note slot, save and reboot, and 60 rapid piece changes. These tests do not measure FM-1 CPU usage.
+
+**FM-1 baseline.** Before optimization, a 60-second sample spanning two pieces peaked at 81% CPU with three additional late renders, zero XRUNs and zero crashes. Main and IRQ stack margins were 20,228 and 5,500 bytes.
+
+**Optimized FM-1 build.** Installed text CRC `0xBB7246BA` matched the package build. USB diagnostics showed no retained exception or boot failures. During six seconds on HOME, LATE stayed at 22 and XRUN and CRASH stayed at zero.
+
+## Earlier candidate · v1.0.0-RC1
+
+The device build passed the static budget checks. Free space is 27,192 bytes in the image, 3,252 in RAM, 14,460 in POOL, 2,208 in RAMTEXT and 624 in NOINIT. Static RAM use matches 0.9.9-LIVE. The host stress test passed 3,600 key events with maximum reverb and a full 1,400-note recorder, followed by save and reboot. These checks do not measure real-time CPU load on the FM-1. See [RC1 verification](RC1-CHECKS.md).
+
 ## System Health
 
 Hold **HOME** to open Settings, then turn **SELECT** one step left. The clock shows uptime. **CPU** and **PEAK** show the current and highest sampled CPU gauge since boot. **LATE** counts late renders. **XRUN** counts audio overruns. **CRASH** can include a previous warm restart. **MAIN** and **IRQ** show the minimum stack space left in bytes. The page reads the stack markers only while visible and writes nothing to flash.

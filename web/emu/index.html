@@ -168,7 +168,7 @@ summary {cursor:pointer;font-weight:600;color:var(--river-2)}
 <header>
   <h1><a href="../"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFwAAABcCAYAAADj79JYAAACIklEQVR42u2aMS8EQRiGd0WhobhEJEJOS0FDBFcoREmhuIKIhL9AoqCgUPgLJCIUJApKUSgup9FQ0JITiUiucI1utWYk85nM7t7N7vN0e7Ob27x589x3sxsG4MTXeyUyrXf1lsLfx21Eli4ETuDZpp0I3BzdWd+1up6GoxQChxgJiSBeZzcKW8zhKIXAgTm8STzeXSvHwxOzTs6m4SiFwAGHJ0flYluZu8urJ8r62WGgOd3O2TQcpRA4JEju9lJkZy8px6WFnZCGoxQgcByeT2fTcJRC4IDD/XU2DUcpBA4+O/xldN74nsfA/aXTPbS6s2k4SiFwSJDYn2nqzi4uTpvPD4LIxum+OZuGEziBg08Oj/s34G1zJEjS2fr3uf4voOEohcAhyw5/Pb1VjgtX68bzp4aWjc7u23swOpmGoxQg8AzjPHPaOlNy9qDmbJ3np2Pj+vn4hnF9pqc7SHPupuEohcChmXO45Ghpv7tRHkvU2fW5feP6Wq2qOrpGw1EKEHh2HW77TNJ2b8TV2RJ/nE3DUQoQeIYd7ruzaTgQOIEzh//f2RKSs/VnkhLSXonOQf9k1MpzOQ0ncAKHJB0uOVuau13nbMnZxaNv9X5XOmg4EDiB55VQn1v19zYkbJ3u6uibj0/j9eyHA4ETeJ4crn+gO13H1vG2SI72zdk0nMAJHNJ0eNpO932upuEEDgTeyg53dXzW5mgaTuBA4AAAADHwA0mXwxGCWl7ZAAAAAElFTkSuQmCC" width="46" height="46" alt="" style="image-rendering:pixelated;vertical-align:middle;margin-right:.5rem">ROCK-1</a></h1>
   <label>Genre <select id="genre" disabled><option>Switch on</option></select></label>
-  <p>v0.9.8 · 22 styles</p>
+  <p>v1.0.0 · 22 styles</p>
   <nav><a id="managerLink" href="../manager/" target="_blank" rel="noopener">Song Manager ↗</a><a href="#guide">Shortcuts</a></nav>
 </header>
 
@@ -190,6 +190,7 @@ summary {cursor:pointer;font-weight:600;color:var(--river-2)}
 </div>
 
 <div class="bar library">
+  <button id="editManager" disabled>Edit in Song Manager ↗</button>
   <button id="songOpen" disabled>Open song</button>
   <input id="songInput" hidden type="file" accept=".rock1song">
   <button id="backupSave" disabled>Save backup</button>
@@ -233,7 +234,7 @@ summary {cursor:pointer;font-weight:600;color:var(--river-2)}
   <div class="knobs">
     <h2>Pages and knobs</h2>
     <p>HOME shows the title and genre above the current chord. The highlighted slot moves through the progression. SEL + HOME switches the chart between chord names and degrees. Generated pieces show the full loop from the start. With Loop off, HOME shows the current chord and the next three.</p>
-    <p>SELECT steps through the 27 pages in this order, and stops at the ends: Tempo, Keyboard, Keys env, Keys LFO, Chords, Progression, Bass, Bass env, Bass LFO, Bass line, Vocal, Seeds, Drums, Links, Kit, Drum drift, Groove, Steps, Feel, Phrase, Space, Reverb, Comp/Limit, Mixer, Global, Set list, Jam. The fixed tabs above the knobs show BPM, KEYS, BASS, VOX, DRM, FX, MIX and GLO. The underline marks the page within the active group. Jam has its own page title. Press ARP to open it directly. The line above the tabs shows the sound plus BY HAND, +LINK or an octave (OCT+1, or SONG+1) when they apply. The buttons jump to a group of pages; pressing the same button again steps through the group, and from another page it comes back to where you were in that group. KNOB 1 is a voice's level on its first page. There are 22 genres of ten pieces (PRESETS picks piece 01 to 10, GLO + PRESETS the genre), each piece with its own settings and six drum patterns. Changes last until the power goes off unless you store the piece (tap SAVE).</p>
+    <p>SELECT steps through the 27 pages in this order, and stops at the ends: Tempo, Keyboard, Keys env, Keys LFO, Chords, Progression, Bass, Bass env, Bass LFO, Bass line, Vocal, Seeds, Drums, Links, Kit, Drum drift, Groove, Steps, Feel, Phrase, Space, Reverb, Comp/Limit, Mixer, Global, Set list, Jam. The fixed tabs above the knobs show BPM, KEYS, BASS, VOX, DRM, FX, MIX and GLO. The underline marks the page within the active group. Jam has its own page title. Press ARP to open it directly. The line above the tabs shows the sound plus BY HAND, +LINK or an octave (OCT+1, or SONG+1) when they apply. Press LFO to switch between Vocal and Bass and use K2 to choose a sound. SEQ opens the first Drums page. On Keyboard or Drums, hold SEL and turn ALGORITHM to change the sound or kit. KNOB 1 is a voice's level on its first page. There are 22 genres of ten pieces (PRESETS picks piece 01 to 10, GLO + PRESETS the genre), each piece with its own settings and six drum patterns. Changes last until the power goes off unless you store the piece (tap SAVE).</p>
     <div class="pages">
       <div>
         <h3>Tempo <span>HOME</span></h3>
@@ -251,17 +252,17 @@ summary {cursor:pointer;font-weight:600;color:var(--river-2)}
         <h3>Favorites and Humanize</h3>
         <p>On HOME with FX closed, press HOME + SAVE to toggle a favorite. A star marks the title. Hold HOME and turn PRESETS to browse favorites across genres. Hold SEL and turn K1 to adjust Humanize (also on Feel K4).</p>
         <h3>VOX and seeds <span>LFO, then SELECT for Seeds</span></h3>
-        <p>Listen for the wordless lead in Verse. Hold SEL (N) alone for 0.8 seconds and release to mute or restore it. On Vocal, K1 chooses new takes (RAND), keeps the lead (KEEP) or returns to the trio (OFF). Hold SEL and turn K1 for a new vocal seed or K3 for variation. K2 chooses AAH, OOH, HUM, MALE, FEM, HUSKY or CHOIR. The FM-1 remembers this voice across songs and restarts automatically. K3 adjusts level and K4 selects ON, MUTE or SOLO.</p>
-        <p>On Seeds, select a track with K1. Use K2 for variation, K3 for lock and K4 for the seed number. Only the highlighted row changes. Lock a track to reuse its seed. Save on Global to keep your settings.</p>
+        <p>Listen for the wordless lead in Verse. Hold SEL (N) alone for 0.8 seconds and release to mute or restore it. On Vocal, K1 chooses new takes (RAND), keeps the lead (KEEP) or returns to the trio (OFF). Hold SEL and turn K1 for a new vocal seed or K3 for variation. K2 chooses AAH, OOH, HUM, MALE, FEM, HUSKY or CHOIR. Ordinary pieces share your voice choice across restarts. Studio songs recall their saved singer. K3 adjusts level and K4 selects ON, MUTE or SOLO.</p>
+        <p>On Seeds, select a track with K1. Use K2 for variation, K3 for lock and K4 for the seed number. Only the highlighted row changes. Lock a track to reuse its seed. Tap SAVE to keep the settings in My Songs.</p>
         <h3>Mixer <span>SELECT</span></h3>
         <dl>
           <dt>Track, Level</dt><dd>Which layer you are mixing (Keyboard, Bass, Drums); its level. The page draws a fader and a live meter for each layer and the output's peak.</dd><dt>Pan, Send</dt><dd>L100 to R100 (C leaves the sound as it was); how much of the layer goes to the echo and the reverb (50 as it was, 0 none, 100 twice).</dd>
         </dl>
       </div>
       <div>
-        <h3>Bass <span>SELECT after Progression</span></h3>
+        <h3>Bass <span>LFO twice from HOME</span></h3>
         <dl>
-          <dt>Bass</dt><dd>Level, Sound (one of 8), Cutoff, Reso. OCT− / OCT+ its octave.</dd><dt>Bass env</dt><dd>Trigger (each chord, every 1, 2, 4 or 8 bars, or off), Attack (0.01 to 4 s), Decay (0.05 to 16 s), Amount (on the cutoff).</dd><dt>Bass LFO</dt><dd>Rate, Depth, Shape, Target (cutoff, pitch, level, drive). Depth starts at zero.</dd>
+          <dt>Bass</dt><dd>Level, Sound (one of 10), Cutoff, Reso. OCT− / OCT+ its octave.</dd><dt>Bass env</dt><dd>Trigger (each chord, every 1, 2, 4 or 8 bars, or off), Attack (0.01 to 4 s), Decay (0.05 to 16 s), Amount (on the cutoff).</dd><dt>Bass LFO</dt><dd>Rate, Depth, Shape, Target (cutoff, pitch, level, drive). Depth starts at zero.</dd>
         </dl>
       </div>
 
@@ -334,16 +335,16 @@ summary {cursor:pointer;font-weight:600;color:var(--river-2)}
   </div>
   <div class="knobs">
     <h2>Sounds, and playing a voice</h2>
-    <p>Each voice has its own bank of sounds, stored with the piece. <b>SEL + ALGORITHM</b> steps the sound of the voice on screen (a Keyboard or Bass page), or the whole kit on the drums' pages; its name shows at the left of the line above the knobs. The Sound knob on the voice's page does the same.</p>
+    <p>Tap <b>ENV</b> until Keyboard appears. Use K3 to change the sound. Press <b>LFO</b> for Vocal and again for Bass. Use K2 on either page. For a full kit, press <b>SEQ</b>, then hold SEL and turn ALGORITHM.</p>
     <div class="pages">
       <div>
         <h3>Keyboard <span>24 sounds</span></h3>
         <p>Feel → Comp → Auto plays the genre arrangement. Release sets the tail. Hold uses the envelope, and the other rhythms play full chords.</p>
-        <dl><dd>Grand, Rock Piano, Upright, Honky Tonk, Felt Piano, Bright CP, Rhodes, Suitcase, Wurli, Bark EP, Soft EP, Clavinet, Hammond, B3 Drive, B3 Gospel, B3 Perc, B3 Rotary, Combo Organ, Mello Str, Mello Flute, Mello Choir, Mello Brass, Mello Cello, Mello Orch.</dd></dl>
+        <dl><dd>Studio Grand, Rock Piano, Upright, Honky Tonk, Felt Piano, CP Electric, Velvet Tine, Suitcase 73, Reed Amp, Dirty Wurli, Dyno EP, Clav D6, B3 Clean, B3 Growl, B3 Gospel, B3 Perc, Rotary B3, Red Combo, Tape Str, Tape Flute, Tape Choir, String Mach, Tape Cello, Dream Keys.</dd></dl>
       </div>
       <div>
-        <h3>Bass <span>8 sounds</span></h3>
-        <dl><dd>Finger, Flats, Pick, Hard Pick, Muted, Amp Grit, Bridge, Deep.</dd></dl>
+        <h3>Bass <span>10 sounds</span></h3>
+        <dl><dd>Finger, Flats, Pick, Hard Pick, Muted, Amp Grit, Bridge, Deep, Fuzz, Upright.</dd></dl>
       </div>
 
 
@@ -353,6 +354,10 @@ summary {cursor:pointer;font-weight:600;color:var(--river-2)}
 
 
 
+      <div>
+        <h3>Vocal <span>7 sounds</span></h3>
+        <dl><dd>AAH, OOH, HUM, MALE, FEM, HUSKY, CHOIR. SMART and SHUFFLE alternate MALE and FEM.</dd></dl>
+      </div>
       <div>
         <h3>Kits <span>22 acoustic kits</span></h3>
         <dl><dd>Maple, Club, Arena, Fast Birch, Basement, Dry Maple, Studio, Garage, Surf, Vintage, Prog, Pocket, Southern, Felt, Hall, Wash, Stadium, Pop Birch, Iron, Speed, Doom, Desert.</dd></dl>
@@ -383,8 +388,8 @@ summary {cursor:pointer;font-weight:600;color:var(--river-2)}
       <li><b>Keys</b> (27, F3 to G5): the scale. On the pages of a voice taken off the algorithm they play that voice; in the sequencer the white ones are the steps; in the FX menu they are effects; on Perform and the visualizers, or with GLO held, they are the track mix; on Jam, an instrument.</li>
       <li><b>PLAY</b> plays / stops. <b>REC</b> records a take in Jam. On HOME it freezes the chord. While frozen, the chord holds and the reverb rings on (REC lights; press again to thaw). <b>EDIT</b> the next chord, on the next bar.</li>
       <li><b>HOME</b> Tempo; on Tempo, again for Perform; <b>twice quickly</b> from anywhere for the visualizers; <b>held</b> 0.7 s for the settings page.</li>
-      <li><b>ENV</b> Keyboard, Keys env, Keys LFO, Chords, Progression. <b>LFO</b> Vocal. Turn SELECT left for Bass line or right for Seeds. <b>ARP</b> Jam. <b>SEQ</b> Drums first page (hold for the sequencer). <b>GLO</b> Global (held: the track mix).</li>
-      <li><b>SEL + PLAY</b> starts Smart DJ. It shuffles 220 complete songs and changes sounds after each Outro. Watch HOME for the DJ badge and the next title during the count-in, or in the first Intro bar with count-in off. Press PLAY to stop or SEL + PLAY again for FULL. Hold <b>OCT− / OCT+</b> for 0.6 seconds to move back or forward outside FX and the sequencer.</li>
+      <li><b>ENV</b> Keyboard, Keys env, Keys LFO, Chords, Progression. <b>LFO</b> toggles Vocal and Bass. From Vocal, turn SELECT left for Bass line or right for Seeds. <b>ARP</b> Jam. <b>SEQ</b> Drums first page (hold for the sequencer). <b>GLO</b> Global (held: the track mix).</li>
+      <li><b>SEL + PLAY</b> starts Smart DJ. On SET LIST, hold SEL and turn K1 for the song source or K2 for sounds. SMART chooses sounds by genre, ORIGINAL keeps the arrangement and SHUFFLE uses the full bank. SMART and SHUFFLE alternate MALE and FEM. The SETLIST source plays in order. Watch HOME for the DJ badge and the next title during the count-in, or in the first Intro bar with count-in off. Press PLAY to stop or SEL + PLAY again for FULL. Hold <b>OCT− / OCT+</b> for 0.6 seconds to move back or forward outside FX and the sequencer.</li>
       <li><b>OCT−</b> / <b>OCT+</b>: an octave down or up, to three either way. On a Keyboard or Bass page, that voice; on any other page, the whole song. The line above the knobs shows OCT+1 or SONG+1. In the FX menu, OCT− puts everything back: locks off, mutes and solos clear, the FX knobs home (an undo is on GLO + B3).</li>
       <li>Tap <b>SAVE</b> to create or update a My Songs slot. Stop playback, hold <b>SAVE</b> and choose My Songs with SELECT. Tap SAVE, select a slot and press PLAY to load. Press PLAY again to listen.</li>
       <li><b>FX</b> opens and closes the effects menu (below). <b>ALGORITHM</b> the mode; <b>PRESETS</b> the piece (01 to 10). On Perform and the visualizers ALGORITHM is the mood instead. <b>MASTER</b> is the volume.</li>
@@ -635,8 +640,8 @@ function hit(c, cls) {
   c.hit = d;
 }
 // what each control does, on hover (the Buttons list below says the same)
-const TIP = { FX: "The effects menu, on / off", ENV: "Keyboard (again: env, LFO, chords); with SEL: the voice on screen by hand", LFO: "Vocal. Turn SELECT right for Seeds or left for Bass line", EDIT: "The next chord", GLO: "Global · Hold and turn PRESETS for genre", SEL: "Shift (hold): keys 1-6 pick the pattern; PRESETS on the next bar; ALGORITHM the sound of the voice on screen; ENV the voice on screen by hand", HOME: "Tempo and chords · SEL + HOME switches names and degrees", SAVE: "Save the song on any page. Hold while stopped for My Songs.",
-  ARP: "Jam · VOX, Keys or Bass", SEQ: "Drums first page; hold: the sequencer; with SEL: links on / off", PLAY: "Play / stop. SEL + PLAY toggles Smart DJ shuffle", REC: "Freeze: the chord holds, the reverb rings on",
+const TIP = { FX: "The effects menu, on / off", ENV: "Keyboard (again: env, LFO, chords); with SEL: the voice on screen by hand", LFO: "Toggle Vocal / Bass. From Vocal, turn SELECT right for Seeds or left for Bass line", EDIT: "The next chord", GLO: "Global · Hold and turn PRESETS for genre", SEL: "Shift (hold): keys 1-6 pick the pattern; PRESETS on the next bar; ALGORITHM the sound of the voice on screen; ENV the voice on screen by hand", HOME: "Tempo and chords · SEL + HOME switches names and degrees", SAVE: "Save the song on any page. Hold while stopped for My Songs.",
+  ARP: "Jam · VOX, Keys or Bass", SEQ: "Drums first page; hold: the sequencer; with SEL: links on / off", PLAY: "Play / stop. SEL + PLAY toggles Smart DJ", REC: "Record a take in Jam. On HOME, freeze the chord",
   "OCT-": "An octave down: this page's voice, or the song; sequencer: the drum above", "OCT+": "An octave up: this page's voice, or the song; sequencer: the drum below", SELECT: "Tempo", ALGORITHM: "Mode", PRESETS: "Piece, 01 to 10",
   MASTER: "Volume" };
 for (const [n, c] of [...Object.entries(buttons), ...Object.entries(knobs)]) if (TIP[n]) c.g.setAttribute("aria-description", TIP[n]);
@@ -1063,7 +1068,9 @@ genreSelect.onchange = () => {
 if (location.protocol==="file:" && location.pathname.endsWith("/emu/ROCK-1.html"))
   document.getElementById("managerLink").href="../manager/ROCK-1-Song-Manager.html";
 let lastGenreReady=false;
+let resumeAudio;
 async function switchOn() {
+  if (resumeAudio) { resumeAudio(); return; }
   const go = document.getElementById("go");
   if (!window.rockLibrary) {status.textContent="Library module missing. Open the standalone ROCK-1.html build.";return;}
   go.disabled = true;
@@ -1098,12 +1105,20 @@ async function switchOn() {
       };
     });
     node.port.postMessage({ type: "load", wasm, store: window.rockLibrary.readStore(), master, seed: (Math.random() * 4294967295) >>> 0 || 1 }, [wasm]);
-    await ready;
-    await ac.resume();
+    // A tab opened by Song Manager can require a fresh user gesture.
+    // Keep Switch on usable even if the worklet itself is still suspended.
+    if (ac.state==="suspended") {
+      resumeAudio=()=>ac.resume();
+      go.textContent="Switch on";
+      go.disabled=false;
+    }
+    await Promise.all([ready,ac.resume()]);
+    resumeAudio=null;
     document.getElementById("start").hidden = true;
     status.textContent = ac.sampleRate === 44100 ? "On." : `On (the browser runs audio at ${ac.sampleRate} Hz).`;
     syncButtons(); syncKeys();
   } catch (err) {
+    resumeAudio=null;
     go.disabled = false;
     go.textContent = "Switch on";
     status.textContent = "Could not start: " + (err && err.message || err) + ". Chrome, Edge, Firefox and Safari should all work.";

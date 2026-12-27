@@ -5,6 +5,7 @@ function stopPreview(){
   const s=previewSession;
   if(!s)return;
   previewSession=null;
+  $('tempoNow').textContent='';
   clearTimeout(s.timer);
   clearInterval(s.guideTimer);
   clearPlayhead(s);
@@ -94,7 +95,18 @@ function followChords(s,take,start){
   $('pause').disabled=false;
   const update=()=>{
     if(s.paused||s!==previewSession)return;
+    if(s.upcoming && s.ctx.currentTime>=s.upcoming.at){
+      const next=s.upcoming;
+      s.upcoming=null;
+      start=next.at;s.source=next.source;s.bpm=next.bpm;
+      s.tickSeconds=60/(96*s.bpm);
+      queueFasterLoop(s,take,start);
+    }
     const elapsed=Math.max(0,s.ctx.currentTime-start)/s.tickSeconds;
+    if(s.training&&s.loopTicks){
+      const pass=Math.floor(elapsed/s.loopTicks);
+      $('tempoNow').textContent=s.bpm+' BPM · Pass '+(pass+1);
+    }
     const tick=s.from+(s.loopTicks?elapsed%s.loopTicks:elapsed);
     if(index>=0&&take.changes[index].at>tick)index=-1;
     updatePlayhead(s,take,tick);
@@ -109,21 +121,25 @@ function previewError(s,err){
   stopPreview();
   status('Audio preview unavailable. '+err.message,true);
 }
-function streamRock(s,take){
+function streamRock(s,take,nextTempo=null){
+  const seconds=nextTempo ? 60/(96*nextTempo.bpm) : s.tickSeconds;
   const {ctx}=s;
   const url=URL.createObjectURL(new Blob([$('workerSource').textContent],{type:'text/javascript'}));
   try{s.worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
   const rate=44100;
-  const skip=Math.round(rate*s.from*s.tickSeconds);
-  const totalFrames=Math.ceil(rate*(take.length*s.tickSeconds+1));
+  const mix=monitorMix();
+  const skip=Math.round(rate*s.from*seconds);
+  const totalFrames=Math.ceil(rate*(take.length*seconds+1));
   let frames=totalFrames-skip,next=0;
-  const loop=s.loopTicks?ctx.createBuffer(2,Math.round(rate*s.loopTicks*s.tickSeconds),rate):null;
+  const loop=s.loopTicks?ctx.createBuffer(2,Math.round(rate*s.loopTicks*seconds),rate):null;
   if(loop)frames=loop.length;
   // Limit each loaded song to eight seek points. Selecting a new song
   // releases the previous take and its cached engine states.
   const interval=8192*Math.ceil(totalFrames/(8*8192));
   if(!previewCache.has(take))previewCache.set(take,new Map());
   const cache=previewCache.get(take);
+  const key=mix.join()+':'+seconds;
+  if(cache.key!==key){cache.clear();cache.key=key}
   let checkpoint;
   for(const point of cache.values()){
     if(point.frame<=skip&&(!checkpoint||point.frame>checkpoint.frame))checkpoint=point;
@@ -143,6 +159,7 @@ function streamRock(s,take){
         frames-=count;
         if(frames){s.worker.postMessage({audio:true});return}
         s.worker.terminate();
+        if(s.training)return playPracticeBuffer(s,take,loop,nextTempo);
         const source=ctx.createBufferSource();
         source.buffer=loop;source.loop=true;source.connect(ctx.destination);
         const at=ctx.currentTime+.05;
@@ -171,9 +188,9 @@ function streamRock(s,take){
       }
     }catch(e){previewError(s,e)}
   };
-  s.worker.postMessage({audio:true,mod,objects:draft?.preview||objects,id:row.id,skip,checkpoint,interval});
+  s.worker.postMessage({audio:true,mod,objects:draft?.preview||objects,id:row.id,skip,checkpoint,interval,mix,bpm:nextTempo?.bpm||s.bpm});
 }
-async function startPreview(take,from=0,loopTicks=0){
+async function startPreview(take,from=0,loopTicks=0,training=null){
   if(!take||previewSession)return;
   let s;
   try{
@@ -181,6 +198,10 @@ async function startPreview(take,from=0,loopTicks=0){
     const rock=$('sound').value==='rock';
     $('loopVerse').setAttribute('aria-pressed',String(!!loopTicks));
     s=previewSession={ctx,from,loopTicks,paused:false,tickSeconds:rock?60/(96*take.bpm):Math.round(60000000/take.bpm)/96000000};
+    if(training){
+      s.training=training;s.bpm=training.bpm;
+      s.tickSeconds=60/(96*s.bpm);
+    }
     s.bars=document.querySelectorAll('#sheet .bar');
     $('pause').hidden=false;
     $('pause').disabled=true;
@@ -192,6 +213,7 @@ async function startPreview(take,from=0,loopTicks=0){
     await ctx.resume();
     if(s!==previewSession)return;
     if(rock)return streamRock(s,take);
+    take=mixedSong(take);
     const bytes=await midiFile(row.title,take).arrayBuffer();
     if(s!==previewSession)return;
     const gm=s.gm=new WebAudioTinySynth({context:ctx,quality:1,voices:64});

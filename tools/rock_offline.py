@@ -22,6 +22,7 @@ page = page.replace('href="../manager/"', 'href="https://youlsaion.github.io/ROC
 page = page.replace('id="mapsend"', 'id="mapsend" style="display:none"')
 backup = (src.parent / "fm1backup.js").read_text(encoding="utf8").replace("export ", "")
 library = (src / "library.js").read_text(encoding="utf8")
+library = library.replace('import "./rockbridge.js";',(src.parent / "rockbridge.js").read_text(encoding="utf8"))
 library = re.sub(r'^import .*?from "./fm1backup.js";', lambda _: backup, library, flags=re.M)
 page = page.replace('<script type="module" src="library.js"></script>', '<script type="module">\n' + library + '\n</script>')
 page = page.replace('href="../"', 'href="#"')

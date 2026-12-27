@@ -2,6 +2,15 @@
 // Backup and restore of ROCK-1's stored data over USB MIDI (the installer page): the messages, the file, and nothing that touches the browser, so a node test can check
 // them against the firmware's (firmware/src/backup_proto.h, which describes the protocol).
 
+// A device shared with other firmware can retain these two non-ROCK records.
+// Only skip exact signatures in a library with ROCK-compatible globals.
+// Never relax the installer's flash validation or rewrite the original map.
+export function bkUnrelated(id, data, objects) {
+  const signature = (b,n,magic) => b?.length===n && new DataView(b.buffer,b.byteOffset,n).getUint32(0,true)===magic;
+  return ((id===2 && signature(data,208,0x4f574e33)) || (id===0 && signature(data,152,0x37595353))) &&
+    signature(objects.get(4),64,0x4c474d50);
+}
+
 export const BK_CHUNK = 256, BK_FRAME = 64, BK_MAX = 3840;
 
 // the flash objects worth keeping (plat.h OBJ_*; the panel's calibration, 1, is the unit's own and is never saved), in the order they are read and written
@@ -81,7 +90,7 @@ export function bkParseFrame(d) {
 
 // an answer (F0 7D 50 44 obj idx status F7): the chunk's place, or 0x7F for the write; status 0 is well
 export function bkParseAck(d) {
-  if (d.length !== 8 || d[0] !== 0xF0 || d[1] !== 0x7D || d[2] !== 0x50 || d[3] !== 0x44) return null;
+  if (d.length !== 8 || d[0] !== 0xF0 || d[1] !== 0x7D || d[2] !== 0x50 || d[3] !== 0x44 || d[7] !== 0xF7) return null;
   return { obj: d[4], idx: d[5], status: d[6] };
 }
 
@@ -129,5 +138,44 @@ export function bkDecode(buf) {
     objs.push({ id, data: buf.slice(p, p + len) });
     p += len;
   }
+  if (p !== buf.length-4 || new Set(objs.map(o=>o.id)).size!==objs.length)
+    throw new Error("Invalid backup directory");
   return { info, objs };
+}
+
+// Validate the complete restore before touching storage. A long JAM uses
+// a head and one matching tail. The spare tail may belong to an older take.
+export function bkRestorePlan(objs, valid, current=new Map()) {
+  const records=new Map(objs.map(o=>[o.id,o.data]));
+  if(!records.size || records.size!==objs.length)throw Error("Invalid backup directory");
+  const plan=[], skipped=[];
+  for(const {id,data} of objs){
+    if(!BK_OBJECTS.some(o=>o.id===id)||!data.length||data.length>BK_MAX)throw Error("Unsupported backup record");
+    if(bkUnrelated(id,data,records)){skipped.push(bkName(id));continue}
+    if(!valid(id,data))throw Error("Invalid record: "+bkName(id));
+  }
+  for(const {id} of BK_OBJECTS){
+    const data=records.get(id);
+    if(!data||bkUnrelated(id,data,records))continue;
+    if(id<30||id>35){plan.push({id,data});continue}
+    if((id-30)%3){
+      if(!records.has(id-(id-30)%3))throw Error("Missing JAM head");
+      continue;
+    }
+    if((data.length!==3516 && !(data.length===16 && !data[8] && !data[9])) || data[14]>1)throw Error("Invalid JAM head");
+    const count=data[8]+256*data[9];
+    if(count>1400)throw Error("Invalid JAM count");
+    if(count<=700){plan.push({id,data});continue}
+    const tail=records.get(id+1+data[14]);
+    if(!tail || tail.length!==3516 || !data.slice(0,16).every((v,i)=>v===tail[i]))
+      throw Error("Missing or mismatched JAM tail");
+    // Keep a currently linked tail intact until the new head commits.
+    const old=current.get(id);
+    const slot=old && old.length===3516 && old[14]<2 ? 1-old[14] : data[14];
+    const body=tail.slice(),head=data.slice();
+    body[14]=head[14]=slot;
+    plan.push({id:id+1+slot,data:body},{id,data:head});
+  }
+  if(!plan.length)throw Error("No supported backup records");
+  return {plan,skipped};
 }

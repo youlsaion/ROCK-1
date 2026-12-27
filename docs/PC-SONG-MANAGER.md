@@ -1,10 +1,57 @@
 # ROCK-1 PC Song Manager
 
-**v0.9.8** · Open the matching `ROCK-1-Song-Manager.html` in desktop Chrome or Edge. You can compose and export without a device. For USB transfer, use an FM-1 running v0.9.8. Earlier builds may lack support for custom lengths, song order or individual section changes.
+**ROCK-1 1.0 · PC Song Manager and FM-1 firmware**
+
+Click **ROCK-1 ↗** in the header to open the [GitHub project](https://github.com/youlsaion/ROCK-1) in a new tab.
+
+ROCK-1 playback and WAV export use the 1.0 instrument sounds and mix. GM playback uses a separate synthesizer. Open the local `ROCK-1-Song-Manager.html` in desktop Chrome or Edge. You can compose and export without a device. For USB transfer, use an FM-1 running v0.9.9 or later for setlists or v0.9.8 and later for individual songs. Earlier builds may lack support for custom lengths, song order or individual section changes.
+
+## Rehearsal and live performance
+
+### Repeat and speed up
+
+1. Select a song and click **Load Song**. Click the heading above a section to loop that occurrence, including any local chords and key change.
+2. For a custom passage, click **A–B** and click its first and last bars. Both ends are included. A second way is to click the first bar and Shift-click the last. The yellow line shows the range. **Loop** restarts it.
+3. Open **Tempo Trainer**. For example, set bars 9–12, start 80 BPM, goal 120 BPM, add 5 BPM every 2 loops. Check **One-bar count-in** for a lead-in and click **Start loop**. Set start and goal equal for a steady tempo. The allowed range is 70–190 BPM and a loop can last up to five minutes.
+4. The chart and guitar guide follow the band. The trainer renders ROCK-1 sounds at each tempo to preserve pitch. If a faster pass needs more time to render, the band repeats at the current tempo until a complete loop boundary. Use **Pause**, **Resume** or **Stop** as usual.
+
+![Repeat bars 9–12 twice at each tempo, from 80 to 120 BPM.](img/rock-pc-trainer-rc1.png)
+
+Practice does not change the saved song. Exports use the full arrangement at the song tempo.
+
+### Mixer and stems
+
+Click **Mixer** after loading a song. Each row has **M** for mute, **S** for solo and a volume slider. Solo several parts to hear them together. Mute wins over solo. **Reset** restores all tracks to 100%. Changing the mix during playback restarts the current bar or loop. The mix stays local to this tab.
+
+- **Download MIDI** includes the audible tracks, with levels applied to note velocities. For example, solo Bass to export just bass and the tempo and chord information.
+- **Download WAV** renders the current stereo ROCK-1 mix. Choosing GM changes playback only.
+- **Download stems ZIP** renders one aligned 44.1 kHz, 16-bit stereo WAV per selected part with notes. A recorded JAM replaces the corresponding automatic part. The files are rendered separately through the effects, so their sum can differ from the stereo mix. Leave the dialog open while rendering.
+
+![Bass soloed for listening and export. Reset brings back the full band.](img/rock-pc-mixer-rc1.png)
+
+### Build a performance setlist
+
+1. **Connect FM-1** with firmware v0.9.9 or later. Finish any pending name sync, stop playback and save your JAM first.
+2. Open **Setlist** at the top of the library. Choose up to 16 entries. You can repeat songs and mix factory pieces with personal arrangements. Use the arrows to swap neighbors. Empty positions are skipped.
+3. **Live navigation** routes PRESETS and long OCT presses through the setlist. Choose **SETLIST** as the DJ source for automatic playback in order. SMART (default) varies sounds within each genre. Choose ORIGINAL to keep the arrangement sounds or SHUFFLE to use the full bank. Use a matching firmware and editor for all three choices. Check **Wait** on a destination to cue it silently after a transition.
+4. **Send setlist to FM-1** downloads a backup, checks the current library, writes just the setlist settings and verifies them. No restart is required. If the library has changed, reconnect to refresh it. Closing without sending discards the staged changes.
+5. When working from a backup containing global settings, **Download backup** creates a separate copy with the new list. Keep your original backup. The installer overwrites entire records present in the backup. A My Songs bank can replace nine slots.
+
+<img src="img/rock-pc-setlist-rc1.png" width="390" alt="SETLIST and SMART selected. Whiskey Mile waits for PLAY in slot 2.">
 
 ## Play a song in the web emulator
 
-Use v0.9.8 of both tools. In Song Manager, choose **Save song ↓** to download an editable `.rock1song`. In the emulator, click **Switch on**, wait for HOME and choose **Open song**. The emulator loads a new copy into the first empty My Songs slot. Press **Play**. Importing another revision uses another slot.
+Choose **Open in Emulator** on a library song or draft. Allow the new tab. The arrangement goes into a free My Songs slot. If audio is blocked, switch on the emulator. Press **Play** when the title appears. The editable arrangement travels without a recorded JAM.
+
+To bring a performance back, stop and **Save** in the emulator, then choose **Edit in Song Manager**. A new tab opens the saved arrangement with its library and linked JAM for local editing and export. Unsaved edits stay in the emulator. This does not connect to or write to a physical FM-1.
+
+![Day Trip in the emulator with Edit in Song Manager below the keyboard](img/rock-pc-emu-rc1.png)
+
+A shared FM-1 can contain unrelated settings and CLASSIC records. For the two recognized formats, Song Manager shows a warning and uses defaults for those records while retaining the originals in its backup. The emulator asks before skipping them. Keep the original file, as a backup exported from the emulator contains only supported records.
+
+Extract the Offline Studio ZIP and keep the two apps in the sibling `manager/` and `emu/` directories. For separate downloads or a blocked pop-up, use the file workflow below.
+
+Both tools also accept v0.9.8 song files. In Song Manager, choose **Save song ↓** to download an editable `.rock1song`. In the emulator, click **Switch on**, wait for HOME and choose **Open song**. The emulator loads a new copy into the first empty My Songs slot. Press **Play**. Importing another revision uses another slot.
 
 For an external keyboard, click **Connect MIDI**, allow access and select the input. Press **Jam**. K1 chooses the instrument and K4 selects Free, Scale or Chord (Keys and Bass only). Use **Rec** to record, **Play / Stop** to stop and **Save** to keep the take. Use **Release notes** if a key sticks.
 
@@ -23,7 +70,7 @@ For an external keyboard, click **Connect MIDI**, allow access and select the in
 | Explore a device backup offline | **Open backup** → choose a `.p1bak` file |
 | Listen, print or export without editing | Select a song → **Load Song** → **Play MIDI**, **Download MIDI**, **Download WAV** or **Print / PDF** |
 
-**Which version am I using?** Open the editor. Look for **Song order** above **Chord progression** and **v0.9.8** in the footer. Save any draft before refreshing an old browser tab. Download links are listed at the end of this guide.
+**Which version am I using?** Open the editor. Look for **Song order** above **Chord progression** and **v1.0.0** in the footer. Save any draft before refreshing an old browser tab. Download links are listed at the end of this guide.
 
 **Before connecting**, stop the band, save any pending JAM, leave the JAM screen with HOME and close the FM-1 song menu. Turn off manual USB host mode if you enabled it. Use a USB data cable and close other tools using the MIDI ports. Choose **Connect FM-1** and allow MIDI SysEx. Select **Save backup** to keep a copy of the device library.
 
@@ -107,7 +154,7 @@ You can use up to **24 steps**, including Off steps. Keep at least one enabled s
 
 A song can start on a Chorus, repeat a section consecutively, or finish on a Solo. An Outro in the middle plays its ending pattern and continues to the next step. The last enabled step determines where a full pass ends.
 
-## Create a song · v0.9.8
+## Create a song
 
 1. Press **+ New Song**. A selected library piece supplies the starting factory style. Give the song a name of up to 12 printable ASCII characters. Choose **Genre** and **Style** first. Changing Genre or Style resets the band, chords, section lengths, order and step variations. **Undo** restores the previous draft.
 2. Set the key, mode and tempo (70–190 BPM). Changing key transposes the progression. Switching to a pentatonic mode maps degrees VI and VII back to I and II.
@@ -191,7 +238,7 @@ In **Band settings**, choose a bass line independently of the instrument sound. 
 
 ## Choose a source
 
-- **Connect FM-1** loads the connected device's saved arrangements, titles, favorites, setlist, personal copies and JAM performances. Save pending edits, close other MIDI tools and allow MIDI with SysEx. Use one connected FM-1 running ROCK-1 v0.9.7 or later. Writing an arrangement from the PC requires compatible v0.9.8 firmware.
+- **Connect FM-1** loads the connected device's saved arrangements, titles, favorites, setlist, personal copies and JAM performances. Save pending edits, close other MIDI tools and allow MIDI with SysEx. Use one connected FM-1 running ROCK-1 v0.9.7 or later. Writing an arrangement from the PC requires v0.9.8 or later.
 - **Open backup** loads a local ROCK-1 `.p1bak` file. You can work without USB. A backup only contains the data the installer captured.
 - **SAVED M01** on the FM-1 means the song is in **My Songs → M01**. On the FM-1, Save As between M slots also copies a linked JAM and needs space for that recording. PC Save As copies only the arrangement.
 - **Saved** opens by default and shows saved arrangements, personal copies and pieces with JAM takes. When the library is empty, click **Browse all songs**. Choose **All songs** to browse all 220 genre pieces and any personal copies. Filter by genre, Saved, My Songs, JAM takes, Favorites or Setlist. A blue **♪ 70** badge means the JAM take contains 70 recorded notes. Search checks both the original and edited title.
@@ -212,7 +259,7 @@ In **Band settings**, choose a bass line independently of the instrument sound. 
 
 These examples use an FM-1 backup and a simulated USB connection. The example rename leaves the physical library unchanged.
 
-The band can keep playing on hardware that supports seamless flash writes. If the FM-1 is busy, close the device rename editor, stop recording or playback, then click **Sync FM-1** again. Your staged titles stay on the PC. A full backup restore through the installer still requires a restart.
+The band can keep playing on hardware that supports seamless flash writes. If the FM-1 is busy, close the device rename editor, stop recording or playback, then click **Sync FM-1** again. Your staged titles stay on the PC. A full backup restore through the installer still requires a restart. [Review the recovery steps](MANUAL.md#1-installation-and-recovery) before restoring. A backup can replace a whole song bank. Keep both the original file and the pre-restore copy.
 
 If you opened a backup from disk, **Sync FM-1** is unavailable. To change titles on a device, connect it and edit the titles in the live library.
 
@@ -230,9 +277,13 @@ Select a song and click **Load Song**. The offline engine runs one FULL arrangem
 
 **ROCK-1** runs the firmware sound engine on your PC with the song's instrument settings. **GM** plays the exported MIDI file through the bundled WebAudio TinySynth synthesizer. Both work offline and include recorded JAM parts. The selector affects playback only. Your DAW may use different sounds.
 
+**Printing and DAW import.** Choose A4 and check the first page for the title, scale and fret numbers. The printed guide keeps the opening key and the selected pattern even during a key change. Printing from a later bar returns you to that passage afterward. For MIDI import, enable the file tempo and meter in your DAW. Chords are text events and sections are markers. Generated keyboard notes shorter than three ticks can be extended to 12 ticks, stopping at the next attack or the end. Drum notes end at the next strike of the same key if it comes within ten ticks. JAM keeps its recorded start and duration.
+
+In Cakewalk Sonar, open the MIDI as a project and choose **Views → Markers** to see sections and chord text. Place all WAV stems at bar 1, beat 1. Keep leading silence, including the vocal entrance after the Intro. Mute the MIDI instruments when auditioning the WAV tracks. Export all files from the same loaded take. A new My Songs copy can generate different parts from the factory piece.
+
 Recorded voices replace the corresponding automatic parts, including rests. JAM pitches follow the song key and instrument register. A linked take supplies the meter. If a recorded part seems silent, check where the first played note falls. Silence before that note is part of the take. Other songs use 4/4 because the live meter control is temporary. If a recording extends beyond the last enabled step, its remaining notes stay in the MIDI. Synth timbre, effects, bends and live knob movements are not encoded. Your DAW or General MIDI player supplies the sounds.
 
-Click any bar to start from its first beat, even while paused. You can also focus a bar with Tab and press Enter or Space. **Pause** holds your exact position. **Resume** continues from there. **Stop** resets the preview. The first jump to a later bar can take a few seconds with ROCK-1. Downloads always include the full arrangement.
+Click any bar to start from its first beat, even while paused. You can also focus a bar with Tab and press Enter or Space. **Pause** holds your exact position. **Resume** continues from there. **Stop** resets the preview. The first jump to a later bar can take a few seconds with ROCK-1. Downloads use the full song length and the selected mix.
 
 The current bar turns yellow. The line below it shows progress through the bar. When a bar contains several chords, the active one is underlined. The controls show the section, bar number and chord. Clear **Follow chart** to scroll freely while the highlight keeps moving. Turn it back on to return to the current bar. Playback indicators stay off the printed chart.
 
@@ -258,7 +309,7 @@ For a paper copy like the example below, return to Pattern A before printing. Th
 
 ## Downloads
 
-[Open PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/) in desktop Chrome or Edge. For offline use, [download the ZIP](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.8/ROCK-1-0.9.8-PC-Song-Manager.zip), extract it and open **ROCK-1-Song-Manager.html**. Both versions run the ROCK-1 engine locally. You choose when to download files or sync titles to the FM-1.
+[Open PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/) in desktop Chrome or Edge. For offline use, [download the ZIP](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.0/ROCK-1-1.0.0-PC-Song-Manager.zip), extract it and open **ROCK-1-Song-Manager.html**. Both versions run the ROCK-1 engine locally. You choose when to download files or sync titles to the FM-1.
 
 
 

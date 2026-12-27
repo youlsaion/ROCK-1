@@ -12,6 +12,8 @@ function renderBlock(){
 function renderAudio(data){
   if(data.mod){
     dsp=engine(data.mod,data.objects);
+    if(data.bpm)dsp.rehearsal_tempo(data.bpm);
+    if(data.mix)dsp.monitor_mix(...data.mix);
     if(dsp.setup_song(data.id)<=0)throw Error('Cannot load ROCK-1 sounds.');
     channels=[0,1].map(i=>new Float32Array(dsp.memory.buffer,dsp.preview_channel(i),8192));
     interval=data.interval;
@@ -27,8 +29,10 @@ function renderAudio(data){
 
 // Render one full arrangement, including the same release tail as preview.
 // Chunked PCM keeps the JS heap independent of song length.
-function renderWav({mod,objects,id,ticks}){
-  const e=engine(mod,objects), bpm=e.setup_song(id), rate=44100;
+function renderWav({mod,objects,id,ticks,mix}){
+  const e=engine(mod,objects);
+  if(mix)e.monitor_mix(...mix);
+  const bpm=e.setup_song(id), rate=44100;
   if(!(bpm>0 && ticks>0))throw Error('Cannot load ROCK-1 audio.');
   const frames=Math.ceil(rate*(ticks*60/(96*bpm)+1)), size=frames*4;
   if(!Number.isSafeInteger(size)||size>0xffffffff-36)throw Error('Song exceeds the WAV file size limit.');

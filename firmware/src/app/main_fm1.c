@@ -534,7 +534,7 @@ static void px_service(void)
         else if (e >> 28 == 4u) {                        /* backup: send an object (a restore under way is dropped) */
             const uint32_t obj = e & 0x7Fu;
             /* Read-only probes: 127 = seven-bit restore, 126 = live title sync. */
-            if ((obj==125u || obj==124u || obj==123u || obj==122u || obj==121u || obj==120u) && bk_rd_obj==0xffffffffu && ui_restore_state()!=1) {
+            if ((obj==125u || obj==124u || obj==123u || obj==122u || obj==121u || obj==120u || obj==119u) && bk_rd_obj==0xffffffffu && ui_restore_state()!=1) {
                 bk_sess.mask=0;
                 create_ready=(uint8_t)(126u-obj);
                 bk_buf[0]=create_ready; /* 125 recipe, 124 full-row edit, 123 section chart, 122 lengths, 121 order */

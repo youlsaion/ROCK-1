@@ -110,6 +110,11 @@ __attribute__((used, visibility("default"))) float *web_bg(void)
     return bg_out;
 }
 
+__attribute__((used, visibility("default"))) int web_song_id(void)
+{
+    return sl_id()-1;
+}
+
 /* The browser selector and the physical encoder use the same bank switch. */
 __attribute__((used, visibility("default"))) int web_genre(void)
 {

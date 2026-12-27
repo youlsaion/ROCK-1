@@ -1,0 +1,113 @@
+name: Attach ROCK-1 Web Player and VIBE files
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing published release tag (for example v1.0.0)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+
+concurrency:
+  group: rock-1-vibe-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check the published release and tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$ ]]
+          test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = false
+          echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Vibe-FM-SDK/vibe-fm-sdk
+          ref: bf4b58f8d85a8ead9baae9d456412a438deaa630
+          path: build/vibe-sdk
+          persist-credentials: false
+          sparse-checkout: |
+            sdk
+            tools
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install the toolchain
+        run: |
+          python -m pip install ziglang==0.13.0 Pillow==11.3.0
+          sudo apt-get update -qq
+          sudo apt-get install -y wabt
+      - name: Build, validate and package the tagged code
+        run: |
+          ZIG=$(python -c 'import pathlib, ziglang; print(pathlib.Path(ziglang.__file__).parent / "zig")')
+          python tools/build_hub.py --sdk build/vibe-sdk/sdk --zig "$ZIG" --release-tag "$TAG"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rock-1-vibe
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            build/vibe/${{ env.VERSION }}/rock-1.wasm
+            build/vibe/${{ env.VERSION }}/rock-1.json
+            build/vibe/${{ env.VERSION }}/ROCK-1-${{ env.VERSION }}-VIBE.zip
+
+  attach:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: rock-1-vibe
+          path: assets
+      - name: Attach missing files and verify uploaded bytes
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cd assets
+          files=(rock-1.wasm rock-1.json "ROCK-1-${TAG#v}-VIBE.zip")
+          sha256sum "${files[@]}"
+          existing=$(gh release view "$TAG" --json assets --jq '.assets[].name')
+          mkdir verified
+          missing=()
+          for file in "${files[@]}"; do
+            if grep -Fxq "$file" <<< "$existing"; then
+              gh release download "$TAG" -p "$file" -D verified
+              cmp "$file" "verified/$file" || { echo "::error::Existing $file differs. Nothing overwritten."; exit 1; }
+            else
+              missing+=("$file")
+            fi
+          done
+          if (( ${#missing[@]} )); then
+            gh release upload "$TAG" "${missing[@]}"
+            for file in "${missing[@]}"; do
+              gh release download "$TAG" -p "$file" -D verified
+              cmp "$file" "verified/$file"
+            done
+          fi

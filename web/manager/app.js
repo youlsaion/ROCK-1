@@ -8,6 +8,9 @@ function node(type,text,cls){const el=document.createElement(type);if(text!=null
 function controls(){
   for(const id of ['open','read','backup','rename','generate','search','filter','genre'])$(id).disabled=busy;
   $('results').inert=busy;
+  $('setEdit').disabled=busy||!!draft;
+  $('rehearse').hidden=!song||busy;
+  $('toEmu').disabled=busy||!row;
   $('editSong').hidden=!!draft;
   $('editSong').disabled=busy;
   draftControls();
@@ -26,6 +29,8 @@ function download(name,data){
 }
 function library(data,label,live=false,metadata={}){
   const items=catalogue(mod,data);
+  const ignored=[...data].filter(([id,b])=>bkUnrelated(id,b,data)).map(([id])=>bkName(id));
+  if(ignored.length)label+=' · Using defaults for '+ignored.join(', ');
   objects=data;rows=items;original=data.get(36)?.slice();online=live;changed=false;info=metadata;
   $('origin').textContent=label;
   $('search').value='';$('filter').value='saved';$('genre').value='';
@@ -114,12 +119,17 @@ function chart(){
   stickySizes.disconnect();
   const el=$('sheet');el.replaceChildren();el.hidden=false;$('empty').hidden=true;
   const head=node('div',null,'top');head.append(node('h2',row.title),node('span',row.genre+'  /  '+row.number+'   ·   '+metrics()));el.append(head);
-  el.append(soloGuide(song));
+  el.append(soloGuide(song));initPractice();
   stickySizes.observe(document.querySelector('.exports'));
   stickySizes.observe(el.querySelector('.guide'));
   for(const s of song.sections){
     const block=node('section',null,'group'),grid=node('div',null,'bars');
     block.append(node('h3',sectionLabel(s)+'   /   '+s.bars.length+(s.bars.length===1?' bar':' bars')),grid);
+    const label=block.firstChild;
+    const jump=node('button',label.textContent);
+    jump.title='Loop this section';jump.setAttribute('aria-label','Loop '+label.textContent+' from bar '+s.bar);
+    jump.onclick=()=>practiceRange(s.bar,s.bar+s.bars.length-1,true);
+    label.replaceChildren(jump);
     s.bars.forEach((bar,i)=>{
       const box=node('div',null,'bar');box.append(node('small',s.bar+i));
       box.dataset.part=sectionLabel(s);
@@ -128,7 +138,8 @@ function chart(){
       box.setAttribute('role','button');
       box.title='Play from bar '+number;
       box.setAttribute('aria-label',box.title+' · '+s.part+' · '+bar.map(c=>c.chord).join(', '));
-      box.onclick=()=>{
+      box.onclick=event=>{
+        if(selectPracticeBar(number,event.shiftKey))return;
         stopPreview();
         startPreview(song,(number-1)*song.span);
       };
@@ -186,7 +197,7 @@ $('wav').onclick=()=>{
         status('WAV ready · ROCK-1 stereo · 44.1 kHz / 16-bit');
       }else $('wav').textContent='Cancel WAV · '+data.percent+'%';
     };
-    job.postMessage({wav:true,mod,objects:draft?.preview||objects,id:row.id,ticks:song.length});
+    job.postMessage({wav:true,mod,objects:draft?.preview||objects,id:row.id,ticks:song.length,mix:monitorMix()});
   }catch(e){cancelWav();status(e.message,true)}
   finally{URL.revokeObjectURL(url)}
 };
@@ -234,7 +245,10 @@ $('generate').onclick=()=>{
   loadSong();
 };
 const stem=()=>row.genre+'-'+row.number+'-'+row.title.replace(/[^A-Za-z0-9_-]+/g,'-');
-$('mid').onclick=()=>download(stem()+'.mid',midiFile(row.title,song));
+$('mid').onclick=()=>{
+  try{download(stem()+'.mid',midiFile(row.title,mixedSong(song)))}
+  catch(e){status(e.message,true)}
+};
 $('preview').onclick=()=>previewSession?stopPreview():startPreview(song);
 $('pause').onclick=togglePause;
 $('follow').onchange=()=>revealBar(previewSession?.activeBar);
@@ -242,6 +256,27 @@ $('sound').onchange=()=>{
   if(previewSession){stopPreview();startPreview(song)}
 };
 window.addEventListener('pagehide',stopPreview);
+// Chromium can retain the sticky chart's scroll offset when paginating.
+// Reset for both the toolbar and Ctrl+P, then restore the rehearsal position.
+let printPosition,printGuide;
+window.addEventListener('beforeprint',()=>{
+  if ($('sheet').hidden || printPosition) return;
+  printPosition=[window.scrollX,window.scrollY];
+  // A live modulation must not change the printed song's opening key.
+  if(song?.guides){
+    printGuide=$('sheet').querySelector('.solo');
+    printGuide?.replaceWith(soloGuide(song));
+  }
+  window.scrollTo(0,0);
+});
+window.addEventListener('afterprint',()=>{
+  if(printGuide){
+    $('sheet').querySelector('.solo')?.replaceWith(printGuide);
+    printGuide=null;
+  }
+  if (printPosition) window.scrollTo(...printPosition);
+  printPosition=null;
+});
 $('pdf').onclick=()=>window.print();
 $('txt').onclick=()=>download(stem()+'-chords.txt',new Blob([chartText()],{type:'text/plain;charset=utf-8'}));
 function backup(){

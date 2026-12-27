@@ -645,7 +645,7 @@ static struct {
  * same piece and the same sound choices. Nothing is written on a skip. */
 static struct {
     uint32_t seed;
-    uint8_t order[SONG_BASE], pos, active, end, started, first_copy;
+    uint8_t order[SONG_BASE], pos, active, end, started, first_copy, count, scope, sound, waiting;
     uint8_t patched, singer;
     int16_t before[8], after[8];
 } shuffle;
@@ -683,9 +683,13 @@ int ui_dirty(void) { return project_pending(); }
 static void edited(void) { if (active_song) song_dirty = 1; else proj.edited |= (uint16_t)(1u << proj.piece); }   /* the piece changed */
 /* THE SET LIST (0.15.21): sixteen slots, each a genre's piece (glob.sl, kept with the player's three). With Play on, the auto-DJ's next piece is
  * the list's next slot (across genres), and PRESETS steps through the list instead of the bank (with SEL: on the next bar). */
+static const char *const DJ_SOUND[]={"2 SMART","2 ORIGINAL","2 SHUFFLE"};
+static const char *const DJ_SCOPE[]={"ALL","GENRE","FAV","MY SONGS","SETLIST"};
+static int sl_wait(int i) { return (glob.wait[i/8]>>(i%8))&1; }
+static int sl_id(void) { return active_song ? SONG_BASE+active_song : proj.genre*NPIECES+proj.piece+1; }
 static int sl_find(void)                        /* the slot of the piece playing, or 0xFF */
 {
-    const int e = proj.genre * NPIECES + proj.piece + 1;
+    const int e = sl_id();
     int s;
     if (ui.sl_pos < SL_N && glob.sl[ui.sl_pos] == e)
         return ui.sl_pos;
@@ -881,7 +885,7 @@ static void mix_key(int k)
         ui.dj_fill = 0;
         say("AUTO-DJ", ui.dj_on ? "ON" : "OFF");
     } else if (c == 26) {
-        char t[12];
+        char t[sizeof "WITH THE CHORDS"];
         ui.dj_len = (uint8_t)((ui.dj_len + 1) % 5);
         if (ui.dj_len == 4) {
             const char *q = "WITH THE CHORDS";
@@ -1299,6 +1303,7 @@ static int knob_get(int k)
         return ui.slsl % SL_N;
     if (k == K_SLGN || k == K_SLPC) {            /* (an empty slot: genre 0, "Empty") */
         const int e = glob.sl[ui.slsl % SL_N];
+        if (e>SONG_BASE) return k==K_SLGN ? EN_NGENRE+1 : e-SONG_BASE-1;
         return !e ? 0 : k == K_SLGN ? (e - 1) / NPIECES + 1 : (e - 1) % NPIECES;
     }
     if (k == K_SLON)
@@ -1371,7 +1376,7 @@ static void knob_range(int k, int *lo, int *hi)
     }
     if (k == K_SLSL || k == K_SLGN || k == K_SLPC || k == K_SLON) {
         *lo = 0;
-        *hi = k == K_SLSL ? SL_N - 1 : k == K_SLGN ? EN_NGENRE : k == K_SLPC ? NPIECES - 1 : 1;
+        *hi = k == K_SLSL ? SL_N - 1 : k == K_SLGN ? EN_NGENRE+1 : k == K_SLPC ? (glob.sl[ui.slsl%SL_N]>SONG_BASE ? SONG_COUNT : NPIECES) - 1 : 1;
         return;
     }
     if (k == K_PGSL || k == K_PGCH || k == K_PGBR || k == K_PGPL || k == K_PGTY) {
@@ -1409,7 +1414,7 @@ static void knob_text(int k, char *b)
         return;
     }
     if (k == K_KEY || k == K_SONG) {
-        const char *label = k == K_KEY ? song_spelling()[sound_root()] : shuffle.active ? "DJ" : song_labels[en_song_pick];
+        const char *label = k == K_KEY ? song_spelling()[sound_root()] : shuffle.waiting ? "WAIT" : shuffle.active ? "DJ" : song_labels[en_song_pick];
         while ((*b++ = *label++) != 0) {}
         return;
     }
@@ -1463,7 +1468,7 @@ static void knob_text(int k, char *b)
     }
     if (k == K_SLSL || k == K_SLGN || k == K_SLPC || k == K_SLON) {   /* the set list: the slot (1 ..), its genre (or Empty), its piece (01 ..), Play */
         const int v = knob_get(k), e = glob.sl[ui.slsl % SL_N];
-        const char *s = k == K_SLON ? (v ? "On" : "Off") : k == K_SLGN ? (e ? en_genre_name(v - 1) : "Empty") : k == K_SLPC && !e ? "-" : 0;
+        const char *s = k == K_SLON ? (v ? "On" : "Off") : k == K_SLGN ? (e>SONG_BASE ? "My Songs" : e ? en_genre_name(v - 1) : "Empty") : k == K_SLPC && !e ? "-" : 0;
         int n = 0;
         if (!s) {
             itoa_u((uint32_t)v + 1u, b);
@@ -1664,20 +1669,29 @@ static void knob_set(int k, int v)
         return;
     }
     if (k == K_SLGN || k == K_SLPC || k == K_SLON) {   /* the set list: kept with the player's three (written a moment after) */
+        if (shuffle.active && shuffle.scope==4 && k!=K_SLON) {
+            say("SET LIST","STOP DJ FIRST"); return;
+        }
         uint8_t *const e = &glob.sl[ui.slsl % SL_N];
         if (k == K_SLON) {
             glob.sl_on = (uint8_t)(v > 0);
             ui.sl_pos = (uint8_t)sl_find();      /* (on: it goes on from the piece playing, if it is in the list) */
             ui.sl_q = 0;
-        } else if (k == K_SLGN && v <= 0) {
-            *e = 0;                              /* Empty */
+        } else if (k==K_SLGN && v<=0) {
+            *e=0;
+            glob.wait[ui.slsl/8]&=~(1u<<(ui.slsl%8));
         } else if (!*e) {
-            *e = (uint8_t)(proj.genre * NPIECES + proj.piece + 1);   /* an empty slot turned: the piece playing goes in */
-        } else if (k == K_SLGN) {
-            *e = (uint8_t)((v > EN_NGENRE ? EN_NGENRE - 1 : v - 1) * NPIECES + (*e - 1) % NPIECES + 1);
-        } else {
-            *e = (uint8_t)((*e - 1) / NPIECES * NPIECES + (v < 0 ? 0 : v > NPIECES - 1 ? NPIECES - 1 : v) + 1);
-        }
+            *e=sl_id();
+        } else if ((k==K_SLGN && v>EN_NGENRE) || (k==K_SLPC && *e>SONG_BASE)) {
+            int d=k==K_SLPC && v<*e-SONG_BASE-1 ? -1 : 1;
+            int m=k==K_SLGN ? 0 : v;
+            while (m>=0 && m<SONG_COUNT && !song_source[m]) m+=d;
+            if (m>=0 && m<SONG_COUNT) *e=SONG_BASE+1+m;
+            else { say("MY SONGS","NO MORE SONGS"); return; }
+        } else if (k==K_SLGN) {
+            *e=(v-1)*NPIECES+(*e>SONG_BASE ? 0 : (*e-1)%NPIECES)+1;
+        } else *e=(*e-1)/NPIECES*NPIECES+(v<0?0:v>=NPIECES?NPIECES-1:v)+1;
+        ui.sl_pos=sl_find();
         project_globals();
         return;
     }
@@ -3307,6 +3321,7 @@ static int tx_start(void)                      /* the mix begins, on a phrase li
         return 0;
     if (sl >= 0) {                              /* explicit set list keeps its order */
         nx = glob.sl[sl] - 1;
+        if (nx<0 || nx>=SONG_BASE) return 0;
         next = jy_eval(nx);
         style = dj_edge(jy_eval(cur), next, ui.fxs[EN_FXS_SX_MIXES] & 3u, en_ext, ui.tx_recent,
                         ui.sm_e, tx_favored(proj.genre, nx / NPIECES)).style;
@@ -3645,15 +3660,25 @@ static void shuffle_restore(void)
             en_set(p,proj.par[p]);
         }
     }
-    take_controls[TK_TONE] = glob.voice ? glob.voice-1 : shuffle.singer;
+    take_controls[TK_TONE] = active_song && (proj.prg[5]&128) ? shuffle.singer : glob.voice ? glob.voice-1 : shuffle.singer;
     en_take_set(TK_TONE,take_controls[TK_TONE]);
 }
 static void shuffle_off(void)
 {
     if (!shuffle.active) return;
     shuffle_restore();
-    shuffle.active = 0;
+    shuffle.active = shuffle.waiting = 0;
     en_band(BAND_SHUFFLE,0);
+}
+/* Walk the three choices without immediate repeats within one style.
+ * Rebuild only on song changes so back/forward needs no history buffer. */
+static int smart_pick(int lane)
+{
+    uint32_t state = shuffle.seed;
+    unsigned pick = state >> (lane*8+3);
+    for (int i=0;i<shuffle.pos;i++)
+        pick += 1 + ((shuffle_draw(&state) >> lane) & 1u);
+    return en_dj_sound(proj.genre,lane,pick);
 }
 static void shuffle_sounds(void)
 {
@@ -3661,21 +3686,22 @@ static void shuffle_sounds(void)
     if (!state) state = 1;
     /* Alternate disjoint choices to avoid repeating a sound on consecutive
      * songs, including the wrap from 220 to 1. Use one whole acoustic kit. */
-    int kit = 2*(shuffle_draw(&state) % (EN_NKIT/2)) + (shuffle.pos & 1);
+    int kit = !shuffle.sound ? smart_pick(2) : 2*(shuffle_draw(&state) % (EN_NKIT/2)) + (shuffle.pos & 1);
     for (unsigned j=0; j<sizeof shuffle_param; j++) {
         int p = shuffle_param[j], v = proj.par[p];
         shuffle.before[j] = (int16_t)v;
         if (j < 2) {
             int n = j ? EN_NBASS : EN_NSOUND;
-            v = 2*(int)(shuffle_draw(&state) % (n/2)) + ((shuffle.pos+j)&1);
+            v = !shuffle.sound ? smart_pick(j) : 2*(int)(shuffle_draw(&state) % (n/2)) + ((shuffle.pos+j)&1);
         } else if (j < 6) v = kit;
         else v = clamp_par(p,v+(int)(shuffle_draw(&state)%13)-6);
         shuffle.after[j] = proj.par[p] = (int16_t)v;
         en_set(p,v);
     }
     shuffle.singer = take_controls[TK_TONE];
-    int odd = shuffle.pos & 1;
-    take_controls[TK_TONE] = 2*(shuffle_draw(&state) % ((VOX_COUNT+1-odd)/2)) + odd;
+    /* Pick the first lead once per run. Revisiting a position restores
+     * its singer, without changing the global or saved voice. */
+    take_controls[TK_TONE] = ((shuffle.seed >> 31) ^ (shuffle.pos & 1)) ? VOX_FEMALE : VOX_MALE;
     en_take_set(TK_TONE,take_controls[TK_TONE]);
     shuffle.patched = 1;
 }
@@ -3696,83 +3722,115 @@ static void shuffle_play(void)
     en_freeze(0);
     en_song_mode(1);
     if (shuffle.active) {
-        shuffle_sounds();
+        if (shuffle.sound!=1) shuffle_sounds();
         shuffle.started = 0;
         shuffle.end = en_shuffle_end;
         en_band(BAND_SHUFFLE,1);
     }
     start_selected_song();
 }
+static int favorite_has(int id);
+static int live_busy(void);
+static int live_load(int id)
+{
+    if (id<0 || id>=SONG_BASE+SONG_COUNT) return 0;
+    int m=id>=SONG_BASE ? id-SONG_BASE+1 : 0;
+    if (m && !song_decode(m-1)) return 0;
+    int src=m ? song_source[m-1]-1 : id, g=src/NPIECES;
+    ui.piece_q=ui.sl_q=ui.key_on=ui.transpose=0;
+    if (g!=proj.genre) { project_set_genre(g); en_genre(g); genre_fx(g); }
+    project_piece(src%NPIECES);
+    if (m) {
+        active_song=m;
+        take_from(&song_slot);
+        if (!(proj.prg[5]&128) && glob.voice) take_controls[TK_TONE]=glob.voice-1;
+    }
+    project_apply(); mood_apply(); en_regrow();
+    return 1;
+}
 static void shuffle_start(void)
 {
-    if (shuffle.active) {
-        shuffle_off();
-        say("SMART DJ OFF","FULL SONG");
-        return;
+    if (shuffle.active) { shuffle_off(); say("SMART DJ OFF","FULL SONG"); return; }
+    if (en_ext || ui.store_wait || pending || pending_knd || pending_song || live_busy()) {
+        say("SMART DJ",en_ext ? "EXTERNAL CLOCK" : "SAVE FIRST"); return;
     }
-    if (en_ext || ui.store_wait) { say("SMART DJ",en_ext ? "EXTERNAL CLOCK" : "STORE BUSY"); return; }
+    int scope=glob.dj&7, first=sl_id()-1, n=0;
+    shuffle.scope=scope;
+    shuffle.sound=glob.dj>>3;
+    shuffle.first_copy=0;
+    if (scope==4) {
+        for (int i=0;i<SL_N;i++) if (glob.sl[i]) shuffle.order[n++]=i;
+    } else if (scope==3) {
+        for (int i=0;i<SONG_COUNT;i++) if (song_source[i]) shuffle.order[n++]=SONG_BASE+i;
+    } else {
+        first=proj.genre*NPIECES+proj.piece;
+        for (int i=0;i<SONG_BASE;i++)
+            if (!scope || (scope==1 && i/NPIECES==proj.genre) || (scope==2 && favorite_has(i)))
+                shuffle.order[n++]=i;
+        if (scope!=2 || favorite_has(first)) shuffle.first_copy=active_song;
+    }
+    if (!n) { say(DJ_SCOPE[scope],"EMPTY"); return; }
     if (en_playing || en_count_beat) en_play(0);
-    ui.dj_on = ui.dj_phase = ui.ss_out = ui.ss_done = 0;
+    ui.dj_on=ui.dj_phase=ui.ss_out=ui.ss_done=0;
     tx_abort();
-    shuffle.seed = (shuffle.seed ^ (plat_ms()+1u)*2654435761u) | 1u;
-    uint32_t state = shuffle.seed;
-    int first = proj.genre*NPIECES+proj.piece;
-    for (int i=0; i<SONG_BASE; i++) shuffle.order[i] = (uint8_t)i;
-    shuffle.first_copy = active_song;
-    shuffle.order[first] = 0;
-    shuffle.order[0] = (uint8_t)first;
-    for (int i=SONG_BASE-1; i>1; i--) {
-        int j = 1+shuffle_draw(&state)%i;
-        uint8_t tmp = shuffle.order[i];
-        shuffle.order[i] = shuffle.order[j];
-        shuffle.order[j] = tmp;
+    shuffle.seed=(shuffle.seed^(plat_ms()+1u)*2654435761u)|1u;
+    uint32_t state=shuffle.seed;
+    if (scope!=4) {
+        int keep=0;
+        for (int i=0;i<n;i++) if (shuffle.order[i]==first) {
+            shuffle.order[i]=shuffle.order[0]; shuffle.order[0]=first; keep=1; break;
+        }
+        for (int i=n-1;i>keep;i--) {
+            int j=keep+shuffle_draw(&state)%(i+1-keep);
+            uint8_t tmp=shuffle.order[i]; shuffle.order[i]=shuffle.order[j]; shuffle.order[j]=tmp;
+        }
     }
-    shuffle.active = 1;
-    shuffle.pos = 0;
+    shuffle.count=n;
+    shuffle.pos=0;
+    int id=shuffle.order[0];
+    if (scope==4) { ui.sl_pos=id; id=glob.sl[id]-1; }
+    if ((id!=sl_id()-1 || scope==3 || scope==4) && !shuffle.first_copy && !live_load(id)) { say("LOAD FAILED",0); return; }
+    shuffle.active=1;
     shuffle_play();
-    say("SMART DJ","SHUFFLE 220");
+    say("SMART DJ",DJ_SCOPE[scope]);
 }
 static void shuffle_skip(int direction)
 {
-    if (ui.store_wait || pending || pending_knd || pending_song || en_ext) {
-        say("SONG CHANGE", en_ext ? "EXTERNAL CLOCK" : "STORE BUSY");
-        return;
+    if (ui.store_wait || pending || pending_knd || pending_song || en_ext || live_busy()) {
+        say("SONG CHANGE",en_ext ? "EXTERNAL CLOCK" : "SAVE FIRST"); return;
     }
-    int id = proj.genre*NPIECES+proj.piece;
-    int resume = shuffle.active || en_playing || en_count_beat;
+    int id=proj.genre*NPIECES+proj.piece, slot=-1;
+    int resume=shuffle.active || en_playing || en_count_beat;
     if (en_playing || en_count_beat) en_play(0);
     if (shuffle.active) {
         shuffle_restore();
-        shuffle.pos = (uint8_t)((shuffle.pos+direction+SONG_BASE)%SONG_BASE);
-        id = shuffle.order[shuffle.pos];
-    } else id = (id+direction+SONG_BASE)%SONG_BASE;
-    ui.piece_q = ui.sl_q = ui.key_on = ui.transpose = 0;
-    int g = id/NPIECES;
-    if (g != proj.genre) {
-        project_set_genre(g);
-        en_genre(g);
-        genre_fx(g);
+        shuffle.pos=(shuffle.pos+direction+shuffle.count)%shuffle.count;
+        id=shuffle.order[shuffle.pos];
+        if (shuffle.scope==4) { slot=id; id=glob.sl[slot]-1; }
+        else if (!shuffle.pos && shuffle.first_copy) id=SONG_BASE+shuffle.first_copy-1;
+    } else if (sl_play()) {
+        slot=sl_step(sl_find(),direction); id=glob.sl[slot]-1;
+    } else id=(id+direction+SONG_BASE)%SONG_BASE;
+    if (!live_load(id)) { shuffle_off(); say("LOAD FAILED","CHECK SETLIST"); return; }
+    ui.sl_pos=slot>=0 ? slot : sl_find();
+    shuffle.waiting=0;
+    if (slot>=0 && sl_wait(slot)) {
+        shuffle.waiting=shuffle.active;
+        shuffle.end=en_shuffle_end;
+        shuffle.started=0;
+        say("READY / PLAY",song_title(proj.genre*NPIECES+proj.piece,active_song)); return;
     }
-    project_piece(id%NPIECES);
-    if (shuffle.active && !shuffle.pos && shuffle.first_copy &&
-        song_decode(shuffle.first_copy-1)) {
-        active_song = shuffle.first_copy;
-        take_from(&song_slot);
-        if (glob.voice) take_controls[TK_TONE] = glob.voice-1;
-    }
-    project_apply();
-    mood_apply();
-    en_regrow();
     if (resume) shuffle_play();
-    say(direction>0 ? "NEXT SONG" : "PREV SONG",song_title(g*NPIECES+proj.piece,active_song));
+    say(direction>0 ? "NEXT SONG" : "PREV SONG",song_title(proj.genre*NPIECES+proj.piece,active_song));
 }
 static void shuffle_tick(void)
 {
-    if (!shuffle.active) return;
+    if (!shuffle.active || shuffle.waiting) return;
     if (en_ext || ui.dj_on || (shuffle.started && en_song_pick != SONG_FULL)) {
         shuffle_off();
     } else if (shuffle.end != en_shuffle_end) {
-        if (!ui.store_wait && !pending && !pending_knd && !pending_song) shuffle_skip(1);
+        if (live_busy()) { shuffle_off(); say("SAVE FIRST",0); }
+        else if (!ui.store_wait && !pending && !pending_knd && !pending_song) shuffle_skip(1);
     } else if (en_playing || en_count_beat) shuffle.started = 1;
     else if (shuffle.started) shuffle_off();
 }
@@ -3813,10 +3871,17 @@ static void sl_go(int s)                        /* the set list's slot s now: it
     int i, n = 0, k = 0;
     if (!e)
         return;
+    if (live_busy() || pending_song) { say("SAVE FIRST",0); return; }
     ui.sl_pos = (uint8_t)(s % SL_N);
-    if (g != proj.genre)
+    if (e>SONG_BASE || active_song || sl_wait(s)) {
+        shuffle_off();
+        int resume=en_playing || en_count_beat;
+        if (resume) en_play(0);
+        if (!live_load(e-1)) { say("LOAD FAILED",0); return; }
+        if (resume && !sl_wait(s)) shuffle_play();
+    } else if (g != proj.genre)
         genre_step(g - proj.genre);
-    if (g == proj.genre && p != proj.piece)
+    if (e<=SONG_BASE && !sl_wait(s) && g == proj.genre && p != proj.piece)
         set_piece(p);
     for (i = 0; i < SL_N; i++)
         if (glob.sl[i]) {
@@ -4397,7 +4462,9 @@ static void button(int b)
                 ui.fx_page = 0;
                 ui.fx_open_t = 0;
             }
-            if (b == B_SEQ || b == B_LFO)
+            if (b == B_LFO)
+                set_view(v == V_CMEL ? V_DRONE : V_CMEL);
+            else if (b == B_SEQ)
                 set_view(GROUP[g].first);
             else if (group_of(v) == g && GROUP[g].n > 1)
                 set_view(GROUP[g].first + (v - GROUP[g].first + 1) % GROUP[g].n);       /* inside: the next page */
@@ -4433,6 +4500,7 @@ static void button(int b)
             else set_start();
             break;
         }
+        if (shuffle.waiting) { shuffle.waiting=0; shuffle_play(); break; }
         if (shuffle.active || en_playing || en_count_beat) {
             shuffle_off();
             en_play(0);
@@ -5026,6 +5094,7 @@ static void foot_action(unsigned action)
 {
     switch (action) {
     case 0:
+        if (shuffle.waiting) { shuffle.waiting=0; shuffle_play(); break; }
         if (shuffle.active || en_playing || en_count_beat) { shuffle_off(); en_play(0); say("STOPPED", 0); }
         else { en_seed(plat_ms()); en_play_count(ui.count_bars); ui.msg_until = 0; }
         break;
@@ -5063,6 +5132,8 @@ static void foot_cc(unsigned cc, unsigned value)
     if (cc == 11) {
         int amount = (int)((value * 100 + 63) / 127);
         if (amount != ui.dynamics) knob_set(K_DYNAM, amount);
+    } else if (cc==110 || cc==111) {
+        if (value>=64) shuffle_skip(cc==111 ? 1 : -1);
     } else if (cc >= 102 && cc <= 109) {
         if (value >= 64) foot_action(cc-102);
     } else if (cc >= 80 && cc <= 83) {
@@ -5358,6 +5429,7 @@ static void song_tag(char *out, int id)
 #include "smk_jam.inc"
 #endif
 #include "song_manager.inc"
+static int live_busy(void) { return jr.dirty || jr.armed || jr.recording || song_dirty; }
 
 static void input(void)
 {
@@ -5812,7 +5884,7 @@ static void input(void)
             ui.btn_used |= 1u << B_GLO;
             genre_step(e > 0 ? 1 : -1);
         } else if (sl_play()) {                   /* the set list playing: its next or last slot (SEL, playing: on the next bar) */
-            const int q = (btn >> B_SEL & 1u) && en_playing, s = sl_step(q && ui.sl_q ? ui.sl_q - 1 : ui.sl_pos, e > 0 ? 1 : -1);
+            const int q = (btn >> B_SEL & 1u) && en_playing, s = sl_step(q && ui.sl_q ? ui.sl_q - 1 : sl_find(), e > 0 ? 1 : -1);
             if (btn >> B_SEL & 1u)
                 ui.btn_used |= 1u << B_SEL;
             ui.piece_q = 0;
@@ -5824,6 +5896,7 @@ static void input(void)
                 ui.msg_until = plat_ms() + 60000u;
             } else if (s >= 0) {
                 ui.sl_q = 0;
+                if (active_song || glob.sl[s]>SONG_BASE || sl_wait(s)) recount=0;
                 sl_go(s);
             }
         } else if ((btn >> B_SEL & 1u) && en_playing) {   /* shift: the piece on the next bar */
@@ -5858,8 +5931,9 @@ static void input(void)
     if (ui.sl_q && !ui.store_wait && (!en_playing || en_drum_pos == EN_NSTEP - 1)) {   /* the bar's last step: the set list's slot */
         const int s = ui.sl_q - 1, t0 = proj.par[P_TEMPO], pl = en_playing, old = proj.genre * NPIECES + proj.piece;
         ui.sl_q = 0;
+        int fresh=active_song || glob.sl[s]>SONG_BASE || sl_wait(s);
         sl_go(s);
-        if (pl)
+        if (pl && !fresh)
             mix_start(ui.tx_q ? dj_handoff_tempo(t0, proj.par[P_TEMPO], ui.tx, en_ext) : t0);
         if (ui.tx_q)
             tx_swapped(old);
@@ -5913,6 +5987,19 @@ static void input(void)
     for (i = 0; i < 4; i++)
         if ((e = plat_enc(EN_K1 + (int)i)) != 0) {
             sel_combo = 1;
+            if (!ui.fx_menu && ui.view==V_SETL && (btn>>B_SEL&1u) && i<3) {
+                ui.btn_used|=1u<<B_SEL;
+                int sl=ui.slsl%SL_N;
+                if (i==0) glob.dj=(glob.dj&24)|(((glob.dj&7)+(e>0?1:4))%5);
+                if (i==1) glob.dj=(glob.dj&7)|((((glob.dj>>3)+(e>0?1:2))%3)<<3);
+                if (i==2) {
+                    int bit=1<<(sl%8);
+                    if (e>0) glob.wait[sl/8]|=bit; else glob.wait[sl/8]&=~bit;
+                }
+                project_globals();
+                say(i==2?"ON ARRIVAL":"NEXT SMART DJ",i==2?(sl_wait(sl)?"WAIT / PLAY":"AUTO"):i==1?DJ_SOUND[glob.dj>>3]+2:DJ_SCOPE[glob.dj&7]);
+                continue;
+            }
             if (ui.view == V_SEQ && (btn >> B_SEL & 1u)) {   /* the sequencer's tricks, SEL + a knob: a Euclidean pattern (hits, rotation), the lane's probability and length */
                 ui.btn_used |= 1u << B_SEL;
                 seq_trick((int)i, e);
@@ -6506,8 +6593,8 @@ static void draw_seq(void)
                 cv_text(nx + 1, y + 3, &FONT_XS, d, K_ACC);
             }
         }
-        if (proj.par[P_PROB + l] < 100) {        /* thinned: its chance, under the name */
-            char pt[6];
+        if ((unsigned)proj.par[P_PROB + l] < 100u) {        /* thinned: its chance, under the name */
+            char pt[11];
             int j = 0;
             itoa_u((uint32_t)proj.par[P_PROB + l], pt);
             while (pt[j])
@@ -6520,8 +6607,8 @@ static void draw_seq(void)
             cv_rect(1, y + 4, 2, 9, K_ACC);
         {
             const int ll = proj.par[P_LLEN + l];
-            if (ll < 16) {                       /* a shorter lane: its length, and where it stops */
-                char lt[5] = "L";
+            if ((unsigned)ll < 16u) {                       /* a shorter lane: its length, and where it stops */
+                char lt[12] = "L";
                 itoa_u((uint32_t)ll, lt + 1);
                 cv_text(27, y + 11, &FONT_XS, lt, K_ACC);
                 cv_rect(44 + ll * 12 - 3, y, 1, 18, K_ACC);
@@ -6560,7 +6647,7 @@ static int help_lines(int b, const char *l[HELP_LINES])
     case B_HOME: L("TEMPO"); L("TEMPO, KEY, DYNAM, SONG"); L("+ SELECT: TEMPO"); L("+ SAVE / PRESETS: FAV"); break;
     case B_ENV: L("KEYBOARD: ENV, LFO,"); L("THEN THE CHORDS"); L("SEL + ENV ON A VOICE'S"); L("PAGE: PLAY IT BY HAND"); break;
     case B_ARP: L("JAM WITH THE KEYS"); L("K1: VOX, KEYS, BASS"); L("SEL + KEY: ACCENT"); break;
-    case B_LFO: L("VOX: VOCAL"); L("SELECT RIGHT: SEEDS"); L("SELECT LEFT: BASS LINE"); break;
+    case B_LFO: L("LFO: VOX / BASS"); L("K2: CHANGE SOUND"); L("VOX > SELECT: SEEDS"); break;
     case B_GLO: {                                /* and the audio's load, for testing on the device */
         static char cpu[40];
         cpu_line(cpu);
@@ -6683,6 +6770,42 @@ static int ui_pressure(uint32_t now, uint32_t cpu, int playing)
         if (now - health.cool >= 3000u) health.limited = 0;
     }
     return health.limited;
+}
+
+/* Counters are cumulative. Count the current delta even at a window
+ * boundary and evaluate it before retiring the window. A cooldown must
+ * not discard the first full window of late renders after starting. */
+static void load_tick(uint32_t now, uint32_t xr, uint32_t lt, uint32_t cpu, int playing, int parked)
+{
+    static uint32_t calm_t, step_t, last_xr, last_late, win_t, win_n;
+    const int lost = xr != last_xr;
+    const int limited = ui_pressure(now, cpu, playing);
+    const int level = en_shed_level;
+    const int floor_level = parked ? 1 : 0;
+    win_n += lt - last_late;
+    last_xr = xr;
+    last_late = lt;
+    if (!playing) {
+        calm_t = step_t = win_t = now;
+        win_n = 0;
+        return;
+    }
+    if (level < floor_level) en_shed(floor_level);
+    if (lost || win_n >= (limited ? 3u : 6u)) {
+        calm_t = now;
+        if (level < 3 && now - step_t >= (lost ? 4000u : 10000u)) {
+            en_shed(level + 1);
+            step_t = win_t = now;
+            win_n = 0;
+        }
+    } else if (!limited && now - calm_t >= 20000u && level > floor_level) {
+        en_shed(level - 1);
+        calm_t = now;
+    }
+    if (now - win_t >= 10000u) {
+        win_t = now;
+        win_n = 0;
+    }
 }
 
 #ifdef ROCK_SMK
@@ -7679,7 +7802,7 @@ static void draw_scope(int kind)
             const int src = proj.par[P_LSRC + l] ? proj.par[P_LSRC + l] - 1 : en_pat_now, dens = proj.par[P_DENS + l];
             const uint16_t wr = en_pats[src][l], pl = en_lane_mask(l, src, dens);
             const int32_t y = 22 + l * 17, sel = l == (int)ui.lane;
-            char tx[6];
+            char tx[11];
             if (sel)
                 cv_rect(0, y - 1, 240, 16, K_PANEL);
             cv_text(4, y + 2, &FONT_XS, LANE_SHORT[l], sel ? K_TEXT : K_DIM);
@@ -7829,6 +7952,17 @@ static void draw_scope(int kind)
             itoa_u((uint32_t)s + 1u, tx);
             cv_text(x0 + 2 + (s < 9 ? 7 : 0), y0, &FONT_XS, tx, K_DIM);
             if (e) {
+                if (sl_wait(s)) cv_text(x0+16,y0,&FONT_XS,"!",K_ACC);
+                if (e>SONG_BASE) {
+                    const char *name=song_title(song_source[e-SONG_BASE-1]-1,e-SONG_BASE);
+                    int j=0;
+                    while (name[j] && j<8) { tx[j]=name[j]; j++; }
+                    tx[j]=0;
+                    cv_text(x0+22,y0,&FONT_XS,tx,fg);
+                    song_tag(tx,e-SONG_BASE);
+                    cv_text(x0+110-text_w(&FONT_XS,tx),y0,&FONT_XS,tx,fg);
+                    continue;
+                }
                 cv_text(x0 + 22, y0, &FONT_XS, en_genre_name((e - 1) / NPIECES), fg);
                 itoa_u((uint32_t)(e - 1) % NPIECES + 1u, tx);
                 if (tx[1] == 0)
@@ -7838,7 +7972,10 @@ static void draw_scope(int kind)
                 cv_text(x0 + 22, y0, &FONT_XS, "-", K_LINE);
             }
         }
-        cv_text(4, 112, &FONT_XS, glob.sl_on ? "AUTO-DJ AND PRESETS: NEXT IN THE LIST" : "TURN GENRE: THE PIECE PLAYING GOES IN", K_DIM);
+        cv_text(4,112,&FONT_XS,"SEL+1",K_DIM);
+        cv_text(41,112,&FONT_XS,DJ_SCOPE[glob.dj&7],K_ACC);
+        cv_text(103,112,&FONT_XS,DJ_SOUND[glob.dj>>3],K_TEXT);
+        cv_text(181,112,&FONT_XS,sl_wait(ui.slsl)?"3 WAIT":"3 AUTO",K_TEXT);
         return;
     }
     if (kind == SCOPE_PROG) {                    /* the progression: eight slots, each its degree, its chord and its bars; the one playing lit, the one chosen underlined */
@@ -8748,6 +8885,7 @@ static void draw_main(void)
             int s;
             for (s = 0; s < SL_N; s++)
                 h = hash(h, glob.sl[s]);
+            h=hash(h,glob.dj | glob.wait[0]<<8 | glob.wait[1]<<16 | (uint32_t)title_revision<<24);
             h = hash(h, (uint32_t)ui.slsl | (uint32_t)ui.sl_pos << 8 | (uint32_t)glob.sl_on << 16 | (uint32_t)proj.genre << 17 | (uint32_t)proj.piece << 24 | (uint32_t)ui.sl_q << 28);
         }
         if (ui.view == V_PROG) {
@@ -8910,7 +9048,7 @@ static void draw_knobs(void)
         h = hash(h, (uint32_t)knob_get(view_knob((int)i)) + 100u);
     if (is_take_page(ui.view)) h = hash(h, take_controls[TK_MODE]);
     h = hash(h, (uint32_t)now_touch | (uint32_t)ui.fx_menu << 1 | (uint32_t)ui.fx_page << 2 | (uint32_t)fx_bank << 10 | (uint32_t)(ui.btn >> B_SEL & 1u) << 20);
-    h = hash(h,shuffle.active | (uint32_t)en_train_bpm<<8);
+    h = hash(h,shuffle.active | shuffle.waiting<<1 | (uint32_t)en_train_bpm<<8);
     if (h == ui.sig[2])
         return;
     ui.sig[2] = h;
@@ -9874,44 +10012,7 @@ void ui_frame(void)
     sm_tick();
     glide_tick();
     saver_tick();
-    {   /* the load: a half that was never rendered (a real dropout) or renders that keep running past their half (the margin is gone) make the engine drop the chorus and hold
-         * the DX voices to four, then two, then give up the Echoplex and the vinyl; and it eases back a step after twenty seconds of neither. One step at a time (four seconds
-         * after the last on a dropout, ten on the other: a step needs time to show; one overrun used to climb all three at once, the peak of the last second still reading 100 %).
-         * (A single late render is not a dropout: the next one starts at once. The average CPU and the peaks were the gauge before, but they sit high in the heavy pieces.) */
-        static uint32_t calm_t, step_t, last_xr, last_late, win_t, win_n;
-        const uint32_t now = plat_ms(), xr = plat_xruns(), lt = plat_late();
-        const int lost = xr != last_xr;
-        const int limited = ui_pressure(now, plat_cpu_pct(), en_playing);
-        win_n += lt - last_late;
-        last_xr = xr;
-        last_late = lt;
-        if (!en_playing) {
-            calm_t = step_t = win_t = now;
-            win_n = 0;
-        } else {
-            /* A retired worker stays offline until power-off. Avoid
-             * restoring full reverb periodically on the remaining core. */
-            const int floor_level = plat_core2() == 2u ? 1 : 0;
-            if (en_shed_level < floor_level) en_shed(floor_level);
-            if (now - win_t > 10000u) {             /* the late renders of the last ten seconds */
-                win_t = now;
-                win_n = 0;
-            }
-            /* Sustained CPU pressure first slows drawing. Only repeated
-             * late blocks or a real loss can take effects away. */
-            if (lost || win_n >= 6u || (limited && win_n >= 3u)) {
-                calm_t = now;
-                if (en_shed_level < 3 && now - step_t > (lost ? 4000u : 10000u)) {
-                    en_shed(en_shed_level + 1);
-                    step_t = now;
-                    win_n = 0;
-                }
-            } else if (!limited && now - calm_t > 20000u && en_shed_level > floor_level) {
-                en_shed(en_shed_level - 1);
-                calm_t = now;
-            }
-        }
-    }
+    load_tick(plat_ms(), plat_xruns(), plat_late(), plat_cpu_pct(), en_playing, plat_core2() == 2u);
     jr_tick();
     autosave();
     if (kr.on) {                                 /* the secret: the whole screen, twenty frames a second */

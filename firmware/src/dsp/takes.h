@@ -9,7 +9,7 @@ static uint8_t take_recall;
 static uint8_t vox_hand, vox_keys[32], vox_count;
 void en_vox_hand(int enabled) { post(C_TAKE, 2*TK_N, !!enabled); }
 static struct {
-    float target, glide, vib, bend, fall;
+    float target, glide, vib, bend, fall, onset, vowel, breath;
     float reg, grit, air, rasp, spread, side_ph[2], side_inc[2], side_env[2];
     uint32_t breath_rng;
     float low[3], bp[3], formant[3], wet[3];
@@ -17,13 +17,37 @@ static struct {
     int ringing;
 } vox;
 
+/* Shape only automatic phrases. Manual JAM keeps its exact key and gate.
+ * Use octave displacement so passing tones and transposed chords survive. */
+static int phrase_note(int note)
+{
+    int floor=en_part==PART_VERSE ? 55 : en_part==PART_CHORUS ? 65 : 60;
+    while (note<floor) note+=12;
+    while (note>floor+15) note-=12;
+    if (en_part!=PART_CHORUS && vox.hold && note==en_cm_note) return -1;
+    return note;
+}
+
 /* A gap long enough to take a breath starts a fresh attack. Otherwise
  * approach the new pitch without restarting the old pluck envelope. */
 static void take_on(int note, float velocity)
 {
     const float target = mtof((float)note) / EN_SR;
-    const float length = fm_clampf(step_len * bar_steps(), .35f*EN_SR, 2.8f*EN_SR);
+    float steps=bar_steps();
+    if (!vox_hand) {
+        if (en_part!=PART_CHORUS) steps*=ROCK[chord_genre].swing>=25 ? .46f : .58f;
+        if (!(en_part_bar&3) || en_part_bar==en_part_length(en_part)) {
+            int left=bar_steps()-meter_step;
+            steps=fm_minf(steps, left>2 ? left-2 : 1);
+        }
+    }
+    const float length = fm_clampf(step_len * steps, .08f*EN_SR, 2.8f*EN_SR);
     int linked = cm[0].env > .065f && cm[0].inc > 0;
+    /* A connected syllable carries the previous breath. Preserve the
+     * pitch and timing data used by the sequencer and MIDI export. */
+    vox.onset = linked ? .63f : 1.0f;
+    if (!linked) vox.breath = 1.0f;
+    vox.vowel = (float)((note + (int)(sixteenth & 7u)) % 3) - 1.0f;
     if (!linked) cm[0].inc = target;
     float distance = fm_log2f(fm_maxf(target / cm[0].inc,cm[0].inc / target));
     vox.glide = distance > .5f ? .0020f : .00135f;
@@ -78,7 +102,7 @@ static void take_reset_voice(void)
         cm[i].inc = 0;
     }
     vox.hold = vox.ringing = 0;
-    vox.vib = vox.grit = vox.air = vox.rasp = vox.spread = 0;
+    vox.breath = vox.onset = vox.vowel = vox.vib = vox.grit = vox.air = vox.rasp = vox.spread = 0;
     vox.reg = vox.bend = 1.0f;
     vox.breath_rng = 0x513742abu;
     for (int i=0; i<2; i++) {
@@ -207,7 +231,7 @@ static void chorus_hook(int st, int32_t sw)
             hook.main[i]=degree;
             hook.answer[i]=degree+((degree && (h&2)) ? -1 : 1);
             hook.offset[i]=i==3 || (i && (h>>8)%100>=(unsigned)par[P_CM_DENS]) ?
-                0 : (h&4) ? 6 : 8;
+                0 : ROCK[chord_genre].swing>=25 ? 7 : (h&4) ? 6 : 8;
         }
     }
     int degree=hook.main[bar];
@@ -240,6 +264,15 @@ static void take_step(int st, int32_t sw)
 {
     if (!take_audible()) return;
     if (en_part==PART_CHORUS) { chorus_hook(st,sw); return; }
+    if (en_part==PART_BRIDGE && chord_nt) {
+        /* A two-bar call and reply on the third and fifth. */
+        int reply=!(en_part_bar&1);
+        if (st!=(reply ? 2 : 0) && st!=(reply ? 8 : 6)) return;
+        int rung=(reply ? 2 : 1)+(st>=6 ? (reply ? -2 : 1) : 0);
+        take_internal=1;
+        take_trigger(60+chord_pcs[rung%chord_nt],st>=6 ? .72f : .84f);
+        return;
+    }
     /* Reuse the built-in Long style, its current chart and its theme memory.
      * Never let an imported legacy patch or manual line take over this slot. */
     uint32_t saved = rng;
@@ -266,27 +299,33 @@ static void take_filter(float *l, float *r, float *rv, float *echo, uint32_t n)
         {.1054f,.164f,.409f},   /* AAH */
         {.0484f,.1125f,.383f},  /* OOH */
         {.036f,.172f,.325f},    /* HUM */
-        {.074f,.143f,.335f},    /* MALE: darker, longer tract */
-        {.125f,.247f,.465f},    /* FEMALE: brighter, shorter tract */
+        {.082f,.164f,.36f},    /* MALE: darker, longer tract */
+        {.114f,.224f,.439f},    /* FEMALE: brighter, shorter tract */
         {.091f,.207f,.401f},    /* HUSKY */
         {.098f,.191f,.423f}     /* CHOIR */
     };
     static const float wet[VOX_COUNT][3] = {
         {.84f,.56f,.24f}, {.87f,.41f,.14f}, {.78f,.18f,.08f},
-        {1.04f,.56f,.12f}, {.68f,.79f,.43f}, {.70f,.49f,.46f}, {.85f,.59f,.31f}
+        {.98f,.88f,.59f}, {.73f,.79f,.55f}, {.70f,.49f,.46f}, {.85f,.59f,.31f}
     };
-    static const float width[3] = {.36f,.22f,.14f};
+    static const float width[3] = {.28f,.17f,.12f};
     const int tone = tk[TK_TONE];
-    const float slew = fm_minf(1.0f, (float)n / (.032f * EN_SR));
-    const float opening = .975f + .05f * en_cm_level;
+    const float slew = fm_minf(1.0f, (float)n / (.017f * EN_SR));
+    /* Narrow the mouth at the onset, open into the vowel and relax.
+     * The named vowels stay close to their centre; lead voices alternate
+     * brighter and rounder vowels without consuming sequencer randomness. */
+    const float vowel = vox.vowel * (tone < VOX_MALE ? .045f : .205f);
+    const float relax = vox.hold ? fm_clampf(((float)cm[0].age/EN_SR - .30f)*1.25f,0,1) : 1.0f;
+    const float opening = .93f + .16f * en_cm_level - .46f * vox.onset - .24f*relax;
+    const float shape[3] = {opening - 1.14f*vowel, 1.0f + vowel + .28f*vox.onset - .085f*relax, 1.0f + .23f*vowel};
     for (int k=0; k<3; k++) {
         float w = vox.formant[k] > 0 ? slew : 1.0f;
-        vox.formant[k] += w * (freq[tone][k] * opening - vox.formant[k]);
+        vox.formant[k] += w * (freq[tone][k] * shape[k] - vox.formant[k]);
         vox.wet[k] += w * (wet[tone][k]*width[k] - vox.wet[k]);
     }
     for (uint32_t j = 0; j < n; j++) {
         const float x = l[j];
-        float y = .22f*x;
+        float y = .086f*x;
         for (int k = 0; k < 3; k++) {
             vox.low[k] += vox.formant[k]*vox.bp[k];
             vox.bp[k] += vox.formant[k]*(x - vox.low[k] - width[k]*vox.bp[k]);

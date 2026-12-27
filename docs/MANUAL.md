@@ -1,6 +1,8 @@
 # ROCK-1
 
-**v0.9.8** · M-VAVE FM-1 · Nate Park · I-ON SIDE-B
+**v1.0.0** · M-VAVE FM-1 · Nate Park · I-ON SIDE-B
+
+[Watch the 60-second ROCK-1 1.0 tour on YouTube](https://www.youtube.com/watch?v=T1nXDHk6l-Y)
 
 Press **PLAY** to hear the current song or **SEL + PLAY** to start Smart DJ. Press **ARP** to play along on the FM-1 or a connected MIDI keyboard. Press **PLAY** again to stop.
 
@@ -24,9 +26,15 @@ The band has four tracks. Keyboard supplies harmony, Bass follows the chords, Dr
 
 ## 1. Installation and recovery
 
-**Check the version first.** Use the [v0.9.8 installer](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.8/ROCK-1-0.9.8-Install.html) with PC Song Manager v0.9.8 for USB song transfer. Check the boot screen for the version.
+**Check the version first.** Use the [v1.0.0 installer](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.0/ROCK-1-1.0.0-Install.html) with PC Song Manager v1.0.0. Check the boot screen for the version.
 
 **Back up before installing.** If you already run ROCK-1, stop playback and save any pending JAM. In the matching PC Song Manager, choose **Connect FM-1 → Save backup**. Keep the downloaded file. Close the manager before opening the installer. Flashing can erase data or leave the FM-1 unable to start.
+
+**After upgrading**, check My Songs, JAM note counts, titles and setlists first. If everything is present, keep the backup and skip restoration. A saved song file alone does not include the recording.
+
+**To recover a library**, open the original `.p1bak` in Song Manager first and check the songs and recordings. Close other MIDI tools, stop playback and connect just one FM-1 running the matching ROCK-1 firmware. Use the **1.0 offline installer** to select the backup and restore it. Keep the current library download before confirming. The installer replaces whole records, including groups of songs. Missing records stay on the device. This is not a merge. Leave power and USB connected until the installer verifies each write and the FM-1 restarts. Reconnect and check both JAM recordings.
+
+If verification fails, stop and keep both files. Earlier writes may already have completed. Check the actual library before retrying. Never restore a ROCK-1 backup to another firmware. Keep a separate backup for each firmware.
 
 1. Connect the FM-1 directly with a USB data cable. Close other programs using its MIDI ports.
 2. Open the standalone installer for the version you want in Chrome or Edge. Check the version and allow MIDI access with SysEx when prompted.
@@ -35,7 +43,7 @@ The band has four tracks. Keyboard supplies harmony, Bass follows the chords, Dr
 
 ### Hardware compatibility
 
-The v0.9.8 candidate completed [over eight hours of Smart DJ playback](MEMORY.md#smart-dj-endurance-test) on a physical M-VAVE FM-1. Versions 0.7.1 through 0.9.8 share the fixed USB and package identity `FM-1_821`. Check the boot screen for the version. The application recognizes the Puya P25Q80 and UC25HQ80 flash IDs. For v0.7.1 the maintainer tested installation from stock V15 and custom firmware, and a return to SLOOP 2.8.5. Both MIDI identity queries were verified on hardware. Testing on both flash chip variants has not been confirmed.
+The optimized 1.0 release candidate completed [over eight hours of Smart DJ playback](MEMORY.md#smart-dj-on-the-10-release-candidate) on a physical M-VAVE FM-1 with no recorded crashes or missed audio buffers. Versions 0.7.1 through 1.0.0 share the fixed USB and package identity `FM-1_821`. Check the boot screen for the version. The application recognizes the Puya P25Q80 and UC25HQ80 flash IDs. For v0.7.1 the maintainer tested installation from stock V15 and custom firmware, and a return to SLOOP 2.8.5. Both MIDI identity queries were verified on hardware. Testing on both flash chip variants has not been confirmed.
 
 ### Recovering an FM-1 that won't start
 
@@ -69,11 +77,17 @@ Hold **HOME** and turn **PRESETS** to visit favorites in genre and piece order. 
 
 ### Set list
 
-A favorite marks a genre piece. A Set list puts up to 16 genre pieces in playing order. To keep your own arrangement, use **My Songs** instead.
+SET LIST accepts genre pieces and My Songs together in **16 positions**. Two personal copies based on the same piece are independent. A favorite still marks a genre piece.
 
 1. Tap **GLO** until **SET LIST** appears. Choose a slot with **K1** or a white key.
-2. Turn **K2** right on an empty slot to insert the current genre piece. Use **K2** for genre and **K3** for piece. Turn K2 back to **Empty** to clear the slot.
-3. Set **K4 Play** to **On**. Turn **PRESETS** to move between filled slots. During playback, **SEL + PRESETS** queues the next selection for the following bar. Set Play to **Off** to browse the full genre again.
+2. Turn **K2** right on an empty slot to insert the current song. Use **K2** to choose a genre or **My Songs** after the last genre. Use **K3** to select a piece or occupied M slot. Turn K2 back to **Empty** to clear it.
+3. Turn **K4 Play** on for list navigation. Turn **PRESETS**, hold **OCT− / OCT+** for 0.6 seconds, or use FOOT **CC 110 / 111** for previous / next. Turn K4 off to browse the genre again.
+4. Hold **SEL** on SET LIST and turn **K1** for the next DJ source, **K2** for SMART, ORIGINAL or SHUFFLE and **K3** for the selected slot's AUTO or WAIT. An exclamation mark identifies WAIT. Save any pending performance before changing songs.
+5. Choose **SETLIST**, then **SEL + PLAY** to start with the first filled slot. The list plays in order and wraps. On entering a WAIT slot after a transition, the band waits for **PLAY** or FOOT **CC 102**. The first song starts immediately when you start DJ.
+
+![M02 and M01 in one set with CLASSIC 01. The exclamation mark on slot 2 cues a stop before M01.](img/rock-setlist.png)
+
+Updating a song in place keeps its position. Replacing another arrangement with **Save As** clears its old setlist references. [Edit the order on a PC](PC-SONG-MANAGER.md#build-a-performance-setlist) with the matching Song Manager. The earlier v0.9.8 firmware supports genre pieces only.
 
 ## 3. Reading and editing chords
 
@@ -83,7 +97,7 @@ Turn **SELECT** to move through the 27 pages. The eight fixed tabs are **BPM · 
 
 ![Bass line, Vocal and Drums with fixed tabs](img/rock-tabs.png)
 
-Press **LFO** for Vocal. Turn SELECT right for Seeds or left for Bass line. Press **ARP** for Jam or turn SELECT past Set list. Jam has its own page title and no tab.
+Press **LFO** to open Vocal. Press it again for Bass. Further presses alternate between these two pages. From Vocal, turn SELECT right for Seeds or left for Bass line. Press **ARP** for Jam or turn SELECT past Set list. Jam has its own page title and no tab.
 
 On a programmed chart of up to four slots, each small mark below a chord represents one bar. Longer charts use two rows. **SEL + HOME** switches between chord symbols and degrees.
 
@@ -113,20 +127,41 @@ Changing Chord, Type or Bars selects Loop. Try CLASSIC 01 with I, VII, IV and I 
 
 ## 4. Keyboard, Bass and VOX
 
+### Change the band's sounds
+
+From HOME, open an instrument page, then **hold SEL and turn ALGORITHM** to hear the next or previous sound. You can do this during playback. Turning ALGORITHM alone changes the musical mode on these pages.
+
+| Instrument | From HOME | Change the sound |
+|---|---|---|
+| Keyboard | Tap **ENV** until Keyboard appears | Turn **K3** or use **SEL + ALGORITHM** for 24 sounds. |
+| Bass | Press **LFO twice** | Turn **K2** or use **SEL + ALGORITHM** for 10 basses. |
+| Vocal | Press **LFO** | Turn **K2** or use **SEL + ALGORITHM** for 7 voices. |
+| Drums | Press **SEQ** | Use **SEL + ALGORITHM** to change all drums together. Choose from 22 kits. |
+
+Already on Vocal? Tap **LFO once** for Bass. Tap it again to go back. Switching pages leaves the instruments playing with their current sounds. For a quick comparison, set Vocal K1 to KEEP during a Verse and turn K2 to change the singer without changing the melody.
+
+### Keyboard
+
 Tap **ENV** to return to the last Keyboard page you used. Keep tapping to cycle through Keyboard, Keys env, Keys LFO, Chords and Progression. On Keyboard, hold **SEL** and turn **ALGORITHM** to audition sounds. On the Feel page, set **Comp** to **Auto** for the genre’s accompaniment.
 
-- **Piano** — Grand, Rock Piano, Upright, Honky Tonk, Felt Piano, Bright CP
-- **Electric Piano & Clavinet** — Rhodes, Suitcase, Wurli, Bark EP, Soft EP, Clavinet
-- **Organ** — Hammond, B3 Drive, B3 Gospel, B3 Perc, B3 Rotary, Combo Organ
-- **Mellotron** — Mello Str, Mello Flute, Mello Choir, Mello Brass, Mello Cello, Mello Orch
+Saved songs keep their slot numbers. Slots 22 and 24 are now String Mach and Dream Keys.
 
-Listen for the pulse of Suitcase, the moving sound of B3 Rotary and the gentle pitch drift of the Mellotron family. Chord notes vary in strength and timing to bring out the upper voice.
+- **Piano** — Studio Grand, Rock Piano, Upright, Honky Tonk, Felt Piano, CP Electric
+- **Electric piano and clavinet** — Velvet Tine, Suitcase 73, Reed Amp, Dirty Wurli, Dyno EP, Clav D6
+- **Organ** — B3 Clean, B3 Growl, B3 Gospel, B3 Perc, Rotary B3, Red Combo
+- **Tape and ensemble** — Tape Str, Tape Flute, Tape Choir, String Mach, Tape Cello, Dream Keys
 
-Turn **SELECT** one step past Progression for Bass. Choose Finger, Flats, Pick, Hard Pick, Muted, Amp Grit, Bridge, Deep, Fuzz or Upright. Continue with SELECT for Bass env, Bass LFO and Bass line. Try Upright bass with Grand in BLUES, Hard Pick with B3 Drive in HARD or Fuzz with Mello Str in STONER.
+Try **Reed Amp** with a light touch and then accent a chord to bring out the attack. **Dirty Wurli** adds more grit. Hold a chord on **Rotary B3** to hear the moving stereo image. **Tape Str** swells in slowly while **String Mach** has a quicker, wider attack. Turn up Bright for more upper harmonics. The two waveform layers and the high register tables are generated offline.
+
+### Bass
+
+Press **LFO** from Vocal or turn **SELECT** one step past Progression for Bass. Turn **K2** to choose Finger, Flats, Pick, Hard Pick, Muted, Amp Grit, Bridge, Deep, Fuzz or Upright. Continue with SELECT for Bass env, Bass LFO and Bass line. Try Upright bass with Studio Grand in BLUES, Hard Pick with B3 Growl in HARD or Fuzz with Tape Str in STONER.
 
 The instruments use synthesis throughout. The organ and tape-keyboard names describe timbres. Factory bass parts start an octave down with zero LFO depth.
 
 ### VOX and seeds
+
+Listen for a lower Verse, a higher sustained Chorus and a two-bar question and answer in the Bridge. The singer rests in the Solo. [How VOX builds a line](VOX.md) explains the difference between keeping a seed and recording exact notes.
 
 HOME shows **K B D V** for Keyboard, Bass, Drums and VOX. Choose a piece, press PLAY and wait for Verse. VOX rests during Intro, Solo, Outro and live band cues.
 
@@ -144,7 +179,7 @@ Turn SELECT once more for **Seeds**. Choose a track with K1. K2 changes variatio
 
 ## 5. Drum kits and sequencing
 
-Tap **SEQ** to return to the first Drums page. Turn SELECT right twice for Kit. **SEL + ALGORITHM** changes the entire kit. The knobs let you combine kick, snare and rim, hats and tom from different kits. Under General MIDI mapping the rim uses note 37 and the tom uses 45.
+Tap **SEQ** to return to the first Drums page. Turn SELECT right twice for Kit. **SEL + ALGORITHM** changes the entire kit. On Kit, use **K1** for kick, **K2** for snare and rim, **K3** for both hats and **K4** for tom. Each group can come from a different kit. Under General MIDI mapping the rim uses note 37 and the tom uses 45.
 
 Hold **SEQ** to edit a pattern. The lanes are kick, snare, rim, closed hat, open hat and tom. Tap SEQ to return to Drums.
 
@@ -268,7 +303,7 @@ On HOME, K1 adjusts TEMPO, K2 transposes KEY by semitones, K3 adjusts DYNAM and 
 
 During a **Solo** section, HOME shows pentatonic Pattern A across five frets in standard tuning, high E at the top. Follow the two large dots per string. On low E, play the root with your index finger for MIN A or BLUES A and your little finger for MAJ A. A yellow ring marks the key center. Small dots add scale notes and neighboring positions and purple marks the blues flat fifth. Blue highlights chord tones within the pattern. A red **×** suggests a passing tone. The usual HOME display returns when Solo ends or you stop.
 
-![A Dorian on frets 4–8 over Am7, D7 and GM7, then HOME after the Solo](img/rock-solo.png)
+![Dirty Wah in Eb Dorian on frets 10–14 over Ebm7, Ab7 and DbM7, then HOME after the Solo](img/rock-solo.png)
 
 Turn K4 between FULL and REPEAT without interrupting the current bar. A manual section cue displays MANUAL. Press PLAY to stop or cancel a count. A foot controller ending stops after Outro. External MIDI clock retains control of the transport. With count-in off, FULL also restarts immediately.
 
@@ -290,12 +325,16 @@ On a factory piece, **SEL + E4** switches from Song Mode to a four-bar Intro fol
 
 On HOME the genre and song title stay visible throughout the count-in. When you turn count-in off, look above the chord chart during the first bar of the Intro.
 
-On HOME, hold **SEL** and tap **PLAY** to start Smart DJ. The current piece starts from the beginning. Look for the yellow **DJ** badge beside the guitar in the header. The SONG knob also reads **DJ**. At the end of each full arrangement the count-in uses the incoming song’s tempo and your selected number of bars. OFF skips the count. This also applies to OCT song skips and immediate PRESETS changes during FULL playback. SEL + PRESETS keeps the next-bar transition without a count-in. The 220 genre slots play in shuffled order, once each before the order repeats. If you start on an M slot, that copy takes its source piece’s place in the shuffle.
+Open **GLO → SET LIST** and hold **SEL** while turning **K1**. Select **ALL** (default), **GENRE** (the current ten pieces), **FAV** (stars), **MY SONGS** (occupied personal slots) or **SETLIST** (performance order). Empty selections show EMPTY. Hold **SEL** and turn **K2** to cycle through SMART (default), ORIGINAL and SHUFFLE. Earlier two-mode builds stored SHUFFLE as the default, which now opens as SMART. Select SHUFFLE again for the full sound bank. The scope and sound option apply at the next DJ start.
+
+On HOME, hold **SEL** and tap **PLAY** to start Smart DJ. In ALL, the current piece starts from the beginning. Look for the yellow **DJ** badge beside the guitar in the header. The SONG knob also reads **DJ**. At the end of each full arrangement the count-in uses the incoming song’s tempo and your selected number of bars. OFF skips the count. This also applies to OCT song skips and immediate PRESETS changes during FULL playback. SEL + PRESETS keeps the next-bar transition without a count-in. In ALL, the 220 genre slots play in shuffled order, once each before the order repeats. If you start on an M slot, that copy takes its source piece’s place in the shuffle.
 
 - Hold **OCT−** or **OCT+** for 0.6 seconds to move back or forward. Each hold moves one song. Returning to a song in the same shuffle recalls its sound choices.
-- With Smart DJ off, the same holds follow genre and piece order. While stopped they just select a song. During playback they restart the selected piece in FULL mode. Close FX and leave the sequencer to use these shortcuts.
+- With Smart DJ off, the same holds follow the enabled Set list or genre and piece order. While stopped they just select a song. During playback they restart the selected piece in FULL mode. Close FX and leave the sequencer to use these shortcuts.
 - Tap **PLAY** to stop, or press **SEL + PLAY** again to leave shuffle and continue in FULL. A requested Ending stops the band. External clock takes priority over automatic song changes.
-- Smart DJ picks keyboard and bass sounds, an acoustic kit and a singer for each song. Some choices can repeat. Brightness and Humanize vary slightly. Tempo, key, vocal enable and mix come from the piece. These changes are temporary unless you explicitly tap SAVE. The singer preference stays global. Save your own edits before moving across genres.
+- Factory pieces use the genre's acoustic kit. Keyboards and bass each cycle through three preset choices within the genre. ORIGINAL keeps the piece's instrument settings and your preferred singer or the singer stored with a PC song.
+- SMART chooses from three keyboards, three basses and three complete acoustic kits for the current genre. SHUFFLE draws from the full sound bank.
+- In both SMART and SHUFFLE, the choices follow playlist position. The first singer is MALE or FEM, then the two alternate. Going back to the same position restores the same choices. Brightness and Humanize each vary by up to six steps. Tempo, key, vocal enable and mix come from the piece. These changes are temporary unless you explicitly tap SAVE. Save your own edits before moving across genres.
 
 For the earlier section-based mix, press PLAY on the Smart DJ settings page with shuffle off.
 
@@ -324,7 +363,7 @@ For a live vocal, press **LFO** and choose a singer with K2, then press **ARP**.
 
 ### Wireless JAM
 
-**BLE MIDI keyboards and controllers.** Use v0.9.8 on an FM-1. Wireless JAM is unavailable on v0.9.7 and in the browser emulator.
+**BLE MIDI keyboards and controllers.** Use v0.9.8 or later on an FM-1. Wireless JAM is unavailable on v0.9.7 and in the browser emulator.
 
 Automatic scanning starts about two seconds after power-on. With Bluetooth enabled, the FM-1 runs audio on one core and uses a compact stereo reverb. Under heavy load it can mute the reverb return while the band keeps playing.
 
@@ -405,7 +444,7 @@ Turn SELECT one step right to **Reverb**. Keep the other knobs steady and turn *
 
 **K2 Damping** softens the high frequencies as the sound fades. **K3 Predelay** sets the gap before the reverb begins, from 6 to 30 ms. **K4 Width** spreads the reflections between the speakers. At zero the reverb is centered. The curve illustrates the selected profile.
 
-The local build replaces the earlier Plate, Shimmer and Gated choices with these four profiles. Check the type and width when revisiting an older arrangement. Under heavy CPU load, the FM-1 can temporarily mute the reverb to keep the dry band playing.
+Version 1.0 replaces the earlier Plate, Shimmer and Gated choices with these four profiles. Check the type and width when revisiting an older arrangement. Under heavy CPU load, the FM-1 can temporarily mute the reverb to keep the dry band playing.
 
 ### MIDI foot controllers
 
@@ -424,7 +463,7 @@ Configure four momentary switches to send 127 on press and 0 on release. A tap a
 
 To keep the automatic arrangement, let Song Mode reach Solo on its own and hold D during the solo. One extension can be pending at a time. After the extra Solo, playback continues to the next enabled step. In the factory form this is Bridge, or Fill in BLUES. Tapping D instead leaves Song Mode and loops Solo until you cue another section. Tap C to go to Chorus or hold C to return to Verse.
 
-Use **CC 11** for an expression pedal. Its full travel controls Band Dynamics from 0 to 100. For switches that only send a press, send a value of 64 or higher on **CC 102–109** for Play/Stop, Fill, Chorus, Solo loop, Ending, Break, Verse and Extend respectively.
+Use **CC 11** for an expression pedal. Its full travel controls Band Dynamics from 0 to 100. For switches that only send a press, send a value of 64 or higher on **CC 102–109** for Play/Stop, Fill, Chorus, Solo loop, Ending, Break, Verse and Extend respectively. From v0.9.9 onward, **CC 110** selects the previous song and **CC 111** the next.
 
 ## 7. Storage and compatibility
 
@@ -461,7 +500,7 @@ Startup recalls the last song played. To revisit a personal copy, open **My Song
 
 ### PC Song Manager
 
-**v0.9.8** · Use PC Song Manager v0.9.8 and matching firmware. In Chrome or Edge, start with **+ New Song** or open a library arrangement with **Edit Song**.
+**PC Song Manager** · Use the paired local PC Song Manager and matching firmware. In Chrome or Edge, start with **+ New Song** or open a library arrangement with **Edit Song**.
 
 **Song order** holds up to 24 steps. Drag a step, use **Earlier** or **Later**, or choose **Insert after**, **Duplicate** or **Remove**. Repeated sections start with shared chords and always share length. **Off** skips every occurrence. **Restore default order** clears unique chords and local key shifts while keeping shared chords and lengths.
 
@@ -479,9 +518,11 @@ Use **Save song** to keep an editable `.rock1song` file and **Open song** to reo
 
 ### Listen, export and back up
 
-In v0.9.8, **Load Song → Download WAV** saves a stereo 44.1 kHz, 16-bit mix with the linked JAM and one second of decay. It uses ROCK-1 sounds even when GM is selected. Choose WAV to keep the sound or MIDI to edit individual notes and tracks.
+**Load Song → Download WAV** saves a stereo 44.1 kHz, 16-bit mix with the linked JAM and one second of decay. It uses ROCK-1 sounds even when GM is selected. Choose WAV to keep the sound or MIDI to edit individual notes and tracks.
 
-[Open PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/) in desktop Chrome or Edge. For offline use, [download the ZIP](https://github.com/youlsaion/ROCK-1/releases/download/v0.9.8/ROCK-1-0.9.8-PC-Song-Manager.zip), extract it and open **ROCK-1-Song-Manager.html**. Select **Connect FM-1** and allow MIDI SysEx, or choose **Open backup** to use a local file. **Saved** opens first. The blue note counts the individual notes in a JAM recording. **All songs** includes all 220 genre pieces.
+For offline use, extract the entire Offline Studio ZIP. Open `manager/ROCK-1-Song-Manager.html` in Chrome or Edge. Keep the sibling `emu` directory in place for **Open in Emulator**. After loading a song, click a section heading to loop it or mark a range with **A–B**. Open **Tempo Trainer** to raise the tempo across passes. In **Mixer**, reset the mix before a full export or use **Download stems ZIP** for separate parts. [Rehearsal and setlist workflow](PC-SONG-MANAGER.md#rehearsal-and-live-performance)
+
+For v1.0.0, [open PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/) or [download the ZIP](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.0/ROCK-1-1.0.0-PC-Song-Manager.zip), extract it and open **ROCK-1-Song-Manager.html**. Select **Connect FM-1** and allow MIDI SysEx, or choose **Open backup** to use a local file. **Saved** opens first. The blue note counts the individual notes in a JAM recording. **All songs** includes all 220 genre pieces.
 
 ![The Saved library and a chord chart for an 80-bar performance](img/rock-pc-manager.png)
 
@@ -532,28 +573,28 @@ These are the starting tempo, drum kit and Verse keyboard part for piece 01 in e
 
 | Genre | Style | BPM | Kit | Keyboard | Part |
 |---|---|---:|---|---|---|
-| CLASSIC | Classic rock | 116 | Maple | Hammond | Chord and high reply |
+| CLASSIC | Classic rock | 116 | Maple | B3 Clean | Chord and high reply |
 | BLUES | Blues rock | 94 | Club | Upright | 12-bar shuffle or walking bass |
-| HARD | Hard rock | 128 | Arena | B3 Drive | Strong chords and offbeats |
+| HARD | Hard rock | 128 | Arena | B3 Growl | Strong chords and offbeats |
 | PUNK | Punk rock | 178 | Fast Birch | Rock Piano | Short outer notes |
-| GRUNGE | Grunge | 102 | Basement | Wurli | Low chords with space |
-| INDIE | Indie rock | 124 | Dry Maple | Suitcase | Rising and falling arpeggios |
-| ALT | Alternative rock | 110 | Studio | Bark EP | Syncopated chords |
-| GARAGE | Garage rock | 148 | Garage | Combo Organ | Offbeat organ |
+| GRUNGE | Grunge | 102 | Basement | Reed Amp | Low chords with space |
+| INDIE | Indie rock | 124 | Dry Maple | Suitcase 73 | Rising and falling arpeggios |
+| ALT | Alternative rock | 110 | Studio | Dirty Wurli | Syncopated chords |
+| GARAGE | Garage rock | 148 | Garage | Red Combo | Offbeat organ |
 | SURF | Surf rock | 154 | Surf | B3 Perc | High chord answers |
-| PSYROCK | Psychedelic rock | 104 | Vintage | Mello Flute | Flute melody |
-| PROG | Progressive rock | 132 | Prog | Mello Str | 3+3+2 arpeggios |
-| FUNKROK | Funk rock | 108 | Pocket | Clavinet | Sixteenth-note offbeats |
+| PSYROCK | Psychedelic rock | 104 | Vintage | Tape Flute | Flute melody |
+| PROG | Progressive rock | 132 | Prog | Tape Str | 3+3+2 arpeggios |
+| FUNKROK | Funk rock | 108 | Pocket | Clav D6 | Sixteenth-note offbeats |
 | SOUTH | Southern rock | 112 | Southern | B3 Gospel | Gospel chords |
 | FOLK | Folk rock | 98 | Felt | Felt Piano | Folk arpeggios |
-| POST | Post-rock | 86 | Hall | Grand | Sustained arpeggios |
-| SHOEGAZ | Shoegaze | 120 | Wash | Mello Orch | Full-bar sustain |
+| POST | Post-rock | 86 | Hall | Studio Grand | Sustained arpeggios |
+| SHOEGAZ | Shoegaze | 120 | Wash | Dream Keys | Full-bar sustain |
 | GLAM | Glam rock | 122 | Stadium | Honky Tonk | Alternating bass notes and chords |
-| POPPUNK | Pop punk | 166 | Pop Birch | Bright CP | Downbeats and short replies |
-| METAL | Heavy metal | 150 | Iron | Mello Brass | Low riff |
+| POPPUNK | Pop punk | 166 | Pop Birch | CP Electric | Downbeats and short replies |
+| METAL | Heavy metal | 150 | Iron | String Mach | Low riff |
 | THRASH | Thrash metal | 182 | Speed | Rock Piano | Clipped riff |
-| DOOM | Doom metal | 76 | Doom | Mello Choir | Long low and high notes |
-| STONER | Stoner rock | 92 | Desert | Mello Cello | Low chords with a high reply |
+| DOOM | Doom metal | 76 | Doom | Tape Choir | Long low and high notes |
+| STONER | Stoner rock | 92 | Desert | Tape Cello | Low chords with a high reply |
 
 ## 9. Troubleshooting
 

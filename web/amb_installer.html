@@ -202,7 +202,7 @@ const TEXT = {
     bkreading: "読み込み中: ", bksaved: "保存しました: ", bkwriting: "書き込み中: ", bkrestored: "復元しました。FM-1 が再起動します。",
     bknoans: "FM-1 から返事がありません（バックアップに対応していない古いファームウェアかもしれません）。",
     bkbad: "FM-1 が受け付けませんでした: ", bkbadfile: "ROCK-1 のバックアップではないか、壊れています。",
-    bkconfirm: "FM-1 に保存されているものをすべてこのバックアップで置き換えますか？ 終わると FM-1 が再起動します。",
+    bkconfirm: "バックアップに含まれる項目を上書きしますか？ 途中で失敗しても自動では元に戻りません。確認後に再起動します。",
     bkloaded: " 個の保存内容", bkempty: "FM-1 にはまだ何も保存されていません。",
     statush: "FM-1 の状態（リアルタイム）",
     statusinfo: "USB でつないだ ROCK-1 の負荷をここに表示します。CSV に保存することもできます（tools/fm1log.py と同じ内容）。",
@@ -255,12 +255,12 @@ const TEXT = {
     mmnone: "Nothing learned yet. Use MIDI learn in the emulator, or load a .perfmap file.", mmsent: "Sent. The FM-1 restarts now.", mmcleared: "Cleared. The FM-1 restarts now.",
     mmbadfile: "That is not a MIDI map file.", mmmaster: "MASTER is the FM-1's own knob: a learned MASTER is not sent.", mmread0: "The FM-1 has no map.", mmreadok: "Read the FM-1's map: it is the list now (the emulator's too).",
     bkh: "Back up and restore your pieces",
-    bkinfo: "Saves everything the FM-1 has stored (the pieces you saved in every genre, your settings, the theme and tuning) to a file, and puts it back, so you can try another firmware and come back without losing them. Only ROCK-1 reads these files. A restore replaces what is stored now, then the FM-1 restarts. (Unsaved changes to a piece and the panel's calibration are not included.)",
+    bkinfo: "Stop playback and save your edits first. Back up before updating. Restore writes only the records present in the file. A song bank replaces up to nine slots. Untouched records stay on the device. Keep power and USB connected until restart. Calibration and unsaved edits are excluded.",
     bksave: "Save a backup", bkrestore: "Restore the chosen backup",
     bkreading: "Reading: ", bksaved: "Saved: ", bkwriting: "Writing: ", bkrestored: "Restored. The FM-1 restarts now.",
     bknoans: "The FM-1 did not answer (an older firmware without backup?).",
     bkbad: "The FM-1 did not accept it: ", bkbadfile: "That is not a ROCK-1 backup, or it is damaged.",
-    bkconfirm: "Replace everything stored on the FM-1 with this backup? The FM-1 restarts afterwards.",
+    bkconfirm: "Replace the records included in this backup? A partial restore cannot be undone automatically. The FM-1 restarts after verification.",
     bkloaded: " stores in this backup", bkempty: "Nothing is stored on the FM-1 yet.",
     statush: "Live status",
     statusinfo: "Shows how hard the ROCK-1 on the USB cable is working, as it plays: the same numbers tools/fm1log.py logs. Save them as a CSV for a bug report.",
@@ -301,12 +301,25 @@ const DIAG_PIECES = ["bass", "acid", "cm", "fm", "dj", "noise", "padmix", "side"
 const DIAG = DIAG_PIECES.map((p) => "d_" + p).concat(DIAG_PIECES.map((p) => "ds_" + p), ["hc_lt64", "hc_lt128", "hc_lt256", "hc_256", "r_drain", "r_control", "r_pulse", "r_hits"]);
 const GENRES = ["CLASSIC", "BLUES", "HARD", "PUNK", "GRUNGE", "INDIE", "ALT", "GARAGE", "SURF", "PSYROCK", "PROG", "FUNKROK", "SOUTH", "FOLK", "POST", "SHOEGAZ", "GLAM", "POPPUNK", "METAL", "THRASH", "DOOM", "STONER"];
 let port = null;
+// One shared SysEx port and one pending read callback per installer.
+let usbBusy=false;
+function usbAction(id,action){
+  $(id).addEventListener("click",async ()=>{
+    if(usbBusy)return;
+    usbBusy=true;
+    try { await action(); } finally { usbBusy=false; }
+  });
+}
 async function openPort() {
   if (port && port.inp.state !== "disconnected" && port.out.state !== "disconnected") return port;
   if (!navigator.requestMIDIAccess) throw new Error(t("nomidi"));
   let midi;
   try { midi = await midiAccess(); } catch (e) { throw new Error(t("denied")); }
-  const pick = (m) => [...m.values()].find((x) => /fm-?1/i.test(x.name) && !/ota/i.test(x.name) && x.state !== "disconnected");
+  const pick = (m) => {
+    const matches=[...m.values()].filter(x=>/fm-?1/i.test(x.name)&&!/ota/i.test(x.name)&&x.state!=="disconnected");
+    if(matches.length>1)throw Error("Connect just one FM-1.");
+    return matches[0];
+  };
   const inp = pick(midi.inputs), out = pick(midi.outputs);
   if (!inp || !out) throw new Error(t("notfound"));
   port = { inp, out, waiters: [], bkwait: [], onstatus: null, onextra: null, ondiag: null, onframe: null };
@@ -355,12 +368,12 @@ async function writeObj(p, id, data) {                  /* an object in chunks, 
     p.out.send(bkChunkMsg(id, idx, data.length, data.subarray(idx * BK_CHUNK, Math.min(data.length, (idx + 1) * BK_CHUNK))));
     const a = await waitBk(3000);
     if (!a) throw new Error(t("bknoans"));
-    if (a.status !== 0) throw new Error(t("bkbad") + bkName(id));
+    if (a.obj !== id || a.idx !== idx || a.status !== 0) throw new Error(t("bkbad") + bkName(id));
   }
   p.out.send(bkCommitMsg(id, data.length));
   const a = await waitBk(10000);                        /* (a store while playing fades the music out first) */
   if (!a) throw new Error(t("bknoans"));
-  if (a.status !== 0) throw new Error(t("bkbad") + bkName(id));
+  if (a.obj !== id || a.idx !== 0x7F || a.status !== 0) throw new Error(t("bkbad") + bkName(id));
 }
 async function mmWrite(maps, done) {
   const r = mmEncode(maps), say = (x) => { $("mmstatus").textContent = x; };
@@ -377,9 +390,9 @@ async function mmWrite(maps, done) {
   $("mmclear").disabled = false;
   mmRender();
 }
-$("mmsend").addEventListener("click", () => mmWrite(mmGet(), "mmsent"));
-$("mmclear").addEventListener("click", () => { if (confirm(t("mmclear") + "?")) mmWrite({}, "mmcleared"); });
-$("mmread").addEventListener("click", async () => {
+usbAction("mmsend", () => mmWrite(mmGet(), "mmsent"));
+usbAction("mmclear", () => { if (confirm(t("mmclear") + "?")) return mmWrite({}, "mmcleared"); });
+usbAction("mmread", async () => {
   try {
     const p = await openPort(), d = await bkReadObject(p, MM_OBJ);
     if (d === undefined) throw new Error(t("bknoans"));
@@ -455,7 +468,7 @@ $("syxfile").addEventListener("change", async (e) => {
   if (!voices.length) $("vstatus").textContent = t("vnone");
 });
 const vmsg = (slot, p) => { let s = 0; for (const b of p) s += b; return [0xF0, 0x7D, 0x50, 0x56, slot, ...p, (128 - (s & 0x7F)) & 0x7F, 0xF7]; };
-$("vsend").addEventListener("click", async () => {
+usbAction("vsend", async () => {
   const pick = [...$("vlist").querySelectorAll("input:checked")].slice(0, 16).map((b) => voices[+b.dataset.i]);
   let msg = "";
   try {
@@ -475,7 +488,7 @@ $("vsend").addEventListener("click", async () => {
   vcount();
   $("vstatus").textContent = msg;                                                     /* (after vcount, which writes the count there) */
 });
-$("vclear").addEventListener("click", async () => {
+usbAction("vclear", async () => {
   try {
     const p = await openPort();
     p.out.send([0xF0, 0x7D, 0x50, 0x56, 0x7F, 0xF7]);
@@ -495,12 +508,17 @@ const bkProgress = (i, n) => { $("bkbar").value = Math.round((100 * i) / n); };
 function bkReadObject(p, obj) {                       /* its bytes (none: an empty array), or undefined when the FM-1 goes quiet */
   return new Promise((resolve) => {
     const got = new Map();
+    let expected;
     let tm;
     const finish = (r) => { clearTimeout(tm); p.onframe = null; resolve(r); };
     const arm = () => { clearTimeout(tm); tm = setTimeout(() => finish(undefined), 3000); };
     p.onframe = (d) => {
       const f = bkParseFrame(d);
       if (!f || f.obj !== obj) return;
+      if (f.len>BK_MAX || (expected!==undefined && f.len!==expected) ||
+          f.idx*BK_FRAME>Math.max(0,f.len-1) ||
+          f.data.length!==Math.min(BK_FRAME,f.len-f.idx*BK_FRAME)) return finish(undefined);
+      expected=f.len;
       got.set(f.idx, f.data);
       arm();
       if (f.len === 0) return finish(new Uint8Array(0));
@@ -520,7 +538,7 @@ function bkReadObject(p, obj) {                       /* its bytes (none: an emp
     p.out.send(bkReadMsg(obj));
   });
 }
-$("bksave").addEventListener("click", async () => {
+usbAction("bksave", async () => {
   try {
     const p = await openPort();
     $("bksave").disabled = true;
@@ -549,44 +567,75 @@ $("bksave").addEventListener("click", async () => {
   $("bksave").disabled = false;
 });
 let bkLoaded = null;
+function backupValidator(){
+  if(!meta.validator)return ()=>true; // Web template without the optional offline engine.
+  const wasm=Uint8Array.from(atob(meta.validator),c=>c.charCodeAt(0));
+  const e=new WebAssembly.Instance(new WebAssembly.Module(wasm)).exports;
+  return (id,data)=>{
+    if(data.length>e.web_store_max())return false;
+    new Uint8Array(e.memory.buffer,e.web_buffer(),data.length).set(data);
+    return !!e.web_valid(id,data.length);
+  };
+}
 $("bkfile").addEventListener("change", async (e) => {
   bkLoaded = null;
   $("bkrestore").disabled = true;
   if (!e.target.files[0]) return;
   try {
-    bkLoaded = bkDecode(new Uint8Array(await e.target.files[0].arrayBuffer()));
-    $("bkstatus").textContent = bkLoaded.objs.length + t("bkloaded") + (bkLoaded.info.created ? " (" + bkLoaded.info.created.slice(0, 10) + ")" : "");
+    const file=e.target.files[0];
+    if(file.size>220000)throw Error("Backup too large");
+    const candidate=bkDecode(new Uint8Array(await file.arrayBuffer()));
+    bkRestorePlan(candidate.objs,backupValidator());
+    if(file!==e.target.files[0])return;
+    bkLoaded=candidate;
+    $("bkstatus").textContent = bkLoaded.objs.length + t("bkloaded") + (typeof bkLoaded.info?.created==="string" ? " (" + bkLoaded.info.created.slice(0, 10) + ")" : "");
     $("bkrestore").disabled = !bkLoaded.objs.length;
   } catch (err) { $("bkstatus").textContent = t("bkbadfile"); }
 });
-$("bkrestore").addEventListener("click", async () => {
-  if (!bkLoaded || !confirm(t("bkconfirm"))) return;
-  const objs = bkLoaded.objs;
+usbAction("bkrestore", async () => {
+  if (!bkLoaded || writing) return;
+  const objs=bkLoaded.objs;
+  $("bkrestore").disabled=$("bksave").disabled=$("bkfile").disabled=true;
+  writing=true;
   try {
-    const p = await openPort();
-    $("bkrestore").disabled = true;
-    writing = true;
-    for (let i = 0; i < objs.length; i++) {
-      const o = objs[i], len = o.data.length;
-      $("bkstatus").textContent = t("bkwriting") + bkName(o.id);
-      bkProgress(i, objs.length);
-      for (let idx = 0; idx * BK_CHUNK < len; idx++) {
-        p.out.send(bkChunkMsg(o.id, idx, len, o.data.subarray(idx * BK_CHUNK, Math.min(len, (idx + 1) * BK_CHUNK))));
-        const a = await waitBk(3000);
-        if (!a) throw new Error(t("bknoans"));
-        if (a.status !== 0) throw new Error(t("bkbad") + bkName(o.id));
-      }
-      p.out.send(bkCommitMsg(o.id, len));
-      const a = await waitBk(10000);                                              /* (a store while playing fades the music out first) */
-      if (!a) throw new Error(t("bknoans"));
-      if (a.status !== 0) throw new Error(t("bkbad") + bkName(o.id));
+    const valid=backupValidator();
+    const {skipped}=bkRestorePlan(objs,valid);
+    if (!confirm((skipped.length?"Skip incompatible records ("+skipped.join(", ")+")? Keep the original file. ":"")+t("bkconfirm"))) return;
+    const p=await openPort(),current=new Map();
+    // Preserve a recovery copy before the first write, even for partial restores.
+    for (const {id,name} of BK_OBJECTS) {
+      $("bkstatus").textContent=t("bkreading")+name;
+      const bytes=await bkReadObject(p,id);
+      if(!bytes)throw Error(t("bknoans"));
+      if(bytes.length)current.set(id,bytes);
+    }
+    const {plan}=bkRestorePlan(objs,valid,current);
+    if(current.size){
+      const original=[...current].map(([id,data])=>({id,data}));
+      const bytes=bkEncode(original,{app:"ROCK-1",created:new Date().toISOString()});
+      bkDecode(bytes);
+      const a=document.createElement("a");
+      a.href=URL.createObjectURL(new Blob([bytes],{type:"application/octet-stream"}));
+      a.download="ROCK-1-before-restore-"+Date.now()+".p1bak";
+      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+      if(!confirm("Check that the recovery backup downloaded. Continue with restore?"))return;
+    }
+    for (const [i,{id,data}] of plan.entries()) {
+      $("bkstatus").textContent=t("bkwriting")+bkName(id);
+      bkProgress(i,plan.length);
+      await writeObj(p,id,data);
+      const back=await bkReadObject(p,id);
+      if(!back||back.length!==data.length||!back.every((v,j)=>v===data[j]))
+        throw Error("Readback failed: "+bkName(id)+". Keep the recovery backup.");
     }
     bkProgress(1, 1);
     p.out.send(bkRestartMsg());
     writing = false;
     releasePort();
     $("bkstatus").textContent = t("bkrestored");
-  } catch (err) { writing = false; $("bkstatus").textContent = err.message; $("bkrestore").disabled = false; }
+    bkLoaded=null;
+  } catch (err) { $("bkstatus").textContent = err.message; }
+  finally { writing=false;$("bkrestore").disabled=!bkLoaded;$("bksave").disabled=$("bkfile").disabled=false; }
 });
 
 /* ---- the live status: the unit sends a frame four times a second while this page asks (every 3 s) */
@@ -644,7 +693,7 @@ async function stStop() {
   if (port) { try { port.out.send([0xF0, 0x7D, 0x50, 0x46, 0x00, 0xF7]); } catch (_) {} port.onstatus = null; port.onextra = null; port.ondiag = null; }
   $("stgo").textContent = t("stgo");
 }
-$("stgo").addEventListener("click", async () => {
+usbAction("stgo", async () => {
   if (stTimer) { await stStop(); return; }
   try {
     const p = await openPort();
@@ -745,8 +794,8 @@ async function run(img, product, isStock) {
   $("stockgo").disabled = !stock;
 }
 
-$("go").addEventListener("click", () => run(image, meta.product, false));
-$("stockgo").addEventListener("click", () => { if (stock) run(stock.image, stock.product, true); });
+usbAction("go", () => run(image, meta.product, false));
+usbAction("stockgo", () => { if (stock) return run(stock.image, stock.product, true); });
 </script>
 </body>
 </html>

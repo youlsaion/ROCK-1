@@ -24,6 +24,7 @@ def main():
     parser.add_argument("version")
     parser.add_argument("--build", type=Path, default=ROOT / "build")
     parser.add_argument("--sdk", type=Path)
+    parser.add_argument("--validator", type=Path, help="Embed a matching emulator WASM for offline backup validation")
     args = parser.parse_args()
     version = args.version
     if not re.fullmatch(r"\d{1,2}\.\d{1,2}\.\d{1,2}", version):
@@ -45,6 +46,14 @@ def main():
     digest = hashlib.sha256(pkg).hexdigest()
     meta = dict(version=version, product=product, sha256=digest,
                 pkg="data:application/octet-stream;base64," + base64.b64encode(pkg).decode())
+    validator = args.validator or args.build / "emu" / "amb.wasm"
+    if validator.exists() or args.validator:
+        data = validator.read_bytes()
+        if not data.startswith(b"\x00asm") or b"web_valid" not in data:
+            parser.error("Expected a ROCK-1 emulator with backup validation")
+        meta["validator"] = base64.b64encode(data).decode()
+    elif int(version.split(".")[0]) >= 1:
+        parser.error("Build the emulator first or specify --validator for release installers")
     lib = "\n".join(strip_module((WEB / f"fm1{name}.js").read_text(encoding="utf8"))
                     for name in ("pkg", "ota", "backup", "idle"))
     page = (WEB / "amb_installer.html").read_text(encoding="utf8")
