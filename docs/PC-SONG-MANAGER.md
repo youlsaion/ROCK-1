@@ -1,12 +1,28 @@
 # ROCK-1 PC Song Manager
 
-**ROCK-1 1.0 · PC Song Manager and FM-1 firmware**
+**ROCK-1 1.0.1 · PC Song Manager and FM-1 firmware**
 
 Click **ROCK-1 ↗** in the header to open the [GitHub project](https://github.com/youlsaion/ROCK-1) in a new tab.
 
 ROCK-1 playback and WAV export use the 1.0 instrument sounds and mix. GM playback uses a separate synthesizer. Open the local `ROCK-1-Song-Manager.html` in desktop Chrome or Edge. You can compose and export without a device. For USB transfer, use an FM-1 running v0.9.9 or later for setlists or v0.9.8 and later for individual songs. Earlier builds may lack support for custom lengths, song order or individual section changes.
 
 ## Rehearsal and live performance
+
+### Guitar Practice
+
+Choose **Load Song → Guitar Practice**. Use **Full screen** for a music stand. The large chord is playing now. NEXT follows the chart, including the jump back to A on a loop. **Close** returns to the chart while the music continues. **Stop** ends playback.
+
+![Guitar Practice showing Painted Sky across all 24 frets with the VOX track muted](img/rock-guitar-practice.png)
+
+1. Choose a five-fret **Pattern A–E** or **Full · 24 frets**. The leftmost column in Full is the open string. High E is at the top. Orange is the chord root, turquoise marks other chord tones and a yellow ring marks the tonic. Try the × notes in passing.
+2. Press **Play**. Tap **Mark A** during the first bar of a phrase and **Mark B** during the last. Both bars are included. **Loop Solo** jumps to the first solo if the arrangement has one. **Tempo Trainer** lets you enter exact bar numbers and speeds.
+3. Tap a track under **Mute** to make room for your part. Mute Keys and VOX for a trio with your guitar. Use **Mixer** to adjust levels. These controls also affect exports. Reset the mixer before exporting a full band.
+
+### Share a backing
+
+Open **Share backing → Copy link**. The link holds one arrangement, including its title, key, tempo, section edits, mixer settings, pattern and trainer range. It excludes JAM notes, unrelated songs and the device backup. Anyone with the link can read the arrangement. No upload is needed.
+
+Open the link in Chrome or Edge to start [Song Manager](https://youlsaion.github.io/ROCK-1/manager/) with an editable copy. To use it offline, open the standalone HTML file, choose **Open link**, paste the entire URL and click **Open pasted link**. Both methods require version 1.0.1 or later. Neither starts playback or writes to the FM-1. Press **Play** for the whole song or **Loop** for the shared range. If a messaging app cuts off a long link, send the song file instead.
 
 ### Repeat and speed up
 
@@ -70,7 +86,7 @@ For an external keyboard, click **Connect MIDI**, allow access and select the in
 | Explore a device backup offline | **Open backup** → choose a `.p1bak` file |
 | Listen, print or export without editing | Select a song → **Load Song** → **Play MIDI**, **Download MIDI**, **Download WAV** or **Print / PDF** |
 
-**Which version am I using?** Open the editor. Look for **Song order** above **Chord progression** and **v1.0.0** in the footer. Save any draft before refreshing an old browser tab. Download links are listed at the end of this guide.
+**Which version am I using?** Open the editor. Look for **Song order** above **Chord progression** and **v1.0.1** in the footer. Save any draft before refreshing an old browser tab. Download links are listed at the end of this guide.
 
 **Before connecting**, stop the band, save any pending JAM, leave the JAM screen with HOME and close the FM-1 song menu. Turn off manual USB host mode if you enabled it. Use a USB data cable and close other tools using the MIDI ports. Choose **Connect FM-1** and allow MIDI SysEx. Select **Save backup** to keep a copy of the device library.
 
@@ -293,7 +309,7 @@ The current bar turns yellow. The line below it shows progress through the bar. 
 
 The Solo Guide stays below the playback controls as the chord chart scrolls. Its heading and first line give the song's mode and notes. **Base** identifies the pentatonic fingering. **Extra notes** lists the small dots that extend it. For example, Dirty Wah in Eb Dorian adds F and C to Eb minor pentatonic. Its chart uses DbM7 throughout, including the printed chart, text export and MIDI chord labels.
 
-The guide starts on **Pattern A**. Choose **Pattern A–E** beside Solo Guide to explore the five connected pentatonic positions. Each diagram spans five frets. The upper note on each string becomes the lower note of the next position. Shapes above fret 17 move down an octave. Switching positions keeps playback running. **Print / PDF** uses your current selection. The FM-1 stays on Pattern A.
+The guide starts on **Pattern A**. Choose **Pattern A–E** beside Solo Guide to explore the five connected pentatonic positions. Each diagram spans five frets. The upper note on each string becomes the lower note of the next position. Shapes above fret 17 move down an octave. Switching positions keeps playback running. **Print / PDF** uses your current selection. The FM-1 has its own A–E setting under GUITAR. The printed diagram follows the chart selection. Guitar Practice has its own selector.
 
 In A Dorian, Pattern A spans frets 4–8. The main pentatonic shape stays on frets 5–8. Fret 4 adds B on the G string and F# on the D string. Smaller dots can also show notes from the adjacent position.
 
@@ -309,7 +325,7 @@ For a paper copy like the example below, return to Pattern A before printing. Th
 
 ## Downloads
 
-[Open PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/) in desktop Chrome or Edge. For offline use, [download the ZIP](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.0/ROCK-1-1.0.0-PC-Song-Manager.zip), extract it and open **ROCK-1-Song-Manager.html**. Both versions run the ROCK-1 engine locally. You choose when to download files or sync titles to the FM-1.
+[Open PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/) in desktop Chrome or Edge. For offline use, [download the ZIP](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.1/ROCK-1-1.0.1-PC-Song-Manager.zip), extract it and open **ROCK-1-Song-Manager.html**. Both versions run the ROCK-1 engine locally. You choose when to download files or sync titles to the FM-1.
 
 
 

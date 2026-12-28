@@ -53,6 +53,7 @@ function clearPlayhead(s){
   s.activeBar=s.activeChord=null;
 }
 function revealBar(bar){
+  if(typeof guitarUpdate==="function"&&$("guitar").open)return;
   if(!bar||!$('follow').checked||matchMedia('print').matches)return;
   const rect=bar.getBoundingClientRect();
   const top=$('transport').closest('.exports').offsetHeight+$('sheet').querySelector('.guide').offsetHeight;
@@ -109,8 +110,10 @@ function followChords(s,take,start){
     }
     const tick=s.from+(s.loopTicks?elapsed%s.loopTicks:elapsed);
     if(index>=0&&take.changes[index].at>tick)index=-1;
+    s.chartTick=tick;
     updatePlayhead(s,take,tick);
     while(index+1<take.changes.length&&take.changes[index+1].at<=tick)index++;
+    if(typeof guitarUpdate==="function")guitarUpdate(tick,index);
     document.querySelector('#sheet .solo')?.update(tick<take.end?take.changes[index]:null);
   };
   update();

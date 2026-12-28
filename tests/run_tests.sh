@@ -48,6 +48,8 @@ run core2 sh -c "$CC -O2 -ffp-contract=off -std=c11 -Wall -Wextra -DEN_HOST -Ifi
     [ \"\$($OUT/core2_test 0 | cut -d' ' -f2)\" = \"\$($OUT/core2_test 0 - 0 -1 1 | cut -d' ' -f2)\" ] && \
     [ \"\$($OUT/core2_test 0 - 1 | cut -d' ' -f2)\" = \"\$($OUT/core2_test 0 - 1 -1 1 | cut -d' ' -f2)\" ] && \
     [ \"\${s#* }\" = \"\${d#* }\" ] && [ \"\${s#* }\" = \"\${t#* }\" ] && [ \"\${s#* }\" = \"\${m#* }\" ] && echo \$s \$d \$t \$m"
+# Simulated SPI hooks live in the test. Keep device MMIO out of this build.
+run stage-display sh -c "mkdir -p $OUT/stage-mock && : > $OUT/stage-mock/fm1_lcd_hw.h && $CC -std=c11 -O2 -I$OUT/stage-mock -o $OUT/stage_test tests/stage_display_test.c && $OUT/stage_test"
 run storage sh -c "$CC -O2 -o $OUT/storage_test tests/storage_test.c && $OUT/storage_test"
 if command -v node >/dev/null 2>&1; then run websyx node tests/web_syx_test.js; fi
 if command -v node >/dev/null 2>&1; then run webbackup node tests/web_backup_test.js; fi

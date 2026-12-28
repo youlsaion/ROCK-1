@@ -1,6 +1,6 @@
 # ROCK-1 · 220 Pieces
 
-**v1.0.0** · 22 rock styles, 10 pieces per style.
+**v1.0.1** · 22 rock styles, 10 pieces per style.
 
 Hold **GLO** and turn **PRESETS** to choose a genre. Release GLO and turn PRESETS to select 01–10. Press **PLAY** to start. If PRESETS follows a Set list, tap **GLO** until SET LIST appears and turn **K4 Play** off.
 

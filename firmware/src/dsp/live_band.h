@@ -4,6 +4,7 @@ static const struct { uint8_t steps, clicks; } meters[] = {
     {16,4}, {12,3}, {12,2}, {24,4}, {20,5}, {14,7}
 };
 volatile uint8_t en_meter, en_feel, en_live, en_live_left, en_live_queue;
+static uint8_t trade_half, queued_half;
 static uint8_t solo_loop, feel_next, intensity, density, arrangement;
 static int base_dynamic = 50;
 int en_clicks(void) { return meters[en_meter].clicks; }
@@ -51,7 +52,7 @@ static int band_level(void)
     int x = base_dynamic;
     if (en_song) {
         x += bias[en_part];
-        if (en_part == PART_SOLO) x += (en_part_bar-1)*20/(en_part_length(PART_SOLO)-1);
+        if (en_part == PART_SOLO && en_part_length(PART_SOLO)>1) x += (en_part_bar-1)*20/(en_part_length(PART_SOLO)-1);
         if (en_part == PART_CHORUS && en_part_next == PART_OUTRO) x += 10;
     }
     return x < 0 ? 0 : x > 100 ? 100 : x;
@@ -62,13 +63,14 @@ static void live_bar(void)
     if (en_live_queue) {
         en_live = en_live_queue;
         en_live_queue = 0;
-        en_live_left = en_live == LIVE_TRADE ? 8 : en_live == LIVE_DRUMS ? 4 : 1;
+        trade_half = queued_half == 8 ? 8 : 4;
+        en_live_left = en_live == LIVE_TRADE ? 2*trade_half : en_live == LIVE_DRUMS ? 4 : 1;
     } else if (en_live_left && !--en_live_left) en_live = 0;
     if (en_part == PART_OUTRO) en_live = en_live_left = en_live_queue = 0;
 }
 static int guitar_space(void)
 {
-    return en_live == LIVE_TRADE && en_live_left > 4;
+    return en_live == LIVE_TRADE ? en_live_left > trade_half : en_trio;
 }
 static int silent_step(void)
 {

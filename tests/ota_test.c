@@ -239,10 +239,15 @@ int main(int argc, char **argv)
     rc = ota_session();
     printf("  %u requests\n", requests);
     bad += check("session commits", rc == 0 && committed);
-    bad += check("headers + loader + confirm, no head reads", requests >= 10 && requests <= 30);
+    /* Two header reads, two loader probes, 512-byte body chunks and confirmation. */
+    uint32_t body = ota_body_off();
+    if (!body || body > logical_len) return 1;
+    uint32_t body_len = ota_rd32(logical + body - 0x20u + 8);
+    if (body_len > logical_len - body || body_len > OTA_AREA_LEN - 0x200u) return 1;
+    bad += check("headers + loader + confirm, no head reads", requests == 5 + (body_len + 511u) / 512u);
     {
         uint8_t *h = nor + 0xE0000, *p = committed_parm;
-        bad += check("staged body == the package's loader", !memcmp(nor + 0xE0020, logical + ota_body_off(), 64));
+        bad += check("staged body == the package's loader", !memcmp(nor + 0xE0020, logical + body, body_len));
         bad += check("LOADER.BIN head CRC",
                      (h[0] | h[1] << 8) == ota_crc16(h + 2, 30, 0) && !memcmp(h + 16, "LOADER.BIN", 10));
         bad += check("record at 0xE4F00 == RAM record", !memcmp(nor + 0xE4F00, p, 112));

@@ -201,7 +201,7 @@ static void take_command(int k, int v)
 static int take_audible(void)
 {
     return !vox_hand && en_playing && en_part != PART_INTRO && en_part != PART_OUTRO &&
-           en_part != PART_SOLO && !en_live && !en_frozen;
+           en_part != PART_SOLO && !en_live && !en_trio && !en_frozen;
 }
 static void take_trigger(int note, float vel)
 {

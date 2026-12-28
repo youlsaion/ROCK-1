@@ -169,11 +169,19 @@ def main(out):
         h, glyphs = render(ttf, px, scale, pixel, first, last)
         data, offs = [], []
         for adv, bw, g in glyphs:
-            offs.append(len(data))
+            bitmap = []
             for y in range(h):
                 row = g[y * bw:(y + 1) * bw] + [0]
                 for x in range(0, bw, 2):
-                    data.append((row[x] << 4) | row[x + 1])
+                    bitmap.append((row[x] << 4) | row[x + 1])
+            # Offsets can share the blank rows between neighboring glyphs.
+            # No decoding or extra RAM is needed on the device.
+            overlap = 0
+            while overlap < min(len(data), len(bitmap)) and not data[-1-overlap] and not bitmap[overlap]:
+                overlap += 1
+            offs.append(len(data)-overlap)
+            data.extend(bitmap[overlap:])
+            assert data[offs[-1]:] == bitmap
         assert len(data) < 65536
         lines.append(f"static const uint8_t FONT_{name}_DATA[{len(data)}] = {{")
         for i in range(0, len(data), 24):

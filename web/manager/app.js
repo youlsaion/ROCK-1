@@ -214,7 +214,7 @@ function queueReload(){
   status('Updating the chart and MIDI…');
   reloadTimer=setTimeout(()=>{reloadTimer=null;loadSong()},450);
 }
-function loadSong(){
+function loadSong(shared=null){
   if(!row)return;
   stopPreview();clearRender();
   $('empty').hidden=false;
@@ -233,6 +233,7 @@ function loadSong(){
     if(!data.song){$('empty').textContent='Loading song… '+data.bars+' bars';return}
     song=data.song;done();$('generate').textContent='Reload Song';
     heading();chart();controls();
+    if(shared?.doc && typeof guitarLoaded==="function")guitarLoaded(shared);
     if(draft&&!busy)status('Chart and MIDI ready. Play the song or loop the selected section.');
   };
   job.postMessage({mod,objects:draft?.preview||objects,row});

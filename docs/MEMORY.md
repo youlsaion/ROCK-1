@@ -1,5 +1,24 @@
 # ROCK-1 memory and stability checks
 
+## 1.0.1 release verification
+
+The maintainer tested this release on a physical M-VAVE FM-1. The release rebuild matched the tested firmware byte for byte. The device reported text CRC 0xFF609475 and zero boot failures. All eight saved songs and every backed-up record matched after installation. No JAM takes were present on that unit during this upgrade.
+
+A 15-second playback sample contained 60 reports, no crashes, resets, XRUNs or over-budget renders. CPU peaked at 71%. The LATE counter stayed at 2 and the load-shedding level stayed at 1, the same level seen before the upgrade. The eight-hour run below was on the 1.0 candidate.
+
+| Region | Used (bytes) | Free (bytes) |
+|---|---:|---:|
+| Application image | 562,020 | 19,544 |
+| Static RAM | 95,024 | 3,280 |
+| POOL | 327,556 | 16,508 |
+| RAMTEXT | 22,368 | 2,208 |
+| NOINIT | 15,072 | 624 |
+| Compressed update loader | 17,577 | 2,423 |
+
+The 128 × 128 artwork uses a 32-color RGB565 palette and five bit planes. Startup reuses the graphics canvas. The update loader has a separate line buffer and stops drawing if SPI times out. The build checks for at least 512 spare bytes in the 20,000-byte loader budget. The image does not run in the audio loop.
+
+Host tests covered 500 position changes, FOOT controls, A–B, section repeat, 60 piece changes, maximum reverb, 3,600 key events and both JAM slots. Simulated upgrades in both directions verified application bytes, protected regions and update records. The display test exercised 0–100% progress and injected SPI timeouts.
+
 ## Final 1.0.0 package
 
 The package passed the static budget checks with 17,368 bytes free in the image, 3,284 in RAM, 16,508 in POOL, 2,208 in RAMTEXT and 624 in NOINIT. The RC5 hardware readings below belong to the candidate build.

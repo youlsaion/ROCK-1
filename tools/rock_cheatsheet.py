@@ -47,7 +47,7 @@ gold = '#FFDA55'
 box(0, 0, 409, 58, navy)
 label(24, 39, 'ROCK-1', 30, 'C', white)
 label(163, 25, 'LIVE CHEAT SHEET', 13, 'C', gold)
-label(163, 42, 'M-VAVE FM-1    /    v1.0.0', 10, 'B', white)
+label(163, 42, 'M-VAVE FM-1    /    v1.0.1', 10, 'B', white)
 c.saveState()
 clip = c.beginPath()
 clip.rect(409, h-49, w-409, 49)
@@ -193,12 +193,12 @@ shortcuts(307,401,[
     ('ARP','Jam screen'),
     ('Hold SEQ','16-step drum sequencer'),
     ('Hold EDIT','Edit chord progression'),
-    ('Hold HOME','Settings'),
+    ('Hold HOME','SELECT two clicks right for GUITAR'),
     ('SET LIST','K1 slot / K2 bank / K3 song / K4 live'),
     ('Hold SEL','K1 source / K2 sounds / K3 WAIT')],col=90,pitch=13.5)
 box(24,485,547,16,gold)
 label(32,497,'SEL + ALGORITHM',11.8,'B',navy)
-label(142,497,'Hold SEL and turn ALGORITHM to change a Keyboard, Bass or Vocal sound or a drum kit.',11.5,'M',navy,limit=423)
+label(142,497,'Change sounds.    GUITAR   /   K1 Shape   K2 Guide   K3 Trio   K4 Bars',11.5,'M',navy,limit=423)
 
 c.restoreState()
 box(24,505,547,0.9,'#A6BCC8')
@@ -214,10 +214,10 @@ for x,rows in [(24,[
     'HOME + SAVE stars a piece. HOME + PRESETS lists stars.']),
     (307,[
     '+ New Song or Edit Song   /   Drag steps in Song order.',
-    'A–B   /   Click first and last bars. Click Solo to loop it.',
+    'Guitar Practice   /   Play, Mark A, then Mark B.',
     'Tempo Trainer   /   Set start, goal and BPM step.',
     'Load Song   /   Download MIDI, WAV or stems ZIP.',
-    'Mixer   /   M mutes, S isolates. Export audible parts.',
+    'Share backing   /   Copy link. Offline, use Open link.',
     'Setlist   /   Arrange up to 16 slots. Send to FM-1.'])]:
     for i,line in enumerate(rows):
         y=529+i*15
@@ -251,7 +251,8 @@ box(24,752,86,20,gold)
 label(34,766,'CC 11',11.5,'B',navy)
 label(120,766,'Expression pedal',11.5,'M',ink)
 label(364,766,'Band dynamics 0–100',11.5,'B',navy)
-box(24,784,547,1,'#8ACCF7')
+label(24,782,'CC 112 Guide   ·   113 / 114 Next / prev shape   ·   115 Trio   ·   116 Trade (SEL + F5)   ·   117 A–B   ·   118 Section loop   ·   119 Trainer',10.4,'B',navy,limit=547)
+box(24,787,547,1,'#8ACCF7')
 link='https://youlsaion.github.io/ROCK-1/emu/'
 qr=QrCodeWidget(link,barBorder=2)
 size=qr.getBounds()[2]

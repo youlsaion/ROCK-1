@@ -1,5 +1,15 @@
 # ROCK-1 release notes
 
+## 1.0.1 — Guitar practice and shared backing tracks
+
+- Follow current and next chords in Song Manager with five positions or the full 24-fret neck. Mark a loop, mute tracks and practice at increasing tempos.
+- Share an editable backing link with the mixer and trainer settings. Private JAM takes stay on the source device.
+- On FM-1 choose A–E, Solo / Always / Off, Trio and four- or eight-bar exchanges under GUITAR. FOOT adds CC 112–119.
+- Compact the font data and guard single-bar Solo dynamics. The storage layout is unchanged.
+- See the Midnight Stage cover while installing and on the second boot screen. The loader shows progress and continues updating if the LCD times out.
+
+Tested on a physical FM-1. The [release checks](MEMORY.md) include the upgrade, stored songs and playback diagnostics.
+
 ## 1.0.0 — Band mix, Smart DJ and live performance
 
 [Watch the 60-second ROCK-1 1.0 tour](https://www.youtube.com/watch?v=T1nXDHk6l-Y)

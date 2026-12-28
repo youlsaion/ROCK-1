@@ -8,7 +8,7 @@ mkdir -p "$out" build/gen
 flags="-std=gnu99 -O2 -DEN_HOST -DEN_WEB -DEN_COMPACT_ROOM=1 -ffp-contract=off -Ibuild/gen -Ifirmware/hal -Ifirmware/src -Ifirmware/src/dsp"
 cc=${CC:-cc}
 "$cc" $flags -c firmware/src/dsp/amb.c -o "$out/amb.o"
-for name in sections hook jam_rec stability; do
+for name in sections hook jam_rec stability guitar; do
     "$cc" $flags "tests/host/${name}_test.c" "$out/amb.o" -lm -o "$out/$name"
     "$out/$name"
 done

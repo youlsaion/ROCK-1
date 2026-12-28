@@ -235,9 +235,22 @@ dialog h2{margin:0 0 10px}dialog p{max-width:52ch}
 #tempoNow{font-weight:600}
 #stemProgress,#setNote{color:#904021}
 @media print{#rehearse,dialog,#setEdit{display:none!important}.bar.inRange{box-shadow:none;background:none}.group h3 button{display:inline}}
+#guitar{background:#101719;color:#f3f7f5;max-width:none;max-height:none;width:100%;height:100dvh;border:0;border-radius:0;padding:clamp(10px,2vw,28px);margin:0;color-scheme:dark}
+#guitar button:not(.gold),#guitar select{background:#213033;color:#f4f9f8;border-color:#475557}
+#guitar button[aria-pressed=true]{background:#863f31;border-color:#ff9463}
+.gRow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center}
+#gTitle{margin-right:auto;font-size:1.2rem;color:#ffda65}
+#gMain{max-width:1500px;margin:auto}
+#gHeads{display:flex;justify-content:center;align-items:center;gap:10vw;margin:3vh 0}
+#gHeads strong{display:block;line-height:1.1;font-size:clamp(36px,min(12vw,15vh),150px)}
+#gHeads small{letter-spacing:.09em;color:#a8bcbe}
+#gHeads #gNext{font-size:clamp(26px,min(8vw,10vh),100px);color:#70e7db}
+#gBoard{overflow:auto;margin:2vh 0}
+#gBoard svg{display:block;margin:auto;width:100%;height:clamp(215px,36vh,420px)}
+#gMutes,#gNote{margin-top:12px;color:#a8bcbe;text-align:center}
 </style>
 <header><a class="logo" href="https://github.com/youlsaion/ROCK-1" target="_blank" rel="noopener noreferrer" aria-label="ROCK-1 on GitHub (opens in a new tab)" title="ROCK-1 on GitHub">ROCK-1</a><div class="brand">Song Manager<small>I-ON SIDE-B</small></div>
-<button id="newSong" class="gold">+ New Song</button><button id="openSong">Open song</button>
+<button id="newSong" class="gold">+ New Song</button><button id="openSong">Open song</button><button id="gPaste">Open link</button>
 <input type="file" id="songFile" accept=".rock1song" hidden>
 <button id="open">Open backup</button><input type="file" id="file" accept=".p1bak" hidden>
 <button id="read" class="gold">Connect FM-1</button></header>
@@ -301,10 +314,10 @@ dialog h2{margin:0 0 10px}dialog p{max-width:52ch}
 <div id="transport" hidden><span id="position"></span><label><input id="follow" type="checkbox" checked> Follow chart</label></div>
 <div id="rehearse" hidden>
 <div class="liveRow"><button id="markAB">A–B</button><button id="loopAB">↻ Loop</button><span id="tempoNow"></span>
-<button id="practiceEdit">Tempo Trainer</button><button id="mixEdit">Mixer</button></div>
+<button id="gOpen" class="gold">Guitar Practice</button><button id="gShare">Share backing</button><button id="practiceEdit">Tempo Trainer</button><button id="mixEdit">Mixer</button></div>
 </div></div><div id="empty"></div><section id="sheet" hidden></section></article></main>
 <footer><span class="mark"><img src="data:image/png;base64,SIDEB_DATA" alt="I-ON SIDE-B"></span>
-<span>The other side of I-ON Communications.</span><strong>ROCK-1 &nbsp; / &nbsp; FM-1 &nbsp; / &nbsp; v1.0.0</strong></footer>
+<span>The other side of I-ON Communications.</span><strong>ROCK-1 &nbsp; / &nbsp; FM-1 &nbsp; / &nbsp; v1.0.1</strong></footer>
 <details><summary>Song order, editing, USB and export guide</summary>
 <p><b>Start</b> with + New Song and choose a style. To revise a saved song, use Connect FM-1 → My Songs → Edit Song. Choose Open song for an editable .rock1song file.</p>
 <p><b>Song order</b> shows up to 24 steps. Select a step, then drag it or use Earlier / Later. Choose a section and click Insert after. Duplicate repeats the selected step. Remove deletes that occurrence. Restore default order clears unique chords and step keys, keeping shared chords and lengths. Use Undo or Redo to review changes.</p>
@@ -316,6 +329,20 @@ dialog h2{margin:0 0 10px}dialog p{max-width:52ch}
 <p>Apply stages a title locally. Use up to 12 printable ASCII characters. Save backup includes your edits. Direct name sync requires v0.9.7 or later. The FM-1 stays connected after each update. Disconnect before using another MIDI tool. The original arrangement and JAM notes stay in place.</p>
 <p>Load Song runs one repeatable FULL pass. MIDI includes the band and any recorded JAM parts on separate tracks. JAM replaces its automatic instrument. The chart follows the band through the Outro. Extra JAM notes beyond the ending stay in MIDI. The backup does not store live FX, audio or a complete session history. Use Print / PDF to save a PDF, or Chord sheet for a plain text chart.</p></details>
 <details><summary>GM sound engine · WebAudio TinySynth</summary><pre style="white-space:pre-wrap">TINY_LICENSE</pre></details>
+<dialog id="guitar" aria-label="Guitar Practice">
+<div class="gRow"><strong id="gTitle"></strong><button id="gShare2">Share backing</button><button id="gFull">Full screen</button><button data-close>Close</button></div>
+<div id="gMain">
+<div id="gHeads"><div><small id="gBar"></small><strong id="gNow"></strong></div><div><small>NEXT</small><strong id="gNext"></strong></div></div>
+<div class="gRow"><select id="gBox" aria-label="Guitar position"><option>Pattern A</option><option>Pattern B</option><option>Pattern C</option><option>Pattern D</option><option>Pattern E</option><option>Full · 24 frets</option></select>
+<span id="gKey"></span><span style="color:#ff9463">● Chord root</span><span style="color:#70e7db">● Chord tone</span><span style="color:#ffda65">◎ Tonic</span><span>× Passing</span></div>
+<div id="gBoard"></div>
+<div class="gRow"><button class="gold" id="gPlay">Play</button><button id="gStop">Stop</button><button id="gSolo">Loop Solo</button><button id="gMarkA">Mark A</button><button id="gMarkB">Mark B</button><button id="gLoop"></button><button id="gTrainer">Tempo Trainer</button><button id="gMixer">Mixer</button></div>
+<div class="gRow" id="gMutes">Mute</div><p id="gNote" role="status"></p>
+</div></dialog>
+<dialog id="sharePanel" aria-label="Backing link"><h2>Share backing</h2>
+<p>Song, chords, mix and practice settings only. No JAM recordings or library. Anyone with this link can open the arrangement.</p>
+<textarea id="gURL" rows="4" style="width:100%" aria-label="Backing link" spellcheck="false"></textarea>
+<p id="gMessage" role="status"></p><button class="gold" id="gCopy">Copy link</button> <button id="gImport">Open pasted link</button> <button data-close>Close</button></dialog>
 <dialog id="practicePanel"><h2>Tempo Trainer</h2>
 <div id="practiceFields"></div><label><input type="checkbox" id="leadIn"> One-bar count-in</label>
 <p>Use the same start and target for a steady tempo. Practice uses ROCK-1 sounds. While a new tempo loads, the current loop keeps playing.</p>

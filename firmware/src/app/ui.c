@@ -50,7 +50,12 @@ enum { K_FXP = K_FXW + 1 };   /* (0.15.16: it was a fixed 230, and the Progressi
                                 * GATE page's pattern and length) */
 _Static_assert((int)K_FXP > (int)K_FXW, "the FX pages' knob codes come after every other knob code");
 enum { KN_PLAIN, KN_PRESET, KN_LEN, KN_TGT, KN_PTGT, KN_NAME, KN_SEC, KN_RANGE, KN_PAR, KN_NONE };   /* KN_RANGE: 2 .. n; KN_PAR: an engine parameter (idx), the dial pages' knob code; KN_NONE: no knob */
-#define NFXP 40
+#define NFXP 41
+#define FXP_GUITAR 40
+static const char *const guitar_box[]={"A","B","C","D","E"};
+static const char *const guitar_show[]={"SOLO","ALWAYS","OFF"};
+static const char *const guitar_band[]={"FULL","TRIO"};
+static const char *const guitar_trade[]={"4 BARS","8 BARS"};
 #define FXP_HEALTH 39
 #define FXP_JAM 38
 #define FXP_TRAIN 37
@@ -227,7 +232,9 @@ static const struct {
     {"TEMPO TRAINER", 63, 0, {{"Start",KN_PLAIN,30,0,190},{"Target",KN_PLAIN,31,0,190},
                               {"BPM step",KN_PLAIN,32,0,20},{"Passes",KN_PLAIN,33,0,8}}},
     {"JAM", 63, 0, {{"Voice", KN_NAME, 7, JV_NAME, JAM_COUNT}, {"Keys", KN_NAME, 8, JM_NAME, 3}, {"Octave", KN_NAME, 9, JO_NAME, 5}, {"Ext MIDI", KN_NAME, 10, EXT_NAME, 3}}},
-    {"SYSTEM HEALTH",63,0,{{"",KN_NONE,0,0,0},{"",KN_NONE,0,0,0},{"",KN_NONE,0,0,0},{"",KN_NONE,0,0,0}}},
+    [FXP_GUITAR]={"GUITAR",63,0,{{"Pattern",KN_NAME,0,guitar_box,5},{"Guide",KN_NAME,1,guitar_show,3},
+                              {"Band",KN_NAME,2,guitar_band,2},{"Trade",KN_NAME,3,guitar_trade,2}}},
+    [FXP_HEALTH]={"SYSTEM HEALTH",63,0,{{"",KN_NONE,0,0,0},{"",KN_NONE,0,0,0},{"",KN_NONE,0,0,0},{"",KN_NONE,0,0,0}}},
 };
 /* the gate's patterns (the loop's length in sixteenths; a pattern of 12 or 10 against the bar of 16 is a polymeter),
  * the last "CUSTOM": the keys' own. euc: a Euclidean pattern of that many hits instead of pat. And its targets. */
@@ -513,7 +520,7 @@ static struct {
     uint8_t scene_quant, scene_q;      /* a scene waits for the next bar (1) or comes at once (0); the one waiting: slot + 1 */
     uint8_t key_set, key_on, sec_last; /* the drop's key change (0 same, 1 +2, 2 +3, 3 +5, 4 +7); it is on; the section last seen */
     uint8_t viz;                       /* the visualizer on the SELECT dial (VZ_*) */
-    uint8_t count_bars, count_click, dynamics, feel, trainer[4];
+    uint8_t count_bars, count_click, dynamics, feel, trainer[4], guitar[4], last_step;
     int8_t transpose;
     uint8_t start_hint;                /* HOME only, until the first transport start */
     uint8_t home_degrees;              /* SEL + HOME toggles chord names and degrees in the progression */
@@ -1012,6 +1019,7 @@ static uint8_t *uiv(int i)                     /* the PERFORM page's settings (t
 static int trainer_knob(int k) { return (k-K_FXP)/4==FXP_TRAIN; }
 static int fxp_get(int k)
 {
+    if ((k-K_FXP)/4==FXP_GUITAR) return ui.guitar[FXP_CTL(k).idx];
     if (trainer_knob(k)) return ui.trainer[FXP_CTL(k).idx-30];
     switch (FXP_CTL(k).kind) {
     case KN_PAR: return knob_get(FXP_CTL(k).idx);
@@ -1046,8 +1054,15 @@ static void fxp_set(int k, int v)
     int lo, hi;
     fxp_range(k, &lo, &hi);
     v = v < lo ? lo : v > hi ? hi : v;
+    if ((k-K_FXP)/4==FXP_GUITAR) {
+        int i=FXP_CTL(k).idx;
+        ui.guitar[i]=v;
+        if (i==2) en_band(BAND_TRIO,v);
+        return;
+    }
     if (trainer_knob(k)) {
         int index=FXP_CTL(k).idx-30;
+        if (index==2 && v) ui.last_step=v;
         ui.trainer[index]=v;
         en_band(BAND_TRAIN_START+index,v);
         return;
@@ -4130,7 +4145,7 @@ static void pat_name(int i, char *t)
  * The settings are a walk of their own since 0.16.1 (HOME held opens it; the dial walks it): the unit's, the auto-DJ's, the set's, USB and MIDI, the synths'
  * filters, the screen's, the sampling helper. */
 static const uint8_t FX_ORDER[] = {1, 2, 3, 21, 22, 4, 5, 6, 7, 8, 9, 10, 11, 23, 12, 13, 14, 15, 16, 28, 29, 30, 19, 20};   /* (23: the Repeat page, with the beat effects; 28-30: the punch-ins on tracks, FILTER, DELAY, PHASE (SEL + their key opens each)) */
-static const uint8_t ST_ORDER[] = {18, FXP_TRAIN + 1, 17, 34, FXP_DJMOVES + 1, FXP_SMART + 1, FXP_SMIX + 1, 25, 24, 26, 27, 33, 31, 32, FXP_HEALTH + 1};   /* SETTINGS, AUTO DJ, AUTO FX, DJ MOVES, SMART DJ,
+static const uint8_t ST_ORDER[] = {18, FXP_TRAIN + 1, FXP_GUITAR + 1, 17, 34, FXP_DJMOVES + 1, FXP_SMART + 1, FXP_SMIX + 1, 25, 24, 26, 27, 33, 31, 32, FXP_HEALTH + 1};   /* SETTINGS, AUTO DJ, AUTO FX, DJ MOVES, SMART DJ,
                                                                                                 * SMART MIX, SET, USB & MIDI, MIDI IN, FILTERS, SCREAM, SCREEN, SAMPLE */
 #define FX_N ((int)sizeof FX_ORDER)
 #define ST_N ((int)sizeof ST_ORDER)
@@ -4183,6 +4198,12 @@ static void transpose_key(int step)
     say(msg, song_spelling()[sound_root()]);
 }
 
+static void trade_cue(void)
+{
+    int cancel=en_live_queue==LIVE_TRADE || en_live==LIVE_TRADE;
+    en_band(BAND_CUE,cancel?0:ui.guitar[3]?8:LIVE_TRADE);
+    say(cancel?"TRADE OFF":ui.guitar[3]?"TRADE 8S":"TRADE 4S",cancel?"":en_playing?"NEXT BAR":"ON PLAY");
+}
 static void shift_key(int key)                  /* a key pressed with SEL held */
 {
     char t[16];
@@ -4244,7 +4265,8 @@ static void shift_key(int key)                  /* a key pressed with SEL held *
             else { en_band(BAND_METER, m); say("METER", METER_NAME[m]); }
             return;
         }
-        if (key == WHITE_KEY[10] || key == WHITE_KEY[11] || key == WHITE_KEY[13] || key == WHITE_KEY[14]) {
+        if (key==WHITE_KEY[14]) { trade_cue(); return; }
+        if (key == WHITE_KEY[10] || key == WHITE_KEY[11] || key == WHITE_KEY[13]) {
             static const char *const name[] = {"CANCEL","BREAK","STOP TIME","DRUM SOLO","TRADE 4S"};
             int cue = key == WHITE_KEY[10] ? LIVE_BREAK : key == WHITE_KEY[11] ? LIVE_STOP :
                       key == WHITE_KEY[13] ? LIVE_DRUMS : LIVE_TRADE;
@@ -5132,6 +5154,27 @@ static void foot_cc(unsigned cc, unsigned value)
     if (cc == 11) {
         int amount = (int)((value * 100 + 63) / 127);
         if (amount != ui.dynamics) knob_set(K_DYNAM, amount);
+    } else if (cc>=112 && cc<=119 && value>=64) {
+        if (cc<=115) {
+            int i=cc==112?1:cc==115?2:0;
+            int k=K_FXP+4*FXP_GUITAR+i;
+            fxp_set(k,i==0?(ui.guitar[0]+(cc==113?1:4))%5:
+                      i==1?(ui.guitar[1]==1?2:1):!ui.guitar[2]);
+            say(FXP_CTL(k).label,FXP_CTL(k).names[ui.guitar[i]]);
+        } else if (cc==116) trade_cue();
+        else if (cc==117) {
+            if (en_loop_b) { en_band(BAND_CLEAR_AB,0); say("A-B OFF",""); }
+            else if (!en_playing || !en_song || en_ext || shuffle.active || ui.dj_on || en_ending || en_extend)
+                say("PLAY FULL SONG","LOCAL CLOCK / DJ OFF");
+            else { en_band(en_loop_a?BAND_MARK_B:BAND_MARK_A,0); say(en_loop_a?"A-B LOOP":"MARK A",""); }
+        } else if (cc==118) {
+            if (!en_playing || !en_song || en_ending || en_extend || en_loop_a || en_part>=PART_OUTRO || ui.dj_on || shuffle.active)
+                say("LOOP","PLAY FULL / CLEAR A-B");
+            else { en_band(BAND_HOLD,!en_hold); say(en_hold?"LOOP OFF":"LOOP SECTION",PART_NAME[en_part]); }
+        } else {
+            fxp_set(K_FXP+4*FXP_TRAIN+2,ui.trainer[2]?0:ui.last_step?ui.last_step:5);
+            say("TEMPO TRAINER",ui.trainer[2]?en_loop_b?"ON":"SET A-B":"OFF");
+        }
     } else if (cc==110 || cc==111) {
         if (value>=64) shuffle_skip(cc==111 ? 1 : -1);
     } else if (cc >= 102 && cc <= 109) {
@@ -6988,6 +7031,12 @@ static void draw_fxedit(void)
                 cv_text(4, 96, &FONT_XS, "CC80-83 SWITCHES   CC11 DYNAM", K_ACC);
             cv_text(4, 116, &FONT_XS, "USB HOST NEEDS A POWERED HUB; ITS", K_DIM);
             cv_text(4, 128, &FONT_XS, "COMPUTER USB IS OFF WHILE IT'S ON.", K_DIM);
+        } else if (p==FXP_GUITAR) {
+            cv_text(4,45,&FONT_B,"HOME / SOLO GUIDE",K_ACC);
+            cv_text(4,68,&FONT_XS,"GOLD KEY / ORANGE CHORD ROOT",K_TEXT);
+            cv_text(4,85,&FONT_XS,"TRIO: BASS AND DRUMS",K_TEXT);
+            cv_text(4,104,&FONT_XS,"SEL + F5 OR CC116 TO TRADE",K_DIM);
+            cv_text(4,120,&FONT_XS,"YOU FIRST, THEN KEYS",K_DIM);
         } else if (p==FXP_TRAIN) {
             cv_text(4,48,&FONT_B,"HOME / PLAY FULL SONG",K_ACC);
             cv_text(4,68,&FONT_XS,"HOLD SEL + BLACK KEYS",K_TEXT);
@@ -8503,19 +8552,53 @@ static uint16_t jam_guide_color(const jam_guide_t *g, unsigned i, uint16_t off)
     if (g->dim & key) return mix(K_BG, K_ACC, 3);
     return off;
 }
+/* Same two neighboring pentatonic notes per string as Song Manager. */
+static int guitar_window(int pair[6][2])
+{
+    int lo=32,hi=0;
+    unsigned mask=solo_pattern();
+    for (int i=0;i<6;i++) {
+        int n=0;
+        for (int f=solo_fret();f<=26 && n<ui.guitar[0]+2;f++) {
+            if (!(mask>>(solo_open_pc[i]+f)%12&1)) continue;
+            if (n>=ui.guitar[0]) {
+                pair[i][n-ui.guitar[0]]=f;
+                if (f<lo) lo=f;
+                if (f>hi) hi=f;
+            }
+            n++;
+        }
+    }
+    if (!ui.guitar[0]) return solo_window();
+    if (hi>17) {
+        for (int i=0;i<6;i++) { pair[i][0]-=12; pair[i][1]-=12; }
+        lo-=12;hi-=12;
+    }
+    if (hi-lo<4 && lo>1) {
+        int score=0;
+        unsigned scale=solo_pool();
+        for (int i=0;i<6;i++) {
+            score+=(scale>>((solo_open_pc[i]+lo-1)%12))&1;
+            score-=(scale>>((solo_open_pc[i]+hi+1)%12))&1;
+        }
+        if (hi==17 || score>0) lo--;
+    }
+    return lo;
+}
 static void draw_solo(const uint8_t *b,int pos,int scripted)
 {
     static const char *const strings[]={"e","B","G","D","A","E"};
-    int fret=solo_window(),anchor=solo_fret(),bar=en_part_bar,len=en_part_length(PART_SOLO);
+    int pair[6][2]={{0}},fret=guitar_window(pair),bar=en_part_bar,len=en_part_length(en_part);
     uint32_t scale=solo_pool(),tones=en_live_tones(),avoid=solo_cautions(tones);
-    uint32_t pattern=solo_pattern(),blue=solo_blue_note();
+    uint32_t blue=solo_blue_note();
     char name[16],label[16],count[]="00/00";
     en_live_spelled(name,song_spelling());
     count[0]+=bar/10; count[1]+=bar%10; count[3]+=len/10; count[4]+=len%10;
-    cv_text(5,0,&FONT_B,"SOLO",K_ACC);
+    cv_text(5,2,&FONT_XS,en_part==PART_SOLO?"SOLO":en_hold?"LOOP":"GUIDE",K_ACC);
     cv_text(45,2,&FONT_XS,count,K_TEXT);
     text_c(122,0,&FONT_B,name,KC_CHORD);
-    cv_text(175,2,&FONT_XS,solo_blues()?"BLUES A":solo_minor()?"MIN A":"MAJ A",K_DIM);
+    cv_text(175,2,&FONT_XS,solo_blues()?"BLUES":solo_minor()?"MIN":"MAJ",K_DIM);
+    cv_text(217,2,&FONT_XS,guitar_box[ui.guitar[0]],K_ACC);
     for (int j=0;j<=5;j++) {
         cv_rect(22+j*42,29,1,84,K_LINE);
         if (j<5) {
@@ -8530,16 +8613,16 @@ static void draw_solo(const uint8_t *b,int pos,int scripted)
         for (int j=0;j<5;j++) {
             int x=43+42*j,pc=(solo_open_pc[i]+fret+j)%12;
             unsigned bit=1u<<pc;
-            if (!(bit&scale)) continue;
-            int core=(bit&pattern) && fret+j>=anchor && fret+j<anchor+4;
-            uint16_t color=bit&tones?KC_CHORD:core?K_TEXT:K_DIM;
+            if (!(bit&scale) && !(bit&tones)) continue;
+            int core=fret+j==pair[i][0] || fret+j==pair[i][1];
+            uint16_t color=pc==en_chord_root%12?KC_MOVE:bit&tones?KC_CHORD:core?K_TEXT:K_DIM;
             if (pc==sound_root()) {
                 cv_disc(x,y,6,K_ACC);
                 cv_disc(x,y,4,K_BG);
             }
             if (bit&blue) cv_disc(x,y,4,KC_BUILD);
             if (core || !(bit&avoid))
-                cv_disc(x,y,pc==sound_root()?3:core?5:2,bit&blue && !(bit&tones)?KC_BUILD:color);
+                cv_disc(x,y,pc==sound_root()?3:pc==en_chord_root%12?5:core?5:2,bit&blue && !(bit&tones)?KC_BUILD:color);
             if (bit&avoid) {
                 if (core) cv_disc(x,y,4,K_BG);
                 sg_line2(x-3,y-3,x+3,y+3,KC_MUTE);
@@ -8962,6 +9045,7 @@ static void draw_main(void)
                             en_part == PART_INTRO && en_part_bar == 1;
     h = hash(h, shuffle.active | (intro_title << 1) | (proj.piece << 2));
     h = hash(h, beat | sound_root() << 7 | (uint32_t)proj.pool << 11);
+    h = hash(h,ui.guitar[0] | ui.guitar[1]<<3 | en_hold<<5);
     h = hash(h,en_loop_a | (uint32_t)en_loop_b<<12 | (uint32_t)en_train_bpm<<24);
     h = hash(h, en_part | (en_part_bar&31) << 4 | en_part_next << 9 | en_song << 13 | en_live << 14 | en_live_queue << 17 | en_meter << 20 | ui.feel << 23 | en_extend << 25);
     const uint8_t *chart = scripted ? proj.prg : walk;
@@ -8976,7 +9060,7 @@ static void draw_main(void)
     ui.sig[1] = h;
     cv_begin(240, MAIN_H, K_BG);
     if (beat) draw_count(beat);
-    else if (ui.view==V_TEMPO && en_playing && en_part==PART_SOLO && !en_ending)
+    else if (ui.view==V_TEMPO && en_playing && !intro_title && (ui.guitar[1]==1 || (!ui.guitar[1] && en_part==PART_SOLO)) && !en_ending)
         draw_solo(chart,pos,scripted);
     else {
         draw_harmony(chart, pos, scripted, duration, intro_title);
@@ -9684,7 +9768,7 @@ static void settings_load(void)
     for (p = 0; p < NFXP; p++)
         for (c = 0; c < 4; c++) {
             const int k = K_FXP + 4 * p + c, kind = FXP[p].c[c].kind;
-            if (p == FXP_TRAIN || kind == KN_NONE || kind == KN_PRESET || kind == KN_PAR)   /* (KN_PAR: the project's, not a setting) */
+            if (p == FXP_TRAIN || p == FXP_GUITAR || kind == KN_NONE || kind == KN_PRESET || kind == KN_PAR)   /* (KN_PAR: the project's, not a setting) */
                 continue;
             if (FXP[p].bit == 63) {              /* the UI's own (not the genre: 11) */
                 if (FXP[p].c[c].idx < 11)
@@ -9837,39 +9921,23 @@ static void draw_splash(void)
     cv_blit(0, 108);
 }
 
-/* Second card: ROCK-1 title and progress lights. */
-#define BIG_N 6
-#define BIG_PX 6
-static const uint8_t BIG_GLYPH[BIG_N][7] = {
-    {0x1E, 0x11, 0x11, 0x1E, 0x14, 0x12, 0x11},  /* R */
-    {0x0E, 0x11, 0x11, 0x11, 0x11, 0x11, 0x0E},  /* O */
-    {0x0F, 0x10, 0x10, 0x10, 0x10, 0x10, 0x0F},  /* C */
-    {0x11, 0x12, 0x14, 0x18, 0x14, 0x12, 0x11},  /* K */
-    {0x00, 0x00, 0x00, 0x0E, 0x00, 0x00, 0x00},  /* - */
-    {0x04, 0x0C, 0x04, 0x04, 0x04, 0x04, 0x0E},  /* 1 */
-};
-#define SPLASH_STEP_Y 184
-static void draw_hyp(void)
+/* Second card uses existing canvas memory, synchronized before DMA reuse. */
+#include "../stage_art.h"
+#define SPLASH_STEP_Y 211
+static void draw_stage_card(void)
 {
-    int g, r, c, pass;
-    lcd_fill(0, 0, 240, 240, K_BG);
-    cv_begin(240, 140, K_BG);
-    for (pass = 0; pass < 2; pass++)             /* the shadow, then the letters */
-        for (g = 0; g < BIG_N; g++)
-            for (r = 0; r < 7; r++)
-                for (c = 0; c < 5; c++)
-                    if (BIG_GLYPH[g][r] >> (4 - c) & 1u)
-                        cv_rect(12 + (g * 6 + c) * BIG_PX + (pass ? 0 : 3), 24 + r * BIG_PX + (pass ? 0 : 3), BIG_PX, BIG_PX,
-                                pass ? RGB(255,231,187) : RGB(224,52,64));
-    text_c(120, 86, &FONT_S, "ROCK  //  LIVE", K_TEXT);
-    cv_blit(0, 6);
-    cv_begin(240, 52, K_BG);                     /* (a canvas is at most 144 rows) */
-    text_c(120, 0, &FONT_XS, EN_VERSION[0] == 'D' ? "FM-1 CUSTOM FIRMWARE" : "FM-1 CUSTOM FIRMWARE  //  " EN_VERSION, K_TEXT);
-    text_c(120, 16, &FONT_XS, "I-ON SIDE-B", RGB(255, 143, 143));
-    text_c(120, 32, &FONT_XS, "(based on PERF-1 0.16.3+ / 3492f6a)", RGB(127, 109, 90));
-    cv_blit(0, 120);
-    for (c = 0; c < 16; c++)
-        lcd_fill(8 + c * 14, SPLASH_STEP_Y, 11, 11, K_PANEL);
+    const uint16_t bg=RGB(8,5,16);
+    cv_begin(240,144,bg);
+    for (unsigned y=0; y<128; ++y)
+        stage_line(cv_px+(10+y)*240+56,y);
+    cv_blit(0,0);
+    cv_begin(240,96,bg);
+    text_c(120,4,&FONT_XS,EN_VERSION[0]=='D' ? "FM-1 CUSTOM FIRMWARE" : "FM-1 CUSTOM FIRMWARE  //  " EN_VERSION, RGB(255,240,204));
+    text_c(120,22,&FONT_XS,"I-ON SIDE-B",RGB(255,129,117));
+    text_c(120,39,&FONT_XS,"(based on PERF-1 0.16.3+ / 3492f6a)",RGB(168,151,134));
+    for (int i=0;i<16;i++)
+        cv_rect(9+i*14,SPLASH_STEP_Y-144,11,9,RGB(50,39,50));
+    cv_blit(0,144);
 }
 
 static void splash_tick(void)                    /* the ROCK-1 card's steps, filling in to the music */
@@ -9880,13 +9948,13 @@ static void splash_tick(void)                    /* the ROCK-1 card's steps, fil
         if (t < t1)
             return;
         ui.splash = 2;
-        draw_hyp();
+        draw_stage_card();
     }
     n = (t - t1) * 17u / (ui_splash_ms - t1 + 1u);
     if (n > 16u)
         n = 16u;
     for (; ui.splash_step < n; ui.splash_step++)
-        lcd_fill(8 + ui.splash_step * 14, SPLASH_STEP_Y, 11, 11, ui.splash_step % 4u ? K_PAD : K_ACC);
+        lcd_fill(9 + ui.splash_step * 14, SPLASH_STEP_Y, 11, 9, ui.splash_step % 4u ? RGB(255,240,204) : RGB(255,211,74));
     for (i = 0; i < n; i++)
         k |= 1u << WHITE_KEY[i];
     plat_glow(1);

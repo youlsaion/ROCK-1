@@ -1,6 +1,6 @@
 # Your first session with ROCK-1
 
-<!-- footer: ROCK-1 v1.0.0 · I-ON SIDE-B · youlsa@i-on.net -->
+<!-- footer: ROCK-1 v1.0.1 · I-ON SIDE-B · youlsa@i-on.net -->
 
 [Watch the 60-second ROCK-1 1.0 tour on YouTube](https://www.youtube.com/watch?v=T1nXDHk6l-Y)
 
@@ -129,6 +129,8 @@ For the guitar exercise below, switch to **All songs** and select **ALT → 02 W
 ![Wrong Exit at the first bar of the Solo](img/rock-pc-solo.png)
 
 Try the same passage on guitar. Pattern A puts your index finger on low E at fret 5 for A. Reach back to fret 4 on the G string for B and on the D string for F#. On the FM-1, set K4 on HOME to **SOLO** to repeat the section. Return to **FULL** for the whole song.
+
+For a second pass, hold **HOME** and turn SELECT two clicks right to GUITAR. Choose B with K1 and ALWAYS with K2. With K3 on TRIO, play a short phrase over the rhythm section. Return to HOME and press **SEL + F5** to hear Keyboard answer after your four bars. On a computer, [Guitar Practice](PC-SONG-MANAGER.md#guitar-practice) shows all 24 frets and lets you send the same practice range to a friend.
 
 Choose **Print / PDF** to print the chart with your selected pattern. For your own performance, return to **Saved**, select the M slot and click **Load Song**. **Download MIDI** exports the full band and JAM on separate tracks. **Download WAV** keeps the ROCK-1 sounds in a stereo mix. **Chord sheet** saves text. [Rename songs and sync over USB](PC-SONG-MANAGER.md).
 

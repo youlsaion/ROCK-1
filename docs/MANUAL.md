@@ -1,6 +1,6 @@
 # ROCK-1
 
-**v1.0.0** · M-VAVE FM-1 · Nate Park · I-ON SIDE-B
+**v1.0.1** · M-VAVE FM-1 · Nate Park · I-ON SIDE-B
 
 [Watch the 60-second ROCK-1 1.0 tour on YouTube](https://www.youtube.com/watch?v=T1nXDHk6l-Y)
 
@@ -26,9 +26,13 @@ The band has four tracks. Keyboard supplies harmony, Bass follows the chords, Dr
 
 ## 1. Installation and recovery
 
-**Check the version first.** Use the [v1.0.0 installer](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.0/ROCK-1-1.0.0-Install.html) with PC Song Manager v1.0.0. Check the boot screen for the version.
+**Check the version first.** Use the [v1.0.1 installer](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.1/ROCK-1-1.0.1-Install.html). The second startup screen shows the installed version. Shared backing links require PC Song Manager 1.0.1 or later.
 
 **Back up before installing.** If you already run ROCK-1, stop playback and save any pending JAM. In the matching PC Song Manager, choose **Connect FM-1 → Save backup**. Keep the downloaded file. Close the manager before opening the installer. Flashing can erase data or leave the FM-1 unable to start.
+
+**During installation**, the previous firmware may briefly show its own update screen. Once the ROCK-1 loader starts, the stage artwork appears. Progress follows the application sectors checked by the loader. Leave USB and power connected until the installer confirms the restart, even if the panel stays blank.
+
+![ROCK-1 loader displaying installation progress on the FM-1](img/rock-update.png)
 
 **After upgrading**, check My Songs, JAM note counts, titles and setlists first. If everything is present, keep the backup and skip restoration. A saved song file alone does not include the recording.
 
@@ -43,7 +47,7 @@ If verification fails, stop and keep both files. Earlier writes may already have
 
 ### Hardware compatibility
 
-The optimized 1.0 release candidate completed [over eight hours of Smart DJ playback](MEMORY.md#smart-dj-on-the-10-release-candidate) on a physical M-VAVE FM-1 with no recorded crashes or missed audio buffers. Versions 0.7.1 through 1.0.0 share the fixed USB and package identity `FM-1_821`. Check the boot screen for the version. The application recognizes the Puya P25Q80 and UC25HQ80 flash IDs. For v0.7.1 the maintainer tested installation from stock V15 and custom firmware, and a return to SLOOP 2.8.5. Both MIDI identity queries were verified on hardware. Testing on both flash chip variants has not been confirmed.
+The optimized 1.0 release candidate completed [over eight hours of Smart DJ playback](MEMORY.md#smart-dj-on-the-10-release-candidate) on a physical M-VAVE FM-1 with no recorded crashes or missed audio buffers. Versions 0.7.1 through 1.0.1 share the fixed USB and package identity `FM-1_821`. Check the boot screen for the version. The application recognizes the Puya P25Q80 and UC25HQ80 flash IDs. For v0.7.1 the maintainer tested installation from stock V15 and custom firmware, and a return to SLOOP 2.8.5. Both MIDI identity queries were verified on hardware. Testing on both flash chip variants has not been confirmed.
 
 ### Recovering an FM-1 that won't start
 
@@ -240,7 +244,7 @@ Hold SEL and tap a key. A cue takes effect at the next bar or on PLAY. The under
 | C5 | Play one ensemble hit and leave the rest of the bar open. |
 | D5 | Cycle normal, half-time and double-time patterns at the same BPM. |
 | E5 | Give the drums four bars. |
-| F5 | Trade fours. Play over bass and drums for four bars, then let Keyboard answer for four bars. |
+| F5 | Trade fours or eights. Play first, then let Keyboard answer. Press again to cancel. |
 | G5 | While stopped, select 4/4, 3/4, 6/8, 12/8, 5/4 or 7/8. |
 
 Tempo counts quarter notes. Count-in pulses per bar are 4, 3, 2, 4, 5 and 7 respectively. In compound meters the count marks dotted quarters. The 7/8 bass groups eighths as 2+2+3. Alternate meters use live accompaniment patterns. The saved sequencer stays at 16 steps and longer bars reuse steps 9–16 as needed. Dynamics, feel and meter are session settings.
@@ -301,7 +305,20 @@ On HOME, K1 adjusts TEMPO, K2 transposes KEY by semitones, K3 adjusts DYNAM and 
 | REPEAT | Count in on the initial PLAY only. Jump directly from the last enabled step to the first. |
 | VERSE, CHORUS, SOLO | Start with the selected section or switch on the next bar. Loop that section. |
 
-During a **Solo** section, HOME shows pentatonic Pattern A across five frets in standard tuning, high E at the top. Follow the two large dots per string. On low E, play the root with your index finger for MIN A or BLUES A and your little finger for MAJ A. A yellow ring marks the key center. Small dots add scale notes and neighboring positions and purple marks the blues flat fifth. Blue highlights chord tones within the pattern. A red **×** suggests a passing tone. The usual HOME display returns when Solo ends or you stop.
+### Guitar practice on FM-1
+
+![GUITAR settings with the defaults on the left and Pattern B, Always, Trio and eight-bar trades on the right](img/rock-guitar.png)
+
+Hold **HOME** to open Settings, then release it. Turn **SELECT** two clicks right from Settings, past Tempo Trainer to **GUITAR**. Return to HOME to follow the band. These choices last for the current session and leave saved arrangements intact.
+
+| Knob | Choices | What to listen or look for |
+|---|---|---|
+| K1 Pattern | A–E | Start with A. Move one position at a time, keeping the notes common to both shapes. |
+| K2 Guide | SOLO / ALWAYS / OFF | SOLO shows the neck during solos. ALWAYS follows the current chord during regular HOME playback. OFF keeps the chord display. |
+| K3 Band | FULL / TRIO | TRIO leaves drums and bass behind your guitar. FULL restores the arrangement. |
+| K4 Trade | 4 / 8 bars | On HOME, hold SEL and tap F5 (white key 15). Play for the selected length, then listen to Keyboard answer for the same length. Repeat the gesture to cancel. |
+
+The diagram covers five frets in standard tuning, high E at the top. The ring marks the key center. Orange identifies the current chord root and blue marks other chord tones. Smaller dots show extra notes. Purple marks the blues flat fifth. Red **×** suggests a passing tone. Try holding a blue note over one chord and moving to the nearest orange note on the next.
 
 ![Dirty Wah in Eb Dorian on frets 10–14 over Ebm7, Ab7 and DbM7, then HOME after the Solo](img/rock-solo.png)
 
@@ -465,6 +482,17 @@ To keep the automatic arrangement, let Song Mode reach Solo on its own and hold 
 
 Use **CC 11** for an expression pedal. Its full travel controls Band Dynamics from 0 to 100. For switches that only send a press, send a value of 64 or higher on **CC 102–109** for Play/Stop, Fill, Chorus, Solo loop, Ending, Break, Verse and Extend respectively. From v0.9.9 onward, **CC 110** selects the previous song and **CC 111** the next.
 
+The 1.0.1 FOOT profile also accepts these single-action controls. Send 127 once per press and 0 on release.
+
+| CC | Action |
+|---|---|
+| 112 | Switch the guide between Always and Off. From Solo, the first press chooses Always. |
+| 113 / 114 | Next / previous guitar pattern, wrapping between A and E. |
+| 115 / 116 | Toggle Trio / cue or cancel an exchange of fours or eights. |
+| 117 | Mark A, mark B, then clear the inclusive loop. Use local FULL playback with DJ off. |
+| 118 | Repeat the current section, then press again to release. Clear A–B first. Excludes Outro, endings, DJ and extended solos. |
+| 119 | Toggle the trainer increment between zero and the last positive step (initially 5 BPM). Set A–B and a target above the starting speed. |
+
 ## 7. Storage and compatibility
 
 ### Song Manager on the FM-1
@@ -522,12 +550,12 @@ Use **Save song** to keep an editable `.rock1song` file and **Open song** to reo
 
 For offline use, extract the entire Offline Studio ZIP. Open `manager/ROCK-1-Song-Manager.html` in Chrome or Edge. Keep the sibling `emu` directory in place for **Open in Emulator**. After loading a song, click a section heading to loop it or mark a range with **A–B**. Open **Tempo Trainer** to raise the tempo across passes. In **Mixer**, reset the mix before a full export or use **Download stems ZIP** for separate parts. [Rehearsal and setlist workflow](PC-SONG-MANAGER.md#rehearsal-and-live-performance)
 
-For v1.0.0, [open PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/) or [download the ZIP](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.0/ROCK-1-1.0.0-PC-Song-Manager.zip), extract it and open **ROCK-1-Song-Manager.html**. Select **Connect FM-1** and allow MIDI SysEx, or choose **Open backup** to use a local file. **Saved** opens first. The blue note counts the individual notes in a JAM recording. **All songs** includes all 220 genre pieces.
+For v1.0.1, [open PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/) or [download the ZIP](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.1/ROCK-1-1.0.1-PC-Song-Manager.zip), extract it and open **ROCK-1-Song-Manager.html**. Select **Connect FM-1** and allow MIDI SysEx, or choose **Open backup** to use a local file. **Saved** opens first. The blue note counts the individual notes in a JAM recording. **All songs** includes all 220 genre pieces.
 
 ![The Saved library and a chord chart for an 80-bar performance](img/rock-pc-manager.png)
 
 - **Listen** — Choose **Load Song**, then **Play MIDI**. ROCK-1 uses the firmware sounds. GM plays the MIDI through a General MIDI synth. Click any bar to jump there. **Pause** holds your place and **Resume** continues. **Stop** returns to the beginning.
-- **Practice** — The yellow bar and underlined chord follow playback. Clear **Follow chart** to scroll independently. The Solo Guide stays visible. Choose **Pattern A–E** for the five-fret shape you want to play and print. The FM-1 shows Pattern A during Solo.
+- **Practice** — The yellow bar and underlined chord follow playback. Clear **Follow chart** to scroll independently. The Solo Guide stays visible. Choose **Pattern A–E** for the five-fret shape you want to play and print. On the computer, open **Guitar Practice** for a full-screen guide, a 24-fret view and live mutes. **Share backing** copies the arrangement and practice settings into a link. See the [Song Manager guide](PC-SONG-MANAGER.md#guitar-practice).
 - **Export** — **Download MIDI** saves one Type 1 file with separate tracks for the band and any JAM parts. It includes tempo, meter, section markers and chord text. Your player supplies the instrument sounds. **Print / PDF** opens the browser print dialog. **Chord sheet** downloads a text chart. The chart and MIDI follow the same pass without a count-in. RAND parts can differ from an earlier live performance.
 - **Rename** — Choose **Rename**, edit the title and click **Apply**. Repeat for other songs, then click **Sync FM-1**. This sends names only. Look for **NAME UPDATED** on the device and **✓ Synced** on the PC. Keep playing if the hardware supports seamless writes. If busy, stop and retry.
 - **Back up** — Choose **Save backup** before changing firmware. Keep a copy of the original file before editing. A full backup restore through a compatible installer still requires a restart. See the [PC Song Manager guide](PC-SONG-MANAGER.md).

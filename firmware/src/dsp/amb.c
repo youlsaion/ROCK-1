@@ -924,8 +924,10 @@ int en_first_part(void) {
 static int part_pattern(int p) {
     return p==PART_OUTRO ? PART_INTRO : p==PART_SOLO ? PART_VERSE : p;
 }
+volatile uint8_t en_trio, en_hold;
 static int next_form_index(void)
 {
+    if (en_hold && form_i < EN_ORDER_MAX) return form_i;
     int i=form_i+1;
     while (form_at(i)!=PART_END && !en_form_length(form_at(i))) ++i;
     return i;
@@ -4966,6 +4968,7 @@ static void pool_set(uint32_t p)
 static void regrow(void)                        /* a new piece: a fresh acid line, the home chord (or the progression's first), an empty progression loop */
 {
     bl_gliding = tail_cursor = tail_index = 0;
+    en_hold = 0;
     en_extend = en_ending = solo_loop = en_live = en_live_left = en_live_queue = 0;
     part_count = part_cued = form_i = 0;
     opening = 1;
@@ -5254,6 +5257,7 @@ void en_init(void)
     sec_req = 0;
     pat_now = pat_next = 0;
     en_extend = en_ending = 0;
+    en_trio = en_hold = 0;
     meter_step = en_meter = en_feel = feel_next = solo_loop = en_live = en_live_left = en_live_queue = 0;
     base_dynamic = intensity = density = arrangement = 50;
     en_song = 1;
@@ -5334,6 +5338,7 @@ static void play_start(int from_top)
 
 static void play_stop(void)
 {
+    en_hold = 0;
     practice_clear();
     en_extend = en_ending = 0;
     en_live = en_live_left = en_live_queue = 0;
@@ -6870,6 +6875,13 @@ static void drain(void)
             take_command(a,b);
             break;
         case C_BAND:
+            if (a==BAND_TRIO) { en_trio=!!b; break; }
+            if (a==BAND_HOLD) {
+                en_hold=b && en_playing && en_song && !en_ending && !en_extend && !en_loop_a && en_part!=PART_OUTRO;
+                if (en_song && !en_ending && !en_extend) en_part_next=form_at(next_form_index());
+                break;
+            }
+            if (a==BAND_MARK_A || a==BAND_ENDING || a==BAND_EXTEND || a==BAND_SONG || a==BAND_SOLO || a==BAND_SHUFFLE) en_hold=0;
             if (a>=BAND_MARK_A) { practice_control(a,b); break; }
             if (a==BAND_ENDING || a==BAND_SONG || a==BAND_SOLO || (a==BAND_SHUFFLE && b)) practice_clear();
             if (a == BAND_COUNT_CLICK) count_click = !!b;
@@ -6904,11 +6916,16 @@ static void drain(void)
                 if (!en_playing && nsteps) part_enter(PART_SOLO);
                 drum_publish();
             }
-            if (a == BAND_CUE && (unsigned)b <= LIVE_TRADE) en_live_queue = b;
+            if (a == BAND_CUE && ((unsigned)b <= LIVE_TRADE || b==8)) {
+                queued_half=b==8 ? 8 : 4;
+                en_live_queue=b==8 ? LIVE_TRADE : b;
+                if (!b && en_live==LIVE_TRADE) en_live=en_live_left=0;
+            }
             if (a == BAND_FEEL && (unsigned)b < 3) feel_next = b;
             if (a == BAND_METER && !en_playing && !count_total && (unsigned)b < 6) en_meter = b;
             break;
         case C_SONG:
+            en_hold=0;
             practice_clear();
             select_song(a ? SONG_FULL : SONG_MANUAL);
             break;
@@ -6918,6 +6935,7 @@ static void drain(void)
             break;
         case C_SET:
             if (a == P_PATTERN && (unsigned)b < EN_NPAT) {
+                en_hold=0;
                 en_song_pick = SONG_MANUAL;
                 stop_after_outro = 0;
                 en_extend = en_ending = opening = en_song = solo_loop = 0;

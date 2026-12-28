@@ -1,6 +1,6 @@
 # ROCK-1 quick reference
 
-<!-- footer: ROCK-1 v1.0.0 · I-ON SIDE-B · youlsa@i-on.net -->
+<!-- footer: ROCK-1 v1.0.1 · I-ON SIDE-B · youlsa@i-on.net -->
 
 [Watch the 60-second ROCK-1 1.0 tour on YouTube](https://www.youtube.com/watch?v=T1nXDHk6l-Y)
 
@@ -34,7 +34,7 @@ ROCK-1 waits for **PLAY** with the last piece or My Songs slot selected. First u
 | SEL + G4 (9) | Loop Solo at its configured length |
 | SEL + B4 (11) / C5 (12) | One bar of rest / one downbeat hit then rest |
 | SEL + D5 (13) | Cycle normal, half and double time |
-| SEL + E5 (14) / F5 (15) | Four bars of drums / trade fours with Keyboard |
+| SEL + E5 (14) / F5 (15) | Four bars of drums / trade fours or eights with Keyboard |
 | SEL + G5 (16) | Cycle meter while stopped |
 | SEL + F4 (white key 8) | Cycle count-in for the next PLAY start through Off, 1, 2 or 4 bars |
 | SEL + OCT− / OCT+ | Transpose the piece by one semitone on Tempo |
@@ -108,7 +108,7 @@ K4 sets the external layout. FREE and SCALE work on all voices. CHORD is for KEY
 
 ### Guitar solo
 
-Set HOME K4 to **SOLO** to loop the Solo. Read Pattern A across five frets with high E at the top. The yellow ring marks the root, blue dots mark chord tones and red × marks passing tones.
+Set HOME K4 to **SOLO** to loop the Solo. Hold HOME and turn SELECT two clicks right to GUITAR. K1 chooses A–E, K2 shows the guide in Solo, always or never, K3 selects FULL or TRIO and K4 chooses fours or eights for SEL + F5. The ring marks the tonic, orange marks the chord root, blue marks other chord tones and × suggests a passing note.
 
 ### PC Song Manager
 
@@ -129,6 +129,8 @@ Set HOME K4 to **SOLO** to loop the Solo. Read Pattern A across five frets with 
 - **Setlist** → choose up to 16 songs. Check **Wait** on a destination to pause before it. Stop the band before sending.
 - **Open in Emulator** sends the arrangement. Save there, then choose **Edit in Song Manager** to bring back a linked JAM.
 - **Download MIDI** separates band and JAM tracks. **Download WAV** saves the ROCK-1 stereo mix.
+- **Guitar Practice** → A–E or 24 frets → Play → Mark A / Mark B. **Share backing** creates a link. Open it in a browser or paste it into **Open link** offline.
+
 - **Print / PDF** prints the chart with the selected Pattern A–E. **Chord sheet** saves text.
 - **Rename → Apply → Sync FM-1** updates names over USB without restarting. Wait for **✓ Synced**.
 
@@ -143,4 +145,4 @@ Hold HOME and select MIDI IN. Set Notes to FOOT. Use momentary switches with 127
 | 82 | Chorus | Verse |
 | 83 | Loop Solo | Extend the current Song Mode Solo once |
 
-CC 11 controls Band Dynamics. See the [controller setup](MANUAL.md#midi-foot-controllers) for USB host and single-action switches.
+CC 112 toggles the guide, 113 / 114 step forward / back, 115 toggles Trio, 116 trades solos, 117 sets or clears A–B, 118 loops the section and 119 toggles the trainer step. CC 11 controls Band Dynamics. See the [controller setup](MANUAL.md#midi-foot-controllers) for USB host and single-action switches.

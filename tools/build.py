@@ -171,6 +171,8 @@ def build_loader():
     LDR.mkdir(parents=True, exist_ok=True)
     src = FW / "loader"
     flags = [*CFLAGS, "-Ifirmware/hal", "-Ifirmware/src"]
+    if VERSION:
+        flags.append(f'-DEN_VERSION="{VERSION}"')
     tc_all(("cc", "-c", src / "crt0_ldr.S", "-o", LDR / "crt0_ldr.o"),
            ("cc", *flags, "-c", src / "loader.c", "-o", LDR / "loader.o"))
     elf = LDR / "loader.elf"
@@ -189,6 +191,12 @@ def build_loader():
     if not image or len(image) > 0x14000:
         raise SystemExit("loader: image empty or too big")
     ota = ldr_wrap(image)
+    # ota.c checks the body (excluding the outer 32-byte header). Keep
+    # an extra 512 B clear for compressed-size variation across toolchains.
+    spare = 0x5000 - 0x200 + 32 - len(ota)
+    print(f"loader: {spare} B free in staging budget")
+    if spare < 512:
+        raise SystemExit("loader: insufficient OTA staging headroom")
     (LDR / "ota.bin").write_bytes(ota)
     bss = [int(ln.split()[0], 16) for ln in syms.splitlines() if ln.rstrip().endswith("_bss_end")]
     print(f"loader: image {len(image)} B at {LOADER_LOAD:#x}" + (f", bss end {bss[0]:#x}" if bss else ""))
