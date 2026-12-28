@@ -121,7 +121,7 @@ Set HOME K4 to **SOLO** to loop the Solo. Hold HOME and turn SELECT two clicks r
 - **Save song** stores the arrangement only. **Save backup** includes JAM.
 - Stop and **Connect FM-1**. **Send to FM-1 / Save As** uses a free slot without JAM. **Update Mxx** keeps the take.
 
-**Connect FM-1** or **Open backup** → **Saved**. A blue note shows the JAM note count. [PC guide](PC-SONG-MANAGER.md)
+Start in **All songs**. **Connect FM-1** opens **Saved on FM-1**. **Open backup** opens **Saved in backup**. A blue note shows the JAM note count. [PC guide](PC-SONG-MANAGER.md)
 
 - **Load Song → Play MIDI** or click a bar. Choose ROCK-1 or GM. Pause and Resume keep your place.
 - **A–B** → first bar → last bar. Click a section heading to loop it. **Tempo Trainer** raises BPM after the chosen number of loops.

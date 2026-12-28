@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [docs/ROCK-1-Cheatsheet.pdf, tools/pages_release.py, .github/workflows/pages.yml]
+    paths: [docs/ROCK-1-Cheatsheet.pdf, tools/pages_release.py, tools/song_manager.py, web/manager/**, web/fm1backup.js, web/rockbridge.js, .github/workflows/pages.yml]
 
 permissions:
   contents: read
@@ -27,11 +27,19 @@ jobs:
           sparse-checkout: |
             docs/ROCK-1-Cheatsheet.pdf
             tools/pages_release.py
+            tools/song_manager.py
+            web/manager/
+            web/fm1backup.js
+            web/rockbridge.js
+            assets/fonts/
+            assets/ion-side-b.png
           sparse-checkout-cone-mode: false
       - name: Verify the latest stable release and assemble Pages
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 tools/pages_release.py
+      - name: Apply matching Song Manager interface updates
+        run: python3 tools/song_manager.py --refresh-page
       - uses: actions/upload-pages-artifact@v4
         with:
           path: build/pages

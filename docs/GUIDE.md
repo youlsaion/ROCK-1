@@ -122,7 +122,7 @@ For an open-ended jam, tap D instead. This exits Song Mode. Tap C when you want 
 
 ## Take your part to the PC
 
-On the FM-1, stop playback, leave JAM and close the song menu. Connect the FM-1 by USB. In the matching PC Song Manager, click **Connect FM-1** and allow MIDI SysEx access. Pick your M slot in **Saved**. The blue note shows how many notes you recorded.
+On the FM-1, stop playback, leave JAM and close the song menu. Connect the FM-1 by USB. In the matching PC Song Manager, click **Connect FM-1** and allow MIDI SysEx access. Pick your M slot in **Saved on FM-1**. The blue note shows how many notes you recorded.
 
 For the guitar exercise below, switch to **All songs** and select **ALT → 02 Wrong Exit** with its factory settings. Click **Load Song** and wait for the chart. Click bar **45** to start the Solo. Pause on Am and look for A, C and E in teal. Resume and watch the targets change to D, F# and A at bar 47.
 
@@ -132,7 +132,7 @@ Try the same passage on guitar. Pattern A puts your index finger on low E at fre
 
 For a second pass, hold **HOME** and turn SELECT two clicks right to GUITAR. Choose B with K1 and ALWAYS with K2. With K3 on TRIO, play a short phrase over the rhythm section. Return to HOME and press **SEL + F5** to hear Keyboard answer after your four bars. On a computer, [Guitar Practice](PC-SONG-MANAGER.md#guitar-practice) shows all 24 frets and lets you send the same practice range to a friend.
 
-Choose **Print / PDF** to print the chart with your selected pattern. For your own performance, return to **Saved**, select the M slot and click **Load Song**. **Download MIDI** exports the full band and JAM on separate tracks. **Download WAV** keeps the ROCK-1 sounds in a stereo mix. **Chord sheet** saves text. [Rename songs and sync over USB](PC-SONG-MANAGER.md).
+Choose **Print / PDF** to print the chart with your selected pattern. For your own performance, return to **Saved on FM-1**, select the M slot and click **Load Song**. **Download MIDI** exports the full band and JAM on separate tracks. **Download WAV** keeps the ROCK-1 sounds in a stereo mix. **Chord sheet** saves text. [Rename songs and sync over USB](PC-SONG-MANAGER.md).
 
 ## Write a twelve-bar blues on the PC
 

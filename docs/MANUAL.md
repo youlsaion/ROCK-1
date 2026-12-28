@@ -550,7 +550,7 @@ Use **Save song** to keep an editable `.rock1song` file and **Open song** to reo
 
 For offline use, extract the entire Offline Studio ZIP. Open `manager/ROCK-1-Song-Manager.html` in Chrome or Edge. Keep the sibling `emu` directory in place for **Open in Emulator**. After loading a song, click a section heading to loop it or mark a range with **A–B**. Open **Tempo Trainer** to raise the tempo across passes. In **Mixer**, reset the mix before a full export or use **Download stems ZIP** for separate parts. [Rehearsal and setlist workflow](PC-SONG-MANAGER.md#rehearsal-and-live-performance)
 
-For v1.0.1, [open PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/) or [download the ZIP](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.1/ROCK-1-1.0.1-PC-Song-Manager.zip), extract it and open **ROCK-1-Song-Manager.html**. Select **Connect FM-1** and allow MIDI SysEx, or choose **Open backup** to use a local file. **Saved** opens first. The blue note counts the individual notes in a JAM recording. **All songs** includes all 220 genre pieces.
+For v1.0.1, [open PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/) or [download the ZIP](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.1/ROCK-1-1.0.1-PC-Song-Manager.zip), extract it and open **ROCK-1-Song-Manager.html**. Select **Connect FM-1** and allow MIDI SysEx, or choose **Open backup** to use a local file. The web app starts in **All songs** and switches to **Saved on FM-1** or **Saved in backup** after reading the library. The original v1.0.1 ZIP starts in **Saved**. The blue note counts the individual notes in a JAM recording. **All songs** includes all 220 genre pieces.
 
 ![The Saved library and a chord chart for an 80-bar performance](img/rock-pc-manager.png)
 
@@ -626,7 +626,7 @@ These are the starting tempo, drum kit and Verse keyboard part for piece 01 in e
 
 ## 9. Troubleshooting
 
-- **Saved looks empty on the PC.** Connect the device or open a backup. Choose Browse all songs to start with the factory library.
+- **Saved on FM-1 is empty.** If you have no saved songs or JAM takes, choose **Browse all songs** to see the factory library.
 - **Send to FM-1 is disabled.** Use matching firmware and manager, connect via USB and check for a free M slot. Sync pending titles. For **Update Mxx**, open the original from the connected device and make a change.
 - **Sync FM-1 is disabled.** Connect over USB with v0.9.7 or later, then apply a changed title. An opened backup is for local editing only.
 - **My recording is missing.** Check the song number and M tag. A gray note means muted. Use SEL + REC in Jam. If the meter changed, restore the meter used while recording.

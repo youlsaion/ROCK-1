@@ -27,16 +27,24 @@ function download(name,data){
   const link=node('a');link.href=URL.createObjectURL(data);link.download=name;document.body.append(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(link.href),60000);
 }
+let librarySource;
+function showSource(source,suffix=''){
+  librarySource=source;
+  $('origin').textContent=source+suffix;
+  const savedLabel={'FM-1 USB':'Saved on FM-1','Backup file':'Saved in backup','Local copy':'Saved in copy','Emulator':'Saved in emulator'};
+  $('filter').querySelector('[value="saved"]').textContent=savedLabel[source]||'Saved';
+  $('search').value='';$('genre').value='';
+  $('filter').value=source==='Factory library'||source==='Local copy'?'all':'saved';
+}
 function library(data,label,live=false,metadata={}){
   const items=catalogue(mod,data);
   const ignored=[...data].filter(([id,b])=>bkUnrelated(id,b,data)).map(([id])=>bkName(id));
-  if(ignored.length)label+=' · Using defaults for '+ignored.join(', ');
+  const suffix=ignored.length?' · Using defaults for '+ignored.join(', '):'';
   objects=data;rows=items;original=data.get(36)?.slice();online=live;changed=false;info=metadata;
-  $('origin').textContent=label;
-  $('search').value='';$('filter').value='saved';$('genre').value='';
+  showSource(label,suffix);
   if($('genre').length===1)for(const genre of new Set(rows.map(r=>r.genre)))$('genre').add(new Option(genre,genre));
   if(draft){draftControls();return}
-  select(rows.find(r=>r.jam)||rows.find(r=>r.saved));
+  select($('filter').value==='all'?rows[0]:rows.find(r=>r.jam)||rows.find(r=>r.saved));
   $('results').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
 }
 function list(){
@@ -51,8 +59,11 @@ function list(){
   if(!shown.length){
     stopPreview();
     const empty=f==='saved'&&!q&&!g;
-    $('welcomeTitle').textContent=empty?'Your saved songs':'No matching songs';
-    $('welcomeHint').textContent=empty?'Connect your FM-1 or open a backup to see saved arrangements and JAM recordings.':'Try a different search or collection.';
+    $('welcomeTitle').textContent=empty?$('filter').selectedOptions[0].textContent:'No matching songs';
+    $('welcomeHint').textContent=!empty?'Try a different search or collection.':
+      librarySource==='FM-1 USB'?'No saved arrangements or JAM recordings on this FM-1 yet. Browse all songs to start.':
+      librarySource==='Factory library'?'Connect your FM-1 or open a backup to see saved arrangements and JAM recordings.':
+      'This library has no saved arrangements or JAM recordings. Browse all songs to start.';
     $('results').append(node('div',empty?'No saved songs in this library.':'No matching songs.','tools'));
     return;
   }
@@ -300,11 +311,16 @@ async function disconnect(){
   const device=connected;
   if(draft)draft.target=0;
   canVariants=canOrder=canLengths=canSections=canEdit=canCreate=false;connected=null;online=false;controls();
+  // A disconnected device's data can still contain unsynced edits.
+  if(librarySource==='FM-1 USB'){
+    showSource('Local copy');
+    if(!draft)list();
+  }
   if(device)await device.close();
 }
 async function usb(write){
   if(!write&&connected){
-    await disconnect();$('origin').textContent='Local copy';status('Disconnected. Save a backup to keep local edits.');return;
+    await disconnect();status('Disconnected. Save a backup to keep local edits.');return;
   }
   if(write?(!connected||!online||!changed):!replaceOK())return;
   busy=true;$('editor').hidden=true;controls();
@@ -318,7 +334,7 @@ async function usb(write){
       connected=device;
       device.onDisconnect(()=>{
         if(connected!==device)return;
-        disconnect();$('origin').textContent='Local copy';status('FM-1 disconnected. Save local edits before reconnecting.',true);
+        disconnect();status('FM-1 disconnected. Save local edits before reconnecting.',true);
       });
       const data=await readLibrary(device,status),supported=await canWrite(device);
       canCreate=supported&&await supportsSongs(device);

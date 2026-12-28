@@ -55,7 +55,7 @@ The installer embeds the matching emulator for offline validation of backup reco
 
 Upload all assets to a draft release before publishing a stable `vX.Y.Z` tag. Build PC Song Manager with `python3 tools/song_manager.py --zig zig` using Zig 0.13.0. Include `ROCK-1-X.Y.Z-PC-Song-Manager.zip` with `ROCK-1-Song-Manager.html` at the archive root, the standalone `ROCK-1-X.Y.Z-Emulator.html` and `SHA256SUMS.txt` with standard SHA-256 lines (hex digest, two spaces, filename). Mark the release as Latest.
 
-The [Pages workflow](.github/workflows/pages.yml) fetches the latest stable release and compares both web apps with both the checksum file and GitHub's asset digest. It publishes the verified HTML at [the emulator URL](https://youlsaion.github.io/ROCK-1/emu/), [PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/) and the current [cheat sheet](https://youlsaion.github.io/ROCK-1/cheatsheet.pdf). A failed check leaves the last deployment online. Keep GitHub Pages set to GitHub Actions.
+The [Pages workflow](.github/workflows/pages.yml) fetches the latest stable release and compares both web apps with both the checksum file and GitHub's asset digest. It publishes the apps at [the emulator URL](https://youlsaion.github.io/ROCK-1/emu/), [PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/) and the current [cheat sheet](https://youlsaion.github.io/ROCK-1/cheatsheet.pdf). A failed check leaves the last deployment online. Keep GitHub Pages set to GitHub Actions.
 
 For the optional Offline Studio ZIP, place `manager/ROCK-1-Song-Manager.html` beside `emu/ROCK-1.html` under a common root. The [VIBE workflow](.github/workflows/vibe-release.yml) separately builds and attaches the Hub WASM, JSON and VIBE ZIP after publication. Check both workflow runs.
 
@@ -107,7 +107,7 @@ Run `python3 tools/song_manager.py` with clang and wasm-ld after generating the 
 
 Publish a stable `vX.Y.Z` release with `ROCK-1-X.Y.Z-Emulator.html`, `ROCK-1-X.Y.Z-PC-Song-Manager.zip` and `SHA256SUMS.txt`. Place `ROCK-1-Song-Manager.html` at the ZIP root. Include both asset hashes in standard SHA-256 format with two spaces before the filename.
 
-The Pages workflow verifies both downloads against the checksums and GitHub asset digests. It publishes the emulator at `/ROCK-1/emu/`, the standalone manager at `/ROCK-1/manager/` and the current Cheat Sheet at `/ROCK-1/cheatsheet.pdf`. Missing or invalid assets stop deployment. After correcting release assets, rerun the workflow manually from Actions.
+The Pages workflow verifies both downloads against the checksums and GitHub asset digests. It publishes the emulator at `/ROCK-1/emu/`, the standalone manager at `/ROCK-1/manager/` and the current Cheat Sheet at `/ROCK-1/cheatsheet.pdf`. When the manager versions match, Pages repacks the verified release engine with the interface from main. This allows web fixes without replacing the offline ZIP. Missing or invalid assets stop deployment. After correcting release assets, rerun the workflow manually from Actions.
 
 ## Web Player and VIBE release assets
 
