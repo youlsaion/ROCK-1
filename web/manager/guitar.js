@@ -1,11 +1,28 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // The chart clock, mixer and trainer are shared with the main transport.
 let guitarPainted='',guitarFrame=0,guitarFullscreen=false;
-function guitarBoard(c,box){
+// Match the FM-1. Prefer thirds and sevenths, then a nearby chord tone.
+// Only use pitch classes present in the next voicing, including altered keys.
+function landingMask(current,next){
+  const root=pitchIndex(next.name.match(/^[A-G][#b]?/)?.[0]||'C');
+  let targets=0;
+  for(const interval of [3,4,10,11])targets|=next.tones&(1<<((root+interval)%12));
+  if(targets)return targets;
+  for(let distance=0;distance<=6;distance++){
+    for(let offset=0;offset<12;offset++){
+      const pc=(root+offset)%12;
+      if((next.tones>>pc&1)&&((current>>((pc+distance)%12)|current>>((pc+12-distance)%12))&1))return 1<<pc;
+    }
+  }
+  return next.tones&-next.tones;
+}
+function guitarBoard(c,box,targets,next){
   const g=song.guides?.[c.shift||0]||song.guide;
   const {first,last,pairs}=box===5?{first:0,last:24}:guitarPosition(g,box);
   const root=pitchIndex(c.name.match(/^[A-G][#b]?/)?.[0]||g.names[g.root]);
   $('gKey').textContent=g.names[g.root]+' '+g.mode;
+  const names=(song.guides?.[next?.shift||0]||song.guide).names;
+  $('gTargets').textContent=names.filter((_,pc)=>targets>>pc&1).join(' · ');
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   const step=box===5?49:142,w=48+(last-first+1)*step;
   svg.setAttribute('viewBox','0 0 '+w+' 304');
@@ -28,11 +45,12 @@ function guitarBoard(c,box){
     draw('line',{x1:40,y1:y,x2:w-8,y2:y,stroke:'#546369','stroke-width':1+i*.32});
     for(let f=first;f<=last;f++){
       const pc=(open+f)%12,bit=1<<pc,x=40+(f-first+.5)*step;
-      if(!((g.pool|g.scale|g.blue|c.tones)&bit))continue;
+      if(!((g.pool|g.scale|g.blue|c.tones|targets)&bit))continue;
       const passing=(c.avoid&bit)&&!(c.tones&bit);
       const color=pc===root?'#ff9463':c.tones&bit?'#70e7db':passing?'#ffa9aa':
         (pairs?pairs[i].includes(f):g.pattern&bit)?'#f7f5e9':'#9dabb3';
       if(pc===g.root)draw('circle',{cx:x,cy:y,r:21,stroke:'#ffda65','stroke-width':2,fill:'none'});
+      if(targets&bit)draw('circle',{cx:x,cy:y,r:18.5,stroke:'#7bf89b','stroke-width':3,fill:'none','data-target':names[pc]});
       if(!passing)draw('circle',{cx:x,cy:y,r:17,fill:color});
       label(x,y,passing?'×':g.names[pc],passing?color:'#111b20');
     }
@@ -52,7 +70,13 @@ function guitarUpdate(tick,i){
   if($('gBar').textContent!==stamp)$('gBar').textContent=stamp;
   if($('gNow').textContent!==c.name)$('gNow').textContent=c.name;
   if($('gNext').textContent!==(next?.name||'—'))$('gNext').textContent=next?.name||'—';
-  if(guitarPainted!==i+'-'+box){guitarBoard(c,box);guitarPainted=i+'-'+box}
+  const at=Math.min(seq[i+1]?.at??song.end,s?.loopTicks?s.from+s.loopTicks:song.end);
+  const clicks={'6/8':2,'12/8':4}[song.meter]||parseInt(song.meter,10);
+  const beats=+$('gLand').value;
+  const targets=s&&next&&beats&&tick<at&&at-tick<=beats*song.span/clicks&&next.tones!==c.tones
+    ?landingMask(c.tones,next):0;
+  const key=i+'-'+box+'-'+targets+'-'+(next?.shift||0);
+  if(guitarPainted!==key){guitarBoard(c,box,targets,next);guitarPainted=key}
 }
 function refreshGuitar(){
   if(!$('guitar').open)return;
@@ -88,7 +112,7 @@ $('guitar').onclose=()=>{
   clearInterval(guitarFrame);
   if(guitarFullscreen&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});
 };
-$('gBox').onchange=()=>guitarUpdate(previewSession?.chartTick||0);
+$('gLand').onchange=$('gBox').onchange=()=>guitarUpdate(previewSession?.chartTick||0);
 $('gPlay').onclick=()=>previewSession?togglePause():startPreview(song,0);
 $('gStop').onclick=()=>stopPreview();
 function guitarMark(first){

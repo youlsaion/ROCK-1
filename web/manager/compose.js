@@ -41,6 +41,7 @@ function labelOptions(field){
   for(let i=0;i<32;i++){
     const p=builder.draft_label(field,i);
     if(!p)break;
+    if (field===7 && i===6) { names.length++; continue; } // Keep old draft IDs after Bridge.
     names.push(textAt(builder,p));
   }
   return names;
@@ -239,7 +240,7 @@ function renderFields(v){
   field('mainFields','draftStyle',draft.base?'Source style':'Style · resets edits',v[0]%10,factory.slice(g*10,g*10+10).map(r=>r.base),i=>newStyle(g*10+i));
   $('draftGenre').disabled=$('draftStyle').disabled=!!draft.base;
   function param(i,name,options,main=false){
-    field(main?'mainFields':'bandFields','param'+i,name,v[i],options||labelOptions(i),val=>edit(a=>{
+    field(main?'mainFields':'bandFields','param'+i,name,i===7&&v[i]===6?2:v[i],options||labelOptions(i),val=>edit(a=>{
       a[i]=val;
       if(i===2&&val>=6)draft.chart=draft.chart.map(x=>(x&7)>5?x-5:x);
       if(i===2&&val>=6)for(let j=18;j<26;j++)if(a[j]>5)a[j]=(a[j]-1)%5+1;
@@ -253,6 +254,7 @@ function renderFields(v){
   param(4,'Drum kit');param(5,'Drums',number());param(6,'Humanize',number());param(12,'Motion',number());
   param(44,'Ghost notes',number());param(45,'Swing',number());
   param(42,'Bass line');param(43,'Bass movement',number());
+  // Display old Bridge drafts as Pick without mutating the original row.
   param(7,'Bass sound');param(8,'Bass',number());param(9,'Keys sound');param(11,'Keys',number());
   param(10,'Comp');param(15,'VOX',['Off','On']);param(13,'Singer');param(14,'VOX level',number());
 }

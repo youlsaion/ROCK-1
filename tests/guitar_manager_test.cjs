@@ -12,6 +12,30 @@ await p.goto(url);
 await p.evaluate(()=>{$('filter').value='all';select(rows[90]); loadSong()});
 await p.click('#gOpen');
 await p.selectOption('#gBox',{index:5});
+assert.deepEqual(await p.evaluate(()=>{
+  const d7={name:'D7',tones:0x245},g7={name:'Gmaj7',tones:0x8c4};
+  return [landingMask(0,d7),landingMask(d7.tones,g7),landingMask(1,{name:'Csus4',tones:0xa1})];
+}),[0x41,0x840,1]);
+await p.evaluate(()=>{
+  const prior=song;
+  song={...song,span:384,end:1152,meter:'4/4',changes:[
+    {at:0,name:'Am7',tones:0x291,part:'Verse'},
+    {at:384,name:'D7',tones:0x245,part:'Verse'},
+    {at:768,name:'Gmaj7',tones:0x8c4,part:'Chorus'}]};
+  const count=()=>document.querySelectorAll('#gBoard [data-target]').length;
+  previewSession={from:0,loopTicks:768};
+  guitarUpdate(287);if(count())throw Error('targets early');
+  guitarUpdate(288);if(!count())throw Error('no targets');
+  guitarUpdate(384);if(count())throw Error('targets late');
+  guitarUpdate(700);if(!count()||$('gNext').textContent!=='Am7')throw Error('loop target');
+  previewSession.loopTicks=0;
+  song.changes[2]={at:768,name:'Abmaj7',tones:0x189,part:'Chorus',shift:1};
+  guitarUpdate(700);
+  if($('gNext').textContent!=='Abmaj7'||$('gTargets').textContent!=='C · G')throw Error('shifted chorus');
+  $('gLand').value='0';guitarUpdate(700);if(count())throw Error('targets disabled');
+  $('gLand').value='2';guitarUpdate(192);if(!count())throw Error('two beat cue');
+  $('gLand').value='1';previewSession=null;song=prior;guitarPainted='';guitarUpdate(0);
+});
 await p.click('#gMutes button:nth-child(4)');
 await p.evaluate(()=>practiceRange(5,8,false));
 await p.waitForFunction(()=>$('gLoop').textContent.includes('5–8'));

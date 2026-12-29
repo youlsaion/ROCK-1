@@ -65,7 +65,11 @@ int main(void)
         settings_load();
         assert(ui.min_pads == i);
     }
+    assert(bass_slot(P_DR_INST,6)==2);
+    const int old_codes[]={0,1,2,3,4,5,7,24,25};
     for (int i=0;i<EN_NBASS;++i) {
+        assert(stored_param(P_DR_INST,i)==old_codes[i]);
+        assert(bass_slot(P_DR_INST,old_codes[i])==i);
         slot_t copy = proj.slot[0];
         copy.par[P_DR_INST] = i;
         pack_slot(&copy,0);

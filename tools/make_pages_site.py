@@ -93,7 +93,7 @@ p.small{{color:var(--dim);font-size:.88rem}}a{{color:var(--acc)}}
 </style></head><body><main>
 <img class="logo" src="img/rock.png" alt="ROCK-1 electric guitar">
 <h1>ROCK<span>-1</span></h1>
-<p class="tag">Free firmware that turns the M-VAVE FM-1 into a groovebox that plays by itself. By Nate Park · <a href="mailto:youlsa@i-on.net">youlsa@i-on.net</a>. Version <span class="v">{ver}</span>.</p>
+<p class="tag">Free firmware that turns the M-VAVE FM-1 into a groovebox that plays by itself. By youlsa · <a href="mailto:youlsa@i-on.net">youlsa@i-on.net</a>. Version <span class="v">{ver}</span>.</p>
 <p>Switch it on and music starts: Drums, Bass and Keyboard, in twenty-two styles from blues rock to thrash metal. You steer it with the buttons and keys: change the chords, break it down and drop it back in, mute parts, throw on effects, or let the auto-DJ run the show. When you want more, nearly everything can be edited and saved. New here? Open the manual for a first session.</p>
 <div class="grid">
 <a class="card" href="install/"><b>Install</b><span>Install it from this website in Chrome or Edge, with the FM-1 plugged in. You can go back to the original firmware the same way.</span></a>
@@ -104,7 +104,7 @@ p.small{{color:var(--dim);font-size:.88rem}}a{{color:var(--acc)}}
 {quick_card}
 <a class="card" href="firmware/{name}"><b>Download the firmware file</b><span>{name} ({len(raw) // 1024} KB). You only need this if you install another way than the page above.</span></a>
 <a class="card" href="mailto:youlsa@i-on.net"><b>Ideas and problems</b><span>Tell me what you'd like next, or what went wrong. Most new features started as someone's idea.</span></a>
-<a class="card" href="mailto:youlsa@i-on.net"><b>Contact Nate Park</b><span>youlsa@i-on.net</span></a>
+<a class="card" href="mailto:youlsa@i-on.net"><b>Contact youlsa</b><span>youlsa@i-on.net</span></a>
 <a class="card" href="{REPO}"><b>ROCK-1 source</b><span>Free and open source (GPL-3.0), on GitHub.</span></a>
 </div>
 <p class="small">Installing firmware is at your own risk. If something goes wrong, the installer can put the original firmware back, and an FM-1 that fails to start twice in a row starts in a safe mode the installer can reach. Section 1 of the manual explains it all.</p>

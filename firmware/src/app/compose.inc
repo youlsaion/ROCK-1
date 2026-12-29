@@ -8,6 +8,8 @@ static const uint8_t cs_param[] = {P_ROOT,P_MODE,P_TEMPO,P_KIT_KICK,P_PULSE,P_HU
     P_DR_INST,P_BASS,P_PADTONE,P_PAD_COMP,P_PAD,P_MOTION};
 
 static const uint8_t cs_extra[] = {P_BL_MODE,P_BL_MOVE,P_GHOST,P_SWING};
+/* Draft and share-link IDs are independent of the packed storage codes. */
+static int draft_bass(int id) { return id == 6 ? 2 : id > 6 ? id-1 : id; }
 static int compose_row(const uint8_t *v, song_row_t *r)
 {
     int src=v[CS_SRC], g=src/NPIECES, i=src%NPIECES;
@@ -21,6 +23,7 @@ static int compose_row(const uint8_t *v, song_row_t *r)
     en_piece_mods_g(g,i,s->mod);
     for (unsigned j=0;j<sizeof cs_param;j++) {
         int p=cs_param[j], value=v[1+j];
+        if (p==P_DR_INST) value=draft_bass(value);
         if (value!=clamp_par(p,value)) return 0;
         s->par[p]=value;
     }
@@ -50,6 +53,8 @@ static int compose_row(const uint8_t *v, song_row_t *r)
     memcpy(r->prg,s->prg,sizeof r->prg);
     memcpy(r->prk,s->prk,sizeof r->prk);
     pack_record(s,r->rec);
+    /* Preserve old v1 row checksums. Bridge decodes as Pick on load. */
+    if (v[CS_BASS]==6) r->rec[REC_PAR+P_DR_INST]=6;
     return 1;
 }
 

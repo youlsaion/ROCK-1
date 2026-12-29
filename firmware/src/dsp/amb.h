@@ -44,7 +44,7 @@
 #define EN_NSTYLE 5                    /* the old styles (before 1.0.27): a stored piece's is turned into sounds
                                         * and a kit (en_style_sounds); they were kits 0..4 */
 #define EN_NSOUND 24                   /* Keyboard */
-#define EN_NBASS 10
+#define EN_NBASS 9
 #define EN_NACID 31                    /* the acid's (more: supersaws, CZs, minis) */
 #define EN_NFMFACT 30                  /* the DX7 voices of fm6.inc built in */
 #define EN_NUSER 16                     /* and the ones the player loads (SysEx, en_user_voice), after them */
@@ -382,6 +382,7 @@ int en_walk_view(uint8_t *degrees);            /* EN_PRG_N unpacked degrees (1-b
 void en_live_chord(char *name);               /* actual harmony, including raised leading tones */
 void en_live_spelled(char *name, const char *const *names);
 const char *en_chord_spelled(const int *pcs, int n, char *buf, const char *const *names);
+int en_guitar_next(int pcs[4], int *beats_left, int *shift);
 uint32_t en_live_tones(void);                  /* absolute pitch classes before keyboard voicing */
 void en_prog_capture(uint8_t *b6);              /* the chords heard last (the chord loop, else the last four), as the slots and their bars (Play and the unit kept) */
 int en_prog_chord(int deg, int kind, int *pcs);   /* (kind: a slot type, 0 the piece's) the scale degree's chord as the engine plays it (the chord kind, a cadence's raised seventh): its tones */

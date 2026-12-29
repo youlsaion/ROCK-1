@@ -1,12 +1,18 @@
 # ROCK-1 · 220 Pieces
 
-**v1.0.1** · 22 rock styles, 10 pieces per style.
+**v1.0.2** · 22 rock styles, 10 pieces per style.
 
 Hold **GLO** and turn **PRESETS** to choose a genre. Release GLO and turn PRESETS to select 01–10. Press **PLAY** to start. If PRESETS follows a Set list, tap **GLO** until SET LIST appears and turn **K4 Play** off.
 
 In the default arrangement, listen for bass rests at the ends of Verse phrases, a build into the Chorus and alternating spaces in the Bridge. Some Chorus patterns anticipate the beat. The blues form keeps its own bass line. Custom rhythms, short forms and player overrides can change these cues. [Catalog checks](RC1-CHECKS.md)
 
 First use opens **PSYROCK 01 · Painted Sky**. Later starts recall the last genre piece or My Songs slot you played. To load a personal arrangement, stop, release the keys and hold **SAVE** for 0.6 seconds. Choose **My Songs**, tap SAVE, select an M slot and press PLAY to load it. Press PLAY again to listen.
+
+## Solo listening guide
+
+Set HOME K4 to **SOLO** and leave GUITAR → Band on **FULL**. Start with **CLASSIC 01 · Backroad King**. Listen for the keyboard on the first downbeat and how the bass locks to the kick. Switch to **CLASSIC 02 · Chrome Horses** to hear the phrases in a different order. Compare **BLUES 02 · Busted Slide** for a twelve-bar walk.
+
+The default 4/4 accompaniment combines the style’s bass pattern, kick accents and a short answering rhythm. Every fourth bar can lead into the next phrase. Some pieces share rhythms. Note choices also follow the chord, including fifths and octave lifts.
 
 ## Listening guide
 

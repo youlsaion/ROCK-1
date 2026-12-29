@@ -51,7 +51,7 @@ td.v { width: 4.5em; text-align: right; font-variant-numeric: tabular-nums; }
 <body>
 <div id="page">
 <h1>ROCK-1</h1>
-<p id="sub">Nate Park · youlsa@i-on.net</p>
+<p id="sub">youlsa · youlsa@i-on.net</p>
 <hr>
 
 <div class="bar">
@@ -219,7 +219,7 @@ function setPlaying(on) {
 }
 function mediaSession() {
   if (!navigator.mediaSession || !window.MediaMetadata) return;
-  navigator.mediaSession.metadata = new MediaMetadata({ title: pieceName(S.piece), artist: "Nate Park" });
+  navigator.mediaSession.metadata = new MediaMetadata({ title: pieceName(S.piece), artist: "youlsa" });
   try {
     navigator.mediaSession.setActionHandler("play", () => setPlaying(true));
     navigator.mediaSession.setActionHandler("pause", () => setPlaying(false));

@@ -1,6 +1,6 @@
 # ROCK-1 distribution notices
 
-ROCK-1 is independent M-VAVE FM-1 firmware by Nate Park, modified from [PERF-1 revision 3492f6a](https://github.com/dagnazty/PERF-1/tree/3492f6a). The combined firmware is distributed under [GPL-3.0-only](LICENSE) without warranty. Retain the original copyright and licence notices. See [LICENSING.md](LICENSING.md) for other components, fonts and SDK dependencies.
+ROCK-1 is independent M-VAVE FM-1 firmware by youlsa, modified from [PERF-1 revision 3492f6a](https://github.com/dagnazty/PERF-1/tree/3492f6a). The combined firmware is distributed under [GPL-3.0-only](LICENSE) without warranty. Retain the original copyright and licence notices. See [LICENSING.md](LICENSING.md) for other components, fonts and SDK dependencies.
 
 **Changes recorded 2026-12-20.** The ROCK-1 fork introduces a three-track arrangement, rock banks, chord preview, new branding and adapted browser tools. Its hardware test branch also changes the USB identity and the application flash-chip check. These changes are by the ROCK-1 project. The original projects do not endorse this fork.
 
@@ -27,7 +27,7 @@ The [Melodee licence inventory](https://github.com/keremimo/melodee/blob/v1.5.0/
 
 The data in `firmware/src/dsp/fm6_dy.h` is a packed conversion of 30 patches. The legacy voice data remains in the source even though ROCK-1 disables the Pluck track. The [source manifest](tools/fm6_dy.txt) records the original paths and patch indices. Rows marked U in that manifest describe a separate test bank and are excluded from this table.
 
-BB refers to the [Bobby Blues DX7 collection](https://bobbyblues.recup.ch/yamaha_dx7/dx7_patches.html). DB refers to the [Dave Benson DX7 collection](https://homepages.abdn.ac.uk/d.j.benson/pages/html/dx7.html). These collections describe patches as public domain. This is an attribution record of the hosts’ statements. Individual contributors retain any rights they hold. Questions about a patch can be sent to [Nate Park](mailto:youlsa@i-on.net).
+BB refers to the [Bobby Blues DX7 collection](https://bobbyblues.recup.ch/yamaha_dx7/dx7_patches.html). DB refers to the [Dave Benson DX7 collection](https://homepages.abdn.ac.uk/d.j.benson/pages/html/dx7.html). These collections describe patches as public domain. This is an attribution record of the hosts’ statements. Individual contributors retain any rights they hold. Questions about a patch can be sent to [youlsa](mailto:youlsa@i-on.net).
 
 | Slot | Voice | Bank file | Index (0–31) | Collection and creator |
 |---|---|---|---:|---|

@@ -28,6 +28,17 @@ int main(int argc,char **argv) {
         const uint8_t *initial=draft_default(src);
         assert(initial[CS_TONE]==(src&1 ? VOX_FEMALE : VOX_MALE));
     }
+    static const int stored[]={0,1,2,3,4,5,6,7,24,25};
+    memcpy(v,draft_default(7),CS_SIZE);
+    for (int i=0;i<10;i++) {
+        song_row_t row={0};
+        v[CS_BASS]=i;
+        assert(compose_row(v,&row));
+        assert(row.rec[REC_PAR+P_DR_INST]==stored[i]);
+        assert(unpack_record(row.rec,P_NPARAMS,&song_slot));
+        assert(song_slot.par[P_DR_INST]==draft_bass(i));
+        assert(!strcmp(draft_label(CS_BASS,i), EN_DRONE_SOUND[draft_bass(i)]));
+    }
     memcpy(v,draft_default(7),CS_SIZE);
     v[CS_TONE]=4;
     memcpy(v+CS_SIZE,"Night Train",12);

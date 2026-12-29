@@ -1,5 +1,18 @@
 # ROCK-1 release notes
 
+## 1.0.2 — Better Band, Better Solos
+
+- The band stays present when the singer drops out. Keys support the first Solo bar, drums hit harder and bass phrases vary by style, piece and four-bar group. BLUES keeps its twelve-bar form.
+- Nine bass sounds have a clearer attack and a softer top end. Finger has more low end, Upright decays faster and older Bridge selections recall Pick.
+- Repeated bass notes release before the next stroke. Timing accounts for swing, extra hits and approaches to the next chord. The keyboard, snare and hi-hats have more room ambience.
+
+- Hold **SEL** and tap **ARP** for a five-fret neck in any section. Repeat to return to your page or tap **HOME** for the main screen. Choose Pattern A–E, scale or chord tones, cue timing and tempo with K1–K4.
+- Aim for a green target when the chord changes. The guide favors thirds and sevenths. Choose a one-beat cue (default), two beats or Off. The compact FM-1 guide marks targets with paired green dots.
+- Turn SELECT one click past JAM for the Midnight Stage cover with the firmware version and I-ON SIDE-B logo. PLAY and Smart DJ remain available.
+- In PC Song Manager, **Guitar Practice → Land on** follows the next chord, including a return to loop A and a change of key.
+
+The host engine rendered all 220 factory arrangements through their final Chorus. Smart DJ played continuously for about **5 hours 40 minutes** on a physical FM-1 with zero recorded crashes and zero missed audio buffers (XRUNs). See [test results](MEMORY.md).
+
 ## 1.0.1 — Guitar practice and shared backing tracks
 
 - Follow current and next chords in Song Manager with five positions or the full 24-fret neck. Mark a loop, mute tracks and practice at increasing tempos.

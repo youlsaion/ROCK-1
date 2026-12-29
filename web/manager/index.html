@@ -317,7 +317,7 @@ dialog h2{margin:0 0 10px}dialog p{max-width:52ch}
 <button id="gOpen" class="gold">Guitar Practice</button><button id="gShare">Share backing</button><button id="practiceEdit">Tempo Trainer</button><button id="mixEdit">Mixer</button></div>
 </div></div><div id="empty"></div><section id="sheet" hidden></section></article></main>
 <footer><span class="mark"><img src="data:image/png;base64,SIDEB_DATA" alt="I-ON SIDE-B"></span>
-<span>The other side of I-ON Communications.</span><strong>ROCK-1 &nbsp; / &nbsp; FM-1 &nbsp; / &nbsp; v1.0.1</strong></footer>
+<span>The other side of I-ON Communications.</span><strong>ROCK-1 &nbsp; / &nbsp; FM-1 &nbsp; / &nbsp; v1.0.2</strong></footer>
 <details><summary>Song order, editing, USB and export guide</summary>
 <p><b>Start</b> with + New Song and choose a style. To revise a saved song, use Connect FM-1 → My Songs → Edit Song. Choose Open song for an editable .rock1song file.</p>
 <p><b>Song order</b> shows up to 24 steps. Select a step, then drag it or use Earlier / Later. Choose a section and click Insert after. Duplicate repeats the selected step. Remove deletes that occurrence. Restore default order clears unique chords and step keys, keeping shared chords and lengths. Use Undo or Redo to review changes.</p>
@@ -334,6 +334,8 @@ dialog h2{margin:0 0 10px}dialog p{max-width:52ch}
 <div id="gMain">
 <div id="gHeads"><div><small id="gBar"></small><strong id="gNow"></strong></div><div><small>NEXT</small><strong id="gNext"></strong></div></div>
 <div class="gRow"><select id="gBox" aria-label="Guitar position"><option>Pattern A</option><option>Pattern B</option><option>Pattern C</option><option>Pattern D</option><option>Pattern E</option><option>Full · 24 frets</option></select>
+<label style="color:#7bf89b">◎ Land on <select id="gLand" aria-label="Show next chord targets"><option value="0">Off</option><option value="1" selected>Last beat</option><option value="2">Last 2 beats</option></select></label>
+<strong id="gTargets" style="color:#7bf89b"></strong>
 <span id="gKey"></span><span style="color:#ff9463">● Chord root</span><span style="color:#70e7db">● Chord tone</span><span style="color:#ffda65">◎ Tonic</span><span>× Passing</span></div>
 <div id="gBoard"></div>
 <div class="gRow"><button class="gold" id="gPlay">Play</button><button id="gStop">Stop</button><button id="gSolo">Loop Solo</button><button id="gMarkA">Mark A</button><button id="gMarkB">Mark B</button><button id="gLoop"></button><button id="gTrainer">Tempo Trainer</button><button id="gMixer">Mixer</button></div>

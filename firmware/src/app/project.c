@@ -82,13 +82,17 @@ static void recipe(int i, slot_t *s)
     memset(s->prk, 0, sizeof s->prk);
 }
 
-/* Older banks used 24 synth bass slots. Keep their songs readable. */
+/* Slot 6 (Bridge) retired. Keep the stored numbers of Deep, Soft OD
+ * and Upright, and map old Bridge records to Pick. */
 static int bass_slot(int p, int v)
 {
-    static const uint8_t replacement[] = {7,1,4,3,0,5,2,6,4,2,0,6,5,7,3,1};
-    /* Stored codes 8..23 belong to old synths. New strings use 24 and 25. */
-    if (p == P_DR_INST && (v == 24 || v == 25)) return v - 16;
-    return p == P_DR_INST && v >= 8 && v < 24 ? replacement[v - 8] : v;
+    static const uint8_t legacy[] = {2,6,6,1,4,3,0,5,2,2,4,2,0,2,5,6,3,1,7,8};
+    return p == P_DR_INST && v >= 6 && v <= 25 ? legacy[v-6] : v;
+}
+static int stored_param(int p, int v)
+{
+    if (p == P_DR_INST && v >= 6) return v == 6 ? 7 : v + 17;
+    return v - en_param_info(p)->lo;
 }
 
 static int16_t clamp_par(int p, int v)
@@ -215,8 +219,7 @@ static void pack_record(const slot_t *s, uint8_t *rec)
         for (l = 0; l < EN_NLANE; l++)
             wr16(rec + 2 + 2 * (p * EN_NLANE + l), s->pats[p][l]);
     for (p = 0; p < P_NPARAMS; p++) {
-        int v = s->par[p] - en_param_info(p)->lo;
-        if (p == P_DR_INST && v >= 8) v += 16;
+        int v = stored_param(p,s->par[p]);
         rec[REC_PAR + p] = (uint8_t)(v < 0 ? 0 : v > 255 ? 255 : v);
     }
     for (l = 0; l < EN_NLANE; l++)

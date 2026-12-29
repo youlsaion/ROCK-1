@@ -186,6 +186,7 @@ API void *draft_default(int src)
     en_piece_prog_g(g,i,song_slot.prg);
     draft[0]=src;
     for (unsigned j=0;j<sizeof cs_param;j++) draft[1+j]=song_slot.par[cs_param[j]];
+    if (draft[CS_BASS]>=6) ++draft[CS_BASS];
     for (unsigned j=0;j<sizeof cs_extra;j++) draft[CS_LINE+j]=song_slot.par[cs_extra[j]];
     draft[CS_SING]=1; draft[CS_LEVEL]=57;
     draft[CS_TONE]=(src&1) ? VOX_FEMALE : VOX_MALE;
@@ -211,6 +212,7 @@ API const char *draft_label(int field,int i)
         en_param_text(P_BL_MODE,i,b);
         return b;
     }
+    if (field==CS_BASS) i=draft_bass(i);
     if (field==CS_TONE) return i<VOX_COUNT ? take_tone[i] : 0;
     if (field==CS_KIND) return i<EN_NCHORD ? EN_CHORD_NAME[i] : 0;
     if (field<1 || field>(int)sizeof cs_param || i>en_param_info(cs_param[field-1])->hi) return 0;
@@ -261,6 +263,7 @@ API int edit_decode(int global_voice)
     if (!edit_row_valid(r) || !variant_io(r->rec,varbuf,0)) return 0;
     draft[0]=r->source-1;
     for (unsigned j=0;j<sizeof cs_param;j++) draft[1+j]=song_slot.par[cs_param[j]];
+    if (draft[CS_BASS]>=6) ++draft[CS_BASS];
     for (unsigned j=0;j<sizeof cs_extra;j++) draft[CS_LINE+j]=song_slot.par[cs_extra[j]];
     take_read(song_slot.acl);
     draft[CS_TONE]=!(r->prg[5]&128) && global_voice>0 && global_voice<=VOX_COUNT ?
@@ -288,8 +291,9 @@ API void *edit_pack(void)
         int x=j<(int)sizeof cs_param?1+j:CS_LINE+j-sizeof cs_param;
         if (draft[x]==initial[x]) continue;
         int p=x>=CS_LINE?cs_extra[x-CS_LINE]:cs_param[x-1], v=draft[x];
+        if (p==P_DR_INST) v=draft_bass(v);
         if (clamp_par(p,v)!=v) return 0;
-        params[p]=v-en_param_info(p)->lo+(p==P_DR_INST && v>=8?16:0);
+        params[p]=stored_param(p,v);
         if (x==CS_MODE) wr16(r->rec,EN_MODE_POOL[v]);
         if (x==CS_KIT) params[P_KIT_SNARE]=params[P_KIT_HAT]=params[P_KIT_PERC]=v;
     }

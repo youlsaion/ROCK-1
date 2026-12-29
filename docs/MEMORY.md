@@ -1,5 +1,36 @@
 # ROCK-1 memory and stability checks
 
+## 1.0.2 · Better Band, Better Solos
+
+The FM-1 reported text CRC **0xD0EBD411** after installation, matching the local application image. At the USB check about eight seconds after boot, the device reported zero faults. The maintainer tested the revised sound on the FM-1. The startup check covers only the first few seconds.
+
+| Region | Used (bytes) | Free (bytes) |
+|---|---:|---:|
+| Application image | 563,532 | 18,032 |
+| Static RAM | 95,040 | 3,264 |
+| POOL | 327,556 | 16,508 |
+| RAMTEXT | 22,368 | 2,208 |
+| NOINIT | 15,072 | 624 |
+| Compressed update loader | 17,577 | 2,423 |
+
+The image clears the 16,384-byte free-space requirement by 1,648 bytes. Compared with the earlier cover build (0x364ACA3E), the image is 1,244 bytes smaller and static RAM grew by 16 bytes. The bass waveforms are computed at build time.
+
+### Host playback checks
+
+- A fixed-seed render of 220 factory songs covered 660 Choruses and 220 Solos through the final Chorus. The previous bass envelope never exceeded 15% at the onset of the 70,018 measured notes in those sections. This threshold measures envelope separation, not perceived loudness.
+- Counting distinct sequences of bar and onset positions gave 191 Solo bass rhythms. The mean Solo level was 0.24 dB below the Chorus across 220 songs. Comparing the first piece of each style with the previous build (0x2ECEF6C9), mean Solo RMS rose by 1.04 dB. Backroad King rose by 1.14 dB.
+- Audio stress, six meters, Solo looping and extension, custom forms, Smart DJ transitions, foot controls, song and JAM compatibility and installer checks passed.
+
+Earlier guide tests covered 66 chord changes, cue timing, A–B returns, transposition, 220 backing links and SEL + ARP from Jam and Bass. The maintainer tested the earlier guitar build on hardware.
+
+### Smart DJ endurance test on v1.0.2
+
+Smart DJ played continuously for about **5 hours 40 minutes** on a physical FM-1 with zero recorded crashes and zero missed audio buffers (XRUNs). The maintainer timed the playback session. Device uptime reached 5 h 49 min 37 s, including time outside playback. This run ended before the eight-hour target. The application CRC matched the tested build. The FM-1 reported zero boot failures and no retained exception.
+
+USB diagnostics covered the final 25 seconds of observation. All 102 reports showed playback active, with no resets or missing reports. CPU load averaged 67.5% and peaked at 75% in that window. The main and IRQ stacks had at least 19,880 and 5,420 bytes free respectively. Load protection stayed at level 1.
+
+The cumulative LATE count stayed at 357. LATE indicates a render that continued into the next interval. XRUN counts a missed buffer. The first report included a 12.587 ms peak against an 11.609 ms budget. That peak could predate the observation window. Subsequent reports peaked at 10.818 ms. These readings do not establish peak CPU load over the full session.
+
 ## 1.0.1 release verification
 
 The maintainer tested this release on a physical M-VAVE FM-1. The release rebuild matched the tested firmware byte for byte. The device reported text CRC 0xFF609475 and zero boot failures. All eight saved songs and every backed-up record matched after installation. No JAM takes were present on that unit during this upgrade.

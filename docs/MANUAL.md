@@ -1,6 +1,6 @@
 # ROCK-1
 
-**v1.0.1** · M-VAVE FM-1 · Nate Park · I-ON SIDE-B
+**v1.0.2** · M-VAVE FM-1 · youlsa · I-ON SIDE-B
 
 [Watch the 60-second ROCK-1 1.0 tour on YouTube](https://www.youtube.com/watch?v=T1nXDHk6l-Y)
 
@@ -9,6 +9,14 @@ Press **PLAY** to hear the current song or **SEL + PLAY** to start Smart DJ. Pre
 The band has four tracks. Keyboard supplies harmony, Bass follows the chords, Drums uses six lanes and VOX adds an optional wordless melody. The browser emulator runs the same music engine.
 
 ![I-ON SIDE-B startup and Painted Sky on HOME](img/rock-screen.png)
+
+### ROCK-1 cover and version
+
+Turn **SELECT** all the way right, one click past JAM. The Midnight Stage cover shows the installed version at bottom left and the I-ON SIDE-B logo at bottom right. Turn one click left to return to JAM or tap **HOME** for the chord display.
+
+![Midnight Stage cover with v1.0.2 and the I-ON SIDE-B mark](img/rock-midnight-stage.png)
+
+The cover stays on screen with the screensaver suspended. **PLAY** starts or stops the band. **SEL + PLAY** toggles Smart DJ. Hold **OCT−** or **OCT+** for 0.6 seconds to skip songs in Smart DJ. To check the DJ indicator or the current song, tap **HOME**. Leave the cover before adjusting K1–K4. Finish any JAM recording before leaving JAM.
 
 ## Contents
 
@@ -26,7 +34,7 @@ The band has four tracks. Keyboard supplies harmony, Bass follows the chords, Dr
 
 ## 1. Installation and recovery
 
-**Check the version first.** Use the [v1.0.1 installer](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.1/ROCK-1-1.0.1-Install.html). The second startup screen shows the installed version. Shared backing links require PC Song Manager 1.0.1 or later.
+**Check the version first.** The current public download is the [v1.0.2 installer](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.2/ROCK-1-1.0.2-Install.html). The full-screen neck and green targets require v1.0.2. Check the installed version on the second startup screen. Shared backing links require PC Song Manager 1.0.1 or later.
 
 **Back up before installing.** If you already run ROCK-1, stop playback and save any pending JAM. In the matching PC Song Manager, choose **Connect FM-1 → Save backup**. Keep the downloaded file. Close the manager before opening the installer. Flashing can erase data or leave the FM-1 unable to start.
 
@@ -47,7 +55,7 @@ If verification fails, stop and keep both files. Earlier writes may already have
 
 ### Hardware compatibility
 
-The optimized 1.0 release candidate completed [over eight hours of Smart DJ playback](MEMORY.md#smart-dj-on-the-10-release-candidate) on a physical M-VAVE FM-1 with no recorded crashes or missed audio buffers. Versions 0.7.1 through 1.0.1 share the fixed USB and package identity `FM-1_821`. Check the boot screen for the version. The application recognizes the Puya P25Q80 and UC25HQ80 flash IDs. For v0.7.1 the maintainer tested installation from stock V15 and custom firmware, and a return to SLOOP 2.8.5. Both MIDI identity queries were verified on hardware. Testing on both flash chip variants has not been confirmed.
+The optimized 1.0 release candidate completed [over eight hours of Smart DJ playback](MEMORY.md#smart-dj-on-the-10-release-candidate) on a physical M-VAVE FM-1 with no recorded crashes or missed audio buffers. Versions 0.7.1 through 1.0.2 share the fixed USB and package identity `FM-1_821`. Check the boot screen for the version. The application recognizes the Puya P25Q80 and UC25HQ80 flash IDs. For v0.7.1 the maintainer tested installation from stock V15 and custom firmware, and a return to SLOOP 2.8.5. Both MIDI identity queries were verified on hardware. Testing on both flash chip variants has not been confirmed.
 
 ### Recovering an FM-1 that won't start
 
@@ -138,7 +146,7 @@ From HOME, open an instrument page, then **hold SEL and turn ALGORITHM** to hear
 | Instrument | From HOME | Change the sound |
 |---|---|---|
 | Keyboard | Tap **ENV** until Keyboard appears | Turn **K3** or use **SEL + ALGORITHM** for 24 sounds. |
-| Bass | Press **LFO twice** | Turn **K2** or use **SEL + ALGORITHM** for 10 basses. |
+| Bass | Press **LFO twice** | Turn **K2** or use **SEL + ALGORITHM** for 9 basses. |
 | Vocal | Press **LFO** | Turn **K2** or use **SEL + ALGORITHM** for 7 voices. |
 | Drums | Press **SEQ** | Use **SEL + ALGORITHM** to change all drums together. Choose from 22 kits. |
 
@@ -159,7 +167,13 @@ Try **Reed Amp** with a light touch and then accent a chord to bring out the att
 
 ### Bass
 
-Press **LFO** from Vocal or turn **SELECT** one step past Progression for Bass. Turn **K2** to choose Finger, Flats, Pick, Hard Pick, Muted, Amp Grit, Bridge, Deep, Fuzz or Upright. Continue with SELECT for Bass env, Bass LFO and Bass line. Try Upright bass with Studio Grand in BLUES, Hard Pick with B3 Growl in HARD or Fuzz with Tape Str in STONER.
+Press **LFO** from Vocal or turn **SELECT** one step past Progression for Bass. Turn **K2** to choose Finger, Flats, Pick, Hard Pick, Muted, Amp Grit, Deep, Soft OD or Upright. Older songs using Bridge now play Pick. Continue with SELECT for Bass env, Bass LFO and Bass line. Try Upright bass with Studio Grand in BLUES, Hard Pick with B3 Growl in HARD or Soft OD with Tape Str in STONER.
+
+![Backroad King on Bass 1/4 with Finger selected and Bass line 4/4 with Length 53](img/rock-bass-controls.png)
+
+**Choose the sound on Bass 1/4.** Finger emphasizes the low end. Flats rounds off the attack. Pick and Hard Pick bring out the start of each note. Muted stops quickly, Deep softens the upper harmonics and Upright has a soft attack with a short tail. Try Amp Grit or Soft OD for more drive.
+
+**Shape the rhythm on Bass line 4/4.** From Bass, turn SELECT three clicks right. K1 selects the pattern, K2 sets Length, K3 adjusts melodic movement and K4 sets Glide. Shorten Length for a tighter pulse. A longer setting lets notes ring in open spaces. With Glide off, the player can shorten a note before the next stroke to keep repeated notes distinct, even on swung beats or just before a chord change.
 
 The instruments use synthesis throughout. The organ and tape-keyboard names describe timbres. Factory bass parts start an octave down with zero LFO depth.
 
@@ -293,7 +307,9 @@ On HOME, hold **SEL** and tap a white key to switch at the next bar. For a tempo
 | 4 · B3 | Chorus | 8 | Driving bass, full chords and open hats |
 | 5 · C4 | Bridge | 8 | Syncopated bass, split chords and tom accents |
 | 6 · D4 | Fill | 1 | Two keyboard hits and a drum turnaround |
-| 9 · G4 | Solo | 16 | Two passes through four chords. The keys leave space, then answer the guitar. |
+| 9 · G4 | Solo | 16 | Two passes through four chords. Keys support the downbeat and bass phrases change in four-bar groups. |
+
+**Practicing a Solo.** On HOME, set K4 to **SOLO** to loop the section. For the regular backing, use **FULL** under GUITAR → Band and start at **DYNAM 50** on HOME. The singer rests, the keys play from bar one and the bass alternates between the kick pattern, the style’s groove and answering phrases. Listen for fifths and octave jumps at the ends of phrases. BLUES follows its own twelve-bar changes. TRIO, low dynamics and alternate feels can simplify the backing.
 
 **SEL + E4** (white key 7) toggles Song Mode. While stopped, press PLAY to start. The SONG indicator marks full arrangement playback. The factory form lasts 80 bars, excluding the count-in. A custom order starts at its first enabled step.
 
@@ -306,6 +322,25 @@ On HOME, K1 adjusts TEMPO, K2 transposes KEY by semitones, K3 adjusts DYNAM and 
 | VERSE, CHORUS, SOLO | Start with the selected section or switch on the next bar. Loop that section. |
 
 ### Guitar practice on FM-1
+
+**Full-screen neck** — From any regular page, hold **SEL** and tap **ARP**. Repeat **SEL + ARP** to return to that page, or tap **HOME** for the main screen. The neck works in any song section. In the web emulator, hold **N** and tap **P**. **ARP** alone still opens JAM.
+
+![SCALE shows the E Dorian notes and highlights C sharp before the change to A](img/rock-neck-scale.png)
+
+![TONES keeps the Em chord tones and the upcoming C sharp target](img/rock-neck-tones.png)
+
+In *Painted Sky*, turn K2 from SCALE to TONES. The E, G and B of Em remain visible. On the last beat before A, C♯ appears in green in both views. Try moving from B at fret 12 on the B string to C♯ at fret 14 as the chord changes.
+
+| Full-screen knob | Action |
+|---|---|
+| K1 Pattern | Cycle through A–E. MIDI CC 113 and 114 also change position. |
+| K2 Show | Turn right for chord tones only, left for the scale. Upcoming targets can appear in either view. |
+| K3 Land | Choose OFF, 1 BEAT (default) or 2 BEATS. |
+| K4 Tempo | Change the playback tempo. |
+
+Follow the current chord at the top left. NEXT shows the upcoming chord when known. A dash means there is no confirmed change to show. Just before the change, green outlines suggest where to land. The compact guide uses two green dots beside the note. A red X still applies to the current chord. Wait for the change before sustaining that note.
+
+**Regular HOME guide** — These settings are separate from the four full-screen knobs.
 
 ![GUITAR settings with the defaults on the left and Pattern B, Always, Trio and eight-bar trades on the right](img/rock-guitar.png)
 
@@ -444,6 +479,8 @@ Press **HOME** again from Tempo for Perform. Hold GLO for the mix controls. Doub
 
 ### Stereo reverb
 
+In v1.0.2 the keys, snare and hi-hats send more sound to the room. Listen to the tail after a snare hit while adjusting the overall level.
+
 Close the FX menu and turn **SELECT** to the **FX** tab. Its two pages control the sound of the whole band. On **Space**, K3 sets how much signal goes to the reverb. K4 changes how long the tail lasts. Try **Reverb 65** and **Size 75** to hear the differences clearly.
 
 ![Space with Reverb 65 and Size 75, followed by the Reverb page](img/rock-space.png)
@@ -550,12 +587,12 @@ Use **Save song** to keep an editable `.rock1song` file and **Open song** to reo
 
 For offline use, extract the entire Offline Studio ZIP. Open `manager/ROCK-1-Song-Manager.html` in Chrome or Edge. Keep the sibling `emu` directory in place for **Open in Emulator**. After loading a song, click a section heading to loop it or mark a range with **A–B**. Open **Tempo Trainer** to raise the tempo across passes. In **Mixer**, reset the mix before a full export or use **Download stems ZIP** for separate parts. [Rehearsal and setlist workflow](PC-SONG-MANAGER.md#rehearsal-and-live-performance)
 
-For v1.0.1, [open PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/) or [download the ZIP](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.1/ROCK-1-1.0.1-PC-Song-Manager.zip), extract it and open **ROCK-1-Song-Manager.html**. Select **Connect FM-1** and allow MIDI SysEx, or choose **Open backup** to use a local file. The web app starts in **All songs** and switches to **Saved on FM-1** or **Saved in backup** after reading the library. The original v1.0.1 ZIP starts in **Saved**. The blue note counts the individual notes in a JAM recording. **All songs** includes all 220 genre pieces.
+For v1.0.2, [open PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/) or [download the ZIP](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.2/ROCK-1-1.0.2-PC-Song-Manager.zip), extract it and open **ROCK-1-Song-Manager.html**. Select **Connect FM-1** and allow MIDI SysEx, or choose **Open backup** to use a local file. The web app starts in **All songs** and switches to **Saved on FM-1** or **Saved in backup** after reading the library. The original v1.0.1 ZIP starts in **Saved**. The blue note counts the individual notes in a JAM recording. **All songs** includes all 220 genre pieces.
 
 ![The Saved library and a chord chart for an 80-bar performance](img/rock-pc-manager.png)
 
 - **Listen** — Choose **Load Song**, then **Play MIDI**. ROCK-1 uses the firmware sounds. GM plays the MIDI through a General MIDI synth. Click any bar to jump there. **Pause** holds your place and **Resume** continues. **Stop** returns to the beginning.
-- **Practice** — The yellow bar and underlined chord follow playback. Clear **Follow chart** to scroll independently. The Solo Guide stays visible. Choose **Pattern A–E** for the five-fret shape you want to play and print. On the computer, open **Guitar Practice** for a full-screen guide, a 24-fret view and live mutes. **Share backing** copies the arrangement and practice settings into a link. See the [Song Manager guide](PC-SONG-MANAGER.md#guitar-practice).
+- **Practice** — The yellow bar and underlined chord follow playback. Clear **Follow chart** to scroll independently. The Solo Guide stays visible. Choose **Pattern A–E** for the five-fret shape you want to play and print. On the computer, open **Guitar Practice** for a full-screen guide, a 24-fret view and live mutes. **Land on** sets the green target cue in v1.0.2. **Share backing** copies the arrangement and practice settings into a link. See the [Song Manager guide](PC-SONG-MANAGER.md#guitar-practice).
 - **Export** — **Download MIDI** saves one Type 1 file with separate tracks for the band and any JAM parts. It includes tempo, meter, section markers and chord text. Your player supplies the instrument sounds. **Print / PDF** opens the browser print dialog. **Chord sheet** downloads a text chart. The chart and MIDI follow the same pass without a count-in. RAND parts can differ from an earlier live performance.
 - **Rename** — Choose **Rename**, edit the title and click **Apply**. Repeat for other songs, then click **Sync FM-1**. This sends names only. Look for **NAME UPDATED** on the device and **✓ Synced** on the PC. Keep playing if the hardware supports seamless writes. If busy, stop and retry.
 - **Back up** — Choose **Save backup** before changing firmware. Keep a copy of the original file before editing. A full backup restore through a compatible installer still requires a restart. See the [PC Song Manager guide](PC-SONG-MANAGER.md).
@@ -638,6 +675,6 @@ These are the starting tempo, drum kit and Verse keyboard part for piece 01 in e
 - **One chord keeps playing.** If Freeze is on, tap **REC** again on HOME. Check the programmed slot durations and inspect Hold slots. A one-slot programmed loop repeats a single chord.
 - **The title matches but the arrangement sounds different.** Check for an existing save in that slot before resetting anything.
 - **The installer cannot see the FM-1.** Check the data cable, close competing MIDI applications and grant SysEx access.
-- **Reporting a problem.** Include the version, device or browser, genre, piece number, tempo and steps to reproduce. Contact [Nate Park](mailto:youlsa@i-on.net).
+- **Reporting a problem.** Include the version, device or browser, genre, piece number, tempo and steps to reproduce. Contact [youlsa](mailto:youlsa@i-on.net).
 
 ROCK-1 derives from PERF-1 0.16.3+ at revision 3492f6a. See [LICENSING.md](../LICENSING.md) for credits and distribution terms.

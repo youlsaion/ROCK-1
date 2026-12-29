@@ -520,6 +520,7 @@ static struct {
     uint8_t scene_quant, scene_q;      /* a scene waits for the next bar (1) or comes at once (0); the one waiting: slot + 1 */
     uint8_t key_set, key_on, sec_last; /* the drop's key change (0 same, 1 +2, 2 +3, 3 +5, 4 +7); it is on; the section last seen */
     uint8_t viz;                       /* the visualizer on the SELECT dial (VZ_*) */
+    uint8_t brand, zoom, tones_only, land_beats;
     uint8_t count_bars, count_click, dynamics, feel, trainer[4], guitar[4], last_step;
     int8_t transpose;
     uint8_t start_hint;                /* HOME only, until the first transport start */
@@ -3707,7 +3708,8 @@ static void shuffle_sounds(void)
         shuffle.before[j] = (int16_t)v;
         if (j < 2) {
             int n = j ? EN_NBASS : EN_NSOUND;
-            v = !shuffle.sound ? smart_pick(j) : 2*(int)(shuffle_draw(&state) % (n/2)) + ((shuffle.pos+j)&1);
+            int parity = (shuffle.pos+j)&1;
+            v = !shuffle.sound ? smart_pick(j) : 2*(int)(shuffle_draw(&state) % ((n+1-parity)/2)) + parity;
         } else if (j < 6) v = kit;
         else v = clamp_par(p,v+(int)(shuffle_draw(&state)%13)-6);
         shuffle.after[j] = proj.par[p] = (int16_t)v;
@@ -4364,6 +4366,7 @@ static void set_view(int v)
                 break;
             }
     }
+    ui.brand=ui.zoom=0;
     ui.view = (uint8_t)v;
     if (v < NDIAL)
         ui.last_dial = (uint8_t)v;
@@ -4454,6 +4457,7 @@ static int key_locked(int k)                    /* ... and latched */
 static void button(int b)
 {
     int g;
+    if (b==B_HOME && (ui.zoom || ui.brand) && !ui.fx_menu) {set_view(V_TEMPO);ui.home_t=0;return;}
     if (b == B_HOME) {                           /* HOME: the tempo page; again, the perform screen; and back; twice quickly, the visualizers */
         const uint32_t now = plat_ms();
         if (ui.fx_menu) {                        /* HOME leaves the FX menu too (0.14.7; latched effects play on), then does its usual */
@@ -5510,6 +5514,14 @@ static void input(void)
         if (btn & m) {
             ui.btn_used &= ~m;
             ui.down_t[i] = plat_ms();
+            /* Keep the underlying page active, especially for JAM recording and MIDI. */
+            if (i==B_ARP && btn==(sel|m) && ui.view<NDIAL && !ui.fx_menu && !ui.song_menu) {
+                ui.btn_used|=btn;
+                ui.zoom^=1;
+                ui.home_t=ui.msg_until=0;
+                ui.sig[0]=ui.sig[1]=ui.sig[2]=0;
+                continue;
+            }
             if (i==B_REC && ui.view==V_JAM && !ui.fx_menu && (btn & sel)) {
                 ui.btn_used |= m | sel;
                 if (here()) {
@@ -5893,7 +5905,15 @@ static void input(void)
             /* The legacy page IDs remain reserved for saved mappings. */
             if (v >= V_ACID && v < V_CMEL)
                 v = e > 0 ? V_CMEL : V_DRBASS;
-            if (v >= 0 && v < NDIAL)
+            /* A display-only stop beyond JAM. Leave JAM so its input and
+             * recorder are never active invisibly behind the artwork. */
+            if (ui.brand && !ui.zoom) {
+                if (e<0) set_view(V_JAM);
+            } else if (v==NDIAL) {
+                set_view(V_TEMPO);
+                ui.brand=1;
+                ui.home_t=0;
+            } else if (v >= 0 && v < NDIAL)
                 set_view(v);
         }
         ui.turn_t = plat_ms();
@@ -6030,6 +6050,18 @@ static void input(void)
     for (i = 0; i < 4; i++)
         if ((e = plat_enc(EN_K1 + (int)i)) != 0) {
             sel_combo = 1;
+            if (ui.brand && !ui.zoom && !ui.fx_menu) continue;
+            if (ui.zoom && !ui.fx_menu && !ui.song_menu && !btn) {
+                ui.act_t=ui.turn_t=plat_ms();
+                if (!i) ui.guitar[0]=(ui.guitar[0]+(e>0?1:4))%5;
+                if (i==1) ui.tones_only=e>0;
+                if (i==2) {
+                    int v=ui.land_beats+(e>0?1:-1);
+                    ui.land_beats=v<0?0:v>2?2:v;
+                }
+                if (i==3) turn(EN_K1+3,P_TEMPO,e);
+                continue;
+            }
             if (!ui.fx_menu && ui.view==V_SETL && (btn>>B_SEL&1u) && i<3) {
                 ui.btn_used|=1u<<B_SEL;
                 int sl=ui.slsl%SL_N;
@@ -6689,7 +6721,7 @@ static int help_lines(int b, const char *l[HELP_LINES])
     switch (b) {
     case B_HOME: L("TEMPO"); L("TEMPO, KEY, DYNAM, SONG"); L("+ SELECT: TEMPO"); L("+ SAVE / PRESETS: FAV"); break;
     case B_ENV: L("KEYBOARD: ENV, LFO,"); L("THEN THE CHORDS"); L("SEL + ENV ON A VOICE'S"); L("PAGE: PLAY IT BY HAND"); break;
-    case B_ARP: L("JAM WITH THE KEYS"); L("K1: VOX, KEYS, BASS"); L("SEL + KEY: ACCENT"); break;
+    case B_ARP: L("JAM WITH THE KEYS"); L("K1: VOX, KEYS, BASS"); L("SEL + KEY: ACCENT"); L("SEL + ARP: GUITAR"); break;
     case B_LFO: L("LFO: VOX / BASS"); L("K2: CHANGE SOUND"); L("VOX > SELECT: SEEDS"); break;
     case B_GLO: {                                /* and the audio's load, for testing on the device */
         static char cpu[40];
@@ -7340,7 +7372,7 @@ static void draw_shift(void)
                                        "ENV       VOICE BY HAND", "SEQ       LINKS ON / OFF", "FX        EDIT PAGES",
                                        "GLO       REMOTE (BROWSER)", ""};
     static const char *const HOME_KEYS[8] = {
-        "F3-D4 SECTIONS   E4 SONG", "F4 COUNT IN   G4 SOLO", "A4 RESET   OCT +/- KEY",
+        "F3-D4 SECTIONS   E4 SONG", "F4 COUNT  G4 SOLO  ARP GUITAR", "A4 RESET   OCT +/- KEY",
         "B4 BREAK   C5 STOP TIME", "D5 HALF / DOUBLE TIME", "E5 DRUM SOLO   F5 TRADE",
         "G5 METER   K1 HUMAN   K3 MOTION", "BLACK 1/2/3  A / B / CLEAR"};
     static const char *const GEN[8] = {"F3 - D4   SECTIONS 1-6", "PRESETS   PIECE, NEXT BAR", "ALGO      SOUND / KIT",
@@ -8585,12 +8617,12 @@ static int guitar_window(int pair[6][2])
     }
     return lo;
 }
+#include "guitar_zoom.inc"
 static void draw_solo(const uint8_t *b,int pos,int scripted)
 {
-    static const char *const strings[]={"e","B","G","D","A","E"};
     int pair[6][2]={{0}},fret=guitar_window(pair),bar=en_part_bar,len=en_part_length(en_part);
     uint32_t scale=solo_pool(),tones=en_live_tones(),avoid=solo_cautions(tones);
-    uint32_t blue=solo_blue_note();
+    uint32_t blue=solo_blue_note(),land=guitar_next(tones,0);
     char name[16],label[16],count[]="00/00";
     en_live_spelled(name,song_spelling());
     count[0]+=bar/10; count[1]+=bar%10; count[3]+=len/10; count[4]+=len%10;
@@ -8613,9 +8645,13 @@ static void draw_solo(const uint8_t *b,int pos,int scripted)
         for (int j=0;j<5;j++) {
             int x=43+42*j,pc=(solo_open_pc[i]+fret+j)%12;
             unsigned bit=1u<<pc;
-            if (!(bit&scale) && !(bit&tones)) continue;
+            if (!(bit&(scale|tones|land))) continue;
             int core=fret+j==pair[i][0] || fret+j==pair[i][1];
             uint16_t color=pc==en_chord_root%12?KC_MOVE:bit&tones?KC_CHORD:core?K_TEXT:K_DIM;
+            if (bit&land) {
+                cv_disc(x-9,y,2,LAND_GREEN);
+                cv_disc(x+9,y,2,LAND_GREEN);
+            }
             if (pc==sound_root()) {
                 cv_disc(x,y,6,K_ACC);
                 cv_disc(x,y,4,K_BG);
@@ -9581,7 +9617,7 @@ static void saver_tick(void)
         }
         return;
     }
-    if (ui.saver && ui.saver < 4 && en_playing && ui.view != V_VIZ && !ui.fx_menu && !ui.help && !ui.btn && !ui.keys && now - last >= MS[ui.saver]) {
+    if (!ui.brand && ui.saver && ui.saver < 4 && en_playing && ui.view != V_VIZ && !ui.fx_menu && !ui.help && !ui.btn && !ui.keys && now - last >= MS[ui.saver]) {
         ui.saver_on = 1;
         ui.saver_view = ui.view;
         ui.saver_viz = ui.viz;
@@ -9923,6 +9959,38 @@ static void draw_splash(void)
 
 /* Second card uses existing canvas memory, synchronized before DMA reuse. */
 #include "../stage_art.h"
+/* SELECT end page. Reuse the boot assets and the unused tail of the
+ * existing canvas. Render once per visit, never in the audio path. */
+static void draw_brand_card(void)
+{
+    const uint16_t bg=RGB(8,5,16);
+    for(int half=0;half<2;half++){
+        cv_begin(240,120,bg);
+        _Static_assert(CV_MAX >= 240*120+128,"stage row scratch");
+        for(int y=0;y<120;y++){
+            uint16_t *line=cv_px+240*120;
+            int row=y+120*half;
+            if (row>=200) break;
+            stage_line(line,row*128/200);
+            for(int x=0;x<200;x++)cv_px[240*y+x+20]=line[x*128/200];
+        }
+        if(half){
+            cv_text(13,91,&FONT_XS,"v" EN_VERSION,RGB(151,144,157));
+            /* Reduce the 240 x 84 four-bit wordmark to 80 x 28. */
+            for (int y=0;y<28;y++)for(int x=0;x<80;x++){
+                int sum=0;
+                for(int j=0;j<3;j++)for(int i=3*x;i<3*x+3;i++){
+                    unsigned pair=side_b_logo[3*y+j][i/2];
+                    sum+=(i&1)?pair&15:pair>>4;
+                }
+                int at=(y+84)*240+151+x;
+                if(sum)cv_px[at]=swap16(mix(swap16(cv_px[at]),RGB(202,219,233),(sum+7)/15));
+            }
+        }
+        cv_blit(0,half*120);
+    }
+}
+
 #define SPLASH_STEP_Y 211
 static void draw_stage_card(void)
 {
@@ -9973,6 +10041,7 @@ void ui_init(void)
         en_mute(0);
     memset(&rm, 0, sizeof rm);
     memset(&ui, 0, sizeof ui);
+    ui.land_beats=1;
     ui.dynamics = 50;
     ui.count_bars = 1;
     ui.trainer[0]=80; ui.trainer[1]=120; ui.trainer[2]=0; ui.trainer[3]=1;
@@ -10103,6 +10172,21 @@ void ui_frame(void)
     }
     health.last_draw = plat_ms();
     cv_scan = ui.scan;
+    if (ui.brand && !ui.zoom && !ui.fx_menu && !ui.song_menu && !ui.help && !shift_show() && !mix_show()) {
+        if (ui.sig[1]!=0x524f434b) {
+            draw_brand_card();
+            ui.sig[0]=ui.sig[2]=0;
+            ui.sig[1]=0x524f434b;
+        }
+        leds(); ui.frame++;
+        return;
+    }
+    if (ui.zoom && !ui.saver_on && !ui.fx_menu && !ui.song_menu &&
+        !ui.help && !mix_show() && !shift_show() && !en_count_beat && (int32_t)(plat_ms()-ui.msg_until)>=0) {
+        if (!(ui.frame%3)) draw_guitar_zoom();
+        leds(); ui.frame++;
+        return;
+    }
     if (!ui.saver_on)
         draw_header();                           /* (the screensaver has the whole screen) */
     draw_main();

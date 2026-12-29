@@ -5,8 +5,23 @@ static void press(int n) {
     web_foot_cc(0,n,127);run_ms(50);
     web_foot_cc(0,n,0);run_ms(50);
 }
+static void guitar_toggle(void) {
+    web_buttons(1u<<B_SEL);run_ms(60);
+    web_buttons((1u<<B_SEL)|(1u<<B_ARP));run_ms(60);
+    web_buttons(1u<<B_SEL);run_ms(30);web_buttons(0);run_ms(100);
+}
 int main(void) {
     web_boot(); run_ms(UI_SPLASH_MS+3000);
+    assert(ui.land_beats==1);
+    assert(landing_mask(0,0x245,2)==0x41); /* D7 -> F#, C */
+    assert(landing_mask(0,0x8c4,7)==0x840); /* Gmaj7 -> B, F# */
+    guitar_toggle();
+    assert(ui.zoom && ui.view==V_TEMPO);
+    for (int j=0;j<3;j++) {web_enc(EN_K1+j,1);run_ms(80);}
+    assert(ui.guitar[0]==1 && ui.tones_only && ui.land_beats==2);
+    for (int j=0;j<3;j++) {web_enc(EN_K1+j,-1);run_ms(80);}
+    web_buttons(1u<<B_HOME);run_ms(60);web_buttons(0);run_ms(100);
+    assert(!ui.zoom && ui.view==V_TEMPO);
     web_buttons(1u<<B_HOME);run_ms(850);web_buttons(0);run_ms(100);
     web_enc(EN_SELECT,1);run_ms(80);web_enc(EN_SELECT,1);run_ms(80);
     assert(ui.fx_page==FXP_GUITAR+1);
@@ -26,6 +41,14 @@ int main(void) {
     press(115); assert(en_trio);
     press(102);
     run_ms(3600);assert(en_playing);
+    web_buttons(1u<<B_ARP);run_ms(60);web_buttons(0);run_ms(100);
+    assert(ui.view==V_JAM && !ui.zoom);
+    guitar_toggle();assert(ui.zoom && ui.view==V_JAM && en_playing);
+    guitar_toggle();assert(!ui.zoom && ui.view==V_JAM && en_playing);
+    set_view(V_DRBASS);guitar_toggle();assert(ui.zoom);
+    guitar_toggle();assert(!ui.zoom && ui.view==V_DRBASS);
+    guitar_toggle();web_buttons(1u<<B_HOME);run_ms(80);web_buttons(0);run_ms(80);
+    assert(!ui.zoom && ui.view==V_TEMPO && en_playing);
     int part=en_part;
     press(118);assert(en_hold);run_ms(22000);assert(en_part==part);
     press(118);assert(!en_hold);

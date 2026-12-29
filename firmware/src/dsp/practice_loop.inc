@@ -5,7 +5,7 @@ volatile uint16_t en_loop_a, en_loop_b;
 volatile uint8_t en_train_bpm;
 static struct {
     uint8_t start,goal,step,reps,passes,replaying;
-    uint8_t form,bar,section,slot,pg,degree,remaining,intro;
+    uint8_t form,bar,section,slot,pg,degree,remaining,intro,kind;
     uint8_t walk[128]; /* up to 256 bars of generated Verse harmony */
 } practice;
 
@@ -29,6 +29,7 @@ static void practice_control(int cmd,int value)
         practice_clear();
         practice.form=form_i; practice.bar=en_part_bar; practice.section=en_part;
         practice.slot=part_pos; practice.pg=pg_i; practice.degree=deg;
+        practice.kind=part_count?part_kinds[part_pos]:pg_on?pg_kind[pg_i]:0;
         practice.remaining=hr_left; practice.intro=opening;
         en_loop_a=bars;
         return;

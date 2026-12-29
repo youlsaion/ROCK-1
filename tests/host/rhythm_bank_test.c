@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Link with web/manager/dsp.c. One fresh process per stem, same band seed.
- * 0..9 bass, 10..31 kits, 32 keys. Optional raw output: stereo s32, 24-bit range. */
+ * 0..8 bass, 9..30 kits, 31 keys. Optional raw output: stereo s32, 24-bit range. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <assert.h>

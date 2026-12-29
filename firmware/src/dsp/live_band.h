@@ -48,11 +48,11 @@ static int end_hit(int st)
 }
 static int band_level(void)
 {
-    static const int8_t bias[] = {-20,-5,5,20,-15,10,-10,10};
+    static const int8_t bias[] = {-20,-5,5,20,-15,10,-10,18};
     int x = base_dynamic;
-    if (en_song) {
+    if (en_song || (solo_loop && en_part == PART_SOLO)) {
         x += bias[en_part];
-        if (en_part == PART_SOLO && en_part_length(PART_SOLO)>1) x += (en_part_bar-1)*20/(en_part_length(PART_SOLO)-1);
+        if (en_part == PART_SOLO && en_part_length(PART_SOLO)>1) x += (en_part_bar-1)*14/(en_part_length(PART_SOLO)-1);
         if (en_part == PART_CHORUS && en_part_next == PART_OUTRO) x += 10;
     }
     return x < 0 ? 0 : x > 100 ? 100 : x;

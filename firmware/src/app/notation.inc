@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /* Display names only. Keep pitch classes, MIDI and saved projects unchanged.
  * Match Song Manager's spellGuide, including its tie break and custom pools. */
-static const char *const *song_spelling(void)
+static const char *const *spelling_for(int root)
 {
     static const char *const flat[]={"C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"};
     static const char *const sharp[]={"C","C#","D","D#","E","F","F#","G","G#","A","A#","B"};
@@ -13,7 +13,7 @@ static const char *const *song_spelling(void)
     static const uint8_t pent_min[]={0,2,3,4,6},pent_maj[]={0,1,2,4,5};
     static const char *names[12];
     static unsigned cached=~0u;
-    int root=sound_root(), mode=proj.par[P_MODE],blues=proj.genre==EN_GENRE_BLUES;
+    int mode=proj.par[P_MODE],blues=proj.genre==EN_GENRE_BLUES;
     unsigned pool=proj.pool&4095, key=pool|(root<<12)|(mode<<16)|(blues<<20);
     if (key==cached) return names;
     const char *preferred=EN_NOTE_NAME[root];
@@ -44,6 +44,7 @@ static const char *const *song_spelling(void)
     cached=key;
     return names;
 }
+static const char *const *song_spelling(void) { return spelling_for(sound_root()); }
 
 static void ui_param_text(int p,int v,char *buf)
 {

@@ -1,8 +1,8 @@
 # JAM Recorder
 
-<!-- footer: ROCK-1 v1.0.1 · I-ON SIDE-B · youlsa@i-on.net -->
+<!-- footer: ROCK-1 v1.0.2 · I-ON SIDE-B · youlsa@i-on.net -->
 
-**v1.0.1** · The recorder was tested on a physical M-VAVE FM-1 in v0.9.8.
+**v1.0.2** · The recorder was tested on a physical M-VAVE FM-1 in v0.9.8.
 
 The recorder saves the notes you play on VOX, KEYS and BASS. It can keep **two performances of up to 1,400 notes each** across the entire library. The 18 My Songs slots hold arrangements.
 

@@ -1,6 +1,6 @@
 # ROCK-1 licensing
 
-ROCK-1 by Nate Park is based on PERF-1 0.16.3+ at [revision 3492f6a](https://github.com/dagnazty/PERF-1/tree/3492f6a). ROCK-1 adds the rock arrangements, three-track instrumentation, chord preview and branding.
+ROCK-1 by youlsa is based on PERF-1 0.16.3+ at [revision 3492f6a](https://github.com/dagnazty/PERF-1/tree/3492f6a). ROCK-1 adds the rock arrangements, three-track instrumentation, chord preview and branding.
 
 PERF-1 (by deamonSLINKY) is a fork of HYP-1 by RedtailWorks, itself a fork of Charles Vestal's AMB-1. It is free software under the GNU General Public
 License, version 3 only
@@ -27,7 +27,7 @@ The offline PC Song Manager bundles [WebAudio TinySynth 1.1.3](https://github.co
 | The rescue route's protocol and flash loader (`tools/fm1_rescue.*`) | [FM-1-transporter](https://github.com/kurogedelic/FM-1-transporter)'s protocol and kagaimiq's jl-uboot-tool | see those projects |
 | What is known about the FM-1's hardware | the [FM-1-RE](https://github.com/AL-255/FM-1-RE) reverse-engineering work | credit only |
 | The idea of a browser emulator for FM-1 firmware (`web/emu/`) | [Groove OS](https://www.groove-os.com/) by Peter Gombos, whose site runs its firmware in the browser; no code from it | credit only |
-| Everything else in `firmware/src/{app,dsp}`, `tests/` | AMB-1 (Charles Vestal), HYP-1 changes (RedtailWorks), PERF-1 changes (deamonSLINKY), ROCK-1 changes (Nate Park) | GPL-3.0-only |
+| Everything else in `firmware/src/{app,dsp}`, `tests/` | AMB-1 (Charles Vestal), HYP-1 changes (RedtailWorks), PERF-1 changes (deamonSLINKY), ROCK-1 changes (youlsa) | GPL-3.0-only |
 
 ## Third-party material
 

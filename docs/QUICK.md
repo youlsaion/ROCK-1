@@ -1,6 +1,6 @@
 # ROCK-1 quick reference
 
-<!-- footer: ROCK-1 v1.0.1 · I-ON SIDE-B · youlsa@i-on.net -->
+<!-- footer: ROCK-1 v1.0.2 · I-ON SIDE-B · youlsa@i-on.net -->
 
 [Watch the 60-second ROCK-1 1.0 tour on YouTube](https://www.youtube.com/watch?v=T1nXDHk6l-Y)
 
@@ -16,6 +16,8 @@ ROCK-1 waits for **PLAY** with the last piece or My Songs slot selected. First u
 | PLAY | Start, stop or cancel the count-in |
 | SEL + PLAY | Start Smart DJ or return to FULL |
 | GLO + PRESETS | Change genre |
+| SELECT past JAM | Show the cover and version. Turn left once for JAM or tap HOME for chords. |
+| SEL + ARP | Toggle the full-screen guitar neck (v1.0.2). Tap HOME to go to the main screen. |
 | HOME + SAVE | Hold HOME first, then tap SAVE to toggle the favorite star. |
 | HOME + PRESETS | Browse favorites in either direction across all genres |
 | SEL + K1 | Adjust Humanize from 0 to 100 (also on Feel K4) |
@@ -86,7 +88,8 @@ K4 sets the external layout. FREE and SCALE work on all voices. CHORD is for KEY
 |---|---|
 | ENV | Recall the last Keyboard page. Tap again to cycle pages. Hold EDIT for Progression |
 | LFO | Toggle Vocal / Bass. From Vocal, SELECT right for Seeds |
-| SELECT after Progression | Bass, Bass env, Bass LFO, Bass line |
+| LFO twice from HOME | Bass 1/4 · K2 chooses one of nine bass sounds |
+| SELECT three clicks right from Bass | Bass line 4/4 · K1 Mode · K2 Length · K3 Move · K4 Glide |
 | Seeds K1 / K2 / K3 / K4 | Track / Variation / Lock / Seed |
 | Vocal SEL + K1 / SEL + K3 | New vocal seed / Vocal variation |
 | Vocal K1 / K2 | RAND, KEEP or OFF / AAH, OOH, HUM, MALE, FEM, HUSKY or CHOIR |
@@ -108,7 +111,11 @@ K4 sets the external layout. FREE and SCALE work on all voices. CHORD is for KEY
 
 ### Guitar solo
 
-Set HOME K4 to **SOLO** to loop the Solo. Hold HOME and turn SELECT two clicks right to GUITAR. K1 chooses A–E, K2 shows the guide in Solo, always or never, K3 selects FULL or TRIO and K4 chooses fours or eights for SEL + F5. The ring marks the tonic, orange marks the chord root, blue marks other chord tones and × suggests a passing note.
+**Full screen (v1.0.2)** — Hold **SEL** and tap **ARP**. Repeat to return to your previous page. In the emulator use **N + P**. K1 selects Pattern A–E, K2 switches SCALE / TONES, K3 sets LAND to OFF, 1 BEAT or 2 BEATS and K4 controls tempo. Play a green target as the next chord arrives. Tap **HOME** to exit.
+
+**Play with the band.** Try CLASSIC 01 with HOME K4 on SOLO and K3 at 50. The keys start in bar one. Listen for changes in the bass every four bars. Set HOME K4 back to FULL to play the whole song.
+
+**Regular HOME guide** — Set HOME K4 to **SOLO** to loop the Solo. Hold HOME until Settings opens, release it and turn SELECT two clicks right to GUITAR. K1 chooses A–E, K2 shows the guide in Solo, always or never, K3 selects FULL or TRIO and K4 chooses fours or eights for SEL + F5. The ring marks the tonic, orange marks the chord root, blue marks other chord tones and × suggests a passing note.
 
 ### PC Song Manager
 
@@ -129,6 +136,7 @@ Start in **All songs**. **Connect FM-1** opens **Saved on FM-1**. **Open backup*
 - **Setlist** → choose up to 16 songs. Check **Wait** on a destination to pause before it. Stop the band before sending.
 - **Open in Emulator** sends the arrangement. Save there, then choose **Edit in Song Manager** to bring back a linked JAM.
 - **Download MIDI** separates band and JAM tracks. **Download WAV** saves the ROCK-1 stereo mix.
+- **Guitar Practice → Land on** sets green target cues to the last beat, last two beats or Off (v1.0.2).
 - **Guitar Practice** → A–E or 24 frets → Play → Mark A / Mark B. **Share backing** creates a link. Open it in a browser or paste it into **Open link** offline.
 
 - **Print / PDF** prints the chart with the selected Pattern A–E. **Chord sheet** saves text.

@@ -1,10 +1,10 @@
 # Your first session with ROCK-1
 
-<!-- footer: ROCK-1 v1.0.1 · I-ON SIDE-B · youlsa@i-on.net -->
+<!-- footer: ROCK-1 v1.0.2 · I-ON SIDE-B · youlsa@i-on.net -->
 
 [Watch the 60-second ROCK-1 1.0 tour on YouTube](https://www.youtube.com/watch?v=T1nXDHk6l-Y)
 
-The 1.0 emulator uses the updated firmware sounds and controls. Press LFO for Vocal and again for Bass.
+For the sounds and controls described here, use the v1.0.2 emulator. Press LFO for Vocal and again for Bass.
 
 Start with the volume low. On the FM-1, plug in headphones or connect the output to a mixer. In the browser, click **Switch on**. ROCK-1 waits on HOME and recalls the last genre piece or My Songs slot you played.
 
@@ -79,6 +79,8 @@ Once saved, press **PLAY** to hear your phrase at the same point in the song. Pr
 
 ## Compare two blues feels
 
+Try **CLASSIC 01 · Backroad King**. Set HOME K4 to **SOLO** and press PLAY if stopped. Listen to the kick and bass together for four bars, then play a short guitar phrase and leave a bar open for the band. Compare Finger and Pick with K2 on Bass. Press HOME and set K4 back to **FULL** before moving on.
+
 Choose **BLUES 02 · Busted Slide** and press PLAY. Listen for the upright bass. After the Intro, count three groups of four bars in Verse. In Chorus, listen for the move to IV in bar two. Switch to **BLUES 07 · Twelve Bars** and compare the bass and drum accents.
 
 ## Try a changing progression
@@ -86,6 +88,8 @@ Choose **BLUES 02 · Busted Slide** and press PLAY. Listen for the upright bass.
 Select **CLASSIC 09 · Burning Tires**. Tap **ENV** until **Chords** appears. Turn **K4 Loop** to **Off** and return to HOME. During Verse, the first cell stays highlighted and three upcoming chords move toward it. To repeat four chords, return to Chords and set Loop to **4**. Stop with PLAY.
 
 ## Listen to a shuffled set
+
+For a static cover during playback, turn **SELECT** one click past JAM. Check the version at the bottom left. Press **HOME** to follow the chords again.
 
 For a first listen, tap **GLO** until SET LIST appears. Hold **SEL**, set K1 to **ALL** and K2 to **SMART** (the default), then return HOME. SMART picks sounds that fit each genre. Choose **ORIGINAL** to keep the saved sounds or **SHUFFLE** to draw from the full sound bank.
 
@@ -106,6 +110,14 @@ If one JAM slot is free or the song has no JAM, you can keep a second version. T
 To revisit the copy, hold **SAVE** while stopped, select **My Songs** and tap **SAVE**. Pick the copy and press **PLAY** to load. Press **PLAY** again to listen.
 
 Browser saves stay in that browser. They do not automatically transfer to the hardware.
+
+## Land on the next chord (v1.0.2)
+
+1. Choose **PSYROCK 01 · Painted Sky** in its original key. Press **PLAY**. Hold **SEL** and tap **ARP**. In the emulator, hold **N** and tap **P**.
+2. Keep Pattern A and play B on the second string at fret 12 over Em. When C♯ lights up in green, wait for A to arrive and slide up to fret 14. C♯ is the third of A.
+3. Want more warning? Turn K3 to **2 BEATS**. Turn K2 to **TONES** to hide the other scale notes. Repeat **SEL + ARP** to return to your page or tap **HOME** to go straight to the main screen.
+
+![Two C sharp positions light up just before A in Painted Sky](img/rock-neck-scale.png)
 
 ## Rehearse a longer solo with four footswitches
 
@@ -130,7 +142,7 @@ For the guitar exercise below, switch to **All songs** and select **ALT → 02 W
 
 Try the same passage on guitar. Pattern A puts your index finger on low E at fret 5 for A. Reach back to fret 4 on the G string for B and on the D string for F#. On the FM-1, set K4 on HOME to **SOLO** to repeat the section. Return to **FULL** for the whole song.
 
-For a second pass, hold **HOME** and turn SELECT two clicks right to GUITAR. Choose B with K1 and ALWAYS with K2. With K3 on TRIO, play a short phrase over the rhythm section. Return to HOME and press **SEL + F5** to hear Keyboard answer after your four bars. On a computer, [Guitar Practice](PC-SONG-MANAGER.md#guitar-practice) shows all 24 frets and lets you send the same practice range to a friend.
+For a second pass, hold **HOME** until Settings opens, release it and turn SELECT two clicks right to GUITAR. Choose B with K1 and ALWAYS with K2. With K3 on TRIO, play a short phrase over the rhythm section. Return to HOME and press **SEL + F5** to hear Keyboard answer after your four bars. On a computer, [Guitar Practice](PC-SONG-MANAGER.md#guitar-practice) shows all 24 frets and lets you send the same practice range to a friend.
 
 Choose **Print / PDF** to print the chart with your selected pattern. For your own performance, return to **Saved on FM-1**, select the M slot and click **Load Song**. **Download MIDI** exports the full band and JAM on separate tracks. **Download WAV** keeps the ROCK-1 sounds in a stereo mix. **Chord sheet** saves text. [Rename songs and sync over USB](PC-SONG-MANAGER.md).
 

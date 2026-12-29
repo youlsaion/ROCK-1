@@ -199,7 +199,7 @@ def convert(md):
         if ln.startswith("# "):                         # the title; AMB-1's own a way home (the site's root)
             t = ln[2:].strip()
             if t == NAME:                               # the site's header (home, the other pages), then the title
-                out.append('<p class="kofi" style="margin:0 0 .5rem;text-align:right;font-size:.88rem">Nate Park · <a href="mailto:youlsa@i-on.net">youlsa@i-on.net</a></p>')
+                out.append('<p class="kofi" style="margin:0 0 .5rem;text-align:right;font-size:.88rem">youlsa · <a href="mailto:youlsa@i-on.net">youlsa@i-on.net</a></p>')
                 out.append('<header class="site"><a class="home" href="../"><img src="' + data_uri(WEB_IMG / "rock.png") + '" width="46" height="46" alt="">ROCK-1</a><nav><a href="../emu/">Emulator</a><a href="../editor/">Editor</a><a href="../install/">Install</a><a href="../manual/" aria-current="page">Manual</a></nav></header>')
                 out.append('<h1>ROCK-1 Manual</h1>')
             else:

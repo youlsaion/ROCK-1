@@ -34,7 +34,13 @@ BANK = [
 ]
 
 
+def tilt(partials):
+    # Soften the upper partials offline. No extra filter or table on the FM-1.
+    return [v * .978 ** min(h, 9) for h, v in enumerate(partials)]
+
+
 def cycle(tone, base, attack, limit):
+    base, strike = tilt(base), tilt(BANK[tone][2])
     # Keep phase relationships across layers. Precompute reed / valve
     # saturation here, including DC removal and harmonic truncation.
     drive = {8:1.26, 9:2.05, 11:.76, 13:1.64, 16:.77, 17:.85}.get(tone,0)
@@ -42,7 +48,7 @@ def cycle(tone, base, attack, limit):
         def partials(row):
             return sum(a*sin(t*h + (.3 if tone in (8,9) and h==2 else 0))
                        for h,a in enumerate(row,1))
-        x=partials(base)+attack*partials(BANK[tone][2])
+        x=partials(base)+attack*partials(strike)
         return tanh(x*drive) if drive else x
     samples=[value(tau*i/128) for i in range(128)]
     fft=[sum(x*complex(cos(tau*i*h/128),-sin(tau*i*h/128))
