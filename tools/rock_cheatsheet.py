@@ -130,8 +130,12 @@ for x,key,tip,color in [
     label(x+55,285,tip,13,'M',ink,limit=211)
 
 box(24,313,547,0.8,'#A6BCC8')
-label(24,339,'SELECT',14,'C',navy)
-label(103,339,'Turn for Keys, Bass, VOX, Drums and more.',14,'M',ink)
+box(24,323,70,24,navy)
+label(59,339,'SELECT',13,'C',white,True)
+label(103,339,'Turn for Keys, Bass, VOX, Drums and more.',14,'M',ink,limit=260)
+box(371,323,58,24,navy)
+label(400,339,'HOME',13,'C',white,True)
+label(438,339,'Hold for settings.',14,'M',ink,limit=133)
 box(24,357,547,1,'#8ACCF7')
 link='https://youlsaion.github.io/ROCK-1/emu/'
 qr=QrCodeWidget(link,barBorder=2)
