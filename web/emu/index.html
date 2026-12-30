@@ -168,7 +168,7 @@ summary {cursor:pointer;font-weight:600;color:var(--river-2)}
 <header>
   <h1><a href="../"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFwAAABcCAYAAADj79JYAAACIklEQVR42u2aMS8EQRiGd0WhobhEJEJOS0FDBFcoREmhuIKIhL9AoqCgUPgLJCIUJApKUSgup9FQ0JITiUiucI1utWYk85nM7t7N7vN0e7Ob27x589x3sxsG4MTXeyUyrXf1lsLfx21Eli4ETuDZpp0I3BzdWd+1up6GoxQChxgJiSBeZzcKW8zhKIXAgTm8STzeXSvHwxOzTs6m4SiFwAGHJ0flYluZu8urJ8r62WGgOd3O2TQcpRA4JEju9lJkZy8px6WFnZCGoxQgcByeT2fTcJRC4IDD/XU2DUcpBA4+O/xldN74nsfA/aXTPbS6s2k4SiFwSJDYn2nqzi4uTpvPD4LIxum+OZuGEziBg08Oj/s34G1zJEjS2fr3uf4voOEohcAhyw5/Pb1VjgtX68bzp4aWjc7u23swOpmGoxQg8AzjPHPaOlNy9qDmbJ3np2Pj+vn4hnF9pqc7SHPupuEohcChmXO45Ghpv7tRHkvU2fW5feP6Wq2qOrpGw1EKEHh2HW77TNJ2b8TV2RJ/nE3DUQoQeIYd7ruzaTgQOIEzh//f2RKSs/VnkhLSXonOQf9k1MpzOQ0ncAKHJB0uOVuau13nbMnZxaNv9X5XOmg4EDiB55VQn1v19zYkbJ3u6uibj0/j9eyHA4ETeJ4crn+gO13H1vG2SI72zdk0nMAJHNJ0eNpO932upuEEDgTeyg53dXzW5mgaTuBA4AAAADHwA0mXwxGCWl7ZAAAAAElFTkSuQmCC" width="46" height="46" alt="" style="image-rendering:pixelated;vertical-align:middle;margin-right:.5rem">ROCK-1</a></h1>
   <label>Genre <select id="genre" disabled><option>Switch on</option></select></label>
-  <p>v1.0.2 · 22 styles</p>
+  <p>v1.0.3 · 22 styles</p>
   <nav><a id="managerLink" href="../manager/" target="_blank" rel="noopener">Song Manager ↗</a><a href="#guide">Shortcuts</a></nav>
 </header>
 
@@ -234,141 +234,23 @@ summary {cursor:pointer;font-weight:600;color:var(--river-2)}
   <div class="knobs">
     <h2>Pages and knobs</h2>
     <p>HOME shows the title and genre above the current chord. The highlighted slot moves through the progression. SEL + HOME switches the chart between chord names and degrees. Generated pieces show the full loop from the start. With Loop off, HOME shows the current chord and the next three.</p>
-    <p>SELECT steps through the 27 pages in this order, and stops at the ends: Tempo, Keyboard, Keys env, Keys LFO, Chords, Progression, Bass, Bass env, Bass LFO, Bass line, Vocal, Seeds, Drums, Links, Kit, Drum drift, Groove, Steps, Feel, Phrase, Space, Reverb, Comp/Limit, Mixer, Global, Set list, Jam. The fixed tabs above the knobs show BPM, KEYS, BASS, VOX, DRM, FX, MIX and GLO. The underline marks the page within the active group. Jam has its own page title. Press ARP to open it directly. The line above the tabs shows the sound plus BY HAND, +LINK or an octave (OCT+1, or SONG+1) when they apply. Press LFO to switch between Vocal and Bass and use K2 to choose a sound. SEQ opens the first Drums page. On Keyboard or Drums, hold SEL and turn ALGORITHM to change the sound or kit. KNOB 1 is a voice's level on its first page. There are 22 genres of ten pieces (PRESETS picks piece 01 to 10, GLO + PRESETS the genre), each piece with its own settings and six drum patterns. Changes last until the power goes off unless you store the piece (tap SAVE).</p>
+    <p>Turn SELECT for HOME → KEYS → BASS → VOX → DRUMS → SPACE → MIXER → SET LIST → JAM → cover. Hold SEL and turn SELECT to cycle inside a group. Release SEL and turn SELECT to leave the group. Tap HOME to return to the chord chart.</p>
     <div class="pages">
-      <div>
-        <h3>Tempo <span>HOME</span></h3>
-        <dl>
-          <dt>Tempo, Key</dt><dd>K1 sets 70 to 190 BPM. K2 transposes by semitones. SEL + A4 restores the original key.</dd><dt>Dynam, Song</dt><dd>K3 controls band intensity. Hold SEL and turn K3 for Motion. K4 selects FULL (count in again after Outro), REPEAT (straight back to Intro), VERSE, CHORUS or SOLO (loop one section).</dd>
-        </dl>
-      </div>
-      <div>
-        <h3>Keyboard <span>ENV, ENV, ENV, ENV</span></h3>
-        <dl>
-          <dt>Keyboard</dt><dd>Level, Bright (the keyboard's filter), Sound (one of 24, see Sounds below), Detune.</dd><dt>Keyboard env</dt><dd>Each voice's breath: Attack (0.05 to 10 s), Hold (0 to 8 s), Release (0.1 to 12 s), Rest (0 to 6 s).</dd><dt>Keyboard LFO</dt><dd>Rate (a quarter note to 32 bars), Depth, Shape (sine, triangle, saw, square, sample and hold, drift), Target (filter, level, pan, pitch).</dd><dt>Chords</dt><dd>Chord (Auto: sevenths on a 7-note scale, triads on a pentatonic; Triads; 7ths; 9ths: 1 3 7 9; Sus: 7sus4; Dub: a minor 9 shape on every chord, in the scale or not; Fourths: stacked fourths, an m11), Voicing (close or open), Chorus (0 to 100, the keyboard's ensemble) and Root (as on Global).</dd>
-        </dl>
-      </div>
-      <div>
-        <h3>Favorites and Humanize</h3>
-        <p>On HOME with FX closed, press HOME + SAVE to toggle a favorite. A star marks the title. Hold HOME and turn PRESETS to browse favorites across genres. Hold SEL and turn K1 to adjust Humanize (also on Feel K4).</p>
-        <h3>VOX and seeds <span>LFO, then SELECT for Seeds</span></h3>
-        <p>Listen for the wordless lead in Verse. Hold SEL (N) alone for 0.8 seconds and release to mute or restore it. On Vocal, K1 chooses new takes (RAND), keeps the lead (KEEP) or returns to the trio (OFF). Hold SEL and turn K1 for a new vocal seed or K3 for variation. K2 chooses AAH, OOH, HUM, MALE, FEM, HUSKY or CHOIR. Ordinary pieces share your voice choice across restarts. Studio songs recall their saved singer. K3 adjusts level and K4 selects ON, MUTE or SOLO.</p>
-        <p>On Seeds, select a track with K1. Use K2 for variation, K3 for lock and K4 for the seed number. Only the highlighted row changes. Lock a track to reuse its seed. Tap SAVE to keep the settings in My Songs.</p>
-        <h3>Mixer <span>SELECT</span></h3>
-        <dl>
-          <dt>Track, Level</dt><dd>Which layer you are mixing (Keyboard, Bass, Drums); its level. The page draws a fader and a live meter for each layer and the output's peak.</dd><dt>Pan, Send</dt><dd>L100 to R100 (C leaves the sound as it was); how much of the layer goes to the echo and the reverb (50 as it was, 0 none, 100 twice).</dd>
-        </dl>
-      </div>
-      <div>
-        <h3>Bass <span>LFO twice from HOME</span></h3>
-        <dl>
-          <dt>Bass</dt><dd>Level, Sound (one of 10), Cutoff, Reso. OCT− / OCT+ its octave.</dd><dt>Bass env</dt><dd>Trigger (each chord, every 1, 2, 4 or 8 bars, or off), Attack (0.01 to 4 s), Decay (0.05 to 16 s), Amount (on the cutoff).</dd><dt>Bass LFO</dt><dd>Rate, Depth, Shape, Target (cutoff, pitch, level, drive). Depth starts at zero.</dd>
-        </dl>
-      </div>
-
-
-
-
-
-
-
-
-
-
-
-
-      <div>
-        <h3>Drums <span>SEQ (hold: sequencer)</span></h3>
-        <dl>
-          <dt>Level, Drive, Swing</dt><dd>The kit's level; the kick's drive; how late the off sixteenths come (50 to 75 %).</dd><dt>Pattern</dt><dd>One of six. A new pattern waits for the end of the bar, so turning past others on the way plays none of them.</dd>
-        </dl>
-      </div>
-      <div>
-        <h3>Links <span>SEQ, SEQ</span></h3>
-        <dl>
-          <dt>Drum links</dt><dd>SEL + SEQ toggles links. The kick opens the bass filter and the snare brightens the Keyboard.</dd>
-        </dl>
-      </div>
-      <div>
-        <h3>Kit <span>SEQ, SEQ, SEQ</span></h3>
-        <dl>
-          <dt>Kick, Snare, Hats, Tom</dt><dd>Choose from 22 acoustic kits. Snare includes the rim and Hats includes both closed and open hats. SEL + ALGORITHM changes the whole kit.</dd>
-        </dl>
-      </div>
-      <div>
-        <h3>Drum drift <span>SEQ four times</span></h3>
-        <dl>
-          <dt>Change, Every</dt><dd>The patterns change by themselves: Off, Next, or Random from the Pool; with each chord change, or every 4, 8, 16, 32 or 64 bars. A fill rolls in the bar before.</dd><dt>Pool, Mutate</dt><dd>The patterns it uses (1-2 up to 1-6); Mutate: Off, Shift moves a hit or two, Morph also adds or takes one (the kick stays put). These four settings stay when you change piece or genre.</dd>
-        </dl>
-      </div>
-      <div>
-        <h3>Space <span>SELECT</span></h3>
-        <dl>
-          <dt>Echo, Echo time</dt><dd>The tape echo's send; its time (1/8, 3/16, 1/4, dotted 1/4, 1/2 or a bar).</dd><dt>Reverb, Size</dt><dd>The reverb's send; how long it rings and how often the echo returns.</dd>
-        </dl>
-      </div>
-      <div>
-        <h3>Reverb <span>SELECT</span></h3>
-        <dl>
-          <dt>Type, Damping</dt><dd>Plate; Shimmer (the tail an octave up, fed back into the tank); Gated (the sound opens the tail and it shuts again after a hold). Damping is how fast the highs die away.</dd><dt>Predelay, Amount</dt><dd>6 to 30 ms; the shimmer's feedback, or the gated tail's hold (80 to 400 ms). The page draws the tail for the type.</dd>
-        </dl>
-      </div>
-      <div>
-        <h3>Master <span>SELECT</span></h3>
-        <dl>
-          <dt>Ratio, Thresh</dt><dd>The compressor over the whole mix: off, 1.5:1, 2:1, 3:1, 4:1, 6:1 or 10:1; its threshold, &minus;30 to 0 dB.</dd><dt>Make-up, Ceiling</dt><dd>0 to +12 dB; the limiter's ceiling, &minus;12 to 0 dB. The page draws the compressor's curve and live meters for the compressor, the limiter and the output peak. Each genre brings its own compressor settings; MASTER (the knob at the top left) is the volume after all of this.</dd>
-        </dl>
-      </div>
-      <div>
-        <h3>Global <span>GLO</span></h3>
-        <dl>
-          <dt>Root, Theme</dt><dd>The key's root; the screen's colours (Synth, Acid, Ice, Ember, Phosphor).</dd><dt>Tune, MIDI out</dt><dd>Fine tuning, &minus;50 to +50 cents; MIDI out over USB (the FM-1 only). Theme, Tune and MIDI out are kept across power-offs (written a couple of seconds after a change).</dd><dt>SAVE (any page)</dt><dd>Stores the piece as it is: every setting, its six patterns, its drums' sounds, its scale. On Global, hold SEL + SAVE for 1.5 s to put the piece back to its factory settings (and out of the store). Each genre has its own bank. The line above the knobs says whether the piece is stored, factory or changed; a dot in the piece's tag means unstored changes.</dd>
-        </dl>
-      </div>
-      <div>
-        <h3>Jam <span>ARP</span></h3>
-        <dl>
-          <dt>Voice, Keys</dt><dd>K1 selects VOX (default), KEYS or BASS. Choose SCALE or HARP for VOX. KEYS and BASS also offer CHORDS.</dd><dt>Octave</dt><dd>Transpose by up to two octaves either way.</dd>
-        </dl>
-      </div>
+      <div><h3>Keys and Bass</h3><p>Tap ENV for Keys and use K3 for sound. Hold ENV for the envelope. Tap LFO twice from HOME for Bass. K1–4 set level, sound, pattern and length. Hold LFO on Bass for cutoff, resonance, movement and glide.</p></div>
+      <div><h3>VOX and Seeds</h3><p>Tap LFO from HOME. K1 selects the mode, K2 the voice, K3 the level and K4 the vocal mix. Hold LFO for Seeds. Hold SEL alone and release to toggle the vocal.</p></div>
+      <div><h3>Drums</h3><p>Tap SEQ for level, kit, swing and pattern. Hold SEL and turn SELECT one step right for individual kit sounds. Tap F3, G3, A3 or B3 here to mute kick, snare, hats or tom. Hold SEQ for the sequencer.</p></div>
+      <div><h3>Space and Mixer</h3><p>Use SPACE for echo and room level. SEL + SELECT opens Reverb. On MIXER, choose the track and adjust level, pan and send. SEL + SELECT opens Comp/Limit.</p></div>
+      <div><h3>Set List</h3><p>Tap GLO. Choose a slot, bank and song with K1–3. K4 enables the live list. Hold SEL and turn K1–3 to change the next DJ run’s source, sounds and the selected slot’s arrival behavior.</p></div>
+      <div><h3>Jam</h3><p>Tap ARP. K1 chooses VOX, Keys or Bass. Tap REC and play the keys. Tap REC again, then SAVE to keep the take with the song.</p></div>
     </div>
   </div>
+
   <div class="knobs">
     <h2>Sounds, and playing a voice</h2>
-    <p>Tap <b>ENV</b> until Keyboard appears. Use K3 to change the sound. Press <b>LFO</b> for Vocal and again for Bass. Use K2 on either page. For a full kit, press <b>SEQ</b>, then hold SEL and turn ALGORITHM.</p>
-    <div class="pages">
-      <div>
-        <h3>Keyboard <span>24 sounds</span></h3>
-        <p>Feel → Comp → Auto plays the genre arrangement. Release sets the tail. Hold uses the envelope, and the other rhythms play full chords.</p>
-        <dl><dd>Studio Grand, Rock Piano, Upright, Honky Tonk, Felt Piano, CP Electric, Velvet Tine, Suitcase 73, Reed Amp, Dirty Wurli, Dyno EP, Clav D6, B3 Clean, B3 Growl, B3 Gospel, B3 Perc, Rotary B3, Red Combo, Tape Str, Tape Flute, Tape Choir, String Mach, Tape Cello, Dream Keys.</dd></dl>
-      </div>
-      <div>
-        <h3>Bass <span>10 sounds</span></h3>
-        <dl><dd>Finger, Flats, Pick, Hard Pick, Muted, Amp Grit, Bridge, Deep, Fuzz, Upright.</dd></dl>
-      </div>
-
-
-
-
-
-
-
-
-      <div>
-        <h3>Vocal <span>7 sounds</span></h3>
-        <dl><dd>AAH, OOH, HUM, MALE, FEM, HUSKY, CHOIR. SMART and SHUFFLE alternate MALE and FEM.</dd></dl>
-      </div>
-      <div>
-        <h3>Kits <span>22 acoustic kits</span></h3>
-        <dl><dd>Maple, Club, Arena, Fast Birch, Basement, Dry Maple, Studio, Garage, Surf, Vintage, Prog, Pocket, Southern, Felt, Hall, Wash, Stadium, Pop Birch, Iron, Speed, Doom, Desert.</dd></dl>
-      </div>
-    </div>
-    <ul>
-      <li><b>The keys set the scale</b> on every page that does not say otherwise: each key adds or removes its note (the root stays, and at least three notes remain). They are lit where the scale is. <b>ALGORITHM</b> picks the mode (Ionian, Dorian, Phrygian, Lydian, Mixolydian, Aeolian, Pent maj, Pent min; the page says Custom once you have edited the scale).</li>
-      <li>On Keyboard or Bass pages, press <b>SEL + ENV</b> for manual playing. Press again to resume automatic playing.</li>
-      <li><b>ARP</b> opens Jam. Turn K1 to switch between VOX, KEYS and BASS. K4 maps MIDI input to FREE, SCALE or CHORD. CHORD requires KEYS or BASS.</li>
-    </ul>
+    <p>On an instrument page hold SEL and turn ALGORITHM to audition sounds or whole kits. Bass has nine sounds. On Keys or Bass, SEL + ENV switches between automatic and manual playing. ARP opens Jam for playing along without replacing a part.</p>
+    <p>Hold EDIT to edit the progression. SEL + EDIT opens Chords. Hold GLO while turning PRESETS to choose a genre. Release GLO to choose a piece.</p>
   </div>
+
   <div>
     <h2>The sequencer (hold SEQ)</h2>
     <ul>
@@ -385,18 +267,11 @@ summary {cursor:pointer;font-weight:600;color:var(--river-2)}
   <div>
     <h2>Buttons</h2>
     <ul>
-      <li><b>Keys</b> (27, F3 to G5): the scale. On the pages of a voice taken off the algorithm they play that voice; in the sequencer the white ones are the steps; in the FX menu they are effects; on Perform and the visualizers, or with GLO held, they are the track mix; on Jam, an instrument.</li>
-      <li><b>PLAY</b> plays / stops. <b>REC</b> records a take in Jam. On HOME it freezes the chord. While frozen, the chord holds and the reverb rings on (REC lights; press again to thaw). <b>EDIT</b> the next chord, on the next bar.</li>
-      <li><b>HOME</b> Tempo; on Tempo, again for Perform; <b>twice quickly</b> from anywhere for the visualizers; <b>held</b> 0.7 s for the settings page.</li>
-      <li><b>ENV</b> Keyboard, Keys env, Keys LFO, Chords, Progression. <b>LFO</b> toggles Vocal and Bass. From Vocal, turn SELECT left for Bass line or right for Seeds. <b>ARP</b> Jam. <b>SEQ</b> Drums first page (hold for the sequencer). <b>GLO</b> Global (held: the track mix).</li>
-      <li><b>SEL + PLAY</b> starts Smart DJ. On SET LIST, hold SEL and turn K1 for the song source or K2 for sounds. SMART chooses sounds by genre, ORIGINAL keeps the arrangement and SHUFFLE uses the full bank. SMART and SHUFFLE alternate MALE and FEM. The SETLIST source plays in order. Watch HOME for the DJ badge and the next title during the count-in, or in the first Intro bar with count-in off. Press PLAY to stop or SEL + PLAY again for FULL. Hold <b>OCT− / OCT+</b> for 0.6 seconds to move back or forward outside FX and the sequencer.</li>
-      <li><b>OCT−</b> / <b>OCT+</b>: an octave down or up, to three either way. On a Keyboard or Bass page, that voice; on any other page, the whole song. The line above the knobs shows OCT+1 or SONG+1. In the FX menu, OCT− puts everything back: locks off, mutes and solos clear, the FX knobs home (an undo is on GLO + B3).</li>
-      <li>Tap <b>SAVE</b> to create or update a My Songs slot. Stop playback, hold <b>SAVE</b> and choose My Songs with SELECT. Tap SAVE, select a slot and press PLAY to load. Press PLAY again to listen.</li>
-      <li><b>FX</b> opens and closes the effects menu (below). <b>ALGORITHM</b> the mode; <b>PRESETS</b> the piece (01 to 10). On Perform and the visualizers ALGORITHM is the mood instead. <b>MASTER</b> is the volume.</li>
-      <li>On <b>BPM</b>, turn <b>K3</b> for Band Dynamics or <b>SEL + K3</b> for Motion. Hold <b>SEL</b> and tap G4 for a looping Solo, B4 for Break, C5 for Stop Time, D5 for half or double time, E5 for a drum solo or F5 to trade fours. While stopped, use <b>SEL + G5</b> to cycle through 4/4, 3/4, 6/8, 12/8, 5/4 and 7/8.</li>
-      <li>On the <b>BPM</b> page, hold <b>SEL</b> and tap <b>F4</b> for count-in (one bar by default, also two, four or off) or <b>OCT− / OCT+</b> to transpose. <b>SEL + A4</b> undoes the current transpose steps. Press PLAY during the count to cancel.</li>
-      <li><b>SEL</b> is a shift (hold it alone for 0.4 s and the screen lists what it does): <b>white keys 1–6</b> (F3, G3, A3, B3, C4, D4) cue Intro, Verse, Pre-Chorus, Chorus, Bridge or Fill on the next bar. Song Mode is on at power-up. Press <b>PLAY</b> to start. FULL counts in again after Outro. Press PLAY to stop. Turn Song Mode off for a four-bar Intro followed by a repeating Verse. On HOME, <b>SEL + E4</b> (white key 7) toggles an 80-bar song with a guitar solo after the second Chorus (12 bars in BLUES, 16 elsewhere) and a three-bar ending. A manual section cue leaves Song Mode. With SEL held, <b>PRESETS</b> picks a piece that comes in on the next bar instead of at once, <b>ALGORITHM</b> changes the sound of the voice on screen (the drums: the kit), <b>SEQ</b> turns the links on and off, <b>ENV</b> takes the voice on screen off the algorithm, <b>FX</b> walks the effects' settings pages, a <b>key in the FX menu</b> opens that effect's page, and <b>GLO</b> is remote mode (on the FM-1 itself).</li>
-      <li>Hold <b>ENV</b>, <b>LFO</b>, <b>ARP</b>, <b>GLO</b> or <b>REC</b> alone for about a second and a card on the screen says what it does.</li>
+      <li>PLAY starts or stops the band. SEL + PLAY toggles full-song Smart DJ. Hold OCT− or OCT+ to skip songs.</li>
+      <li>HOME returns to the chart. Hold HOME for Settings. SEL + HOME switches chord names and degrees. SEL + ARP toggles the full-screen fretboard.</li>
+      <li>Tap EDIT to cue the next chord. Tap REC to freeze a chord outside Jam. Tap SAVE to store the arrangement. Stop and hold SAVE for Song Manager.</li>
+      <li>Tap FX for performance effects. Hold FX for effect settings. Tap HOME to exit.</li>
+
     </ul>
   </div>
   <div class="knobs">
@@ -428,97 +303,28 @@ summary {cursor:pointer;font-weight:600;color:var(--river-2)}
         </dl>
       </div>
       <div>
-        <h3>FX knobs <span>FX, or Perform</span></h3>
+        <h3>FX knobs <span>FX</span></h3>
         <dl>
           <dt>Filter, Crush</dt><dd>A DJ filter: left of centre is low-pass, right is high-pass, the middle off; a bit crusher.</dd><dt>Throw, Wash</dt><dd>The echo send; the reverb send. They are never stored, and KNOB shows in the header while one is off its home.</dd>
         </dl>
       </div>
-      <div>
-        <h3>Settings pages <span>SEL + a key, SEL + FX, FX FX</span></h3>
-        <dl>
-          <dt>Getting there</dt><dd>In the FX menu, <b>SEL + a key</b> opens that effect's settings page (an effect with none says so). <b>SEL + FX</b> walks the pages in order from the first, <b>FX pressed twice quickly</b> goes to the page of the effect you used last, and the SELECT dial walks them (22 pages, one dot each). FX alone closes. The effect is on while its page is up, so you hear what you set (for a roll, riser, scatter, brake, half time, scratch, freeze and reverse swell, hold any key to hear it). They are remembered across power-offs.</dd>
-        </dl>
-      </div>
-      <div>
-        <h3>Settings pages, 1 <span>in dial order</span></h3>
-        <dl>
-          <dt>Gate</dt><dd>The white keys are the 16 steps. Pattern (3-3-3, tres, off-beat, Euclid 5, 7 or 9, waltz, chop, sparse, dense, dotted, 5/10, or your keys' own), Length (2 to 16 steps; 12 or 10 turn against the bar), Targets (what it closes: no drums, Keyboard, Bass, drums, hats, kick, all, no kick, kick+bass), Depth.</dd><dt>Phaser, Flanger</dt><dd>Rate, Depth, Feedbk, Mix.</dd><dt>Vinyl</dt><dd>Level, Crackle, Hiss, Tone.</dd><dt>Tape</dt><dd>Wow, Flutter, Drive, Dull.</dd><dt>Roll</dt><dd>From, To (1/2 down to 1/64), Each (1/2 beat to 4 beats), Swell.</dd><dt>Pump</dt><dd>Depth, Release, Every (1/2, 1/4, 1/8, 1/16), Targets (as the gate's).</dd><dt>Riser</dt><dd>Time (about 1 to 12 s), Filter, Wash, Echo.</dd>
-        </dl>
-      </div>
-      <div>
-        <h3>Settings pages, 2 <span>in dial order</span></h3>
-        <dl>
-          <dt>Scatter</dt><dd>Chaos, Reverse, Slice (1/32, 1/16, 1/8), Slices (2 to 8).</dd><dt>Brake</dt><dd>Time, Spinbk, Return, Dull.</dd><dt>Halftime</dt><dd>Speed (x1.5, x2, x4), Slide.</dd><dt>Sweep</dt><dd>Every (8 bars down to 1/8), Depth, Reso, Type (low, high, band).</dd><dt>Scratch</dt><dd>Every (1/4 to 1/32), Reach (1/16 to 1/2), Style (baby, pull).</dd><dt>Freeze</dt><dd>Size, Spread, Grains (1 to 4).</dd><dt>Rv swell</dt><dd>Length (1/2 beat, 1 beat, 2 beats), Mix.</dd><dt>Ring mod</dt><dd>Tone, Mix.</dd><dt>Talk, Wah</dt><dd>Talk: Every (2 bars to 1/8), Depth, Reso, Mix. Wah: Sens, Range, Reso, Mix.</dd>
-        </dl>
-      </div>
-      <div>
-        <h3>Settings pages, 3 <span>not single effects</span></h3>
-        <dl>
-          <dt>Flex</dt><dd>Quant (off, beat, bar: when a pad starts), Mode (one shot or loop), Mix.</dd><dt>Snips</dt><dd>Pitch (normal, up or down an octave), Play (one shot, or held), Echo (dry, some, lots), Level.</dd><dt>Perform</dt><dd>Scenes (at once or next bar), Groove (8, 16, 32, 64 bars or SYNC), Break (short, half, full), Fill (off or on): the auto-DJ's settings.</dd><dt>Settings</dt><dd>Key, Saver, Lights, Genre: see Performing. HOME held opens it.</dd>
-        </dl>
-      </div>
+      <div><h3>Effect details</h3><p>Hold FX or use SEL + FX. SELECT moves between effects, including Scream and Auto FX. DJ Snips are in the fourth bank of the FX menu.</p></div>
     </div>
   </div>
-  <div class="knobs">
-    <h2>Performing</h2>
-    <div class="pages">
-      <div>
-        <h3>Perform <span>HOME on Tempo</span></h3>
-        <dl>
-          <dt>The screen</dt><dd>The section (groove, break, build) and the auto-DJ's place in it, the bar's 16 steps, the six parts (kick, hats, snare, tom, Bass, Keyboard) as live meters, the four scenes, what is on in FX, and the mood bar.</dd><dt>Keys, knobs</dt><dd>The keys are the track mix (below, no GLO needed); the knobs are the FX knobs; ALGORITHM is the <b>mood</b>, chill to peak (0 to 100, 50 leaves the piece as it is): it moves the hats and percussion, the keyboard's brightness, the bass's cutoff, the drive, the reverb and echo and more together. SELECT goes on to the pages.</dd>
-        </dl>
-      </div>
-      <div>
-        <h3>Track mix <span>hold GLO, or Perform</span></h3>
-        <dl>
-          <dt>Mute, solo</dt><dd>F3 mute kick (the black key above, F#3, solos it), G3 hats, A3 snare, C4 tom, D4 bass, G4 Keyboard, A4 / A#4 all four drums.</dd><dt>Others</dt><dd>B3 undo (again: redo), E4 tap tempo, C5 to D#5 scenes 1 to 4, E5 reset everything, F5 auto-DJ on / off, G5 new piece each round. Held GLO shows the map, plus the load meter and the auto-DJ's phase.</dd>
-        </dl>
-      </div>
-      <div>
-        <h3>Scenes <span>GLO + C5 to D#5</span></h3>
-        <dl>
-          <dt>Tap, hold</dt><dd>Tap recalls a scene (at once, or on the next bar: Scenes on the Perform settings page); hold 0.6 s stores the state as it is now: the effects locked on, the mutes and solos, the FX knobs. A recalled scene glides the FX knobs to its values. Scenes are kept until the power goes off.</dd>
-        </dl>
-      </div>
-      <div>
-        <h3>Auto-DJ <span>GLO + F5</span></h3>
-        <dl>
-          <dt>What it does</dt><dd>Runs the sections by itself on the bar clock: a groove (8, 16, 32 or 64 bars), a drum fill as the groove's last bar, a breakdown (4 bars, half the groove or as long as it, by Break), a four-bar build with the riser rising, and the drop; then again. DJ shows in the header. With G5 on, the next piece comes in on the fill's bar.</dd><dt>SYNC</dt><dd>The fifth Groove setting: the groove lasts until the chord changes; the bar before is the fill, the change's bar the breakdown.</dd>
-        </dl>
-      </div>
-      <div>
-        <h3>Automatic sections</h3>
-        <dl>
-          <dt>Section changes</dt><dd>The header shows pending changes until the next bar.</dd>
-        </dl>
-      </div>
-      <div>
-        <h3>Genres <span>GLO + PRESETS, or Settings</span></h3>
-        <dl>
-          <dt>22 genres, ten pieces each</dt><dd>CLASSIC, BLUES, HARD, PUNK, GRUNGE, INDIE, ALT, GARAGE, SURF, PSYROCK, PROG, FUNKROK, SOUTH, FOLK, POST, SHOEGAZ, GLAM, POPPUNK, METAL, THRASH, DOOM, STONER. Hold GLO and turn PRESETS to change genre. Patterns 1–6 move from intro to verse, lift, chorus, variation and fill.</dd>
-        </dl>
-      </div>
-      <div>
-        <h3>Settings <span>HOME held</span></h3>
-        <dl>
-          <dt>Key, Saver</dt><dd>The key change on the drop (same, +2, +3, +5, +7 semitones); the screensaver (off, 1, 3 or 10 minutes: left alone while playing, the visualizers take the whole screen; any key, button or turn brings the page back).</dd><dt>Lights, Genre</dt><dd>Off or show: on the visualizers the keys' lights follow them (chasers and kick / snare flashes in a groove, breathing in a breakdown, filling up through a build); the genre, as GLO + PRESETS. SELECT walks to the other settings pages, FX leaves.</dd>
-        </dl>
-      </div>
-      <div>
-        <h3>Visualizers <span>HOME twice quickly</span></h3>
-        <dl>
-          <dt>Eight</dt><dd>PLASMA, KALEIDO, BARS (a real spectrum), FLUX, DISCO (the mascot dancing over a floor of the drum pattern), LIFE, ORBIT, AUTO (a new one at each section change and every 32 bars). SELECT chooses; the knobs stay the FX knobs, ALGORITHM the mood, the keys the track mix, FX opens its menu over them; HOME leaves for Perform.</dd>
-        </dl>
-      </div>
-    </div>
+  <div>
+    <h2>Band Mix and settings</h2>
+    <p>Hold GLO. Tap F3, G3, A3 or B3 to mute Drums, Bass, Keys or VOX. C4, D4, E4 and F4 solo the same parts. G4 clears track mutes and solos. Tap A4 in time to set tempo.</p>
+    <p>On MIXER, tap C5 through D♯5 for scenes 1–4, or hold to store. B3 toggles Undo and Redo when available.</p>
+    <p>Hold HOME, then turn SELECT for Settings, Tempo Trainer, Guitar, Smart DJ, USB &amp; MIDI, MIDI In, Display and System Health. Smart DJ uses the same options as Set List. SEL + PLAY starts it.</p>
   </div>
+
   <div>
     <h2>Mouse, touch and keyboard</h2>
     <ul>
       <li>Drag a knob up or down, or use the scroll wheel over it. Click or touch buttons and keys (several fingers at once work); <kbd>Shift</kbd>-click (or right-click) a button to hold it down, click again to let go.</li>
       <li>White keys 1–8: <kbd>Q</kbd>–<kbd>I</kbd>, 9–16: <kbd>A</kbd>–<kbd>K</kbd>. Black keys 1–10: <kbd>1</kbd>–<kbd>0</kbd>, black key 11: <kbd>-</kbd>.</li>
       <li><kbd>Space</kbd> PLAY, <kbd>Enter</kbd> REC, <kbd>Esc</kbd> HOME. Turn SELECT one click past JAM for the ROCK-1 cover and version.  <kbd>N</kbd> + <kbd>P</kbd> toggle full guitar neck (K1 position, K2 scale or tones, K3 target timing, K4 tempo), <kbd>V</kbd> ENV, <kbd>L</kbd> LFO, <kbd>P</kbd> ARP, <kbd>M</kbd> SEQ, <kbd>O</kbd> GLO, <kbd>C</kbd> EDIT, <kbd>`</kbd> FX, <kbd>B</kbd> SAVE, <kbd>N</kbd> SEL, <kbd>Z</kbd> / <kbd>X</kbd> OCT− / OCT+. Hold <kbd>N</kbd> alone for 0.8 seconds and release to toggle VOX. A held key is a held button, so hold <kbd>M</kbd> for the sequencer or <kbd>N</kbd> with another key for SEL combinations.</li>
-      <li><kbd>↑</kbd> <kbd>↓</kbd> turn SELECT. The other knobs (ALGORITHM, PRESETS, KNOB 1–4, MASTER) have no letter: use the mouse, or press <kbd>Tab</kbd> to a knob and turn it with the arrow keys.</li>
+      <li><kbd>↑</kbd> <kbd>↓</kbd> turn SELECT. Hold <kbd>N</kbd> while pressing an arrow for details. The other knobs (ALGORITHM, PRESETS, KNOB 1–4, MASTER) have no letter: use the mouse, or press <kbd>Tab</kbd> to a knob and turn it with the arrow keys.</li>
       <li>Hover a control for a one-line tip. Stream view (a button under the panel, or <code>?stream</code> on the address) shows the FM-1 and its screen large on a 16:9 stage for capturing.</li>
     </ul>
   </div>
@@ -640,9 +446,9 @@ function hit(c, cls) {
   c.hit = d;
 }
 // what each control does, on hover (the Buttons list below says the same)
-const TIP = { FX: "The effects menu, on / off", ENV: "Keyboard (again: env, LFO, chords); with SEL: the voice on screen by hand", LFO: "Toggle Vocal / Bass. From Vocal, turn SELECT right for Seeds or left for Bass line", EDIT: "The next chord", GLO: "Global · Hold and turn PRESETS for genre", SEL: "Shift (hold): keys 1-6 pick the pattern; PRESETS on the next bar; ALGORITHM the sound of the voice on screen; ENV the voice on screen by hand", HOME: "Tempo and chords · SEL + HOME switches names and degrees", SAVE: "Save the song on any page. Hold while stopped for My Songs.",
+const TIP = { FX: "Effects · hold for details", ENV: "Keys · hold for envelope", LFO: "VOX / Bass · hold for details", EDIT: "Next chord · hold for progression", GLO: "Set List · hold for Band Mix or turn PRESETS for genre", SEL: "Hold and turn SELECT for detail pages · hold alone to toggle VOX", HOME: "Chord chart · hold for Settings", SAVE: "Save the song on any page. Hold while stopped for My Songs.",
   ARP: "Jam · VOX, Keys or Bass", SEQ: "Drums first page; hold: the sequencer; with SEL: links on / off", PLAY: "Play / stop. SEL + PLAY toggles Smart DJ", REC: "Record a take in Jam. On HOME, freeze the chord",
-  "OCT-": "An octave down: this page's voice, or the song; sequencer: the drum above", "OCT+": "An octave up: this page's voice, or the song; sequencer: the drum below", SELECT: "Tempo", ALGORITHM: "Mode", PRESETS: "Piece, 01 to 10",
+  "OCT-": "An octave down: this page's voice, or the song; sequencer: the drum above", "OCT+": "An octave up: this page's voice, or the song; sequencer: the drum below", SELECT: "Main pages · hold SEL for details", ALGORITHM: "Mode", PRESETS: "Piece, 01 to 10",
   MASTER: "Volume" };
 for (const [n, c] of [...Object.entries(buttons), ...Object.entries(knobs)]) if (TIP[n]) c.g.setAttribute("aria-description", TIP[n]);
 for (const k of Object.values(knobs)) hit(k, "knob");

@@ -1,6 +1,6 @@
 # ROCK-1 PC Song Manager
 
-**ROCK-1 1.0.2 · PC Song Manager and FM-1 firmware**
+**ROCK-1 1.0.3 · PC Song Manager and FM-1 firmware**
 
 Click **ROCK-1 ↗** in the header to open the [GitHub project](https://github.com/youlsaion/ROCK-1) in a new tab.
 
@@ -331,7 +331,7 @@ For a paper copy like the example below, return to Pattern A before printing. Th
 
 ## Downloads
 
-[Open PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/) in desktop Chrome or Edge. For offline use, [download the ZIP](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.2/ROCK-1-1.0.2-PC-Song-Manager.zip), extract it and open **ROCK-1-Song-Manager.html**. Both versions run the ROCK-1 engine locally. You choose when to download files or sync titles to the FM-1.
+[Open PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/) in desktop Chrome or Edge. For offline use, [download the ZIP](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.3/ROCK-1-1.0.3-PC-Song-Manager.zip), extract it and open **ROCK-1-Song-Manager.html**. Both versions run the ROCK-1 engine locally. You choose when to download files or sync titles to the FM-1.
 
 
 

@@ -152,16 +152,16 @@ int main(void)
     assert(ui.view==V_TEMPO);
     puts("SEL tap, hold, release, HOME, knob and late section cue passed");
     /* The tab strip never swaps BASS for VOX. Jam remains accessible via ARP. */
-    const int first_page[] = {V_TEMPO,V_PAD,V_DRONE,V_CMEL,V_DRUMS,V_SPACE,V_MASTER,V_GLOBAL};
-    for (int i=0;i<8;i++) assert(TB[i].first == first_page[i]);
-    assert(TB[3].n==2 && !strcmp(TB[3].abbr,"VOX"));
+    const int first_page[] = {V_TEMPO,V_PAD,V_DRONE,V_CMEL,V_DRUMS,V_SPACE,V_MIXER,V_SETL,V_JAM};
+    for (int i=0;i<NAV_N;i++) assert(nav[i].page[0] == first_page[i]);
+    assert(nav[3].n==2 && !strcmp(nav[3].tab,"VOX"));
     web_buttons(1u << B_ARP); run_ms(80);
     web_buttons(0); run_ms(80);
     assert(ui.view==V_JAM);
     set_view(V_DRBASS);
     web_enc(EN_SELECT,1); run_ms(100);
     assert(ui.view==V_CMEL && view_knob(3)==K_TAKE+TK_MIX);
-    web_enc(EN_SELECT,1); run_ms(100);
+    web_buttons(1u<<B_SEL);run_ms(60);web_enc(EN_SELECT,1);run_ms(100);web_buttons(0);run_ms(90);
     assert(ui.view==V_SEEDS && view_knob(0)==K_SEED_TRACK);
     for (int i=0;i<4;i++) {
         if (i) { web_enc(EN_K1,1); run_ms(100); }
@@ -178,9 +178,9 @@ int main(void)
     knob_set(K_SEED_TRACK,0);
     web_enc(EN_SELECT,1); run_ms(100);
     assert(ui.view == V_DRUMS);
-    for (int i=0;i<3;i++) { web_enc(EN_SELECT,-1); run_ms(100); }
+    for (int i=0;i<2;i++) { web_enc(EN_SELECT,-1); run_ms(100); }
     puts("Two VOX pages and selected track controls passed");
-    assert(ui.view==V_DRBASS);
+    assert(ui.view==V_DRONE);
     set_view(V_CMEL);
     knob_set(K_TAKE+TK_ID,321);
     run_ms(90);

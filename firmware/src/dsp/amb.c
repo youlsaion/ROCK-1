@@ -810,7 +810,7 @@ void en_fx(uint64_t mask)                       /* in four quarters: the queue c
         post(C_FX, q, (int)(mask >> (16 * q) & 0xFFFFu));
 }
 void en_fxk(int k, int v) { post(C_FXK, k, v); }
-void en_trk(uint32_t mute, uint32_t solo) { post(C_TRK, 0, (int)((mute & 0x5Fu) | (solo & 0x5Fu) << 8)); }
+void en_trk(uint32_t mute, uint32_t solo) { post(C_TRK, 0, (int)((mute & 0xDFu) | (solo & 0xDFu) << 8)); }
 void en_gate_pat(uint32_t steps) { post(C_GATEPAT, 0, (int)(steps & 0xFFFFu)); }
 void en_fxs(int i, int v) { post(C_FXS, i, v); }
 void en_fill_next(void) { post(C_FILLQ, 0, 0); }

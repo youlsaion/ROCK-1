@@ -74,8 +74,8 @@ static void panel_draw(unsigned percent, int initial)
             panel_text(174,y-151,digits,0x89fe);
         } else if (y>=175 && y<182) {
             for (unsigned x=21;x<219;x++) panel_row[x]=x-21<198*percent/100?0x89fe:0x4731;
-        } else if (y>=191 && y<205) panel_text(25,y-191,"DO NOT POWER OFF",0x99ff);
-        else if (y>=213 && y<227) panel_text(55,y-213,"I-ON SIDE-B",0x0efc);
+        } else if (y>=191 && y<205) panel_text(43,y-191,"DO NOT UNPLUG",0x99ff);
+        else if (y>=213 && y<227) panel_text(25,y-213,"DO NOT POWER OFF",0x99ff);
         if (initial) panel_line(0,y,240);
         else if (y<165) panel_line(174,y,48);
         else if (y>=175) panel_line(20,y,200);

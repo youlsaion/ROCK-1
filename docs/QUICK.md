@@ -1,6 +1,6 @@
 # ROCK-1 quick reference
 
-<!-- footer: ROCK-1 v1.0.2 · I-ON SIDE-B · youlsa@i-on.net -->
+<!-- footer: ROCK-1 v1.0.3 · I-ON SIDE-B · youlsa@i-on.net -->
 
 [Watch the 60-second ROCK-1 1.0 tour on YouTube](https://www.youtube.com/watch?v=T1nXDHk6l-Y)
 
@@ -41,13 +41,15 @@ ROCK-1 waits for **PLAY** with the last piece or My Songs slot selected. First u
 | SEL + F4 (white key 8) | Cycle count-in for the next PLAY start through Off, 1, 2 or 4 bars |
 | SEL + OCT− / OCT+ | Transpose the piece by one semitone on Tempo |
 | SEL + A4 (white key 10) | Undo the current sequence of transpose steps |
-| GLO → Set list | K1 slot, K2 genre or My Songs, K3 piece or M slot, K4 Play for live navigation |
+| GLO (Set List) | K1 slot, K2 genre or My Songs, K3 piece or M slot, K4 Play for live navigation |
 | SEL held on Set list | K1 DJ source, K2 SMART / ORIGINAL / SHUFFLE, K3 AUTO / WAIT on arrival |
 | FOOT CC 110 / 111 | Previous / next song. CC 102 resumes a WAIT cue |
-| FX | Open or close the effects menu |
+| Hold GLO | Band Mix · F3–B3 mute · C4–F4 solo · G4 all on · A4 tap tempo |
+| Hold HOME | Settings · K3 count sound · K4 bars · three clicks right for Smart DJ |
+| FX | Effects · hold for details |
 | ARP | Jam K1 selects VOX (startup default), KEYS or BASS. K2 selects the key layout and K3 shifts octaves |
 
-Use SEL shortcuts on BPM with FX closed. Count-in defaults to one bar, three closed hi-hats and one open hi-hat in 4/4. Hold HOME and use SETTINGS K3 to choose HIHAT or CLICK. The sound is saved across restarts. The number of bars resets to one at startup. Press PLAY during the count to cancel. External MIDI starts skip the count.
+Use SEL shortcuts on HOME with FX closed. Count-in defaults to one bar, three closed hi-hats and one open hi-hat in 4/4. Hold HOME and use SETTINGS K3 to choose HIHAT or CLICK. The sound is saved across restarts. The number of bars resets to one at startup. Press PLAY during the count to cancel. External MIDI starts skip the count.
 
 Hold **SEL** and tap white key 1–6 to loop a section, or hold the key for a temporary change. Manual selection exits Song Mode. Return to **FULL** with K4.
 
@@ -82,24 +84,26 @@ K4 sets the external layout. FREE and SCALE work on all voices. CHORD is for KEY
 
 ## Edit and save
 
-**Turn SELECT** · BPM · KEYS · BASS · **VOX** · DRM · FX · MIX · GLO
+**Turn SELECT** · HOME · KEYS · BASS · VOX · DRUMS · SPACE · MIXER · SET LIST · JAM · cover
+
+Hold **SEL** and turn **SELECT** for details. Release SEL to move between groups.
 
 | Control | Action |
 |---|---|
-| ENV | Recall the last Keyboard page. Tap again to cycle pages. Hold EDIT for Progression |
-| LFO | Toggle Vocal / Bass. From Vocal, SELECT right for Seeds |
-| LFO twice from HOME | Bass 1/4 · K2 chooses one of nine bass sounds |
-| SELECT three clicks right from Bass | Bass line 4/4 · K1 Mode · K2 Length · K3 Move · K4 Glide |
+| ENV | Keys. Hold ENV for Envelope, hold EDIT for Progression, SEL + EDIT for Chords |
+| LFO | Toggle Vocal / Bass. Hold LFO on Vocal for Seeds |
+| LFO twice from HOME | Bass · K1 level · K2 sound · K3 pattern · K4 length |
+| Hold LFO on Bass | Bass Line · K1 Cutoff · K2 Resonance · K3 Move · K4 Glide |
 | Seeds K1 / K2 / K3 / K4 | Track / Variation / Lock / Seed |
 | Vocal SEL + K1 / SEL + K3 | New vocal seed / Vocal variation |
 | Vocal K1 / K2 | RAND, KEEP or OFF / AAH, OOH, HUM, MALE, FEM, HUSKY or CHOIR |
 | Vocal K2 on FM-1 | Ordinary pieces share a voice. PC-created songs recall their own singer. Tap SAVE to keep edits |
 | Vocal K3 / K4 | Level / ON, MUTE or SOLO |
-| SEQ | Drums first page. Turn SELECT for Links, Kit, Drum drift, Groove, Steps, Feel, Phrase |
+| SEQ | Drums · K2 kit. Hold SEL and turn SELECT for Kit, Feel and advanced editing |
 | SEL + ALGORITHM | Change the sound or whole kit. Also use Keyboard K3, Bass K2 or Vocal K2 |
 | Hold SEQ | Drum sequencer. OCT− / OCT+ selects a lane. White keys toggle steps 1–16 |
 | FX tab → Space | K3 Reverb level · K4 Size |
-| FX tab → Reverb | K1 Room / Stage / Plate / Hall · K2 Damping · K3 Predelay · K4 Width |
+| Space → SEL + SELECT → Reverb | K1 Room / Stage / Plate / Hall · K2 Damping · K3 Predelay · K4 Width |
 | Tap SAVE | Save a genre piece and JAM to the first free My Songs slot. On M01–M18, update that slot |
 | Stop → hold SAVE for 0.6 s | Open SONG MANAGER. SELECT chooses an action and SAVE opens it |
 | Save As → SELECT → SAVE | Copy with JAM. Replacing an occupied M slot also replaces its linked JAM |

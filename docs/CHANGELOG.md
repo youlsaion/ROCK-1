@@ -1,5 +1,17 @@
 # ROCK-1 release notes
 
+## 1.0.3 — Faster navigation and Band Mix
+
+- **Turn SELECT** to move between nine main pages and the cover. **Hold SEL and turn SELECT** to open the current group’s details. HOME always returns to the chord chart.
+- **Shape the band.** Tap ENV for Keys, LFO for VOX or Bass, and SEQ for Drums. Change the bass pattern and note length with K3 and K4. Drums K2 changes the entire kit.
+- **Hold GLO for Band Mix.** The first four white keys mute Drums, Bass, Keys and VOX. The next four solo them. G4 clears track mutes and solos. A4 taps the tempo.
+- **Hold HOME for eight settings pages.** Smart DJ and Set List share the same song source, sound options and WAIT flags. Start full songs with SEL + PLAY.
+- **During installation** the loader displays “DO NOT UNPLUG” and “DO NOT POWER OFF” below the progress bar.
+
+The legacy Perform screen and hidden game have left the main controls. SEL + EDIT opens Chords. The old Auto DJ pad now controls full-song Smart DJ. Existing song, JAM and controller mapping formats are unchanged.
+
+The maintainer ran Smart DJ continuously for **over eight hours** on a physical FM-1 running v1.0.3. [Hardware checks](MEMORY.md).
+
 ## 1.0.2 — Better Band, Better Solos
 
 - The band stays present when the singer drops out. Keys support the first Solo bar, drums hit harder and bass phrases vary by style, piece and four-bar group. BLUES keeps its twelve-bar form.

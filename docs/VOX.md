@@ -1,6 +1,6 @@
 # ROCK-1 · VOX and seeds
 
-**v1.0.2** · The FM-1 synthesizes a wordless lead locally. It uses no recorded vocals, lyrics or network service.
+**v1.0.3** · The FM-1 synthesizes a wordless lead locally. It uses no recorded vocals, lyrics or network service.
 
 ## Hear the singer
 
@@ -12,7 +12,7 @@
 
 ## Vocal and Seeds
 
-Turn **SELECT** one step right from Vocal for Seeds. Turn left to return. From HOME, tap **LFO** for Vocal and tap it again for Bass. Further taps alternate between Vocal and Bass.
+Hold **LFO** on Vocal for Seeds. Hold SEL and turn SELECT one step left to return. From HOME, tap **LFO** for Vocal and tap it again for Bass. Further taps alternate between Vocal and Bass.
 
 ![Vocal with MALE in RAND mode and the Seeds page with VOX selected](img/rock-vox.png)
 

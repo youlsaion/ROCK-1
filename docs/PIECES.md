@@ -1,8 +1,8 @@
 # ROCK-1 · 220 Pieces
 
-**v1.0.2** · 22 rock styles, 10 pieces per style.
+**v1.0.3** · 22 rock styles, 10 pieces per style.
 
-Hold **GLO** and turn **PRESETS** to choose a genre. Release GLO and turn PRESETS to select 01–10. Press **PLAY** to start. If PRESETS follows a Set list, tap **GLO** until SET LIST appears and turn **K4 Play** off.
+Hold **GLO** and turn **PRESETS** to choose a genre. Release GLO and turn PRESETS to select 01–10. Press **PLAY** to start. If PRESETS follows a Set list, tap **GLO** for SET LIST and turn **K4 Play** off.
 
 In the default arrangement, listen for bass rests at the ends of Verse phrases, a build into the Chorus and alternating spaces in the Bridge. Some Chorus patterns anticipate the beat. The blues form keeps its own bass line. Custom rhythms, short forms and player overrides can change these cues. [Catalog checks](RC1-CHECKS.md)
 
@@ -24,7 +24,7 @@ On HOME, set **K4 SONG** to **FULL** and **K3 DYNAM** to **50**. Use 4/4, normal
 - **PSYROCK 03 · Liquid Sun** gives the first bar to the bass. Listen for the keyboard answering with pairs of notes in bar two.
 - **SURF 01 · Riptide Run** starts with kick and toms. Bass and keys join halfway through the first bar.
 
-![The same openings on Perform. Read KEYS, BASS and TOM from left to right.](img/rock-intro-meters.png)
+Tap SEQ to see the kick, snare and hat patterns. Press HOME to follow the chords again.
 
 ## How to read the tables
 

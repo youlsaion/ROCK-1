@@ -47,7 +47,7 @@ gold = '#FFDA55'
 box(0, 0, 409, 58, navy)
 label(24, 39, 'ROCK-1', 30, 'C', white)
 label(163, 25, 'LIVE CHEAT SHEET', 13, 'C', gold)
-label(163, 42, 'M-VAVE FM-1    /    v1.0.2', 10, 'B', white)
+label(163, 42, 'M-VAVE FM-1    /    v1.0.3', 10, 'B', white)
 c.saveState()
 clip = c.beginPath()
 clip.rect(409, h-49, w-409, 49)
@@ -169,7 +169,7 @@ c.scale(1,0.828)
 c.translate(0,310-h)
 box(24,310,547,0.9,'#A6BCC8')
 label(24,329,'Navigate ROCK-1',16,'C',navy,limit=150)
-label(184,328,'Turn SELECT for pages. One click past JAM shows the cover and version.',11.8,'M',navy,limit=387)
+label(184,328,'Turn SELECT for main pages. Hold SEL and turn SELECT for details.',11.8,'M',navy,limit=387)
 box(24,338,547,40,'#100D09')
 c.drawImage('docs/img/rock-bass-env.png',33,h-375,width=528,height=33)
 section(24,383,'Sounds from HOME')
@@ -184,17 +184,17 @@ def shortcuts(x,top,rows,col=85,pitch=18):
         label(x+col,y+pitch/2+4,dest,11.8,'M',ink,limit=258-col)
 
 shortcuts(24,401,[
-    ('Tap ENV','Cycle to Keyboard   /   K3'),
-    ('LFO','Vocal   /   K2'),
-    ('LFO twice','Bass   /   K2 picks one of 9 sounds.'),
-    ('SEQ','Drums   /   Whole kit'),
-    ('HOME  /  FX','Main screen  /  Effects'),
-    ('GLO','Global pages / Set List')],pitch=13.5)
+    ('Tap ENV','Keys   /   K3     Hold ENV for envelope'),
+    ('LFO','VOX   /   K2     Hold LFO for Seeds'),
+    ('LFO twice','Bass   /   K2     Hold LFO for Bass Line'),
+    ('SEQ','Drums   /   K2 kit     SEL + dial for Kit'),
+    ('HOME  /  FX','Chords  /  Effects (hold for details)'),
+    ('GLO','Set List    /    Hold for Band Mix')],pitch=13.5)
 shortcuts(307,401,[
     ('ARP','Jam screen'),
     ('Hold SEQ','16-step drum sequencer'),
-    ('Hold EDIT','Edit chord progression'),
-    ('Hold HOME','SELECT two clicks right for GUITAR'),
+    ('Hold EDIT','Progression    /    SEL + EDIT Chords'),
+    ('Hold HOME','Settings / +2 Guitar, +3 Smart DJ'),
     ('SET LIST','K1 slot / K2 bank / K3 song / K4 live'),
     ('Hold SEL','K1 source / K2 sounds / K3 WAIT')],col=90,pitch=13.5)
 box(24,485,547,16,gold)
@@ -202,10 +202,10 @@ label(32,497,'SEL + ARP',11.8,'B',navy)
 label(142,497,'Toggle guitar neck   /   K1 Pattern   K2 Scale or tones   K3 Green cue   K4 Tempo   /   HOME exits',11.5,'M',navy,limit=423)
 
 box(24,502,547,14,mist)
-label(30,512,'SOLO',10.5,'B',blue)
-label(60,512,'Set HOME K4 to SOLO to loop, FULL for the song.',10.5,'M',navy,limit=213)
+label(30,512,'GLO',10.5,'B',blue)
+label(60,512,'Hold   /   F3–B3 mute   C4–F4 solo   G4 all on',10.5,'M',navy,limit=213)
 label(312,512,'BASS',10.5,'B',blue)
-label(342,512,'SELECT 3 clicks right to Bass line. K2 Length.',10.5,'M',navy,limit=222)
+label(342,512,'K3 Pattern   /   K4 Length',10.5,'M',navy,limit=222)
 
 c.restoreState()
 box(24,505,547,0.9,'#A6BCC8')

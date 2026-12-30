@@ -1,6 +1,6 @@
 # JAM Recorder
 
-<!-- footer: ROCK-1 v1.0.2 · I-ON SIDE-B · youlsa@i-on.net -->
+<!-- footer: ROCK-1 v1.0.3 · I-ON SIDE-B · youlsa@i-on.net -->
 
 **v1.0.2** · The recorder was tested on a physical M-VAVE FM-1 in v0.9.8.
 

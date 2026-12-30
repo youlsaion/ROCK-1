@@ -1,6 +1,6 @@
 # ROCK-1
 
-**v1.0.2** · M-VAVE FM-1 · youlsa · I-ON SIDE-B
+**v1.0.3** · M-VAVE FM-1 · youlsa · I-ON SIDE-B
 
 [Watch the 60-second ROCK-1 1.0 tour on YouTube](https://www.youtube.com/watch?v=T1nXDHk6l-Y)
 
@@ -14,7 +14,7 @@ The band has four tracks. Keyboard supplies harmony, Bass follows the chords, Dr
 
 Turn **SELECT** all the way right, one click past JAM. The Midnight Stage cover shows the installed version at bottom left and the I-ON SIDE-B logo at bottom right. Turn one click left to return to JAM or tap **HOME** for the chord display.
 
-![Midnight Stage cover with v1.0.2 and the I-ON SIDE-B mark](img/rock-midnight-stage.png)
+![Midnight Stage cover with v1.0.3 and the I-ON SIDE-B mark](img/rock-midnight-stage.png)
 
 The cover stays on screen with the screensaver suspended. **PLAY** starts or stops the band. **SEL + PLAY** toggles Smart DJ. Hold **OCT−** or **OCT+** for 0.6 seconds to skip songs in Smart DJ. To check the DJ indicator or the current song, tap **HOME**. Leave the cover before adjusting K1–K4. Finish any JAM recording before leaving JAM.
 
@@ -34,11 +34,11 @@ The cover stays on screen with the screensaver suspended. **PLAY** starts or sto
 
 ## 1. Installation and recovery
 
-**Check the version first.** The current public download is the [v1.0.2 installer](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.2/ROCK-1-1.0.2-Install.html). The full-screen neck and green targets require v1.0.2. Check the installed version on the second startup screen. Shared backing links require PC Song Manager 1.0.1 or later.
+**Check the version first.** The current public download is the [v1.0.3 installer](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.3/ROCK-1-1.0.3-Install.html). The full-screen neck and green targets require v1.0.2. Check the installed version on the second startup screen. Shared backing links require PC Song Manager 1.0.1 or later.
 
 **Back up before installing.** If you already run ROCK-1, stop playback and save any pending JAM. In the matching PC Song Manager, choose **Connect FM-1 → Save backup**. Keep the downloaded file. Close the manager before opening the installer. Flashing can erase data or leave the FM-1 unable to start.
 
-**During installation**, the previous firmware may briefly show its own update screen. Once the ROCK-1 loader starts, the stage artwork appears. Progress follows the application sectors checked by the loader. Leave USB and power connected until the installer confirms the restart, even if the panel stays blank.
+**During installation**, the previous firmware may briefly show its own update screen. Once the ROCK-1 loader starts, the stage artwork appears. The two warnings read **DO NOT UNPLUG** and **DO NOT POWER OFF**. Progress follows the application sectors checked by the loader. Leave USB and power connected until the installer confirms the restart, even if the panel stays blank.
 
 ![ROCK-1 loader displaying installation progress on the FM-1](img/rock-update.png)
 
@@ -55,7 +55,7 @@ If verification fails, stop and keep both files. Earlier writes may already have
 
 ### Hardware compatibility
 
-The optimized 1.0 release candidate completed [over eight hours of Smart DJ playback](MEMORY.md#smart-dj-on-the-10-release-candidate) on a physical M-VAVE FM-1 with no recorded crashes or missed audio buffers. Versions 0.7.1 through 1.0.2 share the fixed USB and package identity `FM-1_821`. Check the boot screen for the version. The application recognizes the Puya P25Q80 and UC25HQ80 flash IDs. For v0.7.1 the maintainer tested installation from stock V15 and custom firmware, and a return to SLOOP 2.8.5. Both MIDI identity queries were verified on hardware. Testing on both flash chip variants has not been confirmed.
+The optimized 1.0 release candidate completed [over eight hours of Smart DJ playback](MEMORY.md#smart-dj-on-the-10-release-candidate) on a physical M-VAVE FM-1 with no recorded crashes or missed audio buffers. Versions 0.7.1 through 1.0.3 share the fixed USB and package identity `FM-1_821`. Check the boot screen for the version. The application recognizes the Puya P25Q80 and UC25HQ80 flash IDs. For v0.7.1 the maintainer tested installation from stock V15 and custom firmware, and a return to SLOOP 2.8.5. Both MIDI identity queries were verified on hardware. Testing on both flash chip variants has not been confirmed.
 
 ### Recovering an FM-1 that won't start
 
@@ -91,7 +91,7 @@ Hold **HOME** and turn **PRESETS** to visit favorites in genre and piece order. 
 
 SET LIST accepts genre pieces and My Songs together in **16 positions**. Two personal copies based on the same piece are independent. A favorite still marks a genre piece.
 
-1. Tap **GLO** until **SET LIST** appears. Choose a slot with **K1** or a white key.
+1. Tap **GLO** to open **SET LIST**. Choose a slot with **K1** or a white key.
 2. Turn **K2** right on an empty slot to insert the current song. Use **K2** to choose a genre or **My Songs** after the last genre. Use **K3** to select a piece or occupied M slot. Turn K2 back to **Empty** to clear it.
 3. Turn **K4 Play** on for list navigation. Turn **PRESETS**, hold **OCT− / OCT+** for 0.6 seconds, or use FOOT **CC 110 / 111** for previous / next. Turn K4 off to browse the genre again.
 4. Hold **SEL** on SET LIST and turn **K1** for the next DJ source, **K2** for SMART, ORIGINAL or SHUFFLE and **K3** for the selected slot's AUTO or WAIT. An exclamation mark identifies WAIT. Save any pending performance before changing songs.
@@ -105,15 +105,29 @@ Updating a song in place keeps its position. Replacing another arrangement with 
 
 **HOME** shows the piece title, genre, current chord and progression. The highlighted cell follows playback. The panel beside the large chord shows the current section, bar count and next section. For example, **VERSE 03/08 > PRE** means bar 3 of Verse with Pre-Chorus next.
 
-Turn **SELECT** to move through the 27 pages. The eight fixed tabs are **BPM · KEYS · BASS · VOX · DRM · FX · MIX · GLO**. The underline marks the current page within a group.
+Turn **SELECT** for **HOME → KEYS → BASS → VOX → DRUMS → SPACE → MIXER → SET LIST → JAM → cover**. Nine fixed tabs show your position. The final stop is the cover. Tap **HOME** from any page to see the large chord again. Repeated taps stay on HOME.
 
-![Bass line, Vocal and Drums with fixed tabs](img/rock-tabs.png)
+Hold **SEL** and turn **SELECT** to cycle through details. Release SEL and turn SELECT to leave the entire group. For example, from Bass Envelope, one normal step right takes you to VOX.
 
-Press **LFO** to open Vocal. Press it again for Bass. Further presses alternate between these two pages. From Vocal, turn SELECT right for Seeds or left for Bass line. Press **ARP** for Jam or turn SELECT past Set list. Jam has its own page title and no tab.
+| Main page | Detail order with SEL + SELECT |
+|---|---|
+| Keys | Envelope → LFO → Progression → Chords |
+| Bass | Bass Line → Envelope → LFO |
+| VOX | Seeds |
+| Drums | Kit → Feel → Links → Drum Drift → Phrase → Sequencer → Groove → Steps |
+| Space | Reverb |
+| Mixer | Comp/Limit |
+| Set List | Root / Filters |
+
+On **Root / Filters**, K1 edits the song root. HOME K2 transposes playback. K2 here selects the DX/DY bank and K3–4 set Keys and Bass filters. On Keys or Bass, **SEL + K1** also changes that instrument’s filter. Restore a factory arrangement with the Song Manager action after stopping playback.
+
+![Keys, Bass and Drums during playback](img/rock-tabs.png)
+
+Press **LFO** from HOME for Vocal and again for Bass. Hold LFO for Seeds on Vocal or Bass Line on Bass. Tap **ARP** to open the JAM tab.
 
 On a programmed chart of up to four slots, each small mark below a chord represents one bar. Longer charts use two rows. **SEL + HOME** switches between chord symbols and degrees.
 
-![Backroad King in E Mixolydian](img/rock-home.png)
+![Painted Sky in E Dorian](img/rock-home.png)
 
 ### Programmed and generated changes in Verse
 
@@ -145,16 +159,16 @@ From HOME, open an instrument page, then **hold SEL and turn ALGORITHM** to hear
 
 | Instrument | From HOME | Change the sound |
 |---|---|---|
-| Keyboard | Tap **ENV** until Keyboard appears | Turn **K3** or use **SEL + ALGORITHM** for 24 sounds. |
+| Keyboard | Tap **ENV** | Turn **K3** or use **SEL + ALGORITHM** for 24 sounds. |
 | Bass | Press **LFO twice** | Turn **K2** or use **SEL + ALGORITHM** for 9 basses. |
 | Vocal | Press **LFO** | Turn **K2** or use **SEL + ALGORITHM** for 7 voices. |
-| Drums | Press **SEQ** | Use **SEL + ALGORITHM** to change all drums together. Choose from 22 kits. |
+| Drums | Press **SEQ** | Turn **K2** or use **SEL + ALGORITHM** to change all drums together. Choose from 22 kits. |
 
 Already on Vocal? Tap **LFO once** for Bass. Tap it again to go back. Switching pages leaves the instruments playing with their current sounds. For a quick comparison, set Vocal K1 to KEEP during a Verse and turn K2 to change the singer without changing the melody.
 
 ### Keyboard
 
-Tap **ENV** to return to the last Keyboard page you used. Keep tapping to cycle through Keyboard, Keys env, Keys LFO, Chords and Progression. On Keyboard, hold **SEL** and turn **ALGORITHM** to audition sounds. On the Feel page, set **Comp** to **Auto** for the genre’s accompaniment.
+Tap **ENV** for Keys. Hold **ENV** to shape the envelope. Turn **K3** for a sound or use **SEL + ALGORITHM**. Hold **EDIT** for Progression or press **SEL + EDIT** for Chords. On Drums, hold SEL and turn SELECT two steps right for Feel. Set Comp to Auto for the genre’s accompaniment.
 
 Saved songs keep their slot numbers. Slots 22 and 24 are now String Mach and Dream Keys.
 
@@ -167,13 +181,13 @@ Try **Reed Amp** with a light touch and then accent a chord to bring out the att
 
 ### Bass
 
-Press **LFO** from Vocal or turn **SELECT** one step past Progression for Bass. Turn **K2** to choose Finger, Flats, Pick, Hard Pick, Muted, Amp Grit, Deep, Soft OD or Upright. Older songs using Bridge now play Pick. Continue with SELECT for Bass env, Bass LFO and Bass line. Try Upright bass with Studio Grand in BLUES, Hard Pick with B3 Growl in HARD or Soft OD with Tape Str in STONER.
+Press **LFO** from Vocal or turn **SELECT** one step past Keys for Bass. Turn **K2** to choose Finger, Flats, Pick, Hard Pick, Muted, Amp Grit, Deep, Soft OD or Upright. Older songs using Bridge now play Pick. Hold LFO to open Bass Line. Try Upright bass with Studio Grand in BLUES, Hard Pick with B3 Growl in HARD or Soft OD with Tape Str in STONER.
 
-![Backroad King on Bass 1/4 with Finger selected and Bass line 4/4 with Length 53](img/rock-bass-controls.png)
+![Bass with Pick selected, followed by Bass Line](img/rock-bass-controls.png)
 
-**Choose the sound on Bass 1/4.** Finger emphasizes the low end. Flats rounds off the attack. Pick and Hard Pick bring out the start of each note. Muted stops quickly, Deep softens the upper harmonics and Upright has a soft attack with a short tail. Try Amp Grit or Soft OD for more drive.
+**Choose the sound on Bass.** Finger emphasizes the low end. Flats rounds off the attack. Pick and Hard Pick bring out the start of each note. Muted stops quickly, Deep softens the upper harmonics and Upright has a soft attack with a short tail. Try Amp Grit or Soft OD for more drive.
 
-**Shape the rhythm on Bass line 4/4.** From Bass, turn SELECT three clicks right. K1 selects the pattern, K2 sets Length, K3 adjusts melodic movement and K4 sets Glide. Shorten Length for a tighter pulse. A longer setting lets notes ring in open spaces. With Glide off, the player can shorten a note before the next stroke to keep repeated notes distinct, even on swung beats or just before a chord change.
+**Shape the rhythm on Bass.** K1 sets level, K2 sound, K3 pattern and K4 length. Hold **LFO** to edit Cutoff, Resonance, Move and Glide. Shorten Length for a tighter pulse. A longer setting lets notes ring in open spaces. With Glide off, the player can shorten a note before the next stroke to keep repeated notes distinct, even on swung beats or just before a chord change.
 
 The instruments use synthesis throughout. The organ and tape-keyboard names describe timbres. Factory bass parts start an octave down with zero LFO depth.
 
@@ -187,17 +201,19 @@ Hold **SEL** alone for 0.8 seconds. Release when **RELEASE: VOX MUTE** appears. 
 
 ![Holding and releasing SEL during Verse](img/rock-vox-toggle.png)
 
-Turn SELECT one step past Bass line to reach Vocal. K1 (MODE) selects RAND, KEEP or OFF. K2 selects AAH, OOH, HUM, MALE, FEM, HUSKY or CHOIR. Songs created in the PC studio recall their own singer. Tap SAVE to keep changes to that singer. For ordinary pieces, the current K2 voice stays selected when you switch pieces or genres, including through favorites or the Set list. The FM-1 automatically remembers K2 across power cycles. Stop playback and leave the controls idle for a few seconds before powering off. Mode, level, mix and seeds remain per piece. To compare voices on the same take, set K1 to KEEP and change K2 during Verse. K3 sets level and K4 switches between ON, MUTE and SOLO. SOLO here isolates VOX. The Song Mode Solo section instead leaves space for your guitar.
+Turn SELECT one step past Bass to reach Vocal. K1 (MODE) selects RAND, KEEP or OFF. K2 selects AAH, OOH, HUM, MALE, FEM, HUSKY or CHOIR. Songs created in the PC studio recall their own singer. Tap SAVE to keep changes to that singer. For ordinary pieces, the current K2 voice stays selected when you switch pieces or genres, including through favorites or the Set list. The FM-1 automatically remembers K2 across power cycles. Stop playback and leave the controls idle for a few seconds before powering off. Mode, level, mix and seeds remain per piece. To compare voices on the same take, set K1 to KEEP and change K2 during Verse. K3 sets level and K4 switches between ON, MUTE and SOLO. SOLO here isolates VOX. The Song Mode Solo section instead leaves space for your guitar.
 
 On Vocal, hold **SEL** and turn **K1** to request a new seed or **K3** to adjust variation.
 
 ![Vocal and Seeds](img/rock-vox.png)
 
-Turn SELECT once more for **Seeds**. Choose a track with K1. K2 changes variation, K3 toggles FREE or LOCK, and K4 sets the seed for the highlighted row. RAND picks new seeds for free tracks on each new pass. KEEP holds the vocal seed. OFF disables VOX and the added touch variation. Lock a track to retain its seed. Tap SAVE on HOME to keep these settings and seeds in My Songs. Older firmware may overwrite take data when saving. See the [VOX guide](VOX.md) for recall details.
+Hold **LFO** or turn **SEL + SELECT** one step right for **Seeds**. Choose a track with K1. K2 changes variation, K3 toggles FREE or LOCK, and K4 sets the seed for the highlighted row. RAND picks new seeds for free tracks on each new pass. KEEP holds the vocal seed. OFF disables VOX and the added touch variation. Lock a track to retain its seed. Tap SAVE on HOME to keep these settings and seeds in My Songs. Older firmware may overwrite take data when saving. See the [VOX guide](VOX.md) for recall details.
 
 ## 5. Drum kits and sequencing
 
-Tap **SEQ** to return to the first Drums page. Turn SELECT right twice for Kit. **SEL + ALGORITHM** changes the entire kit. On Kit, use **K1** for kick, **K2** for snare and rim, **K3** for both hats and **K4** for tom. Each group can come from a different kit. Under General MIDI mapping the rim uses note 37 and the tom uses 45.
+Tap **SEQ**. K1 sets level, K2 changes the kit, K3 sets swing and K4 chooses a pattern. The display shows kick, snare and hats. Hold **SEL** and turn **SELECT** one step right for Kit. Tap **F3 / G3 / A3 / B3** here to mute or unmute kick, snare, hats or tom. On Links, K3 controls Drive. On Kit, use **K1** for kick, **K2** for snare and rim, **K3** for both hats and **K4** for tom. Each group can come from a different kit. Under General MIDI mapping the rim uses note 37 and the tom uses 45.
+
+![Drums and individual kit controls](img/rock-drum-controls.png)
 
 Hold **SEQ** to edit a pattern. The lanes are kick, snare, rim, closed hat, open hat and tom. Tap SEQ to return to Drums.
 
@@ -219,7 +235,7 @@ For a simple backbeat, put the snare on steps 5 and 13 and the kick on 1 and 9. 
 
 ![JAM K4, the trainer settings and a one-bar loop at 80 BPM](img/rock-practice-loop.png)
 
-1. On HOME, select **BPM** and play a song in **FULL** or **REPEAT**. Use the internal clock and turn Smart DJ off.
+1. On HOME, play a song in **FULL** or **REPEAT**. Use the internal clock and turn Smart DJ off.
 2. Hold **SEL** and tap the **first black key** during the first bar you want. ROCK-1 marks the beginning of that bar as A.
 3. Hold **SEL** and tap the **second black key** during the last bar. The band finishes that bar and returns to A. You can mark both ends in the same bar or cross section boundaries. The maximum range is 256 bars.
 4. **SEL + third black key** clears both markers and continues at the original tempo. Stopping also clears them. Clear the loop before recording a JAM.
@@ -228,10 +244,10 @@ For a gradual speed increase, hold **HOME** and turn **SELECT** one step right t
 
 ### Count-in
 
-On HOME, select **BPM** and close the FX menu. Hold **SEL** to see the shortcuts.
+On HOME, close the FX menu. Hold **SEL** to see the shortcuts.
 
 - **SEL + F4** (white key 8) cycles through Off, 1, 2 and 4 bars. Stop playback and press **PLAY** to hear the count for the selected meter. The first beat is accented. Press PLAY during the count to cancel. The choice lasts until power-off. Local PLAY defaults to one bar, with four beats in 4/4. External MIDI starts skip the count.
-- Hold **HOME** to open **SETTINGS**. Turn **K3 (Count In)** to choose **HIHAT** (default) or **CLICK** (original metronome). HIHAT plays three closed hits and an accented open hit in 4/4. In every meter, the last pulse of each count-in bar is open. ROCK-1 remembers the sound across restarts.
+- Hold **HOME** to open **SETTINGS**. Turn **K3 (Sound)** to choose **HIHAT** (default) or **CLICK** (original metronome). HIHAT plays three closed hits and an accented open hit in 4/4. In every meter, the last pulse of each count-in bar is open. ROCK-1 remembers the sound across restarts. K4 selects Off, 1, 2 or 4 bars. Power-on always starts with one bar.
 
 ![SETTINGS K3 with HIHAT selected on the left and CLICK on the right](img/rock-count-sound.png)
 
@@ -239,7 +255,7 @@ In 4/4, let the open hi-hat ring on **4**. Start playing on **1** when the chord
 
 ### Transposition
 
-On HOME with the **BPM** tab selected and FX closed, turn **K2 KEY** or use **SEL + OCT− / OCT+** to transpose by semitones. **SEL + A4** (white key 10) undoes the current sequence of changes. Loading another piece or editing Root on Global starts a new sequence. Tap **SAVE** to keep the new key in My Songs.
+On HOME with FX closed, turn **K2 KEY** or use **SEL + OCT− / OCT+** to transpose by semitones. **SEL + A4** (white key 10) undoes the current sequence of changes. Loading another piece or editing Root on Global starts a new sequence. Tap **SAVE** to keep the new key in My Songs.
 
 ![One-bar count-in and transposition from E to F and back](img/rock-practice.png)
 
@@ -283,9 +299,9 @@ Start each piece from a stop with **SONG FULL**, **DYNAM 50** and **Keyboard Com
 - **PSYROCK 03 · Liquid Sun** gives the first bar to the bass. Keyboard dyads answer in bar two.
 - **SURF 01 · Riptide Run** leads with toms and kick. Bass and keys enter in the second half of the bar.
 
-Press HOME again from Tempo to see the Perform meters. The examples below follow the same order.
+Use the four meters on HOME to follow the entrances. Tap **SEQ** to inspect the drum rhythm and **HOME** to follow the chords again.
 
-![Perform meters for the same three openings, from left to right. Watch KEYS, BASS and TOM.](img/rock-intro-meters.png)
+
 
 The four-bar factory Intros end with a fill, a pause after beat three or a push into Verse. A shorter or longer Intro uses its actual final bar for that cue. Custom chords and section lengths still apply. If an opening sounds different, check the drum edits, bass pattern, manual Comp setting and DYNAM. Values below 40 simplify the parts. See the [piece list](PIECES.md) for all 220 arrangements.
 
@@ -377,7 +393,7 @@ On a factory piece, **SEL + E4** switches from Song Mode to a four-bar Intro fol
 
 On HOME the genre and song title stay visible throughout the count-in. When you turn count-in off, look above the chord chart during the first bar of the Intro.
 
-Open **GLO → SET LIST** and hold **SEL** while turning **K1**. Select **ALL** (default), **GENRE** (the current ten pieces), **FAV** (stars), **MY SONGS** (occupied personal slots) or **SETLIST** (performance order). Empty selections show EMPTY. Hold **SEL** and turn **K2** to cycle through SMART (default), ORIGINAL and SHUFFLE. Earlier two-mode builds stored SHUFFLE as the default, which now opens as SMART. Select SHUFFLE again for the full sound bank. The scope and sound option apply at the next DJ start.
+Open **SET LIST** with GLO and hold **SEL** while turning **K1**. Select **ALL** (default), **GENRE** (the current ten pieces), **FAV** (stars), **MY SONGS** (occupied personal slots) or **SETLIST** (performance order). Empty selections show EMPTY. Hold **SEL** and turn **K2** to cycle through SMART (default), ORIGINAL and SHUFFLE. Earlier two-mode builds stored SHUFFLE as the default, which now opens as SMART. Select SHUFFLE again for the full sound bank. The scope and sound option apply at the next DJ start.
 
 On HOME, hold **SEL** and tap **PLAY** to start Smart DJ. In ALL, the current piece starts from the beginning. Look for the yellow **DJ** badge beside the guitar in the header. The SONG knob also reads **DJ**. At the end of each full arrangement the count-in uses the incoming song’s tempo and your selected number of bars. OFF skips the count. This also applies to OCT song skips and immediate PRESETS changes during FULL playback. SEL + PRESETS keeps the next-bar transition without a count-in. In ALL, the 220 genre slots play in shuffled order, once each before the order repeats. If you start on an M slot, that copy takes its source piece’s place in the shuffle.
 
@@ -475,7 +491,37 @@ Each of the two recording slots holds up to 1,400 notes or about 170 bars in 4/4
 
 Tap **SAVE** to store the current song and JAM. Hold **SAVE** for 0.6 seconds while stopped to open **SONG MANAGER**.
 
-Press **HOME** again from Tempo for Perform. Hold GLO for the mix controls. Double-tap HOME to open the separate visualizers or hold HOME for settings.
+### Band Mix
+
+Hold **GLO** while tapping a white key. Release GLO to return to the page you were using. A track solo isolates a part. **HOME K4 SOLO** loops the guitar solo section.
+
+![Band Mix and the Smart DJ settings](img/rock-band-mix.png)
+
+| Action | Drums | Bass | Keys | VOX |
+|---|---|---|---|---|
+| Mute | F3 | G3 | A3 | B3 |
+| Solo | C4 | D4 | E4 | F4 |
+
+**G4** clears track mutes and solos while preserving latched effects and knob positions. It leaves the vocal mode, its own mix setting and JAM playback controls alone. Tap **A4** in time for tempo. On **Mixer**, tap C5, C♯5, D5 or D♯5 for a scene, or hold for 0.6 seconds to store one. B3 switches between Undo and Redo when available.
+
+### Settings and shortcuts
+
+Hold **HOME**, release it and turn **SELECT**. The eight pages wrap in both directions.
+
+| Page | Controls |
+|---|---|
+| Settings | Theme, tuning, count sound and bars |
+| Tempo Trainer | Start, target, increment and passes |
+| Guitar | Pattern, guide, band and trade interval |
+| Smart DJ | K1 source, K2 sounds, K3 AUTO / WAIT for the slot selected by K4 |
+| USB & MIDI | USB level, MIDI output, map and audio layout |
+| MIDI In | Keyboard or foot control, channel, USB host and knob CCs |
+| Display | Zoom, saver, lights and scanlines |
+| System Health | CPU, XRUN, crash count and stack space |
+
+**SEL + PLAY** starts full-song Smart DJ. **PLAY** alone keeps its usual transport function in settings. The old Auto DJ MIDI pad and CC 62 now use full songs. GLO + F5 no longer starts a second DJ. Smart DJ shares its options with Set List.
+
+Hold **FX** for effect details. Turn SELECT through the effects to Scream and Auto FX. DJ Snips remains the fourth FX bank. Visuals appear through the Display saver. Repeated HOME taps no longer enter Perform or a visualizer.
 
 ### Stereo reverb
 
@@ -483,11 +529,11 @@ In v1.0.2 the keys, snare and hi-hats send more sound to the room. Listen to the
 
 Close the FX menu and turn **SELECT** to the **FX** tab. Its two pages control the sound of the whole band. On **Space**, K3 sets how much signal goes to the reverb. K4 changes how long the tail lasts. Try **Reverb 65** and **Size 75** to hear the differences clearly.
 
-![Space with Reverb 65 and Size 75, followed by the Reverb page](img/rock-space.png)
+![Space and its Reverb detail page](img/rock-space.png)
 
-Turn SELECT one step right to **Reverb**. Keep the other knobs steady and turn **K1** while listening to the space after a snare hit.
+Hold SEL and turn SELECT one step right to **Reverb**. Keep the other knobs steady and turn **K1** while listening to the space after a snare hit.
 
-![ROOM, STAGE, PLATE and HALL with the same damping, predelay and width](img/rock-reverb.png)
+
 
 | K1 type | What to listen for |
 |---|---|
@@ -587,7 +633,7 @@ Use **Save song** to keep an editable `.rock1song` file and **Open song** to reo
 
 For offline use, extract the entire Offline Studio ZIP. Open `manager/ROCK-1-Song-Manager.html` in Chrome or Edge. Keep the sibling `emu` directory in place for **Open in Emulator**. After loading a song, click a section heading to loop it or mark a range with **A–B**. Open **Tempo Trainer** to raise the tempo across passes. In **Mixer**, reset the mix before a full export or use **Download stems ZIP** for separate parts. [Rehearsal and setlist workflow](PC-SONG-MANAGER.md#rehearsal-and-live-performance)
 
-For v1.0.2, [open PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/) or [download the ZIP](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.2/ROCK-1-1.0.2-PC-Song-Manager.zip), extract it and open **ROCK-1-Song-Manager.html**. Select **Connect FM-1** and allow MIDI SysEx, or choose **Open backup** to use a local file. The web app starts in **All songs** and switches to **Saved on FM-1** or **Saved in backup** after reading the library. The original v1.0.1 ZIP starts in **Saved**. The blue note counts the individual notes in a JAM recording. **All songs** includes all 220 genre pieces.
+For v1.0.3, [open PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/) or [download the ZIP](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.3/ROCK-1-1.0.3-PC-Song-Manager.zip), extract it and open **ROCK-1-Song-Manager.html**. Select **Connect FM-1** and allow MIDI SysEx, or choose **Open backup** to use a local file. The web app starts in **All songs** and switches to **Saved on FM-1** or **Saved in backup** after reading the library. The original v1.0.1 ZIP starts in **Saved**. The blue note counts the individual notes in a JAM recording. **All songs** includes all 220 genre pieces.
 
 ![The Saved library and a chord chart for an 80-bar performance](img/rock-pc-manager.png)
 

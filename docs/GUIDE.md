@@ -1,17 +1,17 @@
 # Your first session with ROCK-1
 
-<!-- footer: ROCK-1 v1.0.2 · I-ON SIDE-B · youlsa@i-on.net -->
+<!-- footer: ROCK-1 v1.0.3 · I-ON SIDE-B · youlsa@i-on.net -->
 
 [Watch the 60-second ROCK-1 1.0 tour on YouTube](https://www.youtube.com/watch?v=T1nXDHk6l-Y)
 
-For the sounds and controls described here, use the v1.0.2 emulator. Press LFO for Vocal and again for Bass.
+For the sounds and controls described here, use the v1.0.3 emulator. Press LFO for Vocal and again for Bass.
 
 Start with the volume low. On the FM-1, plug in headphones or connect the output to a mixer. In the browser, click **Switch on**. ROCK-1 waits on HOME and recalls the last genre piece or My Songs slot you played.
 
 ## Start with Painted Sky
 
-1. On first use, **PSYROCK 01 · Painted Sky** is already selected. To find it again, hold **GLO** and turn **PRESETS** to PSYROCK. Release GLO and turn PRESETS to 01. If PRESETS follows a Set list, tap GLO until SET LIST appears, turn K4 Play off and return to HOME.
-2. On the **BPM** tab, set **K4 SONG** to **FULL**. Press **PLAY**. In 4/4, listen for three closed hi-hats and one open hi-hat. Start on the next beat.
+1. On first use, **PSYROCK 01 · Painted Sky** is already selected. To find it again, hold **GLO** and turn **PRESETS** to PSYROCK. Release GLO and turn PRESETS to 01. If PRESETS follows a Set list, tap GLO for SET LIST, turn K4 Play off and return to HOME.
+2. On the **HOME** tab, set **K4 SONG** to **FULL**. Press **PLAY**. In 4/4, listen for three closed hi-hats and one open hi-hat. Start on the next beat.
 3. Count four beats per bar. The factory Intro spends two bars on Em, then one on A and one on D. Verse begins on Em and lasts eight bars. Watch the next section change from Verse to Pre-Chorus.
 
 ![Four sections of Painted Sky in Song Mode](img/rock-sections.png)
@@ -24,11 +24,11 @@ Compare the lower Verse with the longer Chorus notes. In the Bridge, listen for 
 
 During Verse, listen for VOX. Watch the V meter. Hold **SEL** alone for 0.8 seconds and release to mute the lead. In the browser use N. Play your own answer, then repeat the gesture to bring VOX back without restarting the song.
 
-Press **LFO** to open Vocal. Set **K1** to **KEEP** to repeat the vocal melody. Try **K2** for different voices. Compare CHOIR with HUSKY. To keep a backing part consistent across passes, turn SELECT one step right to Seeds, choose its track with K1 and set K3 to LOCK. [See both VOX pages](VOX.md).
+Press **LFO** to open Vocal. Set **K1** to **KEEP** to repeat the vocal melody. Try **K2** for different voices. Compare CHOIR with HUSKY. To keep a backing part consistent across passes, hold LFO to open Seeds, choose its track with K1 and set K3 to LOCK. [See both VOX pages](VOX.md).
 
 ## Count in and change key
 
-1. Press **HOME** to return from Seeds to BPM. Press **PLAY** to stop. For a one-bar count, hold **SEL** and tap **F4** (white key 8) until you see **1 BAR**.
+1. Press **HOME** to return from Seeds to HOME. Press **PLAY** to stop. For a one-bar count, hold **SEL** and tap **F4** (white key 8) until you see **1 BAR**.
 2. Press **PLAY**. Come in on Em after the count. To change the sound later, hold HOME and use SETTINGS K3 to choose HIHAT or CLICK.
 3. Turn **K2** one step clockwise or press **SEL + OCT+** to move from E Dorian to F Dorian. **SEL + A4** (white key 10) returns to E Dorian.
 4. Press **PLAY** to stop. To skip the count on a later start, cycle **SEL + F4** to OFF.
@@ -53,17 +53,17 @@ On HOME, set **K4** to **FULL** and **K3** to **DYNAM 50**. Stop and restart wit
 
 ## Choose a reverb
 
-With the band playing, turn **SELECT** to **Space** on the FX tab. Leave the FX button menu closed. Set K3 to 65 and K4 to 75. Turn SELECT one step right to **Reverb**. Compare ROOM and HALL with K1, then try STAGE and PLATE. Turn K2 up for a darker tail, K3 up for a longer gap before it starts and K4 up for a wider stereo sound.
+With the band playing, turn **SELECT** to **Space** on the FX tab. Leave the FX button menu closed. Set K3 to 65 and K4 to 75. Hold SEL and turn SELECT one step right to **Reverb**. Compare ROOM and HALL with K1, then try STAGE and PLATE. Turn K2 up for a darker tail, K3 up for a longer gap before it starts and K4 up for a wider stereo sound.
 
-![ROOM, STAGE, PLATE and HALL with the same damping, predelay and width](img/rock-reverb.png)
+![Space and its Reverb detail page](img/rock-space.png)
 
 ## Change the arrangement
 
-Press **HOME** to return from Reverb to BPM. Hold **SEL** and tap the second white key for Verse. A few bars later, hold SEL and tap the fourth for Chorus. The band switches on the next bar and repeats that section. Tap **REC** to hold a chord and tap again to release it.
+Press **HOME** to return from Reverb to HOME. Hold **SEL** and tap the second white key for Verse. A few bars later, hold SEL and tap the fourth for Chorus. The band switches on the next bar and repeats that section. Tap **REC** to hold a chord and tap again to release it.
 
 ## Make room for your instrument
 
-Tap **ENV** until Keyboard appears. Hold **SEL** and turn **ALGORITHM** to compare B3 Clean with Rock Piano. From Keyboard, tap **LFO** for Vocal and again for Bass. Turn **K2** on either page to change sounds. Tap **SEQ** and use **SEL + ALGORITHM** to change the whole kit.
+Tap **ENV** for Keys. Hold **SEL** and turn **ALGORITHM** to compare B3 Clean with Rock Piano. From Keyboard, tap **LFO** for Vocal and again for Bass. Turn **K2** on either page to change sounds. Tap **SEQ** and use **SEL + ALGORITHM** to change the whole kit.
 
 ## Record a short answer to the band
 
@@ -85,13 +85,13 @@ Choose **BLUES 02 · Busted Slide** and press PLAY. Listen for the upright bass.
 
 ## Try a changing progression
 
-Select **CLASSIC 09 · Burning Tires**. Tap **ENV** until **Chords** appears. Turn **K4 Loop** to **Off** and return to HOME. During Verse, the first cell stays highlighted and three upcoming chords move toward it. To repeat four chords, return to Chords and set Loop to **4**. Stop with PLAY.
+Select **CLASSIC 09 · Burning Tires**. Press **SEL + EDIT** to open **Chords**. Turn **K4 Loop** to **Off** and return to HOME. During Verse, the first cell stays highlighted and three upcoming chords move toward it. To repeat four chords, return to Chords and set Loop to **4**. Stop with PLAY.
 
 ## Listen to a shuffled set
 
 For a static cover during playback, turn **SELECT** one click past JAM. Check the version at the bottom left. Press **HOME** to follow the chords again.
 
-For a first listen, tap **GLO** until SET LIST appears. Hold **SEL**, set K1 to **ALL** and K2 to **SMART** (the default), then return HOME. SMART picks sounds that fit each genre. Choose **ORIGINAL** to keep the saved sounds or **SHUFFLE** to draw from the full sound bank.
+For a first listen, tap **GLO** for SET LIST. Hold **SEL**, set K1 to **ALL** and K2 to **SMART** (the default), then return HOME. SMART picks sounds that fit each genre. Choose **ORIGINAL** to keep the saved sounds or **SHUFFLE** to draw from the full sound bank.
 
 On HOME, hold **SEL** and tap **PLAY**. Look for the yellow **DJ** badge. At the end of the song, listen for the next selection and its new band sounds. The count follows the incoming tempo. Hold **OCT+** for 0.6 seconds to skip ahead or **OCT−** to go back. Tap **PLAY** to stop.
 

@@ -1,5 +1,21 @@
 # ROCK-1 memory and stability checks
 
+## 1.0.3 · Faster navigation and Band Mix
+
+Two independent local builds produced the same FM-1 package. Application CRC **0xC7BEAE0E**, USB identity **FM-1_821**. All static memory checks passed.
+
+| Region | Used (bytes) | Free (bytes) | Free space change from 1.0.2 |
+|---|---:|---:|---:|
+| Image | 551,924 | 29,640 | +11,608 |
+| RAM | 94,784 | 3,520 | +256 |
+| POOL | 327,556 | 16,508 | 0 |
+| RAMTEXT | 22,368 | 2,208 | 0 |
+| NOINIT | 15,072 | 624 | 0 |
+
+The host tests covered all 220 factory forms, SELECT and SEL + SELECT, Band Mix, the eight settings pages, the full-song DJ, set lists, JAM, saving and reboot. The maximum-reverb test generated 3,600 key events in 216 seconds. Recording stopped at 1,400 notes and playback continued. The loader test checked 0–100% progress, panel bounds and simulated SPI timeouts.
+
+The maintainer ran Smart DJ continuously for **over eight hours** on a physical FM-1 running v1.0.3. At installation, the device reported FM-1_821 and text CRC `0xC7BEAE0E`, matching the release build. No end-of-run CPU, LATE or XRUN readings were captured. The 5 h 40 min playback session below belongs to v1.0.2.
+
 ## 1.0.2 · Better Band, Better Solos
 
 The FM-1 reported text CRC **0xD0EBD411** after installation, matching the local application image. At the USB check about eight seconds after boot, the device reported zero faults. The maintainer tested the revised sound on the FM-1. The startup check covers only the first few seconds.

@@ -4,6 +4,8 @@ This is an FM-1 firmware conversion built with the VIBE FM SDK. Drop rock-1.wasm
 
 ## Controls
 
+Turn A for main pages. Hold SHIFT and turn A for details. Tap F6 for Set List or hold it for Band Mix. Tap K1 to return to HOME.
+
 Wait for HOME. Tap PLAY or hold SEL and press PLAY for Smart DJ. Press STOP to stop. Press ARP for JAM, then play keys or pads. Press HOME to return. Hold SEL (F2) and tap ARP (K3) for the full-screen guitar guide. Turn the four knobs to choose a pattern, show scale or chord tones, set the green cue and change tempo.
 
 | Web Player | FM-1 |
