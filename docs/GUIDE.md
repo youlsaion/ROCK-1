@@ -1,10 +1,10 @@
 # Your first session with ROCK-1
 
-<!-- footer: ROCK-1 v1.0.3 · I-ON SIDE-B · youlsa@i-on.net -->
+<!-- footer: ROCK-1 v1.0.4 · I-ON SIDE-B · youlsa@i-on.net -->
 
 [Watch the 60-second ROCK-1 1.0 tour on YouTube](https://www.youtube.com/watch?v=T1nXDHk6l-Y)
 
-For the sounds and controls described here, use the v1.0.3 emulator. Press LFO for Vocal and again for Bass.
+For the sounds and controls described here, use the v1.0.4 emulator. Press LFO for Vocal and again for Bass.
 
 Start with the volume low. On the FM-1, plug in headphones or connect the output to a mixer. In the browser, click **Switch on**. ROCK-1 waits on HOME and recalls the last genre piece or My Songs slot you played.
 
@@ -17,6 +17,12 @@ Start with the volume low. On the FM-1, plug in headphones or connect the output
 ![Four sections of Painted Sky in Song Mode](img/rock-sections.png)
 
 Leave **K4** on **FULL** to hear another count-in after the 80-bar arrangement. **REPEAT** skips the count between passes. To practice just one section, choose **VERSE**, **CHORUS** or **SOLO**. For now, leave the band playing in FULL.
+
+## Hear the band change
+
+Listen to the hi-hat and bass as the second Verse begins at bar 25. On HOME, hold **SEL** and turn **K1** to compare 0 with 33, the default for Painted Sky. The band plays at the same tempo. Try 40 for a looser feel. Press **SAVE** only if you want to keep your setting with the arrangement.
+
+![Painted Sky with a favorite star and Humanize set to 33](img/rock-favorites.png)
 
 ## Practice with and without the lead
 
@@ -71,7 +77,7 @@ Stop with **PLAY**. Return to HOME and select **PSYROCK 01**. Set K4 to **FULL**
 
 ![A VOX recording and the change from red to blue on HOME](img/rock-jam-recorder.png)
 
-Return to HOME. A red note means your part is unsaved. Tap **SAVE**. Note the M number and wait for the note to turn blue. If both recording slots are in use, **HOME** cancels the replacement prompt. [Check what gets replaced](JAM-RECORDER.md) before continuing.
+Return to HOME. A red note means your part is unsaved. The two recording slots each hold up to 2,200 notes across the entire library. Tap **SAVE**. Note the M number and wait for the note to turn blue. If both recording slots are in use, **HOME** cancels the replacement prompt. [Check what gets replaced](JAM-RECORDER.md) before continuing.
 
 Once saved, press **PLAY** to hear your phrase at the same point in the song. Press **ARP** and try **SEL + REC** twice to mute and restore the take. Return to HOME and stop with **PLAY**. To keep your recording, avoid replacing its M slot in later exercises.
 

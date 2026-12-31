@@ -1,10 +1,10 @@
 # ROCK-1 PC Song Manager
 
-**ROCK-1 1.0.3 · PC Song Manager and FM-1 firmware**
+**ROCK-1 1.0.4 · PC Song Manager and FM-1 firmware**
 
 Click **ROCK-1 ↗** in the header to open the [GitHub project](https://github.com/youlsaion/ROCK-1) in a new tab.
 
-In v1.0.2, choose **ROCK-1** to hear the revised bass attacks, room ambience and Solo backing. WAV export uses the same engine. GM playback uses a separate synthesizer. A MIDI file carries notes and timing, so the receiving instrument determines the final sound. Open the local `ROCK-1-Song-Manager.html` in desktop Chrome or Edge. You can compose and export without a device. For USB transfer, use an FM-1 running v0.9.9 or later for setlists or v0.9.8 and later for individual songs. Earlier builds may lack support for custom lengths, song order or individual section changes.
+Choose **ROCK-1** to hear the v1.0.4 bass sounds, drum fills and keyboard responses. In the song editor, adjust **Humanize** to change timing and accents. Factory settings range from 25 to 35. WAV export uses the same engine. GM playback uses a separate synthesizer. A MIDI file carries notes and timing, so the receiving instrument determines the final sound. Open the local `ROCK-1-Song-Manager.html` in desktop Chrome or Edge. You can compose and export without a device. For USB transfer, use an FM-1 running v0.9.9 or later for setlists or v0.9.8 and later for individual songs. Earlier builds may lack support for custom lengths, song order or individual section changes.
 
 ## Rehearsal and live performance
 
@@ -92,7 +92,7 @@ For an external keyboard, click **Connect MIDI**, allow access and select the in
 | Explore a device backup offline | **Open backup** → choose a `.p1bak` file |
 | Listen, print or export without editing | Select a song → **Load Song** → **Play MIDI**, **Download MIDI**, **Download WAV** or **Print / PDF** |
 
-**Which version am I using?** Check the version in the footer. Version 1.0.2 adds **Land on** inside **Guitar Practice**. The earlier v1.0.1 ZIP does not include it. Save any draft before refreshing an old browser tab. Download links are listed at the end of this guide.
+**Which version am I using?** Check the version in the footer. Use v1.0.4 or later for JAM2 recordings. It also opens older JAM1 backups. Version 1.0.2 adds **Land on** inside **Guitar Practice**. The earlier v1.0.1 ZIP does not include it. Save any draft before refreshing an old browser tab. Download links are listed at the end of this guide.
 
 **Before connecting**, stop the band, save any pending JAM, leave the JAM screen with HOME and close the FM-1 song menu. Turn off manual USB host mode if you enabled it. Use a USB data cable and close other tools using the MIDI ports. Choose **Connect FM-1** and allow MIDI SysEx. Select **Save backup** to keep a copy of the device library.
 
@@ -209,7 +209,7 @@ Select a tab and use **Length**. The total includes every repeated section and e
 - **Auto** on Verse follows the programmed duration through the last occupied slot. Five two-bar chords give ten bars per Verse. Walk uses the default until a progression is enabled.
 - **Off** skips that section in a full performance. Its chart remains available for manual cues. Select a length to bring it back.
 - Long sections repeat the displayed pattern. A longer Outro holds the opening chord until its last two bars. Shortening a section hides the unused bars. **Restore Auto** resets the chord pattern independently of length.
-- JAM notes keep their original times. Changes to earlier sections may shift the backing under them. Use **Save As** to preserve a recorded arrangement. In 4/4 a JAM can cover up to 170 complete bars or 1,400 notes, whichever comes first.
+- JAM notes keep their original times. Changes to earlier sections may shift the backing under them. Use **Save As** to preserve a recorded arrangement. In 4/4 a JAM can cover up to 341 complete bars or 2,200 notes, whichever comes first.
 
 Older songs without a custom order keep the default sequence. Existing section edits and lengths still apply. Use the latest manager to reopen custom arrangements.
 
@@ -265,7 +265,7 @@ In **Band settings**, choose a bass line independently of the instrument sound. 
 - **SAVED M01** on the FM-1 means the song is in **My Songs → M01**. On the FM-1, Save As between M slots also copies a linked JAM and needs space for that recording. PC Save As copies only the arrangement.
 - The web app opens in **All songs**. **Connect FM-1** switches to **Saved on FM-1** after a successful read. **Open backup** switches to **Saved in backup**. Both show saved arrangements, personal copies and pieces with JAM takes. Disconnecting returns to **All songs** with a local copy of your data. Save a backup before closing to keep unsynced edits. The original v1.0.1 ZIP uses **Saved** for both sources and opens there by default. When the library is empty, click **Browse all songs**. Choose **All songs** to browse all 220 genre pieces and any personal copies. Filter by genre, Saved, My Songs, JAM takes, Favorites or Setlist. A blue **♪ 70** badge means the JAM take contains 70 recorded notes. Search checks both the original and edited title.
 
-![Saved opens with six songs in this example. A blue note beside M01 shows 53 JAM notes.](img/rock-pc-manager.png)
+![Saved on FM-1 with six arrangements and the 80-bar Cactus Fuzz chart. A blue note marks each recorded part.](img/rock-pc-manager.png)
 
 ## Rename a song
 
@@ -331,7 +331,7 @@ For a paper copy like the example below, return to Pattern A before printing. Th
 
 ## Downloads
 
-[Open PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/) in desktop Chrome or Edge. For offline use, [download the ZIP](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.3/ROCK-1-1.0.3-PC-Song-Manager.zip), extract it and open **ROCK-1-Song-Manager.html**. Both versions run the ROCK-1 engine locally. You choose when to download files or sync titles to the FM-1.
+[Open PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/) in desktop Chrome or Edge. For offline use, [download the v1.0.4 PC Song Manager ZIP from Releases](https://github.com/youlsaion/ROCK-1/releases), extract it and open **ROCK-1-Song-Manager.html**. Both versions run the ROCK-1 engine locally. You choose when to download files or sync titles to the FM-1.
 
 
 

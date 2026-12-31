@@ -109,8 +109,7 @@ function readArrangement(r,data){
     for(const id of [30,33]){
       const h=data.get(id);
       if(!h||h[10]!==r.src||h[11]!==r.m||!(h[8]||h[9]))continue;
-      const ids=[id];
-      if(r.jam.notes.length>700)ids.push(id+1+h[14]);
+      const {ids}=bkJamPages(data,id);
       for(const key of ids){
         const page=data.get(key).slice();
         page[11]=1; // Only the isolated preview is mapped to M01.
@@ -427,7 +426,7 @@ function renderSections(){
   const seconds=Math.round(total*240*num/(den*draft.values[3]));
   $('formTime').textContent='Full song · '+total+' bars · ~'+Math.floor(seconds/60)+':'+pad2(seconds%60);
   $('formTime').title='One full pass, excluding count-in. Repeated sections are included.';
-  if(total*384*num/den>=65535)$('formTime').textContent+=' · JAM recording limit '+Math.floor(65535*den/(384*num))+' full bars';
+  if(total*384*num/den>=131072)$('formTime').textContent+=' · JAM recording limit '+Math.floor(131072*den/(384*num))+' full bars';
   if(p!==1)draft.slot=Math.min(draft.slot,e.chart_span(p)-1);
   const custom=p!==1&&chart[sectionStart[p]];
   $('sectionInfo').textContent=(orderStep()<0?parts[p]:occurrence(orderStep()))+(localStep()?.notes?' · Unique':p===1?' · Loop':custom?' · Custom':' · Auto')+(manual?' · Outside full song':'');

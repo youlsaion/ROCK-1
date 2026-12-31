@@ -144,9 +144,9 @@ API void preview_render(void)
             jr_off(now);
             while (jr.next<jr_page[0].h.count) {
                 jr_note_t *n=jr_at(jr.next);
-                if ((uint32_t)jr_start(n)>now) break;
+                if ((uint32_t)jr_time(jr.next)>now) break;
                 jr.next++;
-                uint32_t end=jr_start(n)+jr_duration(n);
+                uint32_t end=jr_time(jr.next-1)+jr_duration(n);
                 if (jr.used==JR_HELD || end<=now) continue;
                 int key=(n->key&127)+shift_jam(), vc=n->tag>>6;
                 key=key<0?0:key>127?127:key;

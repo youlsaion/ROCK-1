@@ -43,7 +43,8 @@ static inline int32_t clamp(int32_t v, int32_t lo, int32_t hi) { return v < lo ?
 #ifndef FELUCCA_ID
 #define FELUCCA_ID "FM-1_821"     /* package identity (tools/build.py) */
 #endif
-#define USB_DX 1                    /* the DX7's SysEx: the player's voices (dx_service) */
+#define USB_EDITOR 1
+#include "backup_proto.h"
 #ifndef PERF_USB_HOST
 #define PERF_USB_HOST 1             /* the MIDI IN page's USB host (usb_host.c); never in the update loader */
 #endif
@@ -167,7 +168,6 @@ static void ota_commit(const uint8_t *parm)
 #include "app/app.h"
 #include "app/panel.c"
 #include "dx_proto.h"
-#include "backup_proto.h"
 #include "app/plat_fm1.c"
 #include "app/project.c"
 #define ROCK_SMK 1

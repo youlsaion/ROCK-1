@@ -1,6 +1,8 @@
 # ROCK-1
 
-**v1.0.3** · M-VAVE FM-1 · youlsa · I-ON SIDE-B
+**v1.0.4** · M-VAVE FM-1 · youlsa · I-ON SIDE-B
+
+**Human Touch** works automatically during song playback. Try Backroad King in CLASSIC. Listen to the hats and bass in the first verse, then compare the second verse. In automatic accompaniment, keys leave space around the vocal line. Listen for a cymbal accent and a higher keyboard part as the band enters the final chorus. The tempo and bar count stay fixed.
 
 [Watch the 60-second ROCK-1 1.0 tour on YouTube](https://www.youtube.com/watch?v=T1nXDHk6l-Y)
 
@@ -14,7 +16,7 @@ The band has four tracks. Keyboard supplies harmony, Bass follows the chords, Dr
 
 Turn **SELECT** all the way right, one click past JAM. The Midnight Stage cover shows the installed version at bottom left and the I-ON SIDE-B logo at bottom right. Turn one click left to return to JAM or tap **HOME** for the chord display.
 
-![Midnight Stage cover with v1.0.3 and the I-ON SIDE-B mark](img/rock-midnight-stage.png)
+![Midnight Stage cover with v1.0.4 and the I-ON SIDE-B mark](img/rock-midnight-stage.png)
 
 The cover stays on screen with the screensaver suspended. **PLAY** starts or stops the band. **SEL + PLAY** toggles Smart DJ. Hold **OCT−** or **OCT+** for 0.6 seconds to skip songs in Smart DJ. To check the DJ indicator or the current song, tap **HOME**. Leave the cover before adjusting K1–K4. Finish any JAM recording before leaving JAM.
 
@@ -34,7 +36,7 @@ The cover stays on screen with the screensaver suspended. **PLAY** starts or sto
 
 ## 1. Installation and recovery
 
-**Check the version first.** The current public download is the [v1.0.3 installer](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.3/ROCK-1-1.0.3-Install.html). The full-screen neck and green targets require v1.0.2. Check the installed version on the second startup screen. Shared backing links require PC Song Manager 1.0.1 or later.
+**Check the version first.** Choose the installer that matches your firmware on [GitHub Releases](https://github.com/youlsaion/ROCK-1/releases). This guide covers v1.0.4. The full-screen neck and green targets require v1.0.2. Check the installed version on the second startup screen. Shared backing links require PC Song Manager 1.0.1 or later.
 
 **Back up before installing.** If you already run ROCK-1, stop playback and save any pending JAM. In the matching PC Song Manager, choose **Connect FM-1 → Save backup**. Keep the downloaded file. Close the manager before opening the installer. Flashing can erase data or leave the FM-1 unable to start.
 
@@ -55,7 +57,7 @@ If verification fails, stop and keep both files. Earlier writes may already have
 
 ### Hardware compatibility
 
-The optimized 1.0 release candidate completed [over eight hours of Smart DJ playback](MEMORY.md#smart-dj-on-the-10-release-candidate) on a physical M-VAVE FM-1 with no recorded crashes or missed audio buffers. Versions 0.7.1 through 1.0.3 share the fixed USB and package identity `FM-1_821`. Check the boot screen for the version. The application recognizes the Puya P25Q80 and UC25HQ80 flash IDs. For v0.7.1 the maintainer tested installation from stock V15 and custom firmware, and a return to SLOOP 2.8.5. Both MIDI identity queries were verified on hardware. Testing on both flash chip variants has not been confirmed.
+The optimized 1.0 release candidate completed [over eight hours of Smart DJ playback](MEMORY.md#smart-dj-on-the-10-release-candidate) on a physical M-VAVE FM-1 with no recorded crashes or missed audio buffers. Versions 0.7.1 through 1.0.4 share the fixed USB and package identity `FM-1_821`. Check the boot screen for the version. The application recognizes the Puya P25Q80 and UC25HQ80 flash IDs. For v0.7.1 the maintainer tested installation from stock V15 and custom firmware, and a return to SLOOP 2.8.5. Both MIDI identity queries were verified on hardware. Testing on both flash chip variants has not been confirmed.
 
 ### Recovering an FM-1 that won't start
 
@@ -185,7 +187,9 @@ Press **LFO** from Vocal or turn **SELECT** one step past Keys for Bass. Turn **
 
 ![Bass with Pick selected, followed by Bass Line](img/rock-bass-controls.png)
 
-**Choose the sound on Bass.** Finger emphasizes the low end. Flats rounds off the attack. Pick and Hard Pick bring out the start of each note. Muted stops quickly, Deep softens the upper harmonics and Upright has a soft attack with a short tail. Try Amp Grit or Soft OD for more drive.
+**Choose the sound on Bass.** Finger emphasizes the low end. Flats rounds off the attack. Pick and Hard Pick bring out the start of each note. Muted stops quickly, Deep softens the upper harmonics and Upright has a soft attack with a short tail. Muted and Upright now sit closer in level to the other sounds. For a little breakup, try Soft OD. For a rougher attack, switch to Amp Grit. Compare them with Pick on **HARD 01 · Amp Trouble** without changing K1.
+
+![K2 selects Pick, Amp Grit or Soft OD at the same Bass level](img/rock-bass-tones.png)
 
 **Shape the rhythm on Bass.** K1 sets level, K2 sound, K3 pattern and K4 length. Hold **LFO** to edit Cutoff, Resonance, Move and Glide. Shorten Length for a tighter pulse. A longer setting lets notes ring in open spaces. With Glide off, the player can shorten a note before the next stroke to keep repeated notes distinct, even on swung beats or just before a chord change.
 
@@ -281,7 +285,7 @@ Tempo counts quarter notes. Count-in pulses per bar are 4, 3, 2, 4, 5 and 7 resp
 
 ### How the band follows the chart
 
-On HOME with FX closed, hold **SEL** and turn **K1** to adjust Humanize. This edits the same 0–100 value as **Feel → K4**. Start near 15 for subtle variation. Higher settings increase the timing spread of bass, keys and drum hits around the groove and the dynamic range of take variation. The added delay skips the first step of each bar and the kick. MIDI clock and tempo stay fixed. Use **SAVE** to keep the setting with the piece.
+On HOME with FX closed, hold **SEL** and turn **K1** to adjust Humanize. This edits the same 0–100 value as **Feel → K4**. Factory pieces start between 25 and 35 by genre. Punk, Metal and Thrash start at 25, Classic at 30, and Blues and Stoner at 35. Try 15 for a subtler feel. See [all 22 defaults](PIECES.md#humanize-by-style). Saved pieces keep their own settings. Higher settings increase the timing spread of bass, keys and drum hits around the groove and the dynamic range of take variation. The added delay skips the first step of each bar and the kick. MIDI clock and tempo stay fixed. Use **SAVE** to keep the setting with the piece.
 
 The band adds a light snare pickup at four bars and a stronger snare and tom fill before a section change or at bar eight. Each genre cycles through eight variations drawn from a shared set of 16 fills. The chorus starts with a cymbal accent. Set **Humanize** to zero on Feel to disable these additions.
 
@@ -371,7 +375,7 @@ Hold **HOME** to open Settings, then release it. Turn **SELECT** two clicks righ
 
 The diagram covers five frets in standard tuning, high E at the top. The ring marks the key center. Orange identifies the current chord root and blue marks other chord tones. Smaller dots show extra notes. Purple marks the blues flat fifth. Red **×** suggests a passing tone. Try holding a blue note over one chord and moving to the nearest orange note on the next.
 
-![Dirty Wah in Eb Dorian on frets 10–14 over Ebm7, Ab7 and DbM7, then HOME after the Solo](img/rock-solo.png)
+![Painted Sky in E Dorian on frets 11–15, then the Bridge on HOME](img/rock-solo.png)
 
 Turn K4 between FULL and REPEAT without interrupting the current bar. A manual section cue displays MANUAL. Press PLAY to stop or cancel a count. A foot controller ending stops after Outro. External MIDI clock retains control of the transport. With count-in off, FULL also restarts immediately.
 
@@ -483,7 +487,7 @@ Outside JAM, MIDI IN settings still apply. For example, set Notes to MPK for the
 
 **JAM MEMORY FULL** appears when a new recording or copy needs space and both recordings are in use. Choose the recording to remove with **SELECT**, check its song title and number, then press **SAVE** twice. The displaced song keeps its arrangement. **HOME** cancels. Saving a new performance on an already linked song updates that song’s recording directly.
 
-Each of the two recording slots holds up to 1,400 notes or about 170 bars in 4/4, whichever comes first. Use internal clock to record. Keep the original meter for playback. See the [JAM Recorder guide](JAM-RECORDER.md) for timing and storage limits.
+Earlier JAM1 takes still play. New and edited takes use JAM2. Keep a pre-upgrade backup for older firmware. Each of the two recording slots holds up to 2,200 notes or about 341 bars in 4/4, whichever comes first. Use internal clock to record. Keep the original meter for playback. See the [JAM Recorder guide](JAM-RECORDER.md) for timing and storage limits.
 
 ### Effects and song controls
 
@@ -633,7 +637,7 @@ Use **Save song** to keep an editable `.rock1song` file and **Open song** to reo
 
 For offline use, extract the entire Offline Studio ZIP. Open `manager/ROCK-1-Song-Manager.html` in Chrome or Edge. Keep the sibling `emu` directory in place for **Open in Emulator**. After loading a song, click a section heading to loop it or mark a range with **A–B**. Open **Tempo Trainer** to raise the tempo across passes. In **Mixer**, reset the mix before a full export or use **Download stems ZIP** for separate parts. [Rehearsal and setlist workflow](PC-SONG-MANAGER.md#rehearsal-and-live-performance)
 
-For v1.0.3, [open PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/) or [download the ZIP](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.3/ROCK-1-1.0.3-PC-Song-Manager.zip), extract it and open **ROCK-1-Song-Manager.html**. Select **Connect FM-1** and allow MIDI SysEx, or choose **Open backup** to use a local file. The web app starts in **All songs** and switches to **Saved on FM-1** or **Saved in backup** after reading the library. The original v1.0.1 ZIP starts in **Saved**. The blue note counts the individual notes in a JAM recording. **All songs** includes all 220 genre pieces.
+Use PC Song Manager v1.0.4 or later for JAM2 recordings. [Open PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/) and check the version in the footer, or get the matching PC Song Manager ZIP from [GitHub Releases](https://github.com/youlsaion/ROCK-1/releases), extract it and open **ROCK-1-Song-Manager.html**. Select **Connect FM-1** and allow MIDI SysEx, or choose **Open backup** to use a local file. The web app starts in **All songs** and switches to **Saved on FM-1** or **Saved in backup** after reading the library. The original v1.0.1 ZIP starts in **Saved**. The blue note counts the individual notes in a JAM recording. **All songs** includes all 220 genre pieces.
 
 ![The Saved library and a chord chart for an 80-bar performance](img/rock-pc-manager.png)
 

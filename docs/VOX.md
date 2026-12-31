@@ -1,6 +1,10 @@
 # ROCK-1 · VOX and seeds
 
-**v1.0.3** · The FM-1 synthesizes a wordless lead locally. It uses no recorded vocals, lyrics or network service.
+**v1.0.4** · The FM-1 synthesizes a wordless lead locally. It uses no recorded vocals, lyrics or network service.
+
+## Hear the band respond
+
+With automatic keyboard accompaniment, listen for shorter chords under a vocal phrase and a small answer when the singer pauses. In a full song with repeated choruses, the singer can vary the last chorus. **Variation** on VOX shapes the melody. **SEL + K1** on HOME adjusts the feel of the band.
 
 ## Hear the singer
 

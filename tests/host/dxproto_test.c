@@ -1,6 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* The frames the FM-1 sends the editor (firmware/src/dx_proto.h): none longer than PX_FRAME_MAX (a voice reply once overran a 96-byte buffer and crashed the
- * unit), all F0 7D 50 kind ... F7 with 7-bit data, the voice's checksum right, the dump's values recoverable. */
+/* Check editor parameter dumps and backup frames. */
 #include <stdio.h>
 #include <string.h>
 #include "../../firmware/src/dx_proto.h"
@@ -21,25 +20,9 @@ int main(void)
 {
     /* a buffer with a guard after it: a frame that overruns PX_FRAME_MAX tramples the guard */
     struct { uint8_t f[PX_FRAME_MAX]; uint8_t guard[32]; } b;
-    uint8_t voice[128];
     int32_t v[24];
-    uint32_t n, k, sum;
-    for (k = 0; k < 128u; k++)
-        voice[k] = (uint8_t)((k * 7u + 3u) & 0x7Fu); /* a packed DX7 voice is 7-bit */
+    uint32_t n, k;
     memset(b.guard, 0xA5, sizeof b.guard);
-
-    n = px_build_voice(b.f, 15, 16, voice);
-    framed(b.f, n, 0x58, "a voice");
-    CHECK(n == 136u && n <= PX_FRAME_MAX, "a voice frame is %u bytes (136 expected, at most %u)", (unsigned)n, (unsigned)PX_FRAME_MAX);
-    for (sum = 0, k = 0; k < 128u; k++)
-        sum += b.f[6 + k];
-    CHECK(((sum + b.f[6 + 128]) & 0x7Fu) == 0u, "the voice's checksum");
-    CHECK(b.f[4] == 15 && b.f[5] == 16, "slot and count");
-    CHECK(!memcmp(b.f + 6, voice, 128), "the voice's bytes");
-
-    n = px_build_voice(b.f, 20, 16, 0);
-    framed(b.f, n, 0x58, "an empty slot");
-    CHECK(n == 7u, "an empty slot's frame is %u bytes (7 expected)", (unsigned)n);
 
     for (k = 0; k < 24u; k++)
         v[k] = (int32_t)k * 9 - 100;                  /* some negative */

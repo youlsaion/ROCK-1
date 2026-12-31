@@ -493,9 +493,7 @@ static int expect(const char *what, const char *val)
         got = 0;
         for (p = 0; p < P_NPARAMS; p++)
             got += en_param_info(p)->hi - en_param_info(p)->lo >= 255;
-    } else if (!strcmp(what, "uservoices"))         /* the player's DX7 voices loaded */
-        got = en_user_count();
-    else if (!strcmp(what, "edited"))             /* the pieces changed since taken up (bit i: piece i) */
+    } else if (!strcmp(what, "edited"))             /* the pieces changed since taken up (bit i: piece i) */
         got = proj.edited;
     else if (!strcmp(what, "store_writes"))
         got = (int)store_writes;
@@ -684,8 +682,6 @@ static int expect(const char *what, const char *val)
         got = ui.saver;
     else if (!strcmp(what, "saveron"))
         got = ui.saver_on;
-    else if (!strcmp(what, "dyvoices"))           /* the Settings page's Voices: 1, the DY set */
-        got = en_fm_dy;
     else if (!strcmp(what, "lights"))
         got = ui.lights;
     else if (!strcmp(what, "zoom"))               /* (0.16.1) the SCREEN page's Zoom, and the knob it shows now (-1: none) */

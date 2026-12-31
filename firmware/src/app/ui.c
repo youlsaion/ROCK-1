@@ -95,7 +95,6 @@ static const char *const SAVER_NAME[4] = {"OFF", "1 MIN", "3 MIN", "10 MIN"};   
 static const char *const LIGHTS_NAME[2] = {"OFF", "SHOW"};                                       /* the keys' lights on the visualizers */
 static const char *const USBL_NAME[2] = {"KNOB", "FIXED"};
 static const char *const COUNT_NAME[2] = {"HIHAT", "CLICK"};
-static const char *const VOICES_NAME[2] = {"DX", "DY"};                                          /* the thirty built-in DX7 voices: Melodee's set, or the human-made one */
 static const char *const RPP_NAME[25] = {"-12", "-11", "-10", "-9", "-8", "-7", "-6", "-5", "-4", "-3", "-2", "-1", "0",
                                          "+1", "+2", "+3", "+4", "+5", "+6", "+7", "+8", "+9", "+10", "+11", "+12"};   /* the repeat's pitch, semitones reached over four beats held */
 static const char *const RPG_NAME[4] = {"FULL", "3/4", "HALF", "1/4"};                              /* the repeat's gate: the part of the slice that sounds */
@@ -186,8 +185,8 @@ static const struct {
     /* the performing settings: no effect on this page (31), and the settings are the UI's (uiv) */
     {"AUTO DJ", 63, 0, {{"Scenes", KN_NAME, 0, SCQ_NAME, 2}, {"Groove", KN_NAME, 1, DJG_NAME, 5},
                         {"Break", KN_NAME, 2, DJB_NAME, 3}, {"Fill", KN_NAME, 3, ONOFF_NAME, 2}}},
-    {"SETTINGS", 63, 0, {{"DJ Key", KN_NAME, 4, KEYSET_NAME, 5}, {"Bank", KN_NAME, 13, VOICES_NAME, 2}, {"Count In", KN_NAME, 29, COUNT_NAME, 2},
-                         {"", KN_NONE, 0, 0, 0}}},   /* (the genre moved to Global's fourth knob in 0.14.7); Voices: the DX or the DY set; Saver and Lights on SCREEN (0.16.1) */
+    {"SETTINGS", 63, 0, {{"DJ Key", KN_NAME, 4, KEYSET_NAME, 5}, {"", KN_NONE, 0, 0, 0}, {"Count In", KN_NAME, 29, COUNT_NAME, 2},
+                         {"", KN_NONE, 0, 0, 0}}},   /* (the genre moved to Global's fourth knob in 0.14.7); Saver and Lights on SCREEN (0.16.1) */
     {"FLEX", 62, 0, {{"Quant", KN_NAME, EN_FXS_FX_QUANT, FXQ_NAME, 3}, {"Mode", KN_NAME, EN_FXS_FX_MODE, FXM_NAME, 2},
                      {"Mix", KN_PLAIN, EN_FXS_FX_MIX, 0, 0}, {"", KN_NONE, 0, 0, 0}}},
     {"SNIPS", 62, 0, {{"Pitch", KN_NAME, EN_FXS_SM_MODE, SMM_NAME, 3}, {"Play", KN_NAME, EN_FXS_SM_LOOP, SML_NAME, 2},
@@ -323,7 +322,7 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Type", "Damping", "Predelay", EN_COMPACT_ROOM ? "Width" : "Amount"},
     {"Ratio", "Thresh", "Make-up", "Ceiling"},
     {"Track", "Level", "Pan", "Send"},
-    {"Root", "DX/DY", "Keys flt", "Bass flt"},
+    {"Root", "", "Keys flt", "Bass flt"},
     {"Slot", "Genre", "Piece", "Play"},
     {"Voice", "Keys", "Octave", "Answer"},
     {"Level", "Tune", "Decay", "Pattern"},
@@ -529,7 +528,6 @@ static struct {
     uint8_t flex_cur;                  /* the pattern the engine was last told to play (en_flex_select) */
     uint8_t saver, lights, saver_on, saver_view, saver_viz;   /* the STAGE page: the screensaver (off, 1, 3, 10 minutes), the key lights (off, show); it is on; where it came from */
     uint8_t usb_fixed;                           /* the USB page: 1, the USB audio at a fixed level, not the master knob's */
-    uint8_t fm_dy;                               /* the Settings page's Voices: 1, the DY set stands in for the DX voices (kept in set_t.usb's bit 1) */
     uint8_t scan;                                /* Scanlines: every other screen row darker (set_t.usb's bit 2) */
     uint8_t midi_map;                            /* MIDI out's map (EN_MAP_*: GM, Model:Samples, MPC Sample, SP-404; set_t.usb's bits 12-14) */
     uint32_t pedal_at[4];
@@ -545,7 +543,6 @@ static struct {
     float glide_f[4];                  /* a scene's FX knobs gliding: where they are, where they go, which */
     int8_t glide_t[4];
     uint8_t glide_on, glide_busy;
-    uint8_t vox_dirty;                 /* the player's DX7 voices changed: written when you leave them alone a moment (voices_save) */
     uint8_t set_dirty;                 /* the effects' / performing settings changed: written when you leave them alone a moment */
     uint8_t set_lazy;                  /* a cosmetic setting changed (the visualizer, the sigil): written when the music is stopped or with the next write, never as a dip in the music of its own */
     uint32_t fx_open_t;                /* when the FX menu was opened (a second tap soon after goes to the settings) */
@@ -994,7 +991,7 @@ static uint8_t *uiv(int i)                     /* the PERFORM page's settings (t
 {
     return i == 0 ? &ui.scene_quant : i == 1 ? &ui.dj_len : i == 2 ? &ui.dj_break : i == 3 ? &ui.dj_fillon : i == 4 ? &ui.key_set :
            i == 5 ? &ui.saver : i == 6 ? &ui.lights : i == 7 ? &ui.jam_voice : i == 8 ? &ui.jam_mode : i == 9 ? &ui.jam_oct : i == 10 ? &ui.jam_ext :
-           i == 12 ? &ui.usb_fixed : i == 13 ? &ui.fm_dy : i == 14 ? &ui.scan : i == 15 ? &ui.dj_rounds : i == 16 ? &ui.dj_ramp : i == 17 ? &ui.intro :
+           i == 12 ? &ui.usb_fixed : i == 14 ? &ui.scan : i == 15 ? &ui.dj_rounds : i == 16 ? &ui.dj_ramp : i == 17 ? &ui.intro :
            i == 18 ? &ui.midi_map : i == 19 ? &ui.min_ch : i == 20 ? &ui.min_pads : i == 21 ? &ui.usb_host : i == 22 ? &ui.cc_mode :
            i == 23 ? &glob.sl_rsv[0] : i == 24 ? &glob.sl_rsv[1] : i == 25 ? &ui.smp_mode : i == 26 ? &ui.smp_fx : i == 27 ? &ui.smp_gap : i == 28 ? &glob.sl_rsv[2] : i == 29 ? &ui.count_click : &proj.genre;   /* 23 zoom, 24 the mix (0.16.1: the global record's spare bytes) */   /* 11: the genre (proj's own); 12: the USB audio's level, 13: the voice set, 14: scanlines, 15-17 the SET page, 18 the MIDI map (kept in set_t.usb) */
 }
@@ -1093,8 +1090,6 @@ static void fxp_set(int k, int v)
                 ui.jam_mode = 0;
             if (FXP_CTL(k).idx == 12)
                 en_usb_fixed = (uint8_t)v;       /* the engine renders the USB audio at unity when a computer is recording */
-            else if (FXP_CTL(k).idx == 13)
-                en_fm_set_dy(v);                 /* the DX or the DY voices: the names change at once, the patch at the next chunk */
             else if (FXP_CTL(k).idx == 23 || FXP_CTL(k).idx == 24)
                 project_globals();               /* (zoom and the mix: the global record, stored at once) */
             else if (FXP_CTL(k).idx == 29)
@@ -3873,14 +3868,11 @@ static uint32_t rs_obj, rs_len;
 static uint8_t rs_state;                         /* 0 none, 1 waiting for the music to fade, 2 written, 3 not written */
 /* an autosave while the music plays: the same fade out, write, fade in (the write stops the chip, so unfaded it is a crack and an xrun);
  * kind 1: the effects' and performing settings; 2: the theme, Tune, MIDI out */
-static void voices_save(void);
 static void quiet_write(int kind)
 {
     if (!en_playing || plat_store_seamless()) {  /* (seamless: the audio goes on through the write, nothing to fade) */
         if (kind == 1)
             settings_save();
-        else if (kind == 3)
-            voices_save();
         else
             project_flush_globals();
         return;
@@ -3914,8 +3906,6 @@ static void store_tick(int force)               /* the music faded out (or long 
     ui.store_wait = 0;
     if (ui.store_kind == 1) {
         settings_save();
-    } else if (ui.store_kind == 3) {
-        voices_save();
     } else if (ui.store_kind == 2) {
         project_flush_globals();
     } else if (ui.store_kind == 4) {
@@ -3960,10 +3950,6 @@ void ui_flush(void)
 {
     if (ui.store_wait) {
         store_tick(1);
-    }
-    if (ui.vox_dirty) {
-        ui.vox_dirty = 0;
-        voices_save();
     }
     if (ui.set_dirty || ui.set_lazy) {
         ui.set_dirty = ui.set_lazy = 0;
@@ -9323,30 +9309,10 @@ typedef struct {
 typedef char set_fits[sizeof(set_t) <= PLAT_STORE_MAX ? 1 : -1];
 static set_t set_disk;                           /* as it was last read or written */
 static int set_have;
-/* the player's DX7 voices: the engine's slots, 128 bytes each (en_user_get), in flash (OBJ_VOICES) */
+/* Validate old banks for opaque backup/restore only. */
 #define VOX_MAGIC 0x31584F56u                    /* "VOX1" */
 
 typedef char vox_fits[sizeof(vox_t) <= PLAT_STORE_MAX ? 1 : -1];
-static void voices_save(void)
-{
-    vox_t x;
-    int i, n = en_user_count();
-    memset(&x, 0, sizeof x);
-    x.magic = VOX_MAGIC;
-    x.n = (uint32_t)n;
-    for (i = 0; i < n; i++)
-        memcpy(x.v[i], en_user_get(i), 128);
-    plat_store_save(OBJ_VOICES, &x, sizeof x);
-}
-static void voices_load(void)
-{
-    vox_t *x = &vz.buf.boot_voices;
-    if (plat_store_load(OBJ_VOICES, x, sizeof *x) == (int)sizeof *x &&
-        x->magic == VOX_MAGIC && x->n <= EN_NUSER)
-        for (uint32_t i = 0; i < x->n; i++)
-            en_user_voice((int)i, x->v[i]);
-    memset(x, 0, sizeof *x);
-}
 int ui_restore_valid(uint32_t obj, const uint8_t *b, uint32_t len)
 {
     if (obj == OBJ_NAMES) return name_valid(b,len);
@@ -9389,30 +9355,6 @@ void ui_param_set(int p, int v)               /* the editor (main_fm1.c px_servi
     }
 }
 int ui_param_get(int p) { return (unsigned)p < (unsigned)P_NPARAMS ? proj.par[p] : 0; }
-void ui_voices_changed(int n, int kind)
-{
-    char t[16] = "";
-    if (n < 0) {
-        say("DX7 VOICES", n == -1 ? "BAD CHECKSUM" : "NOT TAKEN");
-        return;
-    }
-    ui.vox_dirty = 1;
-    if (kind == 4 || (kind == 3 && n == 0)) {
-        say("DX7 VOICES", "CLEARED");
-        return;
-    }
-    itoa_u((uint32_t)n, t);
-    {
-        int j = 0;
-        const char *s = kind == 1 ? " LOADED" : kind == 2 ? " ADDED" : " SET";
-        while (t[j])
-            j++;
-        while (*s && j < 15)
-            t[j++] = *s++;
-        t[j] = 0;
-    }
-    say("DX7 VOICES", t);
-}
 static void settings_save(void)
 {
     set_t s;
@@ -9434,7 +9376,7 @@ static void settings_save(void)
     s.gx_tgt = ui.gx_tgt;
     s.pm_tgt = ui.pm_tgt;
     s.gx_pat = ui.gx_pat;
-    s.usb = (uint16_t)(ui.usb_fixed | (!ui.fm_dy) << 1 | ui.scan << 2 |   /* (bit 1: the DX set chosen; DY is the default since 0.14.21, so older settings read as DY) */ (ui.dj_rounds & 7) << 3 | (ui.dj_ramp & 7) << 6 | (ui.intro & 7) << 9 | (ui.midi_map & 7) << 12 | (ui.min_pads == 1 || ui.min_pads == 5) << 15);
+    s.usb = (uint16_t)(ui.usb_fixed | (set_have ? set_disk.usb & 2u : 0u) | ui.scan << 2 | /* preserve retired bank bit */ (ui.dj_rounds & 7) << 3 | (ui.dj_ramp & 7) << 6 | (ui.intro & 7) << 9 | (ui.midi_map & 7) << 12 | (ui.min_pads == 1 || ui.min_pads == 5) << 15);
     s.viz = (uint8_t)((ui.viz >= VZ_TRIP ? 7u : ui.viz) | (ui.min_pads == 2 || ui.min_pads == 4 || ui.min_pads == 5) << 3 | (ui.cc_mode & 3) << 4 | (ui.min_pads == 3 || ui.min_pads == 4) << 6 | ui.home_degrees << 7);   /* (bits 3-6 free before 0.15.22: older records read 0) */
     if (plat_store_save(OBJ_SET, &s, sizeof s) == 0) {
         set_disk = s;
@@ -9490,8 +9432,6 @@ static void settings_load(void)
                     fxp_set(k, s.uiv[FXP[p].c[c].idx]);
                 else if (FXP[p].c[c].idx == 12)
                     fxp_set(k, s.usb & 1);
-                else if (FXP[p].c[c].idx == 13)
-                    fxp_set(k, !(s.usb >> 1 & 1));
                 else if (FXP[p].c[c].idx == 14)
                     fxp_set(k, s.usb >> 2 & 1);
                 else if (FXP[p].c[c].idx >= 15 && FXP[p].c[c].idx <= 17)
@@ -9539,11 +9479,6 @@ static void autosave(void)
                                                   * at the stop (the tails still ringing in the recording). What waits is written when the recording stops, or when the
                                                   * output has been silent (under -66 dB) for 1.5 s: the host fills a missing packet with what it had a quarter second
                                                   * before, silence too. A store asked for (SAVE) still goes at once. */
-    if (ui.vox_dirty && !ui.btn && !ui.keys && !ui.store_wait && now - ui.act_t >= (en_playing ? 2 * GLOB_QUIET : GLOB_QUIET)) {
-        ui.vox_dirty = 0;
-        quiet_write(3);                          /* the player's DX7 voices: kept (playing: faded) */
-        return;
-    }
     if (ui.set_lazy && !en_playing)
         ui.set_dirty = 1;                        /* (stopped: a write costs the music nothing) */
     if (ui.set_dirty && !ui.btn && !ui.keys && !ui.store_wait && now - ui.act_t >= (en_playing ? 2 * GLOB_QUIET : GLOB_QUIET)) {   /* (playing: longer, each write is a dip) */
@@ -9745,12 +9680,9 @@ void ui_init(void)
         ui.sm_dist = -1;                       /* (SMART DJ: no piece chosen yet) */
         ui.sm_e = 50;
         ui.jam_oct = 2;                        /* the JAM page: octave 0 */
-        ui.fm_dy = 1;                          /* the DY voices (0.14.21): the human-made set by default */
-        en_fm_set_dy(1);
     }
     settings_load();                             /* the effects' and performing settings as you left them */
     genre_fx(proj.genre);
-    voices_load();                               /* and the player's DX7 voices */
     ui.jam_voice = JAM_VOX; /* older settings used slot 7 for a two-way instrument choice */
     if (ui.jam_mode == 1) ui.jam_mode = 0;
     if (ui.jam_ext == 2) ui.jam_ext = 1;

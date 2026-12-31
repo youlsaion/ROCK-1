@@ -64,12 +64,8 @@ int main(int argc, char **argv)
     assert(jr.linked==2 && jr_page[0].h.count==JR_MAX && jr_at(JR_MAX-1)->key==69);
     assert(ui_restore_valid(OBJ_JAM_B,store[OBJ_JAM_B],store_len[OBJ_JAM_B]));
     assert(!ui_restore_valid(OBJ_JAM_B,store[OBJ_JAM_B],12));
-    /* Cancel a replacement after the new tail has been written. */
-    jr_page[1].h.tail^=1; jr_page[1].h.serial++;
-    jr_at(JR_MAX-1)->key=31;
-    assert(!plat_store_save(OBJ_JAM_B0+jr_page[1].h.tail,&jr_page[1],sizeof(jr_page_t)));
-    boot(); run_ms(UI_SPLASH_MS+1200);
-    assert(jr.linked==2 && jr_at(JR_MAX-1)->key==69);
+    /* Physical torn writes are covered by the simulated NOR test. */
+    assert(jr_at(734)->key==64 && jr_at(1468)->key==68);
     ui.song_index=0; load_song(0); run_ms(250);
     assert(jr.linked==1 && jr_at(0)->key==first);
     tap(B_ARP); web_buttons(1u<<B_REC); run_ms(770); web_buttons(0); run_ms(100);
@@ -78,6 +74,36 @@ int main(int argc, char **argv)
     assert(!jr.slot[0].count && jr.slot[1].count==JR_MAX);
     if (proj.piece!=p) { web_enc(EN_PRESET,-1); run_ms(250); }
     assert(proj.piece==p && !jr.ready);
+    /* Simulate both historical tail choices and migrate only on save. */
+    for (unsigned tail=0;tail<2;tail++) {
+        jr_header_t old={JR_LEGACY,42,1400,jr_source(),active_song,0,0,tail,1};
+        for (int page=0;page<2;page++) {
+            uint8_t data[3516];
+            memcpy(data,&old,16);
+            for (int i=0;i<700;i++) {
+                int time=(page*700+i)*40;
+                jr_note_t note={time,time>>8,255,63,64};
+                memcpy(data+16+5*i,&note,5);
+            }
+            assert(!plat_store_save(30+(page?1+tail:0),data,sizeof data));
+        }
+        jr_scan(); jr_load();
+        assert(jr.ready && jr.linked==1 && store[30][3]=='1');
+        for(int i=0;i<1400;i++)assert(jr_time(i)==i*40 && jr_duration(jr_at(i))==16383);
+        jr.dirty=1; assert(jr_save(0));
+        jr_scan(); jr_load();
+        assert(jr.ready && jr_time(1399)==55960 && store[30][3]=='2');
+    }
+    jr.dirty=0; jr_record(); jr.armed=0; jr.recording=1; en_playing=1; jr.prev=0;
+    for(int i=0;i<JR_MAX;i++){
+        en_jam_tick=i==JR_MAX-1?131071u:(unsigned)i*59u;
+        jr_down(0,JAM_VOX,60,0); jr_release(0,en_jam_tick+10);
+    }
+    jr_finish(131072);
+    assert(jr_save(0));
+    jr_scan(); jr_load();
+    assert(jr.ready && jr.slot[0].count==2200 && jr.slot[1].count==2200);
+    for(int i=0;i<JR_MAX;i++)assert(jr_time(i)==(i==2199?131071:i*59));
     if (f) fclose(f);
     puts("Jam recording, playback, two slots, reboot, interrupted write and delete passed");
 }

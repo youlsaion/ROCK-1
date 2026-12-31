@@ -83,4 +83,20 @@ int main(void) {
  assert(en_playing);
  printf("%d piece changes during playback passed\n",changes);
  puts("max reverb / 3600 keys / 216 seconds / save and reboot passed");
+
+ /* Retain object 3 as opaque data across a reboot. */
+ uint8_t bank[2056] = {'V','O','X','1',16}, copy[sizeof bank];
+ for (unsigned i=8; i<sizeof bank; ++i) bank[i]=(uint8_t)(i & 127);
+ assert(OBJ_VOICES==3 && EN_NCMSND==58);
+ assert(ui_restore_valid(3,bank,sizeof bank));
+ assert(!ui_restore_valid(3,bank,sizeof bank-1));
+ bank[4]=17;
+ assert(!ui_restore_valid(3,bank,sizeof bank));
+ bank[4]=16;
+ assert(plat_store_restore(3,bank,sizeof bank)==0);
+ web_boot();
+ run_ms(UI_SPLASH_MS+1600);
+ assert(plat_store_load(3,copy,sizeof copy)==sizeof copy);
+ assert(!memcmp(copy,bank,sizeof bank));
+ puts("legacy bank backup preserved");
 }

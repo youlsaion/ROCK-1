@@ -109,13 +109,12 @@ int main(int argc, char **argv)
     en_play(1);
     if (mode == 6) en_shed(1);
     en_set(P_REVERB, 100);
-    en_set(P_CM_LVL, 70);               /* the DX voices play too: a stage of the other core's job */
-    en_set(P_CM_SND, 12 + 3);
+    en_take_set(TK_MODE, TK_GENERATE);
+    en_take_set(TK_TONE, VOX_CHOIR);
     en_set(P_CM_DENS, 90);
     en_set(P_PL_CHO, 70);               /* and the pad's chorus */
     en_set(P_RV_TYPE, argc > 3 ? atoi(argv[3]) : 0);   /* the reverb's type: 0 plate, 1 shimmer, 2 gated (argv[3]) */
     en_set(P_RV_X, 60);
-    en_fm_float_path(argc > 5 ? atoi(argv[5]) : 0);   /* argv[5] 1: the DX voices on the float buses */
     en_balance_force(argc > 4 ? atoi(argv[4]) : -1);   /* argv[4]: where the pad's chorus runs (0 the other core's, 1 the first's) */
     if (mode > 0) {
         en_core2_attach(submit, join, fence, alive);

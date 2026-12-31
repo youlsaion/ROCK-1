@@ -67,6 +67,7 @@ int main(void)
                 for(int lane=0;lane<EN_NLANE;lane++) en_pats[row][lane]=pats[row][lane];
             en_piece_slot(i);
             en_piece_g(g, i, params, &pool);
+            assert(params[P_HUMAN] >= 25 && params[P_HUMAN] <= 35);
             en_piece_prog_g(g, i, prog);
             int scale[12];
             assert(en_scale(pool,scale) == 7);

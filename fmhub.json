@@ -1,5 +1,5 @@
 {
-  "what": "Play guitar with a virtual rock band. Generate full songs. Export MIDI files. Choose from 22 rock styles and follow the full-screen guitar guide on your FM-1. Green targets show where to land as the chord changes. Download multitrack MIDI and print chord sheets with PC Song Manager. Press SEL + PLAY for a rock jukebox with Smart DJ.",
+  "what": "Same songs. More human. A more expressive rhythm section, richer bass tones, responsive keyboards and longer JAM recordings. Your virtual band just got a little more human. Play guitar with the band in 22 rock styles. Generate full songs, export multitrack MIDI and print chord sheets with PC Song Manager, or let Smart DJ play a set.",
   "video": "https://www.youtube.com/watch?v=T1nXDHk6l-Y",
   "play": "https://youlsaion.github.io/ROCK-1/emu/",
   "editor": "https://youlsaion.github.io/ROCK-1/manager/",
@@ -10,6 +10,6 @@
   "image": "docs/img/midnight-stage.jpg",
   "color": "#FFD447",
   "cheat": "https://youlsaion.github.io/ROCK-1/cheatsheet.pdf",
-  "sounds": "licensed: Felucca F1-F8 and Melodee F9-F24 via Kerem Kilic (Ellic Studio), GPL-3.0-only. DY patches from the Bobby Blues and Dave Benson collections, described by the hosts as public domain. Bank credits in the project notices.",
+  "sounds": "ROCK-1 synthesizes its drums, bass, keyboards and virtual vocals in real time. No DX/DY patch banks are bundled.",
   "verify": "hub-b083f115"
 }

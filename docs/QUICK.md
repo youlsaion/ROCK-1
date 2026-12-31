@@ -1,6 +1,6 @@
 # ROCK-1 quick reference
 
-<!-- footer: ROCK-1 v1.0.3 · I-ON SIDE-B · youlsa@i-on.net -->
+<!-- footer: ROCK-1 v1.0.4 · I-ON SIDE-B · youlsa@i-on.net -->
 
 [Watch the 60-second ROCK-1 1.0 tour on YouTube](https://www.youtube.com/watch?v=T1nXDHk6l-Y)
 
@@ -20,7 +20,7 @@ ROCK-1 waits for **PLAY** with the last piece or My Songs slot selected. First u
 | SEL + ARP | Toggle the full-screen guitar neck (v1.0.2). Tap HOME to go to the main screen. |
 | HOME + SAVE | Hold HOME first, then tap SAVE to toggle the favorite star. |
 | HOME + PRESETS | Browse favorites in either direction across all genres |
-| SEL + K1 | Adjust Humanize from 0 to 100 (also on Feel K4) |
+| SEL + K1 | Turn K1 on HOME to adjust Humanize (0–100). Factory defaults vary by style from 25 to 35. Feel K4 adjusts the same setting. |
 | PRESETS | Select piece 01–10 or browse the active Set list |
 | SEL + PRESETS | During playback, queue a piece for the next bar |
 | K1 TEMPO / HOME + SELECT | Adjust tempo |
@@ -80,7 +80,7 @@ K4 sets the external layout. FREE and SCALE work on all voices. CHORD is for KEY
 | From stop → HOME → PLAY | Hear the recording with the band from the start |
 | SEL + REC in Jam | Mute or restore the recording |
 
-**REPLACE TAKE?** REC again discards the unsaved take. **JAM MEMORY FULL** means both 1,400-note slots are occupied. SELECT picks a take to replace. SAVE twice confirms. HOME cancels. [Recording guide](JAM-RECORDER.md)
+**REPLACE TAKE?** REC again discards the unsaved take. **JAM MEMORY FULL** means both 2,200-note slots are occupied. SELECT picks a take to replace. SAVE twice confirms. HOME cancels. [Recording guide](JAM-RECORDER.md)
 
 ## Edit and save
 

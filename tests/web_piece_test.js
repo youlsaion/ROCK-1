@@ -146,9 +146,9 @@ const voiceOf = (name, k) => { const v = new Uint8Array(128).map((_, i) => (i * 
     const newBank = M.pcIntoBank(new Uint8Array(0), 0, 3, shared, NPAR).bank;
     fs.writeFileSync(path.join(dir, "bank_new.bin"), newBank);
     fs.writeFileSync(path.join(dir, "vox_new.bin"), M.pcVoicesWith(new Uint8Array(0), shared.voice, vplan.slot));
-    check("the simulator plays it as 04, with its voice, the settings it predates its recipe's", vplan.kind === "free" && vplan.slot === 0 && run("load", [
-      "loadobj 0 " + path.join(dir, "bank_new.bin"), "loadobj 3 " + path.join(dir, "vox_new.bin"), "seed 0", "reboot", "wait 2000", "expect saved 8", "expect uservoices 1",
-      "turn PRESET 3", "wait 1500", "expect piece 3", "expect tempo 132", "expect par" + P_EVOLVE + " 43", "expect par" + P_CM_SND + " " + (NPLAIN + NFMFACT), "expect parsbad 0"]));
+    check("the simulator preserves the legacy bank and loads piece 04", vplan.kind === "free" && vplan.slot === 0 && run("load", [
+      "loadobj 0 " + path.join(dir, "bank_new.bin"), "loadobj 3 " + path.join(dir, "vox_new.bin"), "seed 0", "reboot", "wait 2000", "expect saved 8", "dumpobj 3 " + path.join(dir, "vox_roundtrip.bin"),
+      "turn PRESET 3", "wait 1500", "expect piece 3", "expect tempo 132", "expect par" + P_EVOLVE + " 43", "expect par" + P_CM_SND + " " + (NPLAIN + NFMFACT), "expect parsbad 0"]) && fs.readFileSync(path.join(dir, "vox_new.bin")).equals(fs.readFileSync(path.join(dir, "vox_roundtrip.bin"))));
     // a set: HYPNO 04 (as stored above) and two factory places, Play on, Mix 8 bars, as the player's record; the simulator reads the list and Mix back
     const sset = { kind: "set", list: [4, 23, 0, 182, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], on: true, mix: 2, pieces: [], voices: [], meta: {} };
     fs.writeFileSync(path.join(dir, "glob_new.bin"), M.pcGlobWith(new Uint8Array(0), sset, { tune: 0, midi: 1, theme: 0 }));

@@ -75,10 +75,18 @@ static int st_body(uint32_t obj, uint32_t copy, const st_hdr_t *h)   /* payload 
 /* the current copy: the valid one with the highest seq (A on a tie), -1 when
  * neither is valid. Headers first, so only the winner's payload is read (it
  * is left in st_buf); *h gets its header. */
-static int st_current(uint32_t obj, st_hdr_t *h)
+/* A JAM tail is visible only in the generation published by its head.
+ * Untagged sectors are v1.0.3 records. Never let an interrupted upgrade
+ * supersede their active tail, even after a second failed save. */
+#define ST_JAM_TX 0x32584D4Au
+static int st_select(uint32_t obj, st_hdr_t *h, int tail, uint32_t generation)
 {
     st_hdr_t a, b;
     int va = st_head(obj, 0, &a) == 0, vb = st_head(obj, 1, &b) == 0;
+    if (tail) {
+        if (va && (tail==1 ? a.rsv[0]==ST_JAM_TX : a.rsv[0]!=ST_JAM_TX || a.rsv[1]!=generation)) va=0;
+        if (vb && (tail==1 ? b.rsv[0]==ST_JAM_TX : b.rsv[0]!=ST_JAM_TX || b.rsv[1]!=generation)) vb=0;
+    }
     if (vb && (!va || b.seq > a.seq)) {
         if (st_body(obj, 1, &b) == 0) {
             *h = b;
@@ -95,6 +103,19 @@ static int st_current(uint32_t obj, st_hdr_t *h)
         return 1;
     }
     return -1;
+}
+
+static unsigned st_part(uint32_t obj)
+{
+    return obj>=OBJ_JAM_A && obj<=OBJ_JAM_B1 ? (obj-OBJ_JAM_A)%3u : 0u;
+}
+static int st_current(uint32_t obj, st_hdr_t *h)
+{
+    unsigned part=st_part(obj);
+    if (!part) return st_select(obj,h,0,0);
+    st_hdr_t head;
+    if (st_select(obj-part,&head,0,0)<0) return -1;
+    return st_select(obj,h,head.rsv[0]==ST_JAM_TX ? 2 : 1,head.seq);
 }
 
 /* load object into dst (up to max bytes); returns the length, or -1 */
@@ -118,8 +139,26 @@ static int st_save(uint32_t obj, const void *src, uint32_t len)
     st_hdr_t h;
     if (len > ST_PAYLOAD_MAX)
         return -1;
-    cur = st_current(obj, &h);
+    unsigned part=st_part(obj);
+    uint32_t generation=0;
+    if (part) {
+        st_hdr_t head;
+        int present=st_select(obj-part,&head,0,0)>=0;
+        generation=present ? head.seq+1u : 1u;
+        cur=present ? st_select(obj,&h,head.rsv[0]==ST_JAM_TX ? 2 : 1,head.seq) : -1;
+    } else cur=st_current(obj,&h);
     seq = cur < 0 ? 0u : h.seq;
+    if ((obj==OBJ_JAM_A || obj==OBJ_JAM_B) && len>=16) {
+        const uint8_t *b=src;
+        uint32_t count=b[8]+256u*b[9], old=b[3]=='1';
+        uint32_t cap=old ? 700u : 734u;
+        if (count>(old ? 1400u : 2200u) || b[14]>old) return -8;
+        for (unsigned j=1;j*cap<count;j++) {
+            st_hdr_t tail;
+            if (st_select(obj+j+b[14],&tail,2,seq+1u)<0 || tail.len!=len) return -8;
+            for (unsigned k=0;k<16;k++) if (st_buf[k]!=b[k]) return -8;
+        }
+    }
     base = st_sector(obj, cur == 0 ? 1u : 0u);       /* write the other copy */
     for (off = 0; off < len; off++)
         st_buf[off] = ((const uint8_t *)src)[off];    /* the driver wants RAM sources */
@@ -137,6 +176,10 @@ static int st_save(uint32_t obj, const void *src, uint32_t len)
     h.len = len;
     h.crc = st_crc32(st_buf, len);
     h.rsv[0] = h.rsv[1] = 0xFFFFFFFFu;
+    if (obj>=OBJ_JAM_A && obj<=OBJ_JAM_B1) {
+        h.rsv[0]=ST_JAM_TX;
+        h.rsv[1]=part ? generation : seq+1u;
+    }
     h.hcrc = st_crc32(&h, sizeof h - 4u);
     if ((rc = st_prog(base, &h, sizeof h)) != 0)       /* the commit record, last */
         return rc;

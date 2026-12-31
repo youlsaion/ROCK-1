@@ -151,8 +151,8 @@ static uint32_t sx_out_q[SXQ];
 static volatile uint32_t so_w, so_r;
 #endif
 
-#ifndef USB_DX
-#define USB_DX 0                                 /* 1: the app (main.c): DX7 voices over SysEx */
+#ifndef USB_EDITOR
+#define USB_EDITOR 0
 #endif
 
 /* MIDI rings: 4-byte USB-MIDI event packets */
@@ -645,12 +645,9 @@ stall:
     sie_wr(S_CSR0, 0x60);
 }
 
-/* (A restore's chunk, 7D 50 42 03 ..., comes the same way: kind 5.) The DX7's SysEx (the player's own voices, main_fm1.c dx_service): every message's bytes go into dx_buf as they come, and at its end it is told
- * from the others by its header and its length: a 32-voice bulk dump (43 0s 09 20 00, 4096 bytes, a checksum), a single voice (43 0s 00 01 1B, 155, a
- * checksum), or ours (7D 50 56 slot, 128 bytes, a checksum; slot 7F alone clears). One at a time: while one waits to be taken, the next is dropped. */
-#if USB_DX                                       /* the app only (the update loader's has no pool) */
-/* The editor's short messages (F0 7D 50 50 01 p p v v F7: parameter p = value + 8192 as two 7-bit bytes each; F0 7D 50 50 02 F7: send every parameter;
- * F0 7D 50 56 7E slot F7: send a voice) are caught whole as they pass, even while a voice message waits, into a ring the main loop empties (px_service). */
+/* Parameter and backup SysEx. A pending restore owns its buffer until consumed. */
+#if USB_EDITOR                                       /* the app only (the update loader's has no pool) */
+/* Short editor commands use a separate queue. */
 #define PX_N 32u
 static uint32_t px_q[PX_N];
 static volatile uint32_t px_w, px_r;
@@ -667,8 +664,6 @@ static void px_end(void)
         e = 1u << 28 | (uint32_t)((m[4] << 7 | m[5]) & 0x3FFF) << 14 | (uint32_t)((m[6] << 7 | m[7]) & 0x3FFF);
     else if (n == 4u && m[0] == 0x7Du && m[1] == 0x50u && m[2] == 0x50u && m[3] == 0x02u)
         e = 2u << 28;
-    else if (n == 5u && m[0] == 0x7Du && m[1] == 0x50u && m[2] == 0x56u && m[3] == 0x7Eu)
-        e = 3u << 28 | (uint32_t)(m[4] & 0x7Fu);
     else if (n == 5u && m[0] == 0x7Du && m[1] == 0x50u && m[2] == 0x42u && m[3] == 0x01u)         /* backup: read an object */
         e = 4u << 28 | (uint32_t)(m[4] & 0x7Fu);
     else if (n == 7u && m[0] == 0x7Du && m[1] == 0x50u && m[2] == 0x42u && m[3] == 0x04u)         /* restore: the object is complete, write it */
@@ -689,35 +684,19 @@ static void px_end(void)
         px_w++;
     }
 }
-#define DX_MAX 4112u
-static uint8_t dx_buf[DX_MAX] __attribute__((section(".pool.dx")));
-static uint32_t dx_pos;
-static uint8_t dx_on;
-static volatile uint8_t dx_state;                /* 0 free, 2 a message is ready */
-static volatile uint8_t dx_kind;                 /* 1 bulk, 2 single, 3 ours, 4 ours: clear */
-static void dx_end(void)
+#define RESTORE_MAX (12u + 2u * BK_CHUNK)
+static uint8_t restore_buf[RESTORE_MAX] __attribute__((section(".pool.restore")));
+static uint32_t restore_pos;
+static uint8_t restore_on;
+static volatile uint8_t restore_state;                /* 0 free, 2 a message is ready */
+static void restore_end(void)
 {
-    const uint8_t *m = dx_buf;
-    const uint32_t n = dx_pos;
-    uint8_t kind = 0;
-    if (n >= 5u && m[0] == 0x43u && (m[1] & 0xF0u) == 0u) {
-        if (m[2] == 0x09u && m[3] == 0x20u && m[4] == 0x00u && n == 4102u)
-            kind = 1;
-        else if (m[2] == 0x00u && m[3] == 0x01u && m[4] == 0x1Bu && n == 161u)
-            kind = 2;
-    } else if (n >= 4u && m[0] == 0x7Du && m[1] == 0x50u && m[2] == 0x56u) {
-        if (n == 133u && m[3] < 16u)
-            kind = 3;
-        else if (n == 4u && m[3] == 0x7Fu)
-            kind = 4;
-    } else if (n >= 12u && m[0] == 0x7Du && m[1] == 0x50u && m[2] == 0x42u && m[3] == 0x03u) {   /* a chunk of a restore (backup_proto.h) */
-        kind = 5;
-    }
-    dx_on = 0;
-    if (kind) {
-        dx_kind = kind;
+    const uint8_t *m = restore_buf;
+    const uint32_t n = restore_pos;
+    restore_on = 0;
+    if (n >= 12u && m[0] == 0x7Du && m[1] == 0x50u && m[2] == 0x42u && m[3] == 0x03u) {
         RING_PUBLISH();
-        dx_state = 2;
+        restore_state = 2;
     }
 }
 #endif
@@ -725,23 +704,23 @@ static void dx_end(void)
 /* SysEx assembly: only short commands matter here */
 static void sysex_byte(uint8_t b)
 {
-#if USB_DX
+#if USB_EDITOR
     if (b == 0xF0u) {
-        dx_on = !dx_state;
-        dx_pos = 0;
+        restore_on = !restore_state;
+        if (restore_on) restore_pos = 0;
         px_on = 1;
         px_pos = 0;
     } else if (b == 0xF7u) {
         if (px_on)
             px_end();
-        if (dx_on)
-            dx_end();
+        if (restore_on)
+            restore_end();
     } else {
-        if (dx_on) {
-            if (dx_pos < DX_MAX)
-                dx_buf[dx_pos++] = b;
+        if (restore_on) {
+            if (restore_pos < RESTORE_MAX)
+                restore_buf[restore_pos++] = b;
             else
-                dx_on = 0;
+                restore_on = 0;
         }
         if (px_on) {
             if (px_pos < sizeof px_buf)

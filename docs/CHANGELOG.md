@@ -1,5 +1,16 @@
 # ROCK-1 release notes
 
+## 1.0.4 — Human Touch
+
+- All nine bass tones have a more defined attack and stronger midrange. Muted and Upright sit closer to the other bass tones in level. Amp Grit and Soft OD have more drive.
+- Automatic bass gains about 2 dB. Manual JAM uses the same revised tones without that extra boost.
+- Factory Humanize now ranges from 25 to 35 by genre. Hold SEL and turn K1 on HOME to adjust it. Saved settings are preserved.
+- Repeated sections get genre-specific drum accents, fills and bass responses. Listen for the build into a chorus and the lift into the last chorus.
+- Automatic keys leave space for vocals and solos, keep common tones and answer in vocal gaps. Replaying the same arrangement with the same seed keeps the variations repeatable.
+- Standard GM drum export distinguishes crash and ride from open hi-hat.
+- Each of the two JAM slots now holds up to 2,200 notes. Existing JAM1 recordings and backups still load. Use the matching Song Manager and emulator for JAM2 recordings. Keep your original backup for downgrades.
+- Retired unused FM resources to make room for larger recordings.
+
 ## 1.0.3 — Faster navigation and Band Mix
 
 - **Turn SELECT** to move between nine main pages and the cover. **Hold SEL and turn SELECT** to open the current group’s details. HOME always returns to the chord chart.

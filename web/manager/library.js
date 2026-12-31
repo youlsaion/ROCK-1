@@ -20,14 +20,13 @@ function jamInfo(objects,src,m){
   for(const id of [30,33]){
     const h=objects.get(id);
     if(!h||h[10]!==src||h[11]!==m)continue;
-    const count=h[8]+256*h[9];
+    const {ids,cap,count,extended}=bkJamPages(objects,id);
     if(!count)continue;
-    const tail=objects.get(id+1+h[14]);
-    if(count>700&&(!tail||!h.slice(0,16).every((v,i)=>v===tail[i])))throw Error('Missing JAM data for song '+src);
     const notes=[];
     for(let i=0;i<count;i++){
-      const b=i<700?h:tail,k=16+5*(i%700);
-      notes.push({start:b[k]+256*b[k+1],length:b[k+2]+256*(b[k+3]&63),vc:b[k+3]>>6,key:b[k+4]&127,vel:b[k+4]&128?127:100});
+      const b=objects.get(ids[Math.floor(i/cap)]),k=16+5*(i%cap);
+      const high=extended?b[3686]+256*b[3687]:0;
+      notes.push({start:b[k]+256*b[k+1]+(high&&i%cap+1>=high?65536:0),length:b[k+2]+256*(b[k+3]&63),vc:b[k+3]>>6,key:b[k+4]&127,vel:b[k+4]&128?127:100});
     }
     return {notes,mask:h[15],meter:h[13]};
   }

@@ -143,8 +143,30 @@ export function bkDecode(buf) {
   return { info, objs };
 }
 
-// Validate the complete restore before touching storage. A long JAM uses
-// a head and one matching tail. The spare tail may belong to an older take.
+// JAM1 used an alternating tail. JAM2 uses both tail objects, with
+// generation selection handled by the device. Validate before any writes.
+export function bkJamPages(records,id) {
+  const h=records.get(id), count=h[8]+256*h[9], extended=h[3]===50;
+  const cap=extended?734:700, size=extended?3688:3516;
+  if(h.length!==size && !(h.length===16 && !count))throw Error("Invalid JAM head");
+  if(count>(extended?2200:1400)||h[14]>(extended?0:1))throw Error("Invalid JAM count");
+  const ids=[id];
+  let last=-1;
+  for(let j=0;j*cap<count;j++){
+    const key=j?id+j+h[14]:id, b=records.get(key);
+    if(!b || b.length!==size || !h.slice(0,16).every((v,i)=>v===b[i]))
+      throw Error("Missing or mismatched JAM tail");
+    if(j)ids.push(key);
+    const high=extended?b[3686]+256*b[3687]:0, n=Math.min(cap,count-j*cap);
+    if(high>n)throw Error("Invalid JAM tick range");
+    for(let i=0;i<n;i++){
+      const p=16+5*i, t=b[p]+256*b[p+1]+(high&&i+1>=high?65536:0);
+      if(t<last)throw Error("Unordered JAM notes");
+      last=t;
+    }
+  }
+  return {ids,cap,count,extended};
+}
 export function bkRestorePlan(objs, valid, current=new Map()) {
   const records=new Map(objs.map(o=>[o.id,o.data]));
   if(!records.size || records.size!==objs.length)throw Error("Invalid backup directory");
@@ -162,13 +184,13 @@ export function bkRestorePlan(objs, valid, current=new Map()) {
       if(!records.has(id-(id-30)%3))throw Error("Missing JAM head");
       continue;
     }
-    if((data.length!==3516 && !(data.length===16 && !data[8] && !data[9])) || data[14]>1)throw Error("Invalid JAM head");
-    const count=data[8]+256*data[9];
-    if(count>1400)throw Error("Invalid JAM count");
-    if(count<=700){plan.push({id,data});continue}
-    const tail=records.get(id+1+data[14]);
-    if(!tail || tail.length!==3516 || !data.slice(0,16).every((v,i)=>v===tail[i]))
-      throw Error("Missing or mismatched JAM tail");
+    const {ids,extended}=bkJamPages(records,id);
+    if(extended || ids.length===1){
+      for(const key of ids.slice(1))plan.push({id:key,data:records.get(key)});
+      plan.push({id,data});
+      continue;
+    }
+    const tail=records.get(ids[1]);
     // Keep a currently linked tail intact until the new head commits.
     const old=current.get(id);
     const slot=old && old.length===3516 && old[14]<2 ? 1-old[14] : data[14];

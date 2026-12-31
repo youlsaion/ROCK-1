@@ -1,10 +1,10 @@
 # ROCK-1
 
-**A rock backing band for the M-VAVE FM-1** · Latest release **v1.0.3** · [youlsa](mailto:youlsa@i-on.net) · I-ON SIDE-B
+**A rock backing band for the M-VAVE FM-1** · Latest release **v1.0.4** · [youlsa](mailto:youlsa@i-on.net) · I-ON SIDE-B
 
 Pick a song, press **PLAY** and grab your guitar. ROCK-1 plays drums, bass and keys while you follow the chords on screen. Choose from **220 songs in 22 rock styles**, from a twelve-bar blues shuffle to thrash metal.
 
-**[Play in your browser](https://youlsaion.github.io/ROCK-1/emu/)** · **[Download v1.0.3](#downloads)** · **[Open PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/)** · **[Cheat sheet (PDF)](docs/ROCK-1-Cheatsheet.pdf)**
+**[Play in your browser](https://youlsaion.github.io/ROCK-1/emu/)** · **[Download v1.0.4](#downloads)** · **[Open PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/)** · **[Cheat sheet (PDF)](docs/ROCK-1-Cheatsheet.pdf)**
 
 <p align="center">
   <a href="https://www.youtube.com/watch?v=T1nXDHk6l-Y">
@@ -25,13 +25,15 @@ Pick a song, press **PLAY** and grab your guitar. ROCK-1 plays drums, bass and k
 
 [Quick start](docs/GUIDE.md) · [Controls](docs/QUICK.md) · [Full manual](docs/MANUAL.md) · [Song library](docs/PIECES.md) · [VOX](docs/VOX.md) · [JAM Recorder](docs/JAM-RECORDER.md) · [PC Song Manager](docs/PC-SONG-MANAGER.md)
 
-## New in v1.0.3 · Faster navigation and Band Mix
+## New in v1.0.4 · Human Touch
 
-Turn **SELECT** to pick a page. Hold **SEL** while turning to edit the current instrument. Tap **HOME** to return to the chords.
+**Same songs. More human.**
 
-![Keys, Bass and Drums on the new main dial](docs/img/rock-tabs.png)
+Try **PSYROCK 01 · Painted Sky**. Listen to the hi-hat and bass when the Verse comes back. Keys answer the singer between phrases, and the band builds into the last Chorus. Hold **SEL** and turn **K1** on HOME to change the feel. [Factory settings](docs/PIECES.md#humanize-by-style) range from 25 to 35.
 
-Hold **GLO** to mute or solo the four parts. Tap **GLO** for Set List. [See the shortcuts](docs/MANUAL.md#band-mix) and [test results](docs/MEMORY.md).
+![Humanize on HOME in Painted Sky](docs/img/rock-favorites.png)
+
+Press **LFO** twice from HOME and turn **K2** to try the nine revised bass tones. The [JAM Recorder](docs/JAM-RECORDER.md) now holds **two takes of up to 2,200 notes each**. Older recordings still play. Use the v1.0.4 installer, emulator and Song Manager for new takes.
 
 ## Practice with a backing track
 
@@ -41,20 +43,20 @@ Hold **GLO** to mute or solo the four parts. Tap **GLO** for Set List. [See the 
 
 **Play with the rhythm section.** On FM-1, hold HOME, release it and turn SELECT two clicks right to [GUITAR](docs/MANUAL.md#guitar-practice-on-fm-1). Choose TRIO for bass and drums, or use SEL + F5 on HOME to trade four or eight bars with Keyboard. [MIDI pedals](docs/MANUAL.md#midi-foot-controllers) can now change positions, switch the guide and control loops.
 
-The maintainer ran Smart DJ continuously for **over eight hours** on a physical FM-1 running v1.0.3. [Read the release notes](docs/CHANGELOG.md) and [hardware checks](docs/MEMORY.md).
+The maintainer tested v1.0.4 on a physical FM-1. The previous v1.0.3 release completed over eight hours of continuous Smart DJ playback. [Read the release notes](docs/CHANGELOG.md) and [hardware checks](docs/MEMORY.md).
 
 ## Downloads
 
-[ROCK-1 v1.0.3 release notes](https://github.com/youlsaion/ROCK-1/releases/tag/v1.0.3) · [SHA-256 checksums](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.3/SHA256SUMS.txt)
+[ROCK-1 v1.0.4 release notes](https://github.com/youlsaion/ROCK-1/releases/tag/v1.0.4) · [SHA-256 checksums](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.4/SHA256SUMS.txt)
 
 | Download | How to use it |
 |---|---|
-| [FM-1 installer](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.3/ROCK-1-1.0.3-Install.html) | Open the downloaded HTML file in Chrome or Edge. The firmware is included. |
-| [Offline Studio](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.3/ROCK-1-1.0.3-Offline-Studio.zip) | Extract both folders together for direct transfer between Song Manager and the emulator. |
-| [PC Song Manager](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.3/ROCK-1-1.0.3-PC-Song-Manager.zip) | Extract the ZIP and open **ROCK-1-Song-Manager.html** in desktop Chrome or Edge. |
-| [Cheat Sheet PDF](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.3/ROCK-1-1.0.3-Cheatsheet.pdf) | Print the one-page control guide. |
-| [Web emulator](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.3/ROCK-1-1.0.3-Emulator.html) | Open the standalone HTML file and click **Switch on**. No hardware required. |
-| [Firmware package (.fwsc)](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.3/ROCK-1-1.0.3.fwsc) | Choose this file if you already use a compatible FM-1 updater. |
+| [FM-1 installer](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.4/ROCK-1-1.0.4-Install.html) | Open the downloaded HTML file in Chrome or Edge. The firmware is included. |
+| [Offline Studio](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.4/ROCK-1-1.0.4-Offline-Studio.zip) | Extract both folders together for direct transfer between Song Manager and the emulator. |
+| [PC Song Manager](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.4/ROCK-1-1.0.4-PC-Song-Manager.zip) | Extract the ZIP and open **ROCK-1-Song-Manager.html** in desktop Chrome or Edge. |
+| [Cheat Sheet PDF](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.4/ROCK-1-1.0.4-Cheatsheet.pdf) | Print the one-page control guide. |
+| [Web emulator](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.4/ROCK-1-1.0.4-Emulator.html) | Open the standalone HTML file and click **Switch on**. No hardware required. |
+| [Firmware package (.fwsc)](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.4/ROCK-1-1.0.4.fwsc) | Choose this file if you already use a compatible FM-1 updater. |
 
 **M-VAVE FM-1 only.** Back up your pieces before flashing. Keep power and USB connected until the installer confirms the restart. See [installation and recovery](docs/MANUAL.md#1-installation-and-recovery).
 
@@ -78,6 +80,6 @@ ROCK-1 by youlsa is based on [PERF-1 by deamonSLINKY](https://github.com/deamonS
 <details>
 <summary>Upstream projects and acknowledgements</summary>
 
-PERF-1 is a fork of **HYP-1** by [RedtailWorks](https://www.redtail.works), itself a fork of **AMB-1** by Charles Vestal, built on the platform layer of **Felucca** by Leo Kuroshita (Hügelton Instruments) through X0X and FoMni. The inherited six-operator FM engine, its factory voices and the second-core work are from **Melodee** by Kerem Kilic (Ellic Studio). Its synthesis is after **Dexed** by Pascal Gauthier, on MSFA by Raph Levien (Google). Several generator ideas (bass line modes, pad comping, ghost notes, the pluck's deja vu loop) follow **Tuna** by delirioux ([github.com/delirioux/tuna](https://github.com/delirioux/tuna), GPL-3.0), written afresh for this engine. The reference renderer retains Jon Dattorro’s plate ("Effect Design, Part 1", JAES 1997). The local FM-1 build uses a compact stereo reverb with four profiles. The linked upstream repository preserves the development history. The idea of a browser emulator for FM-1 firmware comes from Groove OS by Peter Gombos (no code taken). The community reverse-engineering of the chip, [AL-255/FM-1-RE](https://github.com/AL-255/FM-1-RE), informed the hardware work, and the rescue route uses FM-1-transporter's protocol and kagaimiq's jl-uboot-tool.
+PERF-1 is a fork of **HYP-1** by [RedtailWorks](https://www.redtail.works), itself a fork of **AMB-1** by Charles Vestal, built on the platform layer of **Felucca** by Leo Kuroshita (Hügelton Instruments) through X0X and FoMni. Second-core support and portions of MIDI and USB host support come from **Melodee** by Kerem Kilic (Ellic Studio). Several generator ideas (bass line modes, pad comping, ghost notes, the pluck's deja vu loop) follow **Tuna** by delirioux ([github.com/delirioux/tuna](https://github.com/delirioux/tuna), GPL-3.0), written afresh for this engine. The reference renderer retains Jon Dattorro’s plate ("Effect Design, Part 1", JAES 1997). The local FM-1 build uses a compact stereo reverb with four profiles. The linked upstream repository preserves the development history. The idea of a browser emulator for FM-1 firmware comes from Groove OS by Peter Gombos (no code taken). The community reverse-engineering of the chip, [AL-255/FM-1-RE](https://github.com/AL-255/FM-1-RE), informed the hardware work, and the rescue route uses FM-1-transporter's protocol and kagaimiq's jl-uboot-tool.
 
 </details>

@@ -1,12 +1,32 @@
 # ROCK-1 · 220 Pieces
 
-**v1.0.3** · 22 rock styles, 10 pieces per style.
+**v1.0.4** · 22 rock styles, 10 pieces per style.
 
 Hold **GLO** and turn **PRESETS** to choose a genre. Release GLO and turn PRESETS to select 01–10. Press **PLAY** to start. If PRESETS follows a Set list, tap **GLO** for SET LIST and turn **K4 Play** off.
 
 In the default arrangement, listen for bass rests at the ends of Verse phrases, a build into the Chorus and alternating spaces in the Bridge. Some Chorus patterns anticipate the beat. The blues form keeps its own bass line. Custom rhythms, short forms and player overrides can change these cues. [Catalog checks](RC1-CHECKS.md)
 
 First use opens **PSYROCK 01 · Painted Sky**. Later starts recall the last genre piece or My Songs slot you played. To load a personal arrangement, stop, release the keys and hold **SAVE** for 0.6 seconds. Choose **My Songs**, tap SAVE, select an M slot and press PLAY to load it. Press PLAY again to listen.
+
+## Humanize by style
+
+On HOME, hold **SEL** and turn **K1**. All ten factory pieces in a style start at the same setting. Saved arrangements keep their own value. Smart DJ can vary it temporarily.
+
+| Humanize | Styles |
+|---:|---|
+| 25 | PUNK, METAL, THRASH |
+| 26 | PROG, POPPUNK |
+| 27 | HARD, SURF |
+| 28 | GARAGE |
+| 29 | GLAM |
+| 30 | CLASSIC, INDIE, ALT, SHOEGAZ |
+| 31 | FUNKROK, POST |
+| 32 | GRUNGE, FOLK |
+| 33 | PSYROCK, DOOM |
+| 34 | SOUTH |
+| 35 | BLUES, STONER |
+
+Compare the first and second verses of **Tin Roof Blues** for walking bass, **Grease Trap** for offbeat accents and **Amp Trouble** for the bass locking to the kick. In a custom order, the last repeated Chorus gets the lift even if you move it earlier in the song.
 
 ## Solo listening guide
 

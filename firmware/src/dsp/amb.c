@@ -182,7 +182,14 @@ void en_piece_g(int g, int i, int16_t *par, uint16_t *pool)
     par[P_LANE_DEC(0)] = r->bpm > 145 ? 30 : 47;
     par[P_NOISE] = 0;
     par[P_SWING] = r->swing;
-    par[P_HUMAN] = r->bpm > 145 ? 4 : 14;
+    /* Factory feel in ROCK order. Dense riffs stay tight while shuffles
+     * and slower grooves leave more room for the players. */
+    static const uint8_t humanize[] = {
+        30, 35, 27, 25, 32, 30, 30, 28, 27, 33, 26, 31, /* Classic .. Funkrok */
+        34, 32, 31, 30, 29, 26, 25, 25, 33, 35          /* South .. Stoner */
+    };
+    _Static_assert(sizeof humanize == EN_NGENRE, "one Humanize value per genre");
+    par[P_HUMAN] = humanize[r - ROCK];
     par[P_GHOST] = r->swing ? 28 : 9;
     par[P_DRIVE] = r->drive;
     /* A small live room, retaining each style's relative ambience. */
@@ -410,7 +417,6 @@ void en_param_text(int i, int v, char *b)
     case P_NZ_COLOR: s = NOISE_NAME[v & 7]; break;
     case P_DE_TRIG: s = TRIG_NAME[(unsigned)v < 6u ? v : 0]; break;
     case P_AC_WAVE: s = EN_ACID_SOUND[(unsigned)v < EN_NACID ? v : 0]; break;
-    case P_CM_SND: s = EN_CM_SOUND[(unsigned)v < EN_NCMSND ? v : 0]; break;
     case P_CM_STYLE: s = EN_CM_STYLE[(unsigned)v < EN_NCMSTYLE ? v : 0]; break;
     case P_CM_RATE: s = EN_CM_RATE[v & 3]; break;
     case P_LSRC: case P_LSRC1: case P_LSRC2: case P_LSRC3: case P_LSRC4: case P_LSRC5: { static const char *const S[7] = {"Follow", "Pat 1", "Pat 2", "Pat 3", "Pat 4", "Pat 5", "Pat 6"}; s = S[(unsigned)v < 7u ? v : 0]; break; }
@@ -743,7 +749,7 @@ out:
 }
 
 /* ------------------------------------------------------------ commands --- */
-enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_SECTION, C_FX, C_MUTE, C_NOTE, C_HUSH, C_FXK, C_TRK, C_GATEPAT, C_FXS, C_FILLQ, C_DJSYNC, C_FLXH, C_SHED, C_USERVOICE, C_USERCLEAR, C_ACSTEP, C_ACCAP, C_CMCAP, C_INTRO, C_CMSTEP, C_PROG, C_PROG2, C_PROGK, C_MAP, C_DTAP, C_DEG, C_BEND, C_SONG, C_BAND, C_LOAD_PARAM, C_TAKE };
+enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_SECTION, C_FX, C_MUTE, C_NOTE, C_HUSH, C_FXK, C_TRK, C_GATEPAT, C_FXS, C_FILLQ, C_DJSYNC, C_FLXH, C_SHED, C_ACSTEP, C_ACCAP, C_CMCAP, C_INTRO, C_CMSTEP, C_PROG, C_PROG2, C_PROGK, C_MAP, C_DTAP, C_DEG, C_BEND, C_SONG, C_BAND, C_LOAD_PARAM, C_TAKE };
 static uint8_t muted;                            /* remote: no sound, no MIDI (C_MUTE, after what's queued) */
 static uint8_t hush;                             /* a store while playing: fade out, hold, fade back in (C_HUSH) */
 static float hush_g = 1.0f;                      /* its gain, 0..1 */
@@ -862,6 +868,11 @@ static const uint8_t standard_form[] = {
 };
 volatile uint8_t en_extend, en_ending;
 static uint8_t form_i, opening, part_reset, part_cued;
+static uint8_t tail_index, tail_cursor;
+/* Recompute at section boundaries, including reordered and skipped steps.
+ * Neither the transport nor the random generator advances for lookahead. */
+static uint8_t reprise, last_chorus;
+
 static __attribute__((noinline)) int blues_round(int p)
 {
     return chord_genre == EN_GENRE_BLUES && (p == PART_VERSE || p == PART_CHORUS || p == PART_SOLO);
@@ -979,6 +990,11 @@ volatile uint8_t en_pad_note[EN_NPAD];
 volatile float en_pad_amp[EN_NPAD];
 
 static int16_t par[P_NPARAMS];
+static uint8_t meter_step;
+static int expressive(void)
+{
+    return par[P_HUMAN] && !en_live && en_part!=PART_INTRO && en_part!=PART_OUTRO;
+}
 /* Local changes are indexed by form position, never by section type.
  * Each signed nibble is relative to the global key, not the last step. */
 volatile int en_step_shift;
@@ -1092,13 +1108,16 @@ static void midi(uint32_t st, uint32_t d1, uint32_t d2)
     }
     en_midi_out(st, d1, d2);
 }
-static void midi_drum(int d, uint32_t vel)      /* a drum hit: its lane's channel and note (a note-off at once: one-shots) */
+static void midi_drum(int d, uint32_t vel, int cymbal)      /* a drum hit: its lane's channel and note (a note-off at once: one-shots) */
 {
     const midimap_t *m = &MAPS[midi_map];
     if (!par[P_MIDI] || muted || (unsigned)d >= (unsigned)EN_NDRUM)
         return;
-    en_midi_out(0x90u | m->dch[d], m->dn[d], vel < 1u ? 1u : vel > 127u ? 127u : vel);
-    en_midi_out(0x80u | m->dch[d], m->dn[d], 0);
+    /* Use the actual cymbal on the GM map only. External pad maps
+     * have one dedicated lane and must retain their assigned note. */
+    unsigned key=!midi_map && cymbal ? (unsigned)cymbal : m->dn[d];
+    en_midi_out(0x90u | m->dch[d], key, vel < 1u ? 1u : vel > 127u ? 127u : vel);
+    en_midi_out(0x80u | m->dch[d], key, 0);
 }
 static uint32_t map_channels(void)              /* the channels the map uses, a bit each */
 {
@@ -1256,15 +1275,15 @@ _Static_assert(sizeof bass_waves/sizeof bass_waves[0] == EN_NBASS, "bass slots")
 typedef struct { float edge_decay, body_decay, drive, cut, g, contact; } bass_snd_t;
 /* Scale contact at compile time to keep it out of the sample loop. */
 static const bass_snd_t BASS_SOUND[EN_NBASS] = {
-    {.99848f,.999958f,.60f,-1.46f,1.50f,0.0f}, /* Finger */
-    {.99906f,.999949f,.83f, -.72f,1.1413f,.023f * .125f}, /* Flats */
-    {.99880f,.999975f,.68f,-1.23f,1.22f,0.0f}, /* Pick */
-    {.99895f,.999975f,.68f,-1.23f,1.22f,0.0f}, /* Hard Pick */
-    {.99810f,.999785f,.61f,-1.65f,1.94f,0.0f}, /* Muted */
-    {.99880f,.999962f,.76f,-1.32f,1.14f,0.0f}, /* Amp Grit */
-    {.99865f,.999976f,.50f,-2.24f,1.75f,0.0f}, /* Deep */
-    {.99890f,.999978f,.88f,-1.35f,1.01f,0.0f}, /* Soft OD */
-    {.99750f,.999899f,.56f,-1.70f,1.37f,0.0f} /* Upright */
+    {0.999103f,.999958f,.60f,-0.340f,1.68f,0.0f}, /* Finger */
+    {0.999445f,.999949f,.83f,-0.260f,1.28f,.023f * .125f}, /* Flats */
+    {0.999292f,.999975f,.68f,0.040f,1.37f,0.0f}, /* Pick */
+    {0.999381f,.999975f,.68f,0.150f,1.37f,0.0f}, /* Hard Pick */
+    {0.998879f,.999785f,.61f,-0.710f,2.90f,0.0f}, /* Muted */
+    {0.999292f,.999962f,1.628f,-0.110f,.875f,0.0f}, /* Amp Grit */
+    {0.999204f,.999976f,.50f,-1.450f,1.96f,0.0f}, /* Deep */
+    {0.999351f,.999978f,1.452f,-0.300f,.905f,0.0f}, /* Soft OD */
+    {0.998525f,.999899f,.56f,-0.800f,2.25f,0.0f} /* Upright */
 };
 /* the acid's: the oscillator, its drive and level */
 enum { AO_SAW, AO_SQUARE, AO_SYNC, AO_PLUCK, AO_PWM, AO_CHIP, AO_SUB, AO_TRANCE, AO_BLEEP, AO_FIFTH, AO_BELL, AO_ORGAN,
@@ -1324,7 +1343,7 @@ void en_style_sounds(int16_t *p)                /* a stored style (1..4): its ki
         p[P_AC_WAVE] = ACIDS[st];
     p[P_STYLE] = 0;
 }
-static uint8_t stab_mask; /* voices to strike after the swing delay */
+static uint8_t stab_downbeat, stab_mask; /* voices to strike after the swing delay */
 
 /* ---------------------------------------------------------------- links --- */
 /* The drums patched into the voices (P_LINKS on, SEL + SEQ): each kick opens the drone's filter for a
@@ -2605,7 +2624,13 @@ static void drum_fire(int d, float vel)
     const int crash = d == L_OHAT && crash_next;
     const int ride = d == L_OHAT && !crash && (en_part == PART_SOLO || en_part == PART_CHORUS);
     const float scatter = touch_amount() * ((float)((noise >> 16) & 255u) / 127.5f - 1.0f);
-    const float dec = crash ? 1.0f : lane_dec[d];
+    float dec = crash ? 1.0f : lane_dec[d];
+    if (expressive() && !crash && !ride && (d==L_HAT || d==L_OHAT)) {
+        /* Ease the pedal at the end of the phrase. Keep the closed choke. */
+        int lift=(meter_step+2>=bar_steps()) || (reprise && (meter_step&7)==6);
+        dec *= lift ? (TOUCH[chord_genre].shuffle ? 1.28f : 1.15f) :
+               (chord_genre==11 || TOUCH[chord_genre].fill==3) ? .81f : .94f;
+    }
     const float tf = fm_exp2f((lane_tune[d] + (d == L_PERC ? perc_fall : 0.0f) +
                                scatter * (d == L_KICK ? 0.06f : 0.32f)) / 12.0f);
     if (d == L_OHAT)
@@ -2670,7 +2695,7 @@ static void drum_fire(int d, float vel)
             lk_snare = fm_maxf(lk_snare, vel);
     }
     en_drum_glow[d] = 1.0f;
-    midi_drum(d, (uint32_t)fm_minf(127.0f, vel * 100.0f));
+    midi_drum(d, (uint32_t)fm_minf(127.0f, vel * 100.0f), crash ? 49 : ride ? 51 : 0);
 }
 
 static void drum_hit(int d, float vel, int32_t wait)   /* wait: a swung sixteenth's delay */
@@ -2715,7 +2740,7 @@ static void drum_ratchet(int d, float vel, int32_t wait, int r)   /* wait: the s
 
 static int32_t cm_wait, cm_pnote;                /* a pluck note that waits for the swing */
 static float cm_pvel;
-static uint8_t meter_step;
+
 static int take_internal;
 static void take_on(int note, float velocity);
 static int phrase_note(int note);
@@ -2822,36 +2847,10 @@ static void drums_wait_step(int32_t k)          /* k samples went by: hits whose
 
 
 /* ------------------------------------------------------ the counter-melody --- */
-/* PLUCK: a counter-melody: two plucked FM voices (taking turns, so a tail rings on under the next note) playing an arpeggio of the chord's
- * tones over RANGE octaves, in a STYLE (up, down, up and down, random, skipping, thirds), at a RATE (1/8, 1/16, 1/4, dotted 1/8), a note
- * for each step with the chance DENSITY gives it (fewer in a breakdown). Its sounds are FM at their own ratios: each decays over DECAY. */
-typedef struct { float fr, i0, i1; uint8_t rise; float g; } cm_snd_t;
-#define CM_NPLAIN 12                            /* the plain FM sounds; from here the DX voices (fm6.inc) */
-static const cm_snd_t CM_SOUND[CM_NPLAIN] = {
-    {2.0f, 0.2f, 2.2f, 0, 1.0f},     /* Pluck */
-    {4.0f, 0.05f, 1.3f, 0, 1.0f},    /* Marimba */
-    {1.0f, 0.25f, 0.9f, 0, 1.05f},   /* E.Piano */
-    {5.4f, 0.04f, 0.8f, 0, 1.0f},    /* Kalimba */
-    {3.5f, 0.15f, 1.8f, 0, 1.0f},    /* Bell */
-    {4.01f, 0.05f, 0.5f, 0, 1.0f},   /* Vibes */
-    {2.76f, 0.2f, 1.8f, 0, 0.95f},   /* Gong */
-    {3.0f, 0.5f, 1.2f, 0, 1.0f},     /* Clav */
-    {1.5f, 0.35f, 1.6f, 0, 1.0f},    /* Digital */
-    {1.0f, 0.4f, 2.0f, 1, 0.9f},     /* Brass */
-    {1.0f, 0.0f, 0.0f, 0, 1.15f},    /* Bleep: a plain sine */
-    {7.01f, 0.1f, 1.0f, 0, 0.9f},    /* Glass */
-};
-const char *EN_CM_SOUND[EN_NCMSND] = {"Pluck", "Marimba", "E.Piano", "Kalimba", "Bell", "Vibes", "Gong", "Clav", "Digital", "Brass", "Bleep", "Glass",
-    "DX Tine EP", "DX Glass Bell", "DX Round Bass", "DX Brass Sect", "DX Soft Pad", "DX Wood Bars", "DX Drawbars", "DX Nylon Pick", "DX Brass 2", "DX Solid Bass", "DX Bells", "DX Marimba", "DX Clavinet", "DX Strings", "DX Glass Pad", "DX Sync Lead", "DX Harp", "DX Kalimba", "DX Flute", "DX Steel Drum", "DX Saw Bass", "DX Tubular", "DX Steel Gtr", "DX Clean Gtr", "DX Muted Gtr", "DX Drive Gtr", "DX Slap Bass", "DX Synth Brass", "DX Sax", "DX Mute Trumpet",
-    "(empty)", "(empty)", "(empty)", "(empty)", "(empty)", "(empty)", "(empty)", "(empty)",
-    "(empty)", "(empty)", "(empty)", "(empty)", "(empty)", "(empty)", "(empty)", "(empty)"};
-static const char *const FM_DX_NAME[EN_NFMFACT] = {   /* (the same thirty, to put back when the DY set is switched off: en_fm_set_dy) */
-    "DX Tine EP", "DX Glass Bell", "DX Round Bass", "DX Brass Sect", "DX Soft Pad", "DX Wood Bars", "DX Drawbars", "DX Nylon Pick", "DX Brass 2", "DX Solid Bass", "DX Bells", "DX Marimba", "DX Clavinet", "DX Strings", "DX Glass Pad", "DX Sync Lead", "DX Harp", "DX Kalimba", "DX Flute", "DX Steel Drum", "DX Saw Bass", "DX Tubular", "DX Steel Gtr", "DX Clean Gtr", "DX Muted Gtr", "DX Drive Gtr", "DX Slap Bass", "DX Synth Brass", "DX Sax", "DX Mute Trumpet"};
+/* Legacy counter-melody sequencing supplies notes to Virtual Vocalist. */
 const char *const EN_CM_STYLE[EN_NCMSTYLE] = {"Up", "Down", "Up-down", "Random", "Skip", "Thirds", "Call", "Long", "Run", "Riff"};
 const char *const EN_CM_RATE[4] = {"1/4", "3/16", "1/8", "1/16"};   /* slowest to fastest */
-static int32_t fm_bend;                          /* a keyboard's bend on the DX pluck, as a Q24 log (fm6's pitch; hb_tick sets it) */
-#include "fm6.inc"
-/* a keyboard's pitch bend and mod wheel (0.15.26: an MPK mini's) on the voice its keys play: the pluck (plain: its phase; DX: fm_bend), the drone, the acid.
+/* Pitch bend and mod wheel on hand-played voices.
  * Taken once a chunk (hb_tick): hb_semi semitones now (the bend, and the vibrato at 5.5 Hz), hb_pf the frequency's factor; only hand-played keyboard notes bend. */
 static uint8_t hb_voice = 0xFF;
 static float hb_bend, hb_mod, hb_ph, hb_semi, hb_pf = 1.0f;
@@ -2863,31 +2862,10 @@ static void hb_tick(uint32_t n)
         hb_ph -= 1.0f;
     hb_semi = hb_bend + (hb_mod > 0.0f ? 0.5f * hb_mod * sine(hb_ph) : 0.0f);
     hb_pf = hb_semi != 0.0f ? fm_exp2f(hb_semi * (1.0f / 12.0f)) : 1.0f;
-    fm_bend = hb_voice == EN_V_PLUCK ? (int32_t)(hb_semi * (16777216.0f / 12.0f)) : 0;
 }
 #define HB(v) (hb_voice == (v))
-#define BLK_FM 256                              /* = BLK (checked below) */
-#define FM_OUT 0.22f                            /* the DX voices' level against the plain sounds; FM_GAIN: each patch's, to level them */
-/* fmcal levels each voice's peak to the plain sounds'; the ear hears loudness, and a voice that sustains sits 30-40 dB above a plain pluck 0.3 s into
- * a note (audit M-65), so the sustaining ones are taken down 8 dB (x0.40; x0.42 nylon and harp, x0.55 steel drum) and the percussive ones stay */
-static const float FM_GAIN[EN_NCMFM] = {0.24f, 0.38f, 0.29f, 0.38f, 1.02f, 1.87f, 0.30f, 0.53f, 0.38f, 0.53f, 0.30f, 2.55f, 0.35f, 0.49f, 1.54f, 0.34f, 0.55f, 2.13f, 0.27f, 0.87f, 0.65f, 0.29f,
-                                         0.49f, 0.20f, 1.80f, 0.26f, 0.93f, 0.23f, 0.38f, 0.45f,   /* (the eight newer DX voices; the muted guitar's is its peak's, its rms is only a click) */
-                                         0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f};   /* (the loaded voices: not measured, a sustaining voice's -6 dB) */
-/* the DY voices' gains: each set so the voice's rms in the arpeggio (tests/host/dycal on build/fm6_dy.bin, at the user slots' 0.5) equals the DX
- * voice's in the same slot (fmcal's rms column), then all x1.8 (+5 dB): the DX set sits 6 dB under the plain sounds (audit M-65), and on the unit
- * that read as too quiet against the loaded voices (0.14.13), which play at a flat 0.5, about 1.5 dB under the plain mean */
-static const float FM_GAIN_DY[EN_NFMFACT] = {0.45f, 0.29f, 0.22f, 0.59f, 3.73f, 0.88f, 0.40f, 1.15f, 0.70f, 0.52f, 0.52f, 1.64f, 0.29f, 0.49f, 0.77f, 0.29f, 1.17f, 3.35f, 0.94f, 0.59f,
-                                              0.23f, 0.20f, 1.37f, 0.52f, 0.92f, 0.34f, 0.76f, 0.23f, 0.40f, 0.43f};
-/* the DX voices are rendered by the other core, a chunk ahead: its job renders this chunk's samples into a ring, and the first core plays the ones from
- * FM_D samples before (a chunk), so it never waits for them; the cost is that they sound 5.8 ms late */
-#define FM_R 512
-#define FM_D 256
-static float fm_fifo[FM_R] EN_POOL;
-static uint32_t fm_ctr;                         /* samples gone by (the first core's) */
-static float fm_ol[BLK_FM] EN_POOL, fm_or[BLK_FM] EN_POOL, fm_rs[BLK_FM] EN_POOL, fm_es[BLK_FM] EN_POOL;   /* the DX voices' part of the mix and the sends */
-static struct { float ph, ps, inc, env, dm, vel; uint32_t age; } cm[2];
-static float cm_vol;
-static int cm_i, cm_alt;
+static struct { float ph, inc, env, vel; uint32_t age; } cm[1];
+static int cm_i;
 static uint8_t cm_f[32], cm_g[32], cm_ix[32], cm_vl[32];   /* the pluck's loop (deja vu): a slot heard (f), its gate, its place in the chord's tones (octave leap in bit 7 and 6: up, down), its velocity */
 static uint32_t cm_k;                           /* the slot the next note is in */
 static uint8_t cm_sync;                         /* a captured loop: its slot 0 is the next bar's first step */
@@ -3045,30 +3023,11 @@ static void cm_trigger(int note, float vel)     /* a note: the next voice, its d
         take_on(note,vel);
         return;
     }
-    const int voice = cm_alt ^= 1;
+    /* Retain the legacy MIDI-out gate lengths for old arrangements. */
     const float lg = par[P_CM_STYLE] == 7 ? 2.2f : 1.0f;   /* (the Long style's notes ring, or are held, 2.2 times as long) */
     const float dec = lg * 0.1f * fm_exp2f((float)par[P_CM_DEC] * 0.045f);   /* the time to silence: 0.1 .. 2.2 s */
     const float dk = (float)par[P_CM_DEC] * 0.01f, key_s = lg * (0.12f + 1.6f * dk * dk);   /* a DX voice's key time */
-    cm_midi_on(note, (uint32_t)fm_clampf(40.0f + 87.0f * vel, 1.0f, 127.0f), (int32_t)((par[P_CM_SND] >= CM_NPLAIN ? key_s : dec) * EN_SR));
-    if (par[P_CM_SND] >= CM_NPLAIN) {            /* a DX voice: the key is down for as long as the Decay knob says (the patch's own envelopes do the rest) */
-        fm_note_on(note, vel, (int32_t)(key_s * EN_SR));
-        return;
-    }
-    cm[voice].inc = mtof((float)note) * (1.0f / EN_SR);
-    cm[voice].ps = 0.0f;
-    cm[voice].env = 1.0f;
-    cm[voice].age = 0;
-    cm[voice].vel = vel;
-    cm[voice].dm = fm_expf(-6.9f / (dec * EN_SR));
-}
-static void cm_play(int key, float vg)          /* a note played by hand (the JAM page, pads): the key is the pitch, within the song's and the pluck's octaves; vg the velocity / 100 */
-{
-    int note = key + 12 * (par[P_OCT] + par[P_CM_OCT]);
-    while (note > 100)
-        note -= 12;
-    while (note < 36)
-        note += 12;
-    cm_trigger(note, fm_minf(0.95f * vg, 1.15f));
+    cm_midi_on(note, (uint32_t)fm_clampf(40.0f + 87.0f * vel, 1.0f, 127.0f), (int32_t)((par[P_CM_SND] >= 12 ? key_s : dec) * EN_SR));
 }
 
 static int cm_ladder(int *arp)                  /* the chord's tones over the pluck's octaves, low to high: the ladder a slot's index points into */
@@ -3513,6 +3472,15 @@ static void part_enter(int p)
     const uint8_t *notes=step_notes(step,&count);
     en_step_shift=step_shift(step);
     local_verse=0;
+    reprise=last_chorus=0;
+    if (step>=0) {
+        for (int j=0;j<step;j++) if (form_at(j)==p) ++reprise;
+        if (p==PART_CHORUS && reprise) {
+            last_chorus=1;
+            for (int j=step+1;form_at(j)!=PART_END;j++)
+                if (form_at(j)==p) { last_chorus=0; break; }
+        }
+    }
     en_part = (uint8_t)p;
     en_part_bar = 1;
     part_reset = change_pending = drop_tonic = pg_start = pg_i = 0;
@@ -3833,17 +3801,26 @@ static __attribute__((noinline)) void bl_step(int st, int32_t w)
         }
         return;
     }
+    const int feel=expressive() && sec==SEC_GROOVE && density>=40;
+    const int hard=g==2 || g==18 || g==19;
+    const int answer=feel && tail_index && mode==6 && !blues_round(en_part);
     if (st >= 12 && sec == SEC_GROOVE && par[P_BL_MOVE] && mode <= 6) {
         int pickup = mode == 5 ? 12 : ROCK[g].swing >= 25 ? 15 : 14;
-        if (st >= pickup) {
+        if (feel && mode==6 && (answer || (g==11 && reprise))) pickup=15;
+        if (st >= pickup && !(feel && (mode==2 || hard) && bl_kick)) {
             const int pc = next_bass_pc();
             if (pc >= 0 && pc != chord_pcs[0] && (en_part != PART_INTRO || (intro_last() && intro_cue()[4]=='R'))) {
                 if (st == pickup) {
                     root = bl_fit(36 + chord_pcs[0] % 12 + 12 * (par[P_BASSOCT] + par[P_OCT]));
-                    if (par[P_HUMAN] && !par[P_BL_GLIDE] && (TOUCH[g].shuffle || g == 6 || g == 20))
+                    if (par[P_HUMAN] && !par[P_BL_GLIDE] && (TOUCH[g].shuffle || g == 6 || g == 20 || (feel && !hard && reprise && !(en_part_bar&1))))
                         bl_touch = BL_SLIDE;
                     bl_span = 16 - st;
-                    bl_go(bass_pickup(root, pc, mode == 5), w);
+                    int pick=bass_pickup(root, pc, mode == 5);
+                    if (feel && g==EN_GENRE_BLUES && reprise && !(en_part_bar&1)) {
+                        int next=bl_fit(36+pc+12*(par[P_BASSOCT]+par[P_OCT]));
+                        pick=next+(next>root ? 1 : -1);
+                    }
+                    bl_go(pick, w);
                 }
                 return;
             }
@@ -3876,6 +3853,13 @@ static __attribute__((noinline)) void bl_step(int st, int32_t w)
     if (density >= 60 && en_part != PART_INTRO && !(blues_round(en_part) && mode == 5)) {
         mask |= density >= 80 ? 0x440u : 0x400u;
         hit = mask >> st & 1;
+    }
+    if (feel && mode==6 && !blues_round(en_part)) {
+        if (en_part==PART_VERSE && reprise && g==11) mask=(mask & ~0x100u) | 0x281u;
+        if (last_chorus && !en_hold) mask |= ROCK[g].kick | (g==11 ? 0x280u : 0x400u);
+        if (answer) mask=(mask & 0x1fffu) | 0x4000u;
+        if (hard && bl_kick) mask|=1u<<st;
+        hit=(mask>>st)&1;
     }
     /* Leave space for a late approach even if the pattern omits it. */
     if ((en_part == PART_CHORUS || en_part == PART_SOLO) && par[P_BL_MOVE] && mode <= 6 && st >= 10)
@@ -3921,6 +3905,13 @@ static __attribute__((noinline)) void bl_step(int st, int32_t w)
         const float r = frand();
         iv = r < 0.5f ? 12 : r < 0.8f ? bl_fifth() : bl_below(root) - root;
     }
+    if (feel && mode==6 && !blues_round(en_part)) {
+        if (hard && bl_kick) iv=0;
+        else if (answer && st==14) { iv=bl_fifth(); bl_touch=BL_PALM; bl_span=1; }
+        else if (reprise && en_part==PART_VERSE && !bl_kick &&
+                 st==(g==11 ? 9 : 10) && (en_part_bar&1)) iv=12;
+        else if (last_chorus && st==10 && !bl_kick) iv=12;
+    }
     bl_go(root + iv, w);
     bl_beat++;
 }
@@ -3933,6 +3924,10 @@ static void stab_fire(float envv)
     int upper = (stab_mask & 3) && par[P_HUMAN] ? (stab_mask & 12) : 0;
     if (upper) stab_mask &= 3;
     float gate = (par[P_PAD_COMP] ? 1.6f : (float)ROCK[chord_genre].gate) * step_len;
+    const int auto_keys=expressive() && !par[P_PAD_COMP] && !en_meter && !en_feel;
+    if (auto_keys && en_part==PART_SOLO) gate=fm_minf(gate,3.4f*step_len);
+    if (auto_keys && en_part==PART_VERSE && meter_step>=10 && !vox.hold)
+        gate=fm_minf(gate,1.45f*step_len);
     if (en_part==PART_INTRO && !par[P_PAD_COMP] && !en_live && !en_meter && !en_feel) {
         char voice=intro_cue()[2];
         if (voice=='W') gate = 13.5f * step_len;
@@ -3947,23 +3942,39 @@ static void stab_fire(float envv)
             rank += pad[k].target < v->target || (pad[k].target == v->target && k < i);
         if (v->play || !(stab_mask & (1u << rank)))
             continue;
+        int pitch=(int)v->target;
+        if (auto_keys) {
+            int lift=(rank==3 && last_chorus && !en_hold && pitch<=72) ||
+                     (rank==2 && reprise && (en_part_bar&1) && pitch<=66) ||
+                     (!rank && pitch<48 && par[P_BL_MODE]);
+            for (k=0;lift && k<EN_NPAD;k++)
+                if (k!=i && (pad[k].target==pitch+12 || pad[k].midi_note==pitch+12)) lift=0;
+            if (lift) pitch+=12;
+            /* Hold a common inner voice through the next attack. */
+            if (rank>0 && rank<3 && stab_downbeat && v->key_left>0 && v->midi_note==pitch) {
+                v->key_left=fm_maxf(v->key_left,gate);
+                continue;
+            }
+        }
         v->key_left = gate;
         v->key_level = envv * take_touch(3,(unsigned)rank) * (1.0f + touch_amount() * (rank == 3 ? 0.07f : rank ? -0.07f : 0.0f));
         if (v->midi_note)
             midi(0x80, v->midi_note, 0);
-        v->note = v->target;
+        v->note = (float)pitch;
         v->hand = 0;
         v->hf = 1.0f;
         v->voices = (uint8_t)pad_snd();
         v->body = 1.0f;
         v->edge = fm_minf(1.0f, .15f + .85f*v->key_level*v->key_level);
-        v->midi_note = (uint8_t)v->target;
+        v->midi_note = (uint8_t)pitch;
         midi(0x90, v->midi_note, (uint32_t)fm_minf(127.0f, 60.0f + 40.0f * v->key_level));
     }
     if (upper) {
         stab_mask = (uint8_t)upper;
         stab_pe = envv;
-        stab_wait = touch_delay(TOUCH[chord_genre].keys);
+        int delay=TOUCH[chord_genre].keys;
+        if (auto_keys) delay+=(en_part_bar+reprise+piece_slot)&3;
+        stab_wait = touch_delay(delay);
     }
 }
 static int32_t loose(int32_t sw, float ms)      /* the swing's delay and a little more (Humanize, r*r: mostly small; ms at 100) for a voice that plays on the tick */
@@ -4120,7 +4131,7 @@ static const uint8_t tail_order[4][8] = {
     {0,2,7,3,8,4,1,10}, {4,13,0,10,7,12,3,8},
     {8,9,6,2,14,3,11,5}, {1,11,7,15,9,6,5,14}
 };
-static uint8_t tail_index, tail_cursor;
+
 static void choose_tail(void)
 {
     int next = upcoming_part();
@@ -4128,7 +4139,7 @@ static void choose_tail(void)
     if (!par[P_HUMAN] || en_live || en_part == PART_OUTRO || next == PART_END) return;
     if (en_part == PART_FILL || (next != PART_FILL && (next != en_part || en_part_bar % (blues_round(en_part) ? 12 : 8) == 0))) {
         const unsigned bank = TOUCH[chord_genre].fill;
-        tail_index = 1 + tail_order[bank][(tail_cursor++ + chord_genre) & 7];
+        tail_index = 1 + tail_order[bank][(tail_cursor++ + chord_genre + 3*reprise) & 7];
     }
 }
 static void phrase_hit(int l, int st, int *hit, float *vel)
@@ -4139,6 +4150,24 @@ static void phrase_hit(int l, int st, int *hit, float *vel)
     if (!st && en_part_bar == 1 && en_part == PART_CHORUS && l == L_OHAT) {
         *hit = 1;
         *vel = 1.0f;
+    }
+    if (expressive() && !en_meter && !en_feel && !en_trio && density>=40) {
+        int g=chord_genre;
+        if (l==L_SNARE && !*hit && par[P_GHOST] && !tail_index &&
+            st==(g==11 ? 7 : TOUCH[g].shuffle ? 11 : 3) &&
+            ((en_part_bar+reprise+piece_slot)&3)==0) {
+            *hit=1;
+            *vel=g==11 ? .32f : .24f;
+        }
+        if (l==L_HAT && *hit)
+            *vel *= (st&3) ? (g==11 && (st&3)==2 ? 1.08f : .82f) : 1.04f;
+        if (en_part==PART_VERSE && reprise && !(en_part_bar&3) && st==14 && !tail_index) {
+            if (l==L_OHAT) { *hit=1; *vel=.64f; }
+            if (l==L_HAT) *hit=0;
+        }
+        if (last_chorus && l==L_OHAT && st==0 && en_part_bar==5 && !en_hold) {
+            *hit=1; *vel=.94f; crash_next=1;
+        }
     }
     const int pos = meter_step + 6 - bar_steps();
     if (pos < 0) return;
@@ -4391,7 +4420,14 @@ static void tick(void)
                 meter_step == bar_steps()-4 && !en_live && !fill_bar && !fill_hold &&
                 !par[P_LSRC+l] && !rat && !dbl) dbl = 2;
             const touch_t *t = TOUCH + chord_genre;
-            const int delay = l == L_KICK ? t->kick : l == L_SNARE || l == L_CLAP ? t->snare : 3;
+            int delay = l == L_KICK ? t->kick : l == L_SNARE || l == L_CLAP ? t->snare : 3;
+            if (expressive()) {
+                if (l==L_SNARE && reprise) delay+=t->shuffle ? 6 : chord_genre==11 ? -3 : 2;
+                if (en_part!=PART_CHORUS && en_part_next==PART_CHORUS &&
+                    en_part_bar==en_part_length(en_part))
+                    vel *= .84f + .28f*meter_step/bar_steps();
+                if (last_chorus && !en_hold && l==L_OHAT) vel*=1.06f;
+            }
             vel *= 1.0f - 0.15f * touch_amount() * frand();
             push += touch_delay(delay + (int)(frand() * (l == L_KICK ? 2 : 5)));
             if (l == L_HAT && (meter_step & 3)) vel *= 1.0f - 0.24f * touch_amount();
@@ -4454,6 +4490,17 @@ static void tick(void)
     if (tk[TK_MODE]) take_step(en_part==PART_CHORUS ? meter_step : st, sw);
     bl_step(st, loose(sw, 3.0f) + touch_delay(TOUCH[chord_genre].bass) + player_lag(2, 5));
     uint8_t keys = !par[P_PAD_MAN] && en_playing ? key_mask(st) : 0;
+    if (expressive() && !par[P_PAD_MAN] && !par[P_PAD_COMP] && en_playing &&
+        !en_meter && !en_feel && !silent_step() && !guitar_space() && arrangement>=40) {
+        if (en_part==PART_SOLO && (keys&6)) keys &= 6;
+        else if (tk[TK_MODE] && tk[TK_LEVEL] && tk[TK_MIX]!=TK_MUTE && take_audible()) {
+            if ((vox.hold || cm_wait>0) && !(last_chorus && !st)) {
+                if (keys&7) keys&=7;
+                else if (st) keys=0;
+            } else if (en_part==PART_VERSE && st==(reprise ? 11 : 12) &&
+                       !(en_part_bar&1) && !tail_index && !keys) keys=12;
+        }
+    }
     if (keys) {
         const int32_t w = loose(sw, 8.0f) + player_lag(3, 9);
         const float pe = (st & 1 ? 0.7f : 1.0f) * (sec == SEC_BREAK ? 0.8f : 1.0f) * ((en_part == PART_SOLO ? .74f : .65f) + .007f * intensity);
@@ -4461,6 +4508,7 @@ static void tick(void)
             stab_wait = 0;
             stab_fire(stab_pe);
         }
+        stab_downbeat = !meter_step;
         stab_mask = keys;
         if (w > 0) {
             stab_wait = w;
@@ -4616,9 +4664,9 @@ static inline void reverb_tank(float x, float *ol, float *or_)
 /* CPU0 runs the tank in parallel with the bass and keyboard worker.
  * The predelay is longer than a chunk, so this reads only earlier input. */
 #define RV_MAX 256
-typedef struct { int n, r0; int fm_on; uint32_t fm_w, pad_w; int bass; } rv_job_t;   /* bass: the job renders the drone and the acid too; pad_w: where the pad's ring is written */
+typedef struct { int n, r0; uint32_t pad_w; int bass; } rv_job_t;   /* bass: the job renders the drone and the acid too; pad_w: where the pad's ring is written */
 static rv_job_t rv_job;
-/* The pad reaches the mix a chunk late (PAD_D frames), as the DX voices do: the job writes this ring and the first core reads it a chunk on, so it
+/* The pad reaches the mix a chunk late (PAD_D frames): the job writes this ring and the first core reads it a chunk on, so it
  * never waits for the pad. (Until 0.14.4 it waited at its third stage, 1.2 ms into the chunk, a time the other core could not meet with the chorus
  * to do; the balancer then ran the chorus on the first core, 250-330 us a chunk in most genres, while the other core sat at 30 %.) */
 #define PAD_R 512
@@ -4723,19 +4771,6 @@ static void room_job(const rv_job_t *job)
         rv_wl[i] = room_gain * (mid+diff);
         rv_wr[i] = room_gain * (mid-diff);
     }
-}
-static void fm_job(const rv_job_t *c)           /* the DX voices' samples for this chunk, into the ring (they are played a chunk later) */
-{
-    int j;
-    if (!c->fm_on) {                             /* not the pluck's sound: the voices let go, nothing sounds */
-        for (j = 0; j < FM_NV; j++)
-            fmx[j].used = 0;
-        for (j = 0; j < c->n; j++)
-            fm_fifo[(c->fm_w + (uint32_t)j) & (FM_R - 1)] = 0.0f;
-        return;
-    }
-    for (j = 0; j < c->n; j++)
-        fm_fifo[(c->fm_w + (uint32_t)j) & (FM_R - 1)] = fm_next();
 }
 /* CPU1 publishes the bass before rendering the next keyboard block.
  * The reverb stays on CPU0, independent of worker completion. */
@@ -4942,7 +4977,6 @@ static void apply(int p, int v)
     switch (p) {
     case P_PAD: pad_vol = (float)(v * v) * 0.0001f; break;
     case P_ACID: acid_vol = (float)(v * v) * 0.0001f; break;
-    case P_CM_LVL: cm_vol = (float)(v * v) * 0.0001f; break;
     case P_BASS: bass_vol = (float)(v * v) * 0.0001f; break;
     case P_PULSE: pulse_vol = (float)(v * v) * 0.0001f; break;
     case P_NOISE: noise_vol = (float)(v * v) * 0.0001f; break;
@@ -5335,8 +5369,6 @@ void en_init(void)
     count_cancel();
     int i, l;
     plate_init();
-    fm_init();
-    fm_reset();
     master_dyn_reset();
     mo_reset();                                 /* (the pluck's themes: none yet) */
     mo_sig = 0xFFFF;
@@ -7166,8 +7198,6 @@ static void drain(void)
         case C_FILLQ: fill_q = 1; break;
         case C_FLXH: flx_phys = (uint8_t)a; break;
         case C_SHED: en_shed_level = (uint8_t)a; break;
-        case C_USERVOICE: fm_user_take(a); break;
-        case C_USERCLEAR: fm_user_wipe(); break;
         case C_ACSTEP: ac_step_set(a & 15, b & 15, b >> 4 & 3, b >> 6 & 1, b >> 7 & 1, b >> 8 & 1); break;
         case C_ACCAP: ac_capture(a & 15, b & 127, a >> 4 & 1, a >> 5 & 1); break;
         case C_CMCAP: cm_capture(a & 15, b & 128 ? -1 : b & 127); cm_publish(); break;
@@ -7435,14 +7465,15 @@ static void render_bass(uint32_t n)
     const int8_t (*wave)[2] = bass_waves[tone];
     const int dest = par[P_DL_DEST], sq = 1;   /* SCREAM on the bass (its Target: 1 the bass, 2 both) */
     const float sqd = sq ? (float)fxs_v[EN_FXS_SQ_DRIVE] * 0.01f : 0.0f, sqa = sq ? (float)fxs_v[EN_FXS_SQ_AMT] * 0.01f : 0.0f;
+    const int bl_on = par[P_BL_MODE] && !bass.play;    /* the drone as a bass line: its notes' envelope in the loop */
+    /* +2 dB for automatic bass after drive, leaving manual JAM gain unchanged. */
     const float depth = (float)par[P_DL_DEPTH] * 0.01f, lv = dest == 2 ? 1.0f - 0.8f * depth * (0.5f - 0.5f * drone_lfo.v) : 1.0f,
                 drv = 1.25f * DS->drive * (dest == 3 ? 1.0f + 2.5f * depth * (0.5f + 0.5f * drone_lfo.v) : 1.0f) * (1.0f + 3.0f * sqd),
                 k1 = reso_k * (1.0f - 0.93f * sqa) * (dest == 4 ? 1.0f - 0.85f * depth * (0.5f + 0.5f * drone_lfo.v) : 1.0f),   /* Scream; the LFO on Reso */
                 k2 = 1.4f * (1.0f - 0.75f * sqa), sqin = 1.0f + 2.0f * sqd,
-                g = bass_vol * 0.39f * lv * DS->g / fm_minf(1.0f + 0.15f * (DS->drive - 1.0f), 1.3f) * (1.0f + bass.vd) / (1.0f + 0.5f * sqd + 0.4f * sqa),
+                g = bass_vol * (bl_on ? 0.49f : 0.39f) * lv * DS->g / fm_minf(1.0f + 0.15f * (DS->drive - 1.0f), 1.3f) * (1.0f + bass.vd) / (1.0f + 0.5f * sqd + 0.4f * sqa),
                 tgt = (en_playing && !par[P_DR_MAN] && !silent_step() && en_live != LIVE_DRUMS) || bass.play ? 1.0f : 0.0f,
                 rate = tgt > 0.0f ? 1.0f / (0.004f * EN_SR) : 1.0f / (0.035f * EN_SR);
-    const int bl_on = par[P_BL_MODE] && !bass.play;    /* the drone as a bass line: its notes' envelope in the loop */
     const int shaped = DS->contact == 0.0f;
     const int use_body = bl_on || bass.play || par[P_DR_MAN];
     float p1 = bass.phase, edge = bass.edge, body = bass.body, amp = bass.amp, f, i1;
@@ -7569,38 +7600,12 @@ static void render_dj(uint32_t n)               /* the snips, into the mix and i
     en_smp_active = (uint8_t)live;
 }
 
-/* the DX voices (the pluck's sounds from CM_NPLAIN): a stage of the chunk's job, with the pad's, into their own buffers */
-static void render_fm(uint32_t n)
-{
-    const int on = par[P_CM_SND] >= CM_NPLAIN && cm_vol > 0.0f;
-    const int cur = on && fm_cur >= 0 ? fm_cur : 0;   /* (the voice that is loaded: an empty user slot plays the first built-in one, at its own gain) */
-    const float g = cm_vol * 0.5f * FM_OUT * (fm_dy_cur && cur < EN_NFMFACT ? FM_GAIN_DY[cur] : FM_GAIN[cur]);
-    uint32_t j;
-    float lvl = 0.0f;
-    if (!on) {
-        for (j = 0; j < n; j++)
-            fm_ol[j] = fm_or[j] = fm_rs[j] = fm_es[j] = 0.0f;
-        fm_ctr += n;
-        return;
-    }
-    for (j = 0; j < n; j++) {
-        float x = fm_fifo[(fm_ctr - FM_D + j) & (FM_R - 1)];   /* (rendered a chunk ago, by the other core) */
-        const float y = (x < -16.0f ? -16.0f : x > 16.0f ? 16.0f : x) * g * TG(TR_CM, j);
-        fm_ol[j] = y;
-        fm_or[j] = y;
-        fm_rs[j] = y * 0.35f;
-        fm_es[j] = y * 0.5f;
-        lvl = fm_maxf(lvl, y < 0.0f ? -y : y);
-    }
-    en_cm_level = fm_minf(lvl * 4.0f, 1.0f);
-    fm_ctr += n;
-}
 
 static void render_cm(uint32_t n)
 {
     /* One continuous voice. Keep the existing carrier phase between syllables.
      * The pitch, energy and vowel tract settle independently. */
-    const float g = tk[TK_LEVEL] * tk[TK_LEVEL] * .00005f * CM_SOUND[9].g;
+    const float g = tk[TK_LEVEL] * tk[TK_LEVEL] * .00005f * 0.9f;
     const float bend = HB(EN_V_PLUCK) ? hb_pf : 1.0f;
     float lvl = 0;
     cm_midi_step((int32_t)n);
@@ -8204,11 +8209,10 @@ static void render_drums(uint32_t n, float stem_scale)
     stem_drum_take(n, EN_ST_PERC, stem_scale);
 }
 
-_Static_assert(BLK == BLK_FM, "the DX voices' buffers are a chunk long");
 _Static_assert(BLK <= RV_MAX && RV_MAX <= 256, "a chunk is at most the predelay line's extra length");
 /* the mixer: a layer's place (pan: a balance, the middle leaves it as it is) and its sends. The layers render straight into the mix, so a layer that is off its
  * defaults is taken as the difference it makes: the mix as it was before it, its change scaled after. The drone 1, the acid 2, the pluck 3 and the drums 4 (the pad 0
- * and the DX voices are in their own buffers: scaled where they are added). */
+ * has its own buffers: scaled where they are added). */
 static float mx_sv[4][BLK] EN_POOL;
 static void mx_gains(int t, float *gl, float *gr, float *sg)
 {
@@ -8294,8 +8298,6 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
         const dl_t *pd = &dl[L_PRE];
         rv_job.n = (int)n;
         rv_job.r0 = pd->i >= rv_pre ? pd->i - rv_pre : pd->i - rv_pre + pd->n;
-        rv_job.fm_on = par[P_CM_SND] >= CM_NPLAIN && cm_vol > 0.0f;
-        rv_job.fm_w = fm_ctr & (FM_R - 1);
         rv_job.pad_w = pad_ctr & (PAD_R - 1);
         pad_lk = lk_snare;
         rv_job.bass = (bal_force < 0 && c2_submit) || en_bass_c1;
@@ -8336,12 +8338,12 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
     DT(4);
     render_noise(n);
     DT(5);
-    PT(2);                                      /* pluck, the DX voices' samples, snips, noise */
+    PT(2);                                      /* VOX, snips, noise */
     bal_a = pt0_;
     PT(3);                                      /* (the wait for the pad: none since 0.14.4, the pad comes from its ring a chunk late; the column stays) */
     bal_w = pt0_ - bal_a;
     DT0();
-    {   /* the pad from a chunk ago (the ring, written by the job), with the DX voices' samples */
+    {   /* the pad from a chunk ago (the ring, written by the job) */
         float pl, pr, ps;
         const uint32_t rp = pad_ctr - PAD_D;
         mx_gains(0, &pl, &pr, &ps);
@@ -8356,7 +8358,7 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
             esend[j] += ds * 0.2f;
         }
         }
-        if (st)                                 /* the pad's stem, its own stereo before its pan; the DX voices' samples to the pluck's */
+        if (st)                                 /* the pad's stem, its own stereo before its pan */
             for (j = 0; j < n; j++) {
                 const uint32_t q = (rp + j) & (PAD_R - 1);
                 int16_t *const s = st + EN_NST * j;
@@ -8476,9 +8478,6 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
                 for (j = 0; j < n; j++)
                     bass_o[j] = acid_o[j] = rv_wl[j] = rv_wr[j] = 0.0f;
                 plate_init();
-                fm_reset();
-                for (j = 0; j < FM_R; j++)
-                    fm_fifo[j] = 0.0f;
                 break;
             }
         if (c2_fence)
@@ -8586,14 +8585,11 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
         }
     DT(13);
     PT(8);                                      /* the master: effects, dynamics, the soft clip */
-    if (rv_c2) {                                /* the other core's DX voices (they run behind the master): done before anything touches their state */
+    if (rv_c2) {                                /* the other core's audio job: done before anything touches their state */
         bal_a = pt0_;
         if (!c2_join()) {                       /* lost: its voices were its own */
             en_c2_lost++;
             pad_ring_clear(rv_job.pad_w, n);
-            fm_reset();
-            for (j = 0; j < FM_R; j++)
-                fm_fifo[j] = 0.0f;
             plate_init();
         }
         if (en_prof_clock) {
@@ -8686,13 +8682,6 @@ static void control(uint32_t n)                 /* once a chunk: the slow things
     mods_step(n);
     heads_step(n);
     fx_control(n);
-    if (par[P_CM_SND] >= CM_NPLAIN)             /* the DX voices: the patch, the tune, the keys' time */
-        fm_set_patch(par[P_CM_SND] - CM_NPLAIN);
-    fm_tune = par[P_TUNE] * 13981;
-    {   /* how long a DX note may ring on after its key is up: 0.35 s .. 2.5 s by the pluck's Decay (a bell's tail would go on for many) */
-        const float d = (float)par[P_CM_DEC] * 0.01f;
-        fm_gates(n, (int32_t)((0.35f + 2.2f * d * d) * EN_SR));
-    }
     master_dyn_set();
     reverb_set();
     en_lim_gr = 8.6859f * gr_hold;               /* 20 log10 of 1/(1 - x), near enough for the small ones: the limiter's reduction in dB */

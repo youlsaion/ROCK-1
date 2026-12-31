@@ -14,7 +14,6 @@ static const char *full_name(int p, int v)
     case P_PADTONE: return v >= 0 && v < EN_NSOUND ? EN_PAD_SOUND[v] : 0;
     case P_DR_INST: return v >= 0 && v < EN_NBASS ? EN_DRONE_SOUND[v] : 0;
     case P_AC_WAVE: return v >= 0 && v < EN_NACID ? EN_ACID_SOUND[v] : 0;
-    case P_CM_SND: return v >= 0 && v < EN_NCMSND ? EN_CM_SOUND[v] : 0;
     case P_KIT_KICK: case P_KIT_SNARE: case P_KIT_HAT: case P_KIT_PERC: return v >= 0 && v < EN_NKIT ? EN_KIT_NAME[v] : 0;
     default: return 0;
     }
@@ -50,7 +49,7 @@ int main(int argc, char **argv)
             }
             putchar(']');
         }
-        printf("],\"nplain\":%d,\"nfmfact\":%d,\"nuser\":%d,\"prglen\":%d,\"npat\":%d,\"nlane\":%d}\n", EN_NCMSND - EN_NCMFM, EN_NFMFACT, EN_NUSER, EN_PRG_LEN,
+        printf("],\"nplain\":%d,\"nfmfact\":%d,\"nuser\":%d,\"prglen\":%d,\"npat\":%d,\"nlane\":%d}\n", 12, EN_NFMFACT, EN_NUSER, EN_PRG_LEN,
                EN_NPAT, EN_NLANE);
         return 0;
     }

@@ -1,5 +1,23 @@
 # ROCK-1 memory and stability checks
 
+## 1.0.4 · Human Touch
+
+Application CRC **0x8CDC3C0D**. The image grew from 534,680 to 537,980 bytes compared with the tested JAM2 build. Static allocations are unchanged in bytes (RAM 89,536, POOL 325,952, RAMTEXT 22,368, NOINIT 15,072). The application is 13,944 bytes smaller than 1.0.3.
+
+Host stability and arrangement tests passed. Six complete arrangements from 94 to 182 BPM retained section boundaries and duration in Song Manager. Both JAM slots passed backup round trips at 1,400 notes in JAM1 and up to 2,200 notes in JAM2. Static sizes do not measure peak CPU load or long-run stability.
+
+| Region | Used (bytes) | Free (bytes) |
+|---|---:|---:|
+| Image | 537,980 | 43,584 |
+| RAM | 89,536 | 8,768 |
+| POOL | 325,952 | 18,112 |
+| RAMTEXT | 22,368 | 2,208 |
+| NOINIT | 15,072 | 624 |
+
+The maintainer completed a playing test on a physical FM-1 with the v1.0.4. USB readback matched the application CRC. The eight-hour Smart DJ result below belongs to v1.0.3.
+
+All 220 factory drafts were compared with the preceding bass build. Only Humanize changed. Six arrangements saved with values of 0, 4, 14, 29, 54 and 100 reopened with the original values. The firmware image grew by 36 bytes for the new defaults. RAM and POOL allocations were unchanged.
+
 ## 1.0.3 · Faster navigation and Band Mix
 
 Two independent local builds produced the same FM-1 package. Application CRC **0xC7BEAE0E**, USB identity **FM-1_821**. All static memory checks passed.
@@ -231,7 +249,19 @@ Object 36 occupies 0xD9000–0xDAFFF. The 3,100-byte title bank covers 220 piece
 | RAMTEXT | 22336 | 2240 |
 | NOINIT | 15024 | 672 |
 
-The working take uses two 3,516-byte pages in POOL. Flash objects 30–35 occupy 0xCD000 through 0xD8FFF. Each slot has one head and two alternating tails. For takes over 700 notes the new tail is written before the head commits. A failed write leaves the previous take available.
+The original recorder used two 3,516-byte pages in POOL and alternating tail objects for takes longer than 700 notes.
+
+## JAM2 development build after v1.0.3
+
+| Region | Used (bytes) | Free (bytes) |
+|---|---:|---:|
+| Image | 534680 | 46884 |
+| RAM | 89536 | 8768 |
+| POOL | 325952 | 18112 |
+| RAMTEXT | 22368 | 2208 |
+| NOINIT | 15072 | 624 |
+
+JAM2 uses three 3,688-byte pages in POOL (11,064 bytes total). The two recording slots still occupy flash objects 30–35 at 0xCD000 through 0xD8FFF. Each page holds up to 734 five-byte notes and a marker for the first start at or after tick 65,536. The recorder stops at 2,200 notes, tick 131,072 or the end of playback. Each tail is written to an inactive sector and verified before its head publishes the new generation. JAM1 banks retain their original layout on disk until the user saves a replacement.
 
 ## FM-1 test build 0.9.7-MEM
 

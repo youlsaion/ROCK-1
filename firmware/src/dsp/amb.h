@@ -46,10 +46,9 @@
 #define EN_NSOUND 24                   /* Keyboard */
 #define EN_NBASS 9
 #define EN_NACID 31                    /* the acid's (more: supersaws, CZs, minis) */
-#define EN_NFMFACT 30                  /* the DX7 voices of fm6.inc built in */
-#define EN_NUSER 16                     /* and the ones the player loads (SysEx, en_user_voice), after them */
-#define EN_NCMFM (EN_NFMFACT + EN_NUSER)   /* the counter-melody's six-operator FM sounds: after the plain ones */
-#define EN_NCMSND (12 + EN_NCMFM)      /* the counter-melody's sounds */
+#define EN_NFMFACT 30  /* Legacy slot offset used by project migration only. */
+#define EN_NUSER 16    /* Opaque bank size in old backups. */
+#define EN_NCMSND 58   /* Keep P_CM_SND range for saved arrangements. */
 #define EN_NCMSTYLE 10                 /* its styles */
 #define EN_NGENRE 22
 #define EN_GENRE_BLUES 1
@@ -66,18 +65,7 @@ extern const char *const EN_NOTE_NAME[12];
 extern const char *const EN_LANE_NAME[EN_NLANE];
 extern const char *const EN_PAD_SOUND[EN_NSOUND], *const EN_DRONE_SOUND[EN_NBASS], *const EN_ACID_SOUND[EN_NACID];
 extern const char *const EN_KIT_NAME[EN_NKIT];
-extern const char *EN_CM_SOUND[EN_NCMSND];     /* (the user voices' names change as they are loaded) */
 extern const char *const EN_CM_STYLE[EN_NCMSTYLE], *const EN_CM_RATE[4];
-/* the player's own DX7 voices: up to EN_NUSER, 128-byte packed records (the DX7's bulk-dump format: a 32-voice bank is 32 of them). en_user_voice may be
- * called from the main loop; the engine takes the voice between chunks. Slots fill in order (a slot may be replaced, or appended at en_user_count()). */
-int en_user_voice(int slot, const uint8_t *packed128);   /* 1 taken; 0 not (busy, or slot past the end) */
-void en_user_clear(void);                      /* all of them gone */
-int en_user_count(void);                       /* how many are loaded */
-int en_user_next(void);                        /* the slot a single voice goes to: the next free one, or the last when all are in use */
-int en_ncm_snd(void);                          /* how many pluck sounds can be chosen now: the plain ones, the built-in DX voices, the loaded ones */
-const uint8_t *en_user_get(int slot);          /* a loaded voice's 128 bytes (to store) */
-void en_voice_unpack(const uint8_t *packed128, uint8_t *voice155);   /* the DX7's two formats: for single-voice dumps (155 bytes) and the tests */
-void en_voice_pack(const uint8_t *voice155, uint8_t *packed128);
 extern volatile float en_cm_level;             /* the counter-melody's level, for the screen */
 void en_style_sounds(int16_t *par);             /* a piece stored with a style (before 1.0.27): its sounds and
                                                  * kit set as the style had them, the style cleared */
@@ -398,8 +386,6 @@ extern volatile uint8_t en_held;              /* keys held playing the voices (e
 #define EN_NPROF 10                            /* the first core's stages (amb.c render_chunk PT): ticks summed since cleared, and the chunk count last */
 extern volatile uint8_t en_bass_c1;            /* 1: the drone and the acid are rendered by the other core */
 extern volatile uint8_t en_usb_fixed;          /* 1: the USB audio is rendered at unity gain (the master knob is the speakers' alone) */
-extern volatile uint8_t en_fm_dy;              /* 1: the DY voices (human-made DX7 voices) stand in for the thirty DX voices */
-void en_fm_set_dy(int on);                     /* sets it, and the sound names (the engine reloads the patch between chunks) */
 extern int16_t *en_usb_out;                    /* where en_render writes that second output (stereo 16-bit frames, the USB stream's scale), or NULL for none this render */
 /* THE STEMS (0.16.25, the USB & MIDI page's Audio: Parts, Set): where en_render writes the parts apart, thirteen 16-bit samples a frame (EN_ST_*), or NULL for
  * none this render. Each at the USB stream's scale, dry: after its level, mutes, the kick's duck and the gate, before its pan, the echo, the reverb, the
@@ -412,7 +398,6 @@ extern int16_t *en_usb_stems;
  * the synths' effects alone, the drums dry); 2 the drums alone (Parts 3: the others dry). The speakers hear it so too while a computer records. */
 extern volatile uint8_t en_usb_fxsrc;
 extern volatile uint8_t en_chorus_c0;          /* 1: the pad's chorus runs on the first core (it decides, from its waits); */
-void en_fm_float_path(int v);                  /* tests: the DX voices' MARK I on float buses (1), or integer (0, as the firmware runs it) */
 void en_balance_force(int v);                  /* tests: -1 it decides, 0 / 1 as told */
 extern uint32_t (*en_prof_clock)(void);        /* the firmware's tick counter, for them (0: not measured) */
 extern volatile uint32_t en_prof[EN_NPROF];

@@ -39,6 +39,68 @@ static int check(const char *what, int ok)
     return ok ? 0 : 1;
 }
 
+/* Inject power loss at each page program, including every commit. */
+static int jam_transaction(void)
+{
+    static uint8_t data[3688], readback[3688];
+    for (unsigned base=30;base<=33;base+=3) {
+        for (int round=0;round<3;round++) {
+            memset(data,0,sizeof data);
+            memcpy(data,"JAM2",4);
+            data[8]=152; data[9]=8; /* 2200 */
+            data[4]=round+1;
+            if (round) for (int cut=0;cut<48;cut++) {
+                fail_after=cut;
+                for (int i=2;i>=0;i--) {
+                    data[16]=10*round+i;
+                    if (st_save(base+i,data,sizeof data)) break;
+                }
+                fail_after=-1;
+                for (int i=0;i<3;i++)
+                    if (st_load(base+i,readback,sizeof readback)!=sizeof readback ||
+                        readback[4]!=round || readback[16]!=10*(round-1)+i) return 0;
+            }
+            for (int i=2;i>=0;i--) {
+                data[16]=10*round+i;
+                if (st_save(base+i,data,sizeof data)) return 0;
+            }
+        }
+    }
+    return st_load(30,readback,sizeof readback)==sizeof readback && readback[4]==3;
+}
+
+/* First JAM2 save over a real untagged JAM1 pair. The active tail can
+ * be in either object and either physical copy, independent of the head. */
+static int jam_upgrade(void)
+{
+    static uint8_t buf[3688], checkbuf[3688];
+    for (unsigned slot=0;slot<2;slot++) for (unsigned copy=0;copy<2;copy++) {
+        memset(nor+st_sector(30,0),255,6*4096);
+        memset(buf,0,sizeof buf);
+        memcpy(buf,"JAM1",4); buf[8]=120; buf[9]=5; buf[14]=slot;
+        for(unsigned part=0;part<2;part++) {
+            unsigned obj=part?31+slot:30, c=part?copy:1-copy;
+            uint32_t base=st_sector(obj,c);
+            st_hdr_t h={ST_MAGIC,obj,c,23,3516,st_crc32(buf,3516),{~0u,~0u},0};
+            h.hcrc=st_crc32(&h,sizeof h-4);
+            memcpy(nor+base,&h,sizeof h);
+            memcpy(nor+base+256,buf,3516);
+        }
+        buf[3]='2'; buf[8]=152; buf[9]=8; buf[14]=0;
+        for(int cut=0;cut<=48;cut++) {
+            fail_after=cut;
+            for (int j=2;j>=0;j--) if (st_save(30+j,buf,sizeof buf)) break;
+            fail_after=-1;
+            for(unsigned j=0;j<(cut==48?3u:2u);j++) {
+                unsigned obj=30+j+(j && cut<48 ? slot : 0);
+                if(st_load(obj,checkbuf,sizeof checkbuf)!=(cut==48?3688:3516) ||
+                   checkbuf[3]!=(cut==48?'2':'1')) return 0;
+            }
+        }
+    }
+    return 1;
+}
+
 int main(void)
 {
     char a[600], b[600], got[600];
@@ -108,6 +170,8 @@ int main(void)
         }
         bad += check("objects in data regions, no overlaps", (int)ok);
     }
+    bad += check("two full JAM slots, 192 interrupted writes",jam_transaction());
+    bad += check("JAM1 upgrade across 192 interrupted writes",jam_upgrade());
     printf("%s\n", bad ? "STORAGE TEST FAILED" : "storage test passed");
     return bad != 0;
 }

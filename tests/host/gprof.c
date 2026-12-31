@@ -29,6 +29,6 @@ int main(int argc, char **argv)
     en_play(1);
     for (b = 0; b < 1400; b++)
         en_render(buf, 256, 2048);
-    printf("%s piece %d, pluck sound %s (%d)\n", en_genre_name(g), piece, EN_CM_SOUND[par[P_CM_SND]], par[P_CM_SND]);
+    printf("%s piece %d, pluck sound %s (%d)\n", en_genre_name(g), piece, "reserved", par[P_CM_SND]);
     return 0;
 }

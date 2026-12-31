@@ -4,7 +4,6 @@
 
   * every parameter (name, range, default, the names of its values): tests/host/gparams.c compiled against the engine
   * the unit's own pages and what their four knobs are: firmware/src/app/ui.c (VIEW_NAME, VIEW_KNOB, KNOB_LABEL)
-  * the DX7 algorithms' routing: firmware/src/dsp/fm6_core.inc (FM6_ALG)
 
     python3 tools/make_params.py            (needs cc; run it where the release is built)
 """
@@ -18,7 +17,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
 AMB_H = os.path.join(ROOT, "firmware", "src", "dsp", "amb.h")
 UI_C = os.path.join(ROOT, "firmware", "src", "app", "ui.c")
-FM6 = os.path.join(ROOT, "firmware", "src", "dsp", "fm6_core.inc")
 OUT = os.path.join(ROOT, "build", "params.json")
 
 LANES = ["Kick", "Snare", "Rim", "Hat", "Open hat", "Tom"]
@@ -74,13 +72,6 @@ def ui_tables(P):
     return groups
 
 
-def algorithms():
-    t = open(FM6, encoding="utf-8").read()
-    m = re.search(r"FM6_ALG\[32\]\[6\]\s*=\s*\{(.*?)\};", t, re.S)
-    rows = re.findall(r"\{([^{}]*)\}", m.group(1))
-    return [[int(x, 16) for x in r.split(",")] for r in rows]
-
-
 def main():
     cc = os.environ.get("CC", "cc")
     exe = os.path.join(ROOT, "build", "host", "gparams")
@@ -96,11 +87,11 @@ def main():
     ls = lambda base, k, lab: {"p": P[base] + k, "label": lab}
     tabs = [
         {"name": "Tempo & global", "sections": [
-            {"name": "Tempo", "knobs": byname["Tempo"]},
-            {"name": "Global", "knobs": byname["Global"] + pl(("P_MIDI", "MIDI out (the USB & MIDI settings page)"))},
+            {"name": "Tempo", "knobs": byname["Home"]},
+            {"name": "Global", "knobs": byname["Root / Filters"] + pl(("P_MIDI", "MIDI out (the USB & MIDI settings page)"))},
             {"name": "Scale and octave", "knobs": pl(("P_MODE", "Mode (scale)"), ("P_OCT", "Song octave"))}]},
         {"name": "Keyboard", "sections": [
-            {"name": "Keyboard", "knobs": byname["Keyboard"]},
+            {"name": "Keyboard", "knobs": byname["Keys"]},
             {"name": "Envelope (the breath)", "knobs": byname["Keys env"]},
             {"name": "LFO", "knobs": byname["Keys LFO"]},
             {"name": "Chords", "knobs": [k for k in byname["Chords"] if k["label"] != "Root"]},
@@ -139,11 +130,11 @@ def main():
     if left:                                                    # never lose a parameter: whatever no tab has yet
         tabs[-1]["sections"].append({"name": "More", "knobs": [{"p": i, "label": params[i]["n"]} for i in left]})
     other = left
-    out = {"params": params, "tabs": tabs, "alg": algorithms(), "lanes": LANES, "layers": LAYERS,
+    out = {"params": params, "tabs": tabs, "lanes": LANES, "layers": LAYERS,
            "enum": {k: v for k, v in P.items() if k in ("P_CM_SND", "P_CM_LVL", "P_NPARAMS", "P_TEMPO", "P_ROOT", "P_MODE", "P_PADTONE", "P_AC_WAVE", "P_PATTERN", "P_TUNE", "P_MIDI", "P_THEME")},
            "names": json.loads(subprocess.check_output([exe, "pieces"]).decode("utf-8"))}   # the pieces page: genres, pieces, where the DX voices start
     json.dump(out, open(OUT, "w", encoding="utf-8"), separators=(",", ":"))
-    sys.stdout.write("params.json: %d parameters, %d tabs, %d sections, %d not on any tab, %d algorithms (%d B)\n" % (len(params), len(tabs), sum(len(x["sections"]) for x in tabs), len(left), len(out["alg"]), os.path.getsize(OUT)))
+    sys.stdout.write("params.json: %d parameters, %d tabs, %d sections, %d not on any tab (%d B)\n" % (len(params), len(tabs), sum(len(x["sections"]) for x in tabs), len(left), os.path.getsize(OUT)))
 
 
 if __name__ == "__main__":

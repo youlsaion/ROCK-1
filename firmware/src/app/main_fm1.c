@@ -334,7 +334,7 @@ static void safe_main(void)
  * times a second: F0 7D 50 46 (version 1) then 34 little-endian words packed 8-to-7, F7. Nothing is sent otherwise, and a frame
  * that would have to wait for the host is dropped. The words (tel_service): sequence, ms, CPU %, CPU1 %, core2 state, xruns, late,
  * the longest render since the last frame (us), the last render, nested ticks, shed level, playing, flash writes, the last write's
- * us, crash count, renders, UI frames, the render budget (us), the longest gap between main-loop turns and the longest UI frame (us), the genre and the piece, then the first core's stages (render_chunk PT: clear, bass+acid, pluck+DX+snips+noise, wait for the pad,
+ * us, crash count, renders, UI frames, the render budget (us), the longest gap between main-loop turns and the longest UI frame (us), the genre and the piece, then the first core's stages (render_chunk PT: clear, bass+acid, VOX+snips+noise, wait for the pad,
  * merge+sidechain, drums, echoes, wait for the reverb, master; us) and the chunks they cover, then the timer interrupt's time (nested in renders, outside). */
 static uint32_t tel_gap_us, tel_ui_us;              /* the longest since the last frame */
 /* BENCH. On request (F0 7D 50 46 02 F7, tools/fm1log.py --bench) the chip times a handful of loops with the interrupts off (a glitch in
@@ -453,74 +453,31 @@ static uint32_t bk_wait_obj = 0xFFFFFFFFu;       /* an object being written (the
 static int bk_obj_ok(uint32_t obj) { return obj < OBJ_NOBJ && obj != OBJ_PANEL; }
 static void bk_ack_put(uint32_t obj, uint32_t idx, uint32_t status) { bk_ack_n = (uint8_t)bk_build_ack(bk_ack, obj, idx, status); }
 
-/* THE PLAYER'S DX7 VOICES. usb.c collects a DX7 SysEx (a 32-voice bulk dump: the first EN_NUSER voices replace the loaded ones; a single voice, appended; or
- * ours, F0 7D 50 56 slot 128-bytes checksum F7: one slot, or 7F alone to clear), here it is checked and handed to the engine, and the UI keeps them. */
-static void dx_service(void)
+static void restore_service(void)
 {
-    uint32_t i, k, sum = 0;
-    uint8_t b[128], ack[7];
-    int kind, r;                                     /* r: the voices taken; -1 a bad checksum; -2 not taken */
-    if (dx_state != 2u)
+    if (restore_state != 2u)
         return;
     RING_PUBLISH();
-    kind = dx_kind;
-    if (kind == 5) {                                 /* a chunk of a restore: taken into bk_buf, answered */
+    {
         bk_chunk_t c;
         uint8_t f[8];
-        int st = bk_parse_chunk(dx_buf, dx_pos, &c);
-        const uint32_t obj = dx_pos > 4u ? dx_buf[4] & 0x7Fu : 0u;
+        int st = bk_parse_chunk(restore_buf, restore_pos, &c);
+        const uint32_t obj = restore_pos > 4u ? restore_buf[4] & 0x7Fu : 0u;
         if (st == 0 && ((!bk_obj_ok(c.obj) && c.obj!=125u) || bk_rd_obj!=0xffffffffu || ui_restore_state() == 1 || bk_accept(&bk_sess, bk_buf, &c) != 0))
             st = 2;
-        dx_state = 0;
+        restore_state = 0;
         usb_sysex_try(f, bk_build_ack(f, obj, st == 0 ? c.idx : 0x7Eu, (uint32_t)st));
-        return;
     }
-    if (kind == 1) {                                 /* bulk: 5 header bytes, 4096 data, the checksum */
-        for (i = 0; i < 4096u; i++)
-            sum += dx_buf[5u + i];
-        if (((sum + dx_buf[5u + 4096u]) & 0x7Fu) != 0u) {
-            r = -1;
-        } else {
-            en_user_clear();
-            for (r = 0, k = 0; k < EN_NUSER; k++)
-                r += en_user_voice((int)k, dx_buf + 5u + k * 128u);
-        }
-    } else if (kind == 2) {                          /* a single voice: 155 bytes, packed, appended */
-        for (i = 0; i < 155u; i++)
-            sum += dx_buf[5u + i];
-        if (((sum + dx_buf[5u + 155u]) & 0x7Fu) != 0u) {
-            r = -1;
-        } else {
-            en_voice_pack(dx_buf + 5u, b);
-            r = en_user_voice(en_user_next(), b) ? 1 : -2;
-        }
-    } else if (kind == 3) {                          /* ours: one slot */
-        for (i = 0; i < 128u; i++)
-            sum += dx_buf[4u + i];
-        if (((sum + dx_buf[4u + 128u]) & 0x7Fu) != 0u)
-            r = -1;
-        else
-            r = en_user_voice(dx_buf[3], dx_buf + 4u) ? 1 : -2;
-    } else {
-        en_user_clear();
-        r = 0;
-    }
-    ui_voices_changed(r, kind);
-    ack[0] = 0xF0, ack[1] = 0x7D, ack[2] = 0x50, ack[3] = 0x57, ack[4] = (uint8_t)kind, ack[5] = r < 0 ? 0x7Fu : (uint8_t)r, ack[6] = 0xF7;
-    dx_state = 0;                                    /* dx_buf free before the answer goes, so the next voice the answer releases is never dropped */
-    usb_sysex_try(ack, sizeof ack);                  /* the answer: the page waits for it before the next voice */
 }
 
-/* THE EDITOR (web/editor): parameter changes, a dump of every parameter, a voice read back. Changes are applied as the knobs would; a dump goes out in
- * frames of up to 24 parameters (F0 7D 50 51 first-hi first-lo count, then each value + 8192 as two 7-bit bytes, F7), a frame a turn of the loop as the
- * USB queue has room; a voice goes back as F0 7D 50 58 slot loaded [128 bytes, a checksum] F7 (no bytes when the slot is empty). */
 static void px_service(void)
 {
-    static uint32_t dump_i = 0xFFFFFFFFu, vox_req = 0xFFFFFFFFu;
+    static uint32_t dump_i = 0xFFFFFFFFu;
     static uint32_t names_revision;
     static uint8_t names_read, create_ready;
     static uint8_t about_req;                        /* the pieces page asked what this firmware is */
-    uint8_t f[PX_FRAME_MAX];                         /* the longest frame (a voice) fits: dx_proto.h, checked by tests/host/dxproto_test.c */
+    _Static_assert(PX_FRAME_MAX >= BK_FRAME_MAX, "backup frame capacity");
+    uint8_t f[PX_FRAME_MAX];
     while (px_r != px_w) {
         const uint32_t e = px_q[px_r % PX_N];
         RING_PUBLISH();
@@ -529,8 +486,6 @@ static void px_service(void)
             ui_param_set((int)(e >> 14 & 0x3FFFu), (int)(e & 0x3FFFu) - 8192);
         else if (e >> 28 == 2u)
             dump_i = 0;
-        else if (e >> 28 == 3u)
-            vox_req = e & 0x7Fu;
         else if (e >> 28 == 4u) {                        /* backup: send an object (a restore under way is dropped) */
             const uint32_t obj = e & 0x7Fu;
             /* Read-only probes: 127 = seven-bit restore, 126 = live title sync. */
@@ -591,7 +546,7 @@ static void px_service(void)
             about_req = 1;
         }
     }
-    if (about_req && usb_sysex_try(f, bk_build_about(f, (uint32_t)P_NPARAMS, (uint32_t)EN_NGENRE, (uint32_t)en_user_count())) == 0)
+    if (about_req && usb_sysex_try(f, bk_build_about(f, (uint32_t)P_NPARAMS, (uint32_t)EN_NGENRE, 0u)) == 0)
         about_req = 0;
     if (bk_wait_obj != 0xFFFFFFFFu && ui_restore_state() >= 2) {   /* the written object's answer */
         bk_restored |= ui_restore_state() == 2;
@@ -615,12 +570,6 @@ static void px_service(void)
             vals[k] = ui_param_get((int)(dump_i + k));
         if (usb_sysex_try(f, px_build_dump(f, dump_i, vals, n)) == 0)
             dump_i += n;
-    }
-    if (vox_req != 0xFFFFFFFFu) {
-        const uint32_t loaded = (uint32_t)en_user_count();
-        const uint8_t *d = vox_req < loaded ? en_user_get((int)vox_req) : 0;
-        if (usb_sysex_try(f, px_build_voice(f, vox_req, loaded, d)) == 0)
-            vox_req = 0xFFFFFFFFu;
     }
 }
 
@@ -1024,7 +973,7 @@ static void fm1_main(void)
         main_where = 2;
         ota_service();                              /* M-UPGRADE handshake (other SysEx is dropped) */
         tel_service();
-        dx_service();
+        restore_service();
         px_service();
         main_where = 0;
         if (usb.ota_req) {

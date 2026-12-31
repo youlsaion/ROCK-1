@@ -94,13 +94,10 @@ static uint32_t take_hash(uint32_t x)
 static void take_reset_voice(void)
 {
     take_internal = 0;
-    cm_wait = cm_i = cm_alt = cm_sync = cm_k = 0;
+    cm_wait = cm_i = cm_sync = cm_k = 0;
     mo_sig = 0xffff; mo_sec = 0xff; mo_h = 0;
     mo_reset();
-    for (int i = 0; i < 2; i++) {
-        cm[i].env = cm[i].ph = 0;
-        cm[i].inc = 0;
-    }
+    cm[0].env = cm[0].ph = cm[0].inc = 0;
     vox.hold = vox.ringing = 0;
     vox.breath = vox.onset = vox.vowel = vox.vib = vox.grit = vox.air = vox.rasp = vox.spread = 0;
     vox.reg = vox.bend = 1.0f;
@@ -256,6 +253,10 @@ static void chorus_hook(int st, int32_t sw)
     while (note>86) note-=12;
     while (note<54) note+=12;
     float vel=st ? .76f : bar ? .86f : .96f;
+    if (expressive() && last_chorus && !en_hold && tk[TK_VAR]) {
+        if (st && note<=70 && en_part_bar+2>=en_part_length(PART_CHORUS)) note+=12;
+        vel*=1.04f;
+    }
     take_internal=1;
     if (sw>0) { cm_wait=sw; cm_pnote=note; cm_pvel=vel; }
     else take_trigger(note,vel);

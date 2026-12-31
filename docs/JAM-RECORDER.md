@@ -1,10 +1,10 @@
 # JAM Recorder
 
-<!-- footer: ROCK-1 v1.0.3 · I-ON SIDE-B · youlsa@i-on.net -->
+<!-- footer: ROCK-1 v1.0.4 · I-ON SIDE-B · youlsa@i-on.net -->
 
-**v1.0.2** · The recorder was tested on a physical M-VAVE FM-1 in v0.9.8.
+**v1.0.4** · The recorder now holds 800 more notes per slot. Back up both takes before upgrading. Keep that backup if you might return to v1.0.3.
 
-The recorder saves the notes you play on VOX, KEYS and BASS. It can keep **two performances of up to 1,400 notes each** across the entire library. The 18 My Songs slots hold arrangements.
+The recorder saves the notes you play on VOX, KEYS and BASS. It can keep **two performances of up to 2,200 notes each** across the entire library. The 18 My Songs slots hold arrangements.
 
 ## Record, save and listen
 
@@ -42,7 +42,7 @@ Recording a second pass starts a fresh take. To add a different instrument in th
 
 - **REPLACE TAKE?** A take is still unsaved. Tap REC again within 1.8 seconds to discard it and start over. To keep it, let the prompt expire and save first.
 - The note counter and bar turn yellow at 1,120 notes (80%) and red at 1,330 (95%).
-- **JAM FULL** appears at 1,400 notes. Release the keys to finish recording. You can keep playing over the band. Further notes stay out of the take. Tap **SAVE** before changing songs.
+- **JAM FULL** appears at 2,200 notes. Release the keys to finish recording. You can keep playing over the band. Further notes stay out of the take. Tap **SAVE** before changing songs.
 - **SAVE JAM ON** names the song that owns a pending take. Return to that song before saving.
 - **JAM MEMORY FULL** means both recording slots are occupied. Check the replacement choices below.
 
@@ -83,6 +83,8 @@ Leave JAM with **HOME** before connecting the FM-1 to the computer. Reconnect in
 
 ## Timing, capacity and export
 
-The recorder captures instrument, pitch, duration and accent at 96 ticks per quarter note. Chord tones count individually. Each take holds up to 1,400 notes or about 170 bars in 4/4, whichever comes first. A single note can last up to 16,383 ticks. Recording ends when playback loops. Use the internal clock to record. Playback follows tempo and key changes. Keep the original meter.
+Both slots read the original JAM1 recordings and backups. Loading a take leaves its stored data untouched. Saving a new or modified take uses JAM2. Use the updated Song Manager, emulator and installer to open or restore these backups. Keep your original backup if you plan to return to earlier firmware, which cannot read JAM2.
+
+The recorder captures instrument, pitch, duration and accent at 96 ticks per quarter note. Chord tones count individually. Each take holds up to 2,200 notes or about 341 bars in 4/4, whichever comes first. A single note can last up to 16,383 ticks. Recording ends when playback loops. Use the internal clock to record. Playback follows tempo and key changes. Keep the original meter.
 
 Pitch bend, modulation and knob movements are live only. Sustain extends the recorded note lengths. For separate band and JAM tracks, choose **Load Song → Download MIDI**. To hear the ROCK-1 sounds in a stereo mix, choose **Download WAV**. In **Mixer**, solo JAM to hear the recording or select **Download stems ZIP** for aligned audio tracks. Reset the mixer before exporting the full band. Generated keyboard timing corrections do not alter recorded JAM gates.
