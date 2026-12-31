@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [docs/ROCK-1-Cheatsheet.pdf, tools/pages_release.py, tools/song_manager.py, web/manager/**, web/fm1backup.js, web/rockbridge.js, .github/workflows/pages.yml]
+    paths: [docs/ROCK-1-Cheatsheet.pdf, tools/pages_release.py, tools/check_pages.py, tools/song_manager.py, web/manager/**, web/fm1backup.js, web/rockbridge.js, .github/workflows/pages.yml]
 
 permissions:
   contents: read
@@ -18,6 +18,10 @@ jobs:
   package:
     if: github.event_name != 'release' || !github.event.release.prerelease
     runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.build.outputs.publish }}
+      tag: ${{ steps.build.outputs.tag }}
+      hashes: ${{ steps.manifest.outputs.hashes }}
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
@@ -27,6 +31,8 @@ jobs:
           sparse-checkout: |
             docs/ROCK-1-Cheatsheet.pdf
             tools/pages_release.py
+            tools/check_pages.py
+            web/hub/firmware.json
             tools/song_manager.py
             web/manager/
             web/fm1backup.js
@@ -34,21 +40,31 @@ jobs:
             assets/fonts/
             assets/ion-side-b.png
           sparse-checkout-cone-mode: false
-      - name: Verify the latest stable release and assemble Pages
+      - id: build
+        name: Verify the latest stable release and assemble Pages
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 tools/pages_release.py
       - name: Apply matching Song Manager interface updates
+        if: steps.build.outputs.publish == 'true'
         run: python3 tools/song_manager.py --refresh-page
+      - id: manifest
+        if: steps.build.outputs.publish == 'true'
+        env:
+          EXPECTED_TAG: ${{ steps.build.outputs.tag }}
+        run: python3 tools/check_pages.py
       - uses: actions/upload-pages-artifact@v4
+        if: steps.build.outputs.publish == 'true'
         with:
           path: build/pages
 
   deploy:
     needs: package
+    if: needs.package.outputs.publish == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 18
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
@@ -58,3 +74,14 @@ jobs:
       - name: Publish verified site
         id: deployment
         uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/check_pages.py
+          sparse-checkout-cone-mode: false
+      - name: Verify public emulator, Song Manager and cheat sheet
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+          EXPECTED_TAG: ${{ needs.package.outputs.tag }}
+          EXPECTED_HASHES: ${{ needs.package.outputs.hashes }}
+        run: python3 tools/check_pages.py

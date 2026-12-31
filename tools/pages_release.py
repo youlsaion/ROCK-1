@@ -70,4 +70,17 @@ if __name__ == "__main__":
         return subprocess.check_output(["gh", "api", f"{base}/assets/{asset['id']}",
                                         "-H", "Accept: application/octet-stream"])
 
-    assemble(latest, download)
+    tag = latest["tag_name"]
+    # Do not deploy a stale release from the push preceding publication.
+    publish = True
+    if os.environ.get("GITHUB_EVENT_NAME") == "push":
+        pending = json.loads(Path("web/hub/firmware.json").read_text())["version"]
+        publish = tag == "v" + pending
+    if publish:
+        assemble(latest, download)
+    else:
+        print(f"Waiting for v{pending} release (latest stable is {tag})")
+    if "GITHUB_OUTPUT" in os.environ:
+        with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+            print(f"publish={str(publish).lower()}", file=out)
+            print(f"tag={tag}", file=out)

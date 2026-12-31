@@ -10,6 +10,6 @@
   "image": "docs/img/midnight-stage.jpg",
   "color": "#FFD447",
   "cheat": "https://youlsaion.github.io/ROCK-1/cheatsheet.pdf",
-  "sounds": "ROCK-1 synthesizes its drums, bass, keyboards and virtual vocals in real time. No DX/DY patch banks are bundled.",
+  "sounds": "none",
   "verify": "hub-b083f115"
 }
