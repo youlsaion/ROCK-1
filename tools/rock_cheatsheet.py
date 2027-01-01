@@ -57,7 +57,7 @@ c.drawImage('assets/ion-side-b.png', 425, h-80, width=156, height=156*2/3)
 c.restoreState()
 label(502, 58, 'The other side of I-ON Communications.', 9, 'M', navy, True, 175)
 
-label(24,84,'Start your first song',19,'C',navy)
+label(24,84,'Start here!',19,'C',navy)
 c.saveState()
 for edge,mid,color in [(24,430,'#FFF2C4'),(571,436,red)]:
     wave=c.beginPath()
@@ -98,8 +98,6 @@ c.setLineWidth(2)
 c.circle(433,h-131.5,13,stroke=1,fill=1)
 c.restoreState()
 label(433,135.5,'or',13,'B',white,True)
-for divider in (155,289):
-    box(divider,105,0.8,53,'#DBC681')
 box(297,120,48,21,gold)
 for i,(title,control,tip) in enumerate([
         ('01   Choose genre','GLO + PRESETS','Hold GLO and turn.'),
@@ -111,46 +109,39 @@ for i,(title,control,tip) in enumerate([
     label(x+9,112,title,12.2,'B',fg,limit=114)
     label(x+9,136,control,15.1,'C',fg,limit=114)
     label(x+9,155,tip,10.5,'M',fg,limit=114)
-# Keep the two playback paths above the shared controls.
-box(24,181,547,44,mist)
-for x in (214,365):
-    box(x,189,0.8,28,'#A6BCC8')
-for x,key,action in [
-        (119,'Hold OCT− / OCT+','Previous / next song'),
-        (290,'SEL + ARP','K2  ·  Notes or degrees'),
-        (468,'Hold SEL + turn K1','HOME  ·  Humanize starts at 25–35')]:
-    label(x,199,key,13,'B',blue,True,180)
-    label(x,215,action,11,'M',navy,True,192)
+# Both playback paths use the same song navigation shortcut.
+shortcut='Hold OCT− / OCT+'
+action='Previous / next song'
+shortcut_size=10
+key_w=fonts.stringWidth(shortcut,'B',shortcut_size)
+action_w=fonts.stringWidth(action,'M',shortcut_size)
+start=(w-key_w-action_w-18)/2
+label(start,188,shortcut,shortcut_size,'B',blue)
+label(start+key_w+18,188,action,shortcut_size,'M',grey)
 
-label(24,241,'Keep a DJ take',12,'B',red)
-label(112,241,'Stop  /  Hold SAVE  /  Recently Played  /  SAVE  /  Turn SELECT  /  SAVE',11,'M',ink,limit=452)
-label(24,262,'Jam!!',18,'C',navy)
-label(305,261,'2 slots  ·  Up to 2,200 notes each',11,'B',blue,limit=260)
-for x,key,tip,color in [
-        (24,'ARP','Press ARP and play the keys.',navy),
-        (305,'REC','Tap REC to record your part.',red)]:
-    box(x,269,46,24,color)
-    label(x+23,285,key,13,'C',white,True)
-    label(x+55,285,tip,13,'M',ink,limit=211)
+label(24,238,'Jam!!',18,'C',navy)
+# Keep the button and description columns aligned across both rows.
+for col,row,key,tip,color in [
+        (0,0,'ARP','Press ARP and play the keys.',navy),
+        (1,0,'REC','Tap REC to record your part.',red),
+        (0,1,'SELECT','Turn to navigate.',navy),
+        (1,1,'HOME','Hold for settings.',navy)]:
+    x=24+281*col
+    y=254+42*row
+    box(x,y,70,24,color)
+    label(x+35,y+16,key,13,'C',white,True)
+    label(x+81,y+16,tip,13,'M',ink,limit=185)
 
-box(24,313,547,0.8,'#A6BCC8')
-box(24,323,70,24,navy)
-label(59,339,'SELECT',13,'C',white,True)
-label(103,339,'Turn for Keys, Bass, VOX, Drums and more.',14,'M',ink,limit=260)
-box(371,323,58,24,navy)
-label(400,339,'HOME',13,'C',white,True)
-label(438,339,'Hold for settings.',14,'M',ink,limit=133)
-box(24,357,547,1,'#8ACCF7')
 link='https://youlsaion.github.io/ROCK-1/emu/'
 qr=QrCodeWidget(link,barBorder=2)
 size=qr.getBounds()[2]
 d=Drawing(44,44,transform=[44/size,0,0,44/size,0,0])
 d.add(qr)
-renderPDF.draw(d,c,23,h-410)
-label(77,384,'WEB EMULATOR',11,'C',navy)
-label(77,400,'Scan or click, then choose Switch on.',10.5,'M',blue)
-c.linkURL(link,(22,h-412,266,h-367),relative=1)
-label(307,384,'FULL MANUAL  /  GITHUB',11,'C',red)
-label(307,400,'youlsa    •    I-ON SIDE-B    •    youlsa@i-on.net',10.5,'M',grey)
-c.linkURL('https://github.com/youlsaion/ROCK-1/blob/main/docs/MANUAL.md',(305,h-410,570,h-368),relative=1)
+renderPDF.draw(d,c,23,h-402)
+label(77,376,'WEB EMULATOR',11,'C',navy)
+label(77,392,'Scan or click, then choose Switch on.',10.5,'M',blue)
+c.linkURL(link,(22,h-404,266,h-359),relative=1)
+label(307,376,'FULL MANUAL  /  GITHUB',11,'C',red)
+label(307,392,'youlsa    •    I-ON SIDE-B',10.5,'M',grey)
+c.linkURL('https://github.com/youlsaion/ROCK-1/blob/main/docs/MANUAL.md',(305,h-402,570,h-360),relative=1)
 c.save()
