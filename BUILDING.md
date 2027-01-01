@@ -9,6 +9,10 @@ ROCK-1 builds on Linux x86-64 (or macOS/Windows through Docker or WSL: JieLi's t
 | `build/amb-VERSION.fwsc` | the installable package (app + loader) |
 | `build/emu/` | the browser emulator (WebAssembly) |
 
+## Bluetooth Audio
+
+Run the normal tools/build.py command below. It stages the hardware sources in a temporary directory, applies tools/bt_audio/inject.py using the bundled upstream sources and checks the resulting image and memory limits. The packed font stays in the device image. Host and web builds use the original font and system audio. The Bluetooth settings page is hardware only.
+
 ## Prerequisites
 
 - Python 3.10 or later with Pillow (`pip3 install Pillow`).

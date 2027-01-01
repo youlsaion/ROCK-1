@@ -1,5 +1,19 @@
 # ROCK-1 memory and stability checks
 
+## 1.0.6 · Bluetooth Audio
+
+| Area | Used (bytes) | Free | Minimum free |
+|---|---:|---:|---:|
+| Image | 553,372 | 28,192 | 16,384 |
+| RAM | 95,616 | 2,688 | 2,048 |
+| Pool | 335,128 | 8,936 | 8,192 |
+| RAM text | 22,368 | 2,208 | 1,024 |
+| No-init | 15,072 | 624 | 512 |
+
+The FM-1 test candidate streamed 60 min 11 s of Smart DJ music. Mean audio rendering occupied 63.89% of the block budget, excluding foreground encoding, radio and UI. The highest block used 11,418 of 11,609 µs (SOUTH 01). Minimum free main and interrupt stacks were 19,356 and 5,220 bytes.
+
+Of 419,722 local submissions, five intervals reached 30 ms, one reached 112 ms. Peak PCM occupancy was 3/8 and packet occupancy 20/56. No new XRUNs, late renders, local drops, reconnects or crashes were recorded. Some USB polls timed out. These are device counters, not receiver loss or an overnight test. The release app differs from the tested image only in the two version strings.
+
 ## 1.0.5 · Smart DJ history
 
 Application CRC **0x38B80C61**. The ten-entry history uses fixed storage. Compared with 1.0.4, the image grew 3,372 bytes, RAM grew 16 bytes and POOL grew 4,392 bytes. History capture runs on the UI side after the audio thread starts a take. The flash format is unchanged.

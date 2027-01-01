@@ -1,6 +1,6 @@
 # ROCK-1 PC Song Manager
 
-**ROCK-1 1.0.5 · PC Song Manager and FM-1 firmware**
+**ROCK-1 1.0.6 · PC Song Manager and FM-1 firmware**
 
 Click **ROCK-1 ↗** in the header to open the [GitHub project](https://github.com/youlsaion/ROCK-1) in a new tab.
 
@@ -41,7 +41,7 @@ Try **PSYROCK 01 · Painted Sky** in Pattern A. Near the end of bar 2, the two g
 
 ### Share a backing
 
-Open **Share backing** and scan the QR code or choose **Copy link**. The QR code is generated locally and requires the v1.0.5 web player. On a phone, **Play Along** starts the shared practice range. **Guitar Practice** opens the neck and **Open Song Manager** takes you to the editor. Playback waits for your tap.
+Open **Share backing** and scan the QR code or choose **Copy link**. The QR code is generated locally and requires the v1.0.5 web player or later. On a phone, **Play Along** starts the shared practice range. **Guitar Practice** opens the neck and **Open Song Manager** takes you to the editor. Playback waits for your tap.
 
 ![Play Along on a phone with the first four bars of Painted Sky](img/rock-play-along.png)
 

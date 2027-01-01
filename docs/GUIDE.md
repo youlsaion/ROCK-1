@@ -1,12 +1,14 @@
 # Your first session with ROCK-1
 
-<!-- footer: ROCK-1 v1.0.5 · I-ON SIDE-B · youlsa@i-on.net -->
+<!-- footer: ROCK-1 v1.0.6 · I-ON SIDE-B · youlsa@i-on.net -->
 
-[Watch the 60-second ROCK-1 1.0 tour on YouTube](https://www.youtube.com/watch?v=T1nXDHk6l-Y)
+[Watch the 72-second ROCK-1 1.0.6 tour on YouTube](https://www.youtube.com/watch?v=rnqX1Rev0xg)
 
-For the sounds and controls described here, use the v1.0.5 emulator. See [Recently Played](MANUAL.md#recently-played) to keep a DJ take before powering off. Press LFO for Vocal and again for Bass.
+For the sounds and controls described here, use the v1.0.6 emulator. See [Recently Played](MANUAL.md#recently-played) to keep a DJ take before powering off. Press LFO for Vocal and again for Bass.
 
 Start with the volume low. On the FM-1, plug in headphones or connect the output to a mixer. In the browser, click **Switch on**. ROCK-1 waits on HOME and recalls the last genre piece or My Songs slot you played.
+
+**[Bluetooth Audio](MANUAL.md#bluetooth-audio) on the FM-1** — Put the speaker in pairing mode. Press **GLO + PLAY**, turn **K1** right, choose with **K2** and press **SEL**. Wait for **STREAMING**. Use wired output for live JAM.
 
 ## Start with Painted Sky
 

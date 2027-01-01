@@ -48,7 +48,7 @@ gold = '#FFDA55'
 box(0, 0, 409, 58, navy)
 label(24, 39, 'ROCK-1', 30, 'C', white)
 label(163, 25, 'LIVE CHEAT SHEET', 13, 'C', gold)
-label(163, 42, 'M-VAVE FM-1    /    v1.0.5', 10, 'B', white)
+label(163, 42, 'M-VAVE FM-1    /    v1.0.6', 10, 'B', white)
 c.saveState()
 clip = c.beginPath()
 clip.rect(409, h-49, w-409, 49)
@@ -131,6 +131,9 @@ for col,row,key,tip,color in [
     box(x,y,70,24,color)
     label(x+35,y+16,key,13,'C',white,True)
     label(x+81,y+16,tip,13,'M',ink,limit=185)
+
+label(24,346,'GLO + PLAY',12,'C',navy)
+label(120,346,'Bluetooth Audio     K1 scan    /    K2 choose    /    SEL connect',12,'B',ink,limit=450)
 
 link='https://youlsaion.github.io/ROCK-1/emu/'
 qr=QrCodeWidget(link,barBorder=2)

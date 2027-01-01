@@ -1,6 +1,6 @@
 # ROCK-1 · VOX and seeds
 
-**v1.0.5** · The FM-1 synthesizes a wordless lead locally. It uses no recorded vocals, lyrics or network service.
+**v1.0.6** · The FM-1 synthesizes a wordless lead locally. It uses no recorded vocals, lyrics or network service.
 
 ## Hear the band respond
 

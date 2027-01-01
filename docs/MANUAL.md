@@ -1,10 +1,10 @@
 # ROCK-1
 
-**v1.0.5** · M-VAVE FM-1 · youlsa · I-ON SIDE-B
+**v1.0.6** · M-VAVE FM-1 · youlsa · I-ON SIDE-B
 
 **Human Touch** works automatically during song playback. Try Backroad King in CLASSIC. Listen to the hats and bass in the first verse, then compare the second verse. In automatic accompaniment, keys leave space around the vocal line. Listen for a cymbal accent and a higher keyboard part as the band enters the final chorus. The tempo and bar count stay fixed.
 
-[Watch the 60-second ROCK-1 1.0 tour on YouTube](https://www.youtube.com/watch?v=T1nXDHk6l-Y)
+[Watch the 72-second ROCK-1 1.0.6 tour on YouTube](https://www.youtube.com/watch?v=rnqX1Rev0xg)
 
 Press **PLAY** to hear the current song or **SEL + PLAY** to start Smart DJ. Press **ARP** to play along on the FM-1 or a connected MIDI keyboard. Press **PLAY** again to stop.
 
@@ -16,9 +16,33 @@ The band has four tracks. Keyboard supplies harmony, Bass follows the chords, Dr
 
 Turn **SELECT** all the way right, one click past JAM. The Midnight Stage cover shows the installed version at bottom left and the I-ON SIDE-B logo at bottom right. Turn one click left to return to JAM or tap **HOME** for the chord display.
 
-![Midnight Stage cover with v1.0.5 and the I-ON SIDE-B mark](img/rock-midnight-stage.png)
+![Midnight Stage cover with the version and the I-ON SIDE-B mark](img/rock-midnight-stage.png)
 
 The cover stays on screen with the screensaver suspended. **PLAY** starts or stops the band. **SEL + PLAY** toggles Smart DJ. Hold **OCT−** or **OCT+** for 0.6 seconds to skip songs in Smart DJ. To check the DJ indicator or the current song, tap **HOME**. Leave the cover before adjusting K1–K4. Finish any JAM recording before leaving JAM.
+
+## Bluetooth Audio
+
+**One guitar amp. A whole band.** Plug your guitar into a Bluetooth guitar amp and send the backing band from your FM-1 to the same amp. You can also listen to Smart DJ on a Bluetooth speaker or headphones.
+
+1. Put the receiver in audio pairing mode. On the FM-1, hold **GLO** and press **PLAY**.
+2. For first pairing, turn **K1** right to scan. Choose a device with **K2** and press **SEL**.
+3. Wait for **STREAMING**. Press **HOME** and then **PLAY** for the current song or **SEL + PLAY** for Smart DJ.
+
+Use **K3** to line up the chord display with the sound. **K4** controls automatic reconnection. Bluetooth audio output is a hardware feature. Use wired audio for live JAM to avoid wireless delay.
+
+The FM-1 sends stereo audio over Bluetooth Classic (A2DP/SBC). It does not receive audio from a phone. BLE MIDI keyboards use a separate connection. On an amp, select the audio pairing mode, which may be separate from its remote control app. Start at a low volume. The local output fades down as streaming begins and returns after disconnection.
+
+| Control | What it does |
+|---|---|
+| GLO + PLAY | Open Bluetooth Audio without changing transport. You can also hold HOME and turn SELECT four steps clockwise. |
+| K1 | Turn right to enable output. AUTO tries a saved speaker first. Turn left to switch output off and cancel retries. |
+| K2 and SEL | While streaming, turn K2 to browse, then press SEL on SWITCH TO. For an undiscovered speaker, choose Scan again and press SEL. Scanning disconnects the current speaker. |
+| K3 | Delay the on-screen chords and position by 0–500 ms in 10 ms steps. This does not shorten the audio delay. |
+| K4 | Toggle AUTO. When enabled, the FM-1 retries the last saved receiver. Turning AUTO off stops automatic retries. |
+
+**If the receiver is missing**, disconnect it from other audio sources, return it to pairing mode and use Scan again. For a fresh pairing, select Forget all and press SEL twice within 3.5 seconds. Turn K2 to cancel before confirming.
+
+**Before switching off**, stop playback and wait for the save message to clear. Disconnect if prompted. Only the last successful pairing is retained across restarts. Song backups exclude the speaker bond. The web emulator uses your computer's audio output.
 
 ## Contents
 
@@ -36,7 +60,7 @@ The cover stays on screen with the screensaver suspended. **PLAY** starts or sto
 
 ## 1. Installation and recovery
 
-**Check the version first.** Choose the installer that matches your firmware on [GitHub Releases](https://github.com/youlsaion/ROCK-1/releases). This guide covers v1.0.5. The full-screen neck and green targets require v1.0.2. Check the installed version on the second startup screen. Shared backing links require PC Song Manager 1.0.1 or later.
+**Check the version first.** Choose the installer that matches your firmware on [GitHub Releases](https://github.com/youlsaion/ROCK-1/releases). This guide covers v1.0.6. The full-screen neck and green targets require v1.0.2. Check the installed version on the second startup screen. Shared backing links require PC Song Manager 1.0.1 or later.
 
 **Back up before installing.** If you already run ROCK-1, stop playback and save any pending JAM. In the matching PC Song Manager, choose **Connect FM-1 → Save backup**. Keep the downloaded file. Close the manager before opening the installer. Flashing can erase data or leave the FM-1 unable to start.
 

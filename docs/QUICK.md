@@ -1,8 +1,10 @@
 # ROCK-1 quick reference
 
-<!-- footer: ROCK-1 v1.0.5 · I-ON SIDE-B · youlsa@i-on.net -->
+<!-- footer: ROCK-1 v1.0.6 · I-ON SIDE-B · youlsa@i-on.net -->
 
-[Watch the 60-second ROCK-1 1.0 tour on YouTube](https://www.youtube.com/watch?v=T1nXDHk6l-Y)
+[Watch the 72-second ROCK-1 1.0.6 tour on YouTube](https://www.youtube.com/watch?v=rnqX1Rev0xg)
+
+**[Bluetooth Audio](MANUAL.md#bluetooth-audio) on the FM-1** — Put the speaker in pairing mode. Press **GLO + PLAY**, turn **K1** right, choose with **K2** and press **SEL**. Wait for **STREAMING**. Use wired output for live JAM.
 
 ## On HOME
 

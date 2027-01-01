@@ -1,8 +1,8 @@
 # JAM Recorder
 
-<!-- footer: ROCK-1 v1.0.5 · I-ON SIDE-B · youlsa@i-on.net -->
+<!-- footer: ROCK-1 v1.0.6 · I-ON SIDE-B · youlsa@i-on.net -->
 
-**v1.0.5** · Each slot holds 2,200 notes, the same capacity as v1.0.4. Back up both takes before upgrading. Keep that backup if you might return to v1.0.3.
+**v1.0.6** · Each slot holds 2,200 notes, the same capacity as v1.0.4. Back up both takes before upgrading. Keep that backup if you might return to v1.0.3.
 
 The recorder saves the notes you play on VOX, KEYS and BASS. It can keep **two performances of up to 2,200 notes each** across the entire library. The 18 My Songs slots hold arrangements.
 

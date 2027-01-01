@@ -53,3 +53,7 @@ The BLE implementation in `firmware/hal/ble/` comes from [fm1-base bt/ble](https
 ### Song Manager QR encoder
 
 [QR Code Generator for JavaScript](web/manager/qrcode.js) 1.4.4 by Kazuhiko Arase, copyright 2009, MIT. The full license is included in the source and the standalone HTML.
+
+## Bluetooth Audio source
+
+The device build includes source from [fm1-base](https://github.com/tidelands/fm1-base/tree/30ec73719322a81822e74907e08712e9a22a92f3) and [felucca-bsp](https://github.com/hugelton/felucca-bsp/tree/3c3261b4177a6bf0e015f0b1bcacf21a2f61f18c). See [fm1-base notices](tools/bt_audio/base/NOTICE), [BSP notices](tools/bt_audio/base/bsp/NOTICE), and the LICENSE, LICENSES and LICENSING.md files alongside them. The ROCK-1 adaptations are distributed with the combined GPL-3.0-only firmware. See [source for v1.0.6](https://github.com/youlsaion/ROCK-1/tree/v1.0.6).

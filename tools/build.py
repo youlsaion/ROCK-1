@@ -429,4 +429,23 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    # Apply the hardware-only A2DP layer in a fresh tree. Keep the host
+    # and web sources, including their uncompressed fonts, untouched.
+    if (SRC / ".device-stage").is_file():
+        sys.exit(main())
+    import tempfile, shutil
+    args = sys.argv[1:]
+    if "--sdk" in args:
+        idx = args.index("--sdk") + 1
+        if idx < len(args):
+            args[idx] = str(Path(args[idx]).resolve())
+    with tempfile.TemporaryDirectory(prefix="rock-device-") as temp:
+        stage = Path(temp)
+        for folder in ("tools", "firmware", "assets"):
+            shutil.copytree(SRC / folder, stage / folder)
+        (stage / ".device-stage").touch()
+        subprocess.run([sys.executable, "tools/bt_audio/inject.py"], cwd=stage, check=True)
+        subprocess.run([sys.executable, "tools/build.py", *args], cwd=stage, check=True)
+        shutil.copytree(stage / "build", OUT, dirs_exist_ok=True)
+        # The packed font belongs only to the hardware image.
+        subprocess.run([sys.executable, str(SRC / "tools/gen_font.py"), str(GEN / "felucca_font.h")], cwd=SRC, check=True)

@@ -1,5 +1,23 @@
 # ROCK-1 release notes
 
+## 1.0.6 — One Amp. Full Band.
+
+**One guitar amp. A whole band.** Plug your guitar into a Bluetooth guitar amp and send the backing band from your FM-1 to the same amp. You can also listen to Smart DJ on a Bluetooth speaker or headphones.
+
+1. Put the receiver in audio pairing mode. On the FM-1, hold **GLO** and press **PLAY**.
+2. For first pairing, turn **K1** right to scan. Choose a device with **K2** and press **SEL**.
+3. Wait for **STREAMING**. Press **HOME** and then **PLAY** for the current song or **SEL + PLAY** for Smart DJ.
+
+Use **K3** to line up the chord display with the sound. **K4** controls automatic reconnection. Bluetooth audio output is a hardware feature. Use wired audio for live JAM to avoid wireless delay.
+
+**Switch speakers during playback.** Turn K2 and confirm with SEL. To pair a new receiver, select Scan again. Stop playback and let settings finish saving before powering off.
+
+[Watch the 72-second demo](https://www.youtube.com/watch?v=rnqX1Rev0xg) · [Bluetooth setup](https://github.com/youlsaion/ROCK-1/blob/v1.0.6/docs/MANUAL.md#bluetooth-audio) · [Cheat Sheet](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.6/ROCK-1-1.0.6-Cheatsheet.pdf)
+
+**Tested on FM-1.** The hardware candidate completed 60 minutes of Smart DJ music over Bluetooth with no recorded PCM overflow, local packet queue drops, audio overruns or reconnects. Receiver latency and radio conditions vary. The release application differs from the tested candidate only in the two displayed version strings.
+
+**Upgrade** — Back up your songs and JAM recordings before installing. Use the Install HTML in desktop Chrome or Edge and keep power and USB connected through restart.
+
 ## 1.0.5 — Play, Practice & Share
 
 Heard something you like? Save the exact performance from Smart DJ. Find backing tracks by key, tempo or chord progression. Practice with an interactive guitar fretboard, then share your backing track with a QR code.

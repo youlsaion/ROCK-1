@@ -32,3 +32,7 @@ The Apache-2.0 radio headers include `ble_rf_tables.h` (renamed from `ble_rf_tab
 ### Song Manager QR encoder
 
 [QR Code Generator for JavaScript](web/manager/qrcode.js) 1.4.4 by Kazuhiko Arase, copyright 2009, MIT. The full license is included in the source and the standalone HTML.
+
+## Bluetooth audio · v1.0.6
+
+The ROCK-1 project adapted Charles Vestal's fm1-base audio glue, Henri David's Optimist radio stack and the Felucca BSP. Changes include audio buffering, scheduling, diagnostics, adaptive channel selection, pairing controls and storage. The unmodified input files and notices are under tools/bt_audio/base. The build applies the changes from tools/bt_audio/inject.py and adjacent source files. Keep the upstream notices and licence texts, including those for the AOSP SBC code and micro-ecc, with redistributed material.

@@ -1,15 +1,15 @@
 # ROCK-1
 
-**A rock backing band for the M-VAVE FM-1** · Latest release **v1.0.5** · [youlsa](mailto:youlsa@i-on.net) · I-ON SIDE-B
+**A rock backing band for the M-VAVE FM-1** · Latest release **v1.0.6** · [youlsa](mailto:youlsa@i-on.net) · I-ON SIDE-B
 
 Pick a song, press **PLAY** and grab your guitar. ROCK-1 plays drums, bass and keys while you follow the chords on screen. Choose from **220 songs in 22 rock styles**, from a twelve-bar blues shuffle to thrash metal.
 
-**[Play in your browser](https://youlsaion.github.io/ROCK-1/emu/)** · **[Download v1.0.5](#downloads)** · **[Open PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/)** · **[Cheat sheet (PDF)](docs/ROCK-1-Cheatsheet.pdf)**
+**[Play in your browser](https://youlsaion.github.io/ROCK-1/emu/)** · **[Download v1.0.6](#downloads)** · **[Open PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/)** · **[Cheat sheet (PDF)](docs/ROCK-1-Cheatsheet.pdf)**
 
 <p align="center">
-  <a href="https://www.youtube.com/watch?v=T1nXDHk6l-Y">
-    <img src="docs/img/rock-1-1.0-thumbnail.jpg" width="640" alt="ROCK-1 1.0 video thumbnail — Your band in an FM-1"><br>
-    <strong>▶ Watch ROCK-1 1.0 in 60 seconds on YouTube</strong>
+  <a href="https://www.youtube.com/watch?v=rnqX1Rev0xg">
+    <img src="docs/img/rock-1-1.0.6-thumbnail.jpg" width="640" alt="ROCK-1 1.0.6 video thumbnail — One amp. Full band."><br>
+    <strong>▶ Watch the ROCK-1 1.0.6 tour on YouTube (1:12)</strong>
   </a>
 </p>
 
@@ -25,15 +25,17 @@ Pick a song, press **PLAY** and grab your guitar. ROCK-1 plays drums, bass and k
 
 [Quick start](docs/GUIDE.md) · [Controls](docs/QUICK.md) · [Full manual](docs/MANUAL.md) · [Song library](docs/PIECES.md) · [VOX](docs/VOX.md) · [JAM Recorder](docs/JAM-RECORDER.md) · [PC Song Manager](docs/PC-SONG-MANAGER.md)
 
-## New in v1.0.5 · Play, Practice & Share
+## New in v1.0.6 · Bluetooth Audio
 
-**Find a song. Make it yours. Share the groove.**
+**One guitar amp. A whole band.** Plug your guitar into a Bluetooth guitar amp and send the backing band from your FM-1 to the same amp. You can also listen to Smart DJ on a Bluetooth speaker or headphones.
 
-- **Keep a DJ take.** Stop, hold SAVE and open [Recently Played](docs/MANUAL.md#recently-played). Save the starting sounds and seeds of any of the last ten performances before switching off.
-- **Practice the solo.** Press SEL + ARP and turn K2 to see scale degrees. In [Guitar Practice](docs/PC-SONG-MANAGER.md#guitar-practice), choose a tuning, capo and fretboard layout.
-- **Share the backing.** [Quick Play](docs/PC-SONG-MANAGER.md#quick-play) finds songs by key, tempo and progression. Scan the QR code in Share backing and tap Play Along on your phone.
+1. Put the receiver in audio pairing mode. On the FM-1, hold **GLO** and press **PLAY**.
+2. For first pairing, turn **K1** right to scan. Choose a device with **K2** and press **SEL**.
+3. Wait for **STREAMING**. Press **HOME** and then **PLAY** for the current song or **SEL + PLAY** for Smart DJ.
 
-Tested on a physical FM-1. [Release notes](docs/CHANGELOG.md) · [Hardware checks](docs/MEMORY.md)
+Use **K3** to line up the chord display with the sound. **K4** controls automatic reconnection. Bluetooth audio output is a hardware feature. Use wired audio for live JAM to avoid wireless delay.
+
+[Speaker setup and switching](docs/MANUAL.md#bluetooth-audio) · [FM-1 test results](docs/MEMORY.md)
 
 ## Practice with a backing track
 
@@ -43,20 +45,20 @@ Tested on a physical FM-1. [Release notes](docs/CHANGELOG.md) · [Hardware check
 
 **Play with the rhythm section.** On FM-1, hold HOME, release it and turn SELECT two clicks right to [GUITAR](docs/MANUAL.md#guitar-practice-on-fm-1). Choose TRIO for bass and drums, or use SEL + F5 on HOME to trade four or eight bars with Keyboard. [MIDI pedals](docs/MANUAL.md#midi-foot-controllers) can now change positions, switch the guide and control loops.
 
-The maintainer tested v1.0.5 on a physical FM-1. The previous v1.0.3 release completed over eight hours of continuous Smart DJ playback. [Read the release notes](docs/CHANGELOG.md) and [hardware checks](docs/MEMORY.md).
+[Release notes](docs/CHANGELOG.md) · [Back up your songs before updating](docs/PC-SONG-MANAGER.md).
 
 ## Downloads
 
-[ROCK-1 v1.0.5 release notes](https://github.com/youlsaion/ROCK-1/releases/tag/v1.0.5) · [SHA-256 checksums](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.5/SHA256SUMS.txt)
+[ROCK-1 v1.0.6 release notes](https://github.com/youlsaion/ROCK-1/releases/tag/v1.0.6) · [SHA-256 checksums](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.6/SHA256SUMS.txt)
 
 | Download | How to use it |
 |---|---|
-| [FM-1 installer](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.5/ROCK-1-1.0.5-Install.html) | Open the downloaded HTML file in Chrome or Edge. The firmware is included. |
-| [Offline Studio](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.5/ROCK-1-1.0.5-Offline-Studio.zip) | Extract both folders together for direct transfer between Song Manager and the emulator. |
-| [PC Song Manager](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.5/ROCK-1-1.0.5-PC-Song-Manager.zip) | Extract the ZIP and open **ROCK-1-Song-Manager.html** in desktop Chrome or Edge. |
-| [Cheat Sheet PDF](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.5/ROCK-1-1.0.5-Cheatsheet.pdf) | Print the one-page control guide. |
-| [Web emulator](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.5/ROCK-1-1.0.5-Emulator.html) | Open the standalone HTML file and click **Switch on**. No hardware required. |
-| [Firmware package (.fwsc)](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.5/ROCK-1-1.0.5.fwsc) | Choose this file if you already use a compatible FM-1 updater. |
+| [FM-1 installer](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.6/ROCK-1-1.0.6-Install.html) | Open the downloaded HTML file in Chrome or Edge. The firmware is included. |
+| [Offline Studio](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.6/ROCK-1-1.0.6-Offline-Studio.zip) | Extract both folders together for direct transfer between Song Manager and the emulator. |
+| [PC Song Manager](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.6/ROCK-1-1.0.6-PC-Song-Manager.zip) | Extract the ZIP and open **ROCK-1-Song-Manager.html** in desktop Chrome or Edge. |
+| [Cheat Sheet PDF](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.6/ROCK-1-1.0.6-Cheatsheet.pdf) | Print the one-page control guide. |
+| [Web emulator](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.6/ROCK-1-1.0.6-Emulator.html) | Open the standalone HTML file and click **Switch on**. No hardware required. |
+| [Firmware package (.fwsc)](https://github.com/youlsaion/ROCK-1/releases/download/v1.0.6/ROCK-1-1.0.6.fwsc) | Choose this file if you already use a compatible FM-1 updater. |
 
 **M-VAVE FM-1 only.** Back up your pieces before flashing. Keep power and USB connected until the installer confirms the restart. See [installation and recovery](docs/MANUAL.md#1-installation-and-recovery).
 
