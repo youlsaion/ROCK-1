@@ -3,7 +3,7 @@
  * Commands and generators run on the audio thread. Never draw from the band
  * random stream for a take, even when VOX is muted or in a solo section. */
 static uint16_t tk[TK_N], tk_pending[TK_N];
-volatile uint16_t en_take_id[4];
+volatile uint16_t en_take_id[4], en_take_generation;
 static uint32_t take_random, take_serial;
 static uint8_t take_recall;
 static uint8_t vox_hand, vox_keys[32], vox_count;
@@ -140,7 +140,7 @@ static uint16_t take_next(uint32_t basis, uint16_t old)
 }
 static void take_begin(void)
 {
-    if (!tk[TK_MODE]) return;
+    if (!tk[TK_MODE]) { en_take_generation++; return; }
     uint32_t base = take_hash(++take_serial ^ rng);
     for (int i = 0; i < 4; i++) {
         uint16_t old = tk[TK_ID+i];
@@ -151,6 +151,7 @@ static void take_begin(void)
     }
     take_recall = 0;
     take_reset_voice();
+    en_take_generation++;
 }
 void en_take_set(int k, int value)
 {

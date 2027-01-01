@@ -248,6 +248,19 @@ dialog h2{margin:0 0 10px}dialog p{max-width:52ch}
 #gBoard{overflow:auto;margin:2vh 0}
 #gBoard svg{display:block;margin:auto;width:100%;height:clamp(215px,36vh,420px)}
 #gMutes,#gNote{margin-top:12px;color:#a8bcbe;text-align:center}
+.quickRow{display:flex;align-items:center;border-bottom:1px solid #ece9e0}
+.quickRow .song{flex:1;min-width:0;padding:10px 6px;grid-template-columns:32px 1fr auto;border:0}
+.quickRow .song small{white-space:normal}
+.quickPlay{margin-right:8px;border-radius:50%;width:36px;height:36px;padding:0;background:#ffda65;color:#201f19}
+#refine:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 0}
+#refine>*{min-width:0;width:100%}
+#finder:has(#refine:not([hidden])){max-height:50vh;overflow:auto}
+#launch{text-align:center;width:min(94vw,520px);max-height:93dvh;overflow:auto;background:#182425;color:#fff;border-radius:16px}
+#launch h2{font-size:clamp(24px,6vw,42px);margin:12px 0}
+#launch button{margin:4px;color:#172125}#launch #playAlong{width:96%;font-size:24px;padding:14px}
+#qrCode{max-width:100%;width:340px;margin:auto;image-rendering:pixelated}
+#qrCode:not([hidden]){display:block}
+#sharePanel{max-height:92dvh;overflow:auto}
 </style>
 <header><a class="logo" href="https://github.com/youlsaion/ROCK-1" target="_blank" rel="noopener noreferrer" aria-label="ROCK-1 on GitHub (opens in a new tab)" title="ROCK-1 on GitHub">ROCK-1</a><div class="brand">Song Manager<small>I-ON SIDE-B</small></div>
 <button id="newSong" class="gold">+ New Song</button><button id="openSong">Open song</button><button id="gPaste">Open link</button>
@@ -258,8 +271,17 @@ dialog h2{margin:0 0 10px}dialog p{max-width:52ch}
 <button id="setEdit">Setlist</button><button id="backup">Save backup</button><button class="dark" id="sync" title="Send edited song names only" disabled>Sync FM-1</button></div>
 <main><aside><div class="tools"><div class="top"><h2>Library</h2><span id="count" class="mini"></span></div>
 <input type="search" placeholder="Search songs or genres" id="search" aria-label="Search songs">
-<div class="line"><select id="filter" aria-label="Collection"><option value="all" selected>All songs</option><option value="saved">Saved</option><option value="my">My Songs</option><option value="jam">JAM takes</option><option value="fav">Favorites</option><option value="set">Setlist</option></select>
-<select id="genre" aria-label="Genre"><option value="">All genres</option></select></div></div>
+<div class="line"><select id="filter" aria-label="Collection"><option value="all" selected>All songs</option><option value="saved">Saved</option><option value="my">My Songs</option><option value="jam">JAM takes</option><option value="recent">Recently played</option><option value="fav">Favorites</option><option value="set">Setlist</option></select>
+<select id="genre" aria-label="Genre"><option value="">All genres</option></select></div>
+<div id="finder"><div class="line"><button id="moreFilters" aria-expanded="false">Filters</button><button id="randomPlay">▶ Random</button></div>
+<div id="refine" hidden>
+<select aria-label="Key" id="rootFilter"><option value="">All keys</option></select>
+<select aria-label="Tonality" id="quality"><option value="">Major / Minor</option><option>Major</option><option>Minor</option></select>
+<input type="number" min="1" max="300" id="minBpm" aria-label="Minimum BPM" placeholder="Min BPM">
+<input type="number" min="1" max="300" id="maxBpm" aria-label="Maximum BPM" placeholder="Max BPM">
+<select id="flavor" aria-label="Scale"><option value="">All scales</option><option>Blues</option><option>Pentatonic</option></select>
+<select id="challenge" aria-label="Difficulty"><option value="">Difficulty</option><option>Easy</option><option>Moderate</option><option>Fast / complex</option></select>
+<input id="degrees" placeholder="I V vi IV" aria-label="Verse degrees" title="Consecutive Verse degrees, e.g. 1 5 6 4"><button id="clearExtra">Clear filters</button></div></div></div>
 <div id="legend" hidden style="padding:10px 16px;border-bottom:1px solid var(--rule)"><span class="jam">♪</span> <span class="hint">Number of notes recorded in JAM</span></div>
 <div id="results"></div></aside>
 <article id="welcome" hidden style="padding:28px;align-self:start"><h2 id="welcomeTitle"></h2><p id="welcomeHint"></p><button id="browse" class="dark">Browse all songs</button></article>
@@ -317,7 +339,7 @@ dialog h2{margin:0 0 10px}dialog p{max-width:52ch}
 <button id="gOpen" class="gold">Guitar Practice</button><button id="gShare">Share backing</button><button id="practiceEdit">Tempo Trainer</button><button id="mixEdit">Mixer</button></div>
 </div></div><div id="empty"></div><section id="sheet" hidden></section></article></main>
 <footer><span class="mark"><img src="data:image/png;base64,SIDEB_DATA" alt="I-ON SIDE-B"></span>
-<span>The other side of I-ON Communications.</span><strong>ROCK-1 &nbsp; / &nbsp; FM-1 &nbsp; / &nbsp; v1.0.4</strong></footer>
+<span>The other side of I-ON Communications.</span><strong>ROCK-1 &nbsp; / &nbsp; FM-1 &nbsp; / &nbsp; v1.0.5</strong></footer>
 <details><summary>Song order, editing, USB and export guide</summary>
 <p><b>Start</b> with + New Song and choose a style. To revise a saved song, use Connect FM-1 → My Songs → Edit Song. Choose Open song for an editable .rock1song file.</p>
 <p><b>Song order</b> shows up to 24 steps. Select a step, then drag it or use Earlier / Later. Choose a section and click Insert after. Duplicate repeats the selected step. Remove deletes that occurrence. Restore default order clears unique chords and step keys, keeping shared chords and lengths. Use Undo or Redo to review changes.</p>
@@ -337,13 +359,22 @@ dialog h2{margin:0 0 10px}dialog p{max-width:52ch}
 <label style="color:#7bf89b">◎ Land on <select id="gLand" aria-label="Show next chord targets"><option value="0">Off</option><option value="1" selected>Last beat</option><option value="2">Last 2 beats</option></select></label>
 <strong id="gTargets" style="color:#7bf89b"></strong>
 <span id="gKey"></span><span style="color:#ff9463">● Chord root</span><span style="color:#70e7db">● Chord tone</span><span style="color:#ffda65">◎ Tonic</span><span>× Passing</span></div>
+<div class="gRow">
+<select aria-label="Note set" id="noteSet"><option>Auto</option><option>Major pentatonic</option><option>Minor pentatonic</option><option>Blues</option><option>Full scale</option><option>Arpeggio</option></select>
+<select aria-label="Labels" id="noteLabel"><option>Notes</option><option>Degrees</option></select>
+<select aria-label="Tuning" id="tuning"><option>Standard</option><option>Drop D</option><option>Half step down</option></select>
+<select aria-label="Capo" id="capo"></select>
+<label><input type="checkbox" id="leftHand"> Left-handed</label></div>
 <div id="gBoard"></div>
 <div class="gRow"><button class="gold" id="gPlay">Play</button><button id="gStop">Stop</button><button id="gSolo">Loop Solo</button><button id="gMarkA">Mark A</button><button id="gMarkB">Mark B</button><button id="gLoop"></button><button id="gTrainer">Tempo Trainer</button><button id="gMixer">Mixer</button></div>
 <div class="gRow" id="gMutes">Mute</div><p id="gNote" role="status"></p>
 </div></dialog>
+<dialog id="launch"><strong>ROCK-1 • BACKING TRACK</strong><h2 id="launchTitle"></h2>
+<p id="launchInfo"></p><button class="gold" id="playAlong">▶ Play Along</button>
+<button id="launchGuitar">Guitar Practice</button><button data-close>Open Song Manager</button></dialog>
 <dialog id="sharePanel" aria-label="Backing link"><h2>Share backing</h2>
 <p>Song, chords, mix and practice settings only. No JAM recordings or library. Anyone with this link can open the arrangement.</p>
-<textarea id="gURL" rows="4" style="width:100%" aria-label="Backing link" spellcheck="false"></textarea>
+<img hidden id="qrCode" alt="Scan to play the backing track"><textarea id="gURL" rows="4" style="width:100%" aria-label="Backing link" spellcheck="false"></textarea>
 <p id="gMessage" role="status"></p><button class="gold" id="gCopy">Copy link</button> <button id="gImport">Open pasted link</button> <button data-close>Close</button></dialog>
 <dialog id="practicePanel"><h2>Tempo Trainer</h2>
 <div id="practiceFields"></div><label><input type="checkbox" id="leadIn"> One-bar count-in</label>
@@ -355,6 +386,7 @@ dialog h2{margin:0 0 10px}dialog p{max-width:52ch}
 <div class="liveRow"><label><input type="checkbox" id="setOn"> Live navigation</label><select id="djRange" aria-label="Smart DJ source"><option>ALL</option><option>GENRE</option><option>FAV</option><option>MY SONGS</option><option>SETLIST</option></select><select id="djStyle" aria-label="Smart DJ sounds"><option>SMART</option><option>ORIGINAL</option><option>SHUFFLE</option></select></div>
 <p>SMART picks sounds by genre. ORIGINAL keeps the song’s sounds. SHUFFLE draws from the full bank.</p>
 <div id="setRows"></div><p id="setNote"></p><button class="gold" id="sendSet">Send setlist to FM-1</button> <button id="setBackup">Download backup</button> <button data-close>Close</button></dialog>
+<script> QR_SOURCE </script>
 <script> TINY_SOURCE </script>
 <script type="text/plain" id="workerSource">WORKER_SOURCE</script>
 <script>

@@ -153,7 +153,7 @@ enum { TK_ORIGINAL, TK_SESSION, TK_GENERATE };
 enum { TK_NORMAL, TK_MUTE, TK_SOLO };
 /* Preserve the first three values in saved takes. */
 enum { VOX_AAH, VOX_OOH, VOX_HUM, VOX_MALE, VOX_FEMALE, VOX_HUSKY, VOX_CHOIR, VOX_COUNT };
-extern volatile uint16_t en_take_id[4];
+extern volatile uint16_t en_take_id[4], en_take_generation;
 void en_vox_hand(int enabled);               /* temporary JAM override, never saved */
 void en_take_set(int control, int value);
 void en_take_load(const uint16_t *controls);
@@ -493,6 +493,7 @@ void en_piece(int i, int16_t *par, uint16_t *pool);
 const char *en_genre_name(int g);
 void en_piece_slot(int slot);               /* factory arrangement within the bank */
 void en_genre(int g);                          /* the genre playing: its chords move in its own habits (the first bank keeps the original walk) */
+int en_piece_bpm(int id);
 const char *en_piece_name_g(int g, int i);
 int en_dj_sound(int g, int lane, unsigned pick); /* keys, bass, kit */
 void en_piece_g(int g, int i, int16_t *par, uint16_t *pool);

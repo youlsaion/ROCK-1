@@ -28,3 +28,7 @@ The [ROCK-1 releases](https://github.com/youlsaion/ROCK-1/releases) link to the 
 Bluetooth stack and WL82 drivers © 2026 Henri David (hdavid), from Optimist via fm1-base and felucca-bsp, GPL-3.0-only OR MPL-2.0. ROCK-1 changes buffer placement in ble_hw_wl82.c, ble_ll.c and ble_ll_central.c, adapts connection timing and subscription checks in ble_central.c, ble_ll_central.c and ble_gattc.c, extends service discovery in ble_scan.c and adds automatic BLE MIDI discovery and JAM routing. Radio integration follows Charles Vestal’s fm1-base.
 
 The Apache-2.0 radio headers include `ble_rf_tables.h` (renamed from `ble_rf_tables_v15.h`, startup values derived from M-VAVE FM-1 V15, © 2026 Zhuhai Shengke / M-VAVE) and `fm1_rf_cal.h` (radio calibration). JieLi AC79 SDK radio code © 2024–2026 Zhuhai Jieli Technology Co., Ltd. See the headers for the original changes and `LICENSES/Apache-2.0.txt` for terms.
+
+### Song Manager QR encoder
+
+[QR Code Generator for JavaScript](web/manager/qrcode.js) 1.4.4 by Kazuhiko Arase, copyright 2009, MIT. The full license is included in the source and the standalone HTML.

@@ -59,6 +59,7 @@ onmessage=({data})=>{
 html = read("index.html").replace("WORKER_SOURCE",worker).replace("MAIN_SOURCE",
     lib+"\n"+read("usb.js")+"\n"+read("solo.js")+"\n"+read("preview.js")+"\n"+read("app.js")+"\n"+read("../rockbridge.js")+"\n"+read("live.js")+"\n"+read("compose.js")+"\n"+read("guitar.js")).replace("WASM_DATA",engine)
 html=html.replace("SIDEB_DATA",encoded("assets/ion-side-b.png"))
+html=html.replace("QR_SOURCE",read("qrcode.js"))
 html=html.replace("TINY_SOURCE",read("tinysynth/webaudio-tinysynth.js")).replace("TINY_LICENSE",read("tinysynth/LICENSE"))
 for key,name in [("CHAKRA","ChakraPetch-Bold"),("BARLOW","BarlowSemiCondensed-Medium")]:
     html = html.replace(key+"_DATA",encoded("assets/fonts/"+name+".ttf"))

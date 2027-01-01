@@ -3584,8 +3584,90 @@ static uint32_t shuffle_draw(uint32_t *state)
     x ^= x << 13; x ^= x >> 17; x ^= x << 5;
     return *state = x;
 }
+/* Session history stores complete arrangement rows, never JAM pages. */
+enum { RECENT_MAX=10 };
+typedef struct {
+    song_row_t row;
+    uint8_t chart[EN_SECTION_BYTES], lengths[3], personal;
+    char title[13];
+} dj_recent_t;
+static dj_recent_t recent[RECENT_MAX] __attribute__((section(".pool.bk")));
+_Static_assert(sizeof recent <= 5000,"DJ history budget");
+static uint16_t recent_before;
+static uint8_t recent_head, recent_count, recent_pending, dj_profile, running_profile, previous_mix;
+static const char *const dj_profiles[]={"SMART","RADIO","CHILL","DRIVE","HEAVY","BLUES CLUB","INSTRUMENTAL"};
+#define DJ_PROFILES 7
+static dj_recent_t *recent_at(int offset)
+{
+    return &recent[(recent_head+offset)%RECENT_MAX];
+}
+static void recent_capture(void)
+{
+    if (!recent_pending || !shuffle.active || !en_playing || en_count_beat || en_take_generation==recent_before) return;
+    recent_pending=0;
+    recent_head=(recent_head+RECENT_MAX-1)%RECENT_MAX;
+    dj_recent_t *a=recent_at(0);
+    memset(a,0,sizeof *a);
+    int src=proj.genre*NPIECES+proj.piece;
+    a->row.source=src+1;
+    a->personal=active_song;
+    const char *title=song_title(src,active_song);
+    for(int i=0;i<12 && title[i];i++) a->title[i]=title[i];
+    memset(&song_slot,0,sizeof song_slot);
+    capture_slot(&song_slot,1);
+    song_slot.acl[9]|=15; /* Recall the four seeds, even in RAND mode. */
+    memcpy(a->row.prg,song_slot.prg,sizeof a->row.prg);
+    a->row.prg[5]|=128; /* The captured voice belongs to the copy. */
+    memcpy(a->row.prk,song_slot.prk,sizeof a->row.prk);
+    pack_record(&song_slot,a->row.rec);
+    if (active_song) {
+        if (!variant_io(a->row.rec,current_variants,1)) {
+            recent_head=(recent_head+1)%RECENT_MAX;
+            if(recent_count==RECENT_MAX) recent_count--;
+            return;
+        }
+        memcpy(a->chart,current_chart,sizeof a->chart);
+        memcpy(a->lengths,current_lengths,3);
+    }
+    if(recent_count<RECENT_MAX) recent_count++;
+}
+static int dj_match(int id,int profile)
+{
+    int g=id/NPIECES, bpm=en_piece_bpm(id);
+    if(profile==2) return bpm<=105;
+    if(profile==3) return bpm>=120;
+    if(profile==4) return g==2 || g==18 || g==19 || g==20 || g==21;
+    if(profile==5) return g==1 || g==12;
+    return 1;
+}
+static int dj_family(int g)
+{
+    static const uint8_t family[EN_NGENRE]={0,1,2,3,4,4,4,3,3,5,5,6,1,1,5,5,0,3,2,2,2,2};
+    return family[g];
+}
+/* Choose among a small random window, keeping the shuffled permutation. */
+static void dj_smooth(int n)
+{
+    for(int i=1;i<n;i++){
+        int prev=shuffle.order[i-1],best=i,low=1000;
+        for(int j=i;j<n && j<i+8;j++){
+            int id=shuffle.order[j],g=id/NPIECES;
+            int gap=en_piece_bpm(prev)-en_piece_bpm(id);
+            if(gap<0) gap=-gap;
+            int cost=(gap>24 ? gap-24 : 0)+
+                (g==prev/NPIECES ? 75 : dj_family(g)==dj_family(prev/NPIECES) ? 30 : 0);
+            if(running_profile==1)
+                for(int k=i-2;k>=0 && k>=i-8;k--) if(shuffle.order[k]/NPIECES==g) cost+=55;
+            if(cost<low){best=j;low=cost;}
+        }
+        uint8_t t=shuffle.order[i]; shuffle.order[i]=shuffle.order[best]; shuffle.order[best]=t;
+    }
+}
 static void shuffle_restore(void)
 {
+    if (running_profile==6 && shuffle.active && take_controls[TK_MIX]==TK_MUTE) {
+        take_controls[TK_MIX]=previous_mix; en_take_set(TK_MIX,previous_mix);
+    }
     if (!shuffle.patched) return;
     shuffle.patched = 0;
     for (unsigned j=0; j<sizeof shuffle_param; j++) {
@@ -3659,6 +3741,13 @@ static void shuffle_play(void)
     en_song_mode(1);
     if (shuffle.active) {
         if (shuffle.sound!=1) shuffle_sounds();
+        /* Ignore the previous take while the audio thread consumes PLAY. */
+        recent_before=en_take_generation;
+        recent_pending=1;
+        previous_mix=take_controls[TK_MIX];
+        if (running_profile==6) {
+            take_controls[TK_MIX]=TK_MUTE; en_take_set(TK_MIX,TK_MUTE);
+        }
         shuffle.started = 0;
         shuffle.end = en_shuffle_end;
         en_band(BAND_SHUFFLE,1);
@@ -3691,6 +3780,7 @@ static void shuffle_start(void)
         say("SMART DJ",en_ext ? "EXTERNAL CLOCK" : "SAVE FIRST"); return;
     }
     int scope=glob.dj&7, first=sl_id()-1, n=0;
+    running_profile=scope==0 || dj_profile==6 ? dj_profile : 0;
     shuffle.scope=scope;
     shuffle.sound=glob.dj>>3;
     shuffle.first_copy=0;
@@ -3701,9 +3791,9 @@ static void shuffle_start(void)
     } else {
         first=proj.genre*NPIECES+proj.piece;
         for (int i=0;i<SONG_BASE;i++)
-            if (!scope || (scope==1 && i/NPIECES==proj.genre) || (scope==2 && favorite_has(i)))
+            if ((!scope && dj_match(i,running_profile)) || (scope==1 && i/NPIECES==proj.genre) || (scope==2 && favorite_has(i)))
                 shuffle.order[n++]=i;
-        if (scope!=2 || favorite_has(first)) shuffle.first_copy=active_song;
+        if ((scope!=2 || favorite_has(first)) && dj_match(first,running_profile)) shuffle.first_copy=active_song;
     }
     if (!n) { say(DJ_SCOPE[scope],"EMPTY"); return; }
     if (en_playing || en_count_beat) en_play(0);
@@ -3721,6 +3811,7 @@ static void shuffle_start(void)
             uint8_t tmp=shuffle.order[i]; shuffle.order[i]=shuffle.order[j]; shuffle.order[j]=tmp;
         }
     }
+    if (!scope || scope==2) dj_smooth(n);
     shuffle.count=n;
     shuffle.pos=0;
     int id=shuffle.order[0];
@@ -3728,7 +3819,7 @@ static void shuffle_start(void)
     if ((id!=sl_id()-1 || scope==3 || scope==4) && !shuffle.first_copy && !live_load(id)) { say("LOAD FAILED",0); return; }
     shuffle.active=1;
     shuffle_play();
-    say("SMART DJ",DJ_SCOPE[scope]);
+    say("SMART DJ",running_profile ? dj_profiles[running_profile] : DJ_SCOPE[scope]);
 }
 static void shuffle_skip(int direction)
 {
@@ -3751,6 +3842,7 @@ static void shuffle_skip(int direction)
     ui.sl_pos=slot>=0 ? slot : sl_find();
     shuffle.waiting=0;
     if (slot>=0 && sl_wait(slot)) {
+        recent_pending=0;
         shuffle.waiting=shuffle.active;
         shuffle.end=en_shuffle_end;
         shuffle.started=0;
@@ -5929,7 +6021,7 @@ static void input(void)
             if (ui.zoom && !ui.fx_menu && !ui.song_menu && !btn) {
                 ui.act_t=ui.turn_t=plat_ms();
                 if (!i) ui.guitar[0]=(ui.guitar[0]+(e>0?1:4))%5;
-                if (i==1) ui.tones_only=e>0;
+                if (i==1) ui.tones_only=(ui.tones_only+(e>0?1:3))%4;
                 if (i==2) {
                     int v=ui.land_beats+(e>0?1:-1);
                     ui.land_beats=v<0?0:v>2?2:v;
@@ -8492,6 +8584,7 @@ static void draw_main(void)
     if (ui.song_menu) {
         h=hash(0x534e4700u,ui.song_menu | ui.song_index<<4 | manager.action<<10 |
                 manager.replace<<14 | manager.cursor<<16 | ui.theme<<20);
+        if (ui.song_menu==LIB_RECENT) h=hash(h,dj_profile);
         if (ui.song_menu==LIB_NAME) for (int j=0;j<NAME_LEN;j++) h=hash(h,manager.draft[j]);
         if (h!=ui.sig[1]) { ui.sig[1]=h; manager_draw(); }
         return;
@@ -9645,6 +9738,7 @@ static void splash_tick(void)                    /* the ROCK-1 card's steps, fil
 
 void ui_init(void)
 {
+    recent_count=recent_pending=recent_head=dj_profile=running_profile=0;
     health.peak = health.limited = 0;
     health.hot = health.cool = health.last_draw = plat_ms();
     memset(&jr,0,sizeof jr);
@@ -9747,6 +9841,7 @@ void ui_frame(void)
         remember_played();
     input();
     shuffle_tick();
+    recent_capture();
     if (en_playing || en_count_beat)
         ui.start_hint = 0;
     scene_tick();

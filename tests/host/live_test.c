@@ -51,5 +51,18 @@ int main(void) {
     web_store_set_len(OBJ_SONG_A,0);
     web_boot();run_ms(UI_SPLASH_MS+1600);
     assert(!glob.sl[0] && !glob.sl[1] && !sl_wait(1) && glob.sl[3]==1);
+    glob.dj=0;ui.count_bars=0;shuffle_start();run_ms(1000);
+    for(int i=0;i<11;i++){shuffle_skip(1);run_ms(950);}
+    assert(recent_count==10);
+    uint16_t seeds[4];
+    for(int i=0;i<4;i++) seeds[i]=en_take_id[i];
+    int bass=proj.par[P_DR_INST], singer=take_controls[TK_TONE];
+    stop();run_ms(500);
+    int dest=free_song();assert(dest>=0);
+    recent_save(recent_at(0));run_ms(900);
+    assert(song_source[dest] && live_load(SONG_BASE+dest));run_ms(500);
+    en_play_count(0);run_ms(500);
+    for(int i=0;i<4;i++) assert(seeds[i]==en_take_id[i]);
+    assert(singer==take_controls[TK_TONE] && bass==proj.par[P_DR_INST]);stop();
     puts("Mixed setlist, repeated source, DJ scopes, MIDI, wait, USB guard and reboot passed");
 }

@@ -193,11 +193,12 @@ function streamRock(s,take,nextTempo=null){
   };
   s.worker.postMessage({audio:true,mod,objects:draft?.preview||objects,id:row.id,skip,checkpoint,interval,mix,bpm:nextTempo?.bpm||s.bpm});
 }
-async function startPreview(take,from=0,loopTicks=0,training=null){
+async function startPreview(take,from=0,loopTicks=0,training=null,primed=null){
   if(!take||previewSession)return;
   let s;
   try{
-    const ctx=new AudioContext();
+    const ctx=primed||new AudioContext();
+    rememberSong(row);
     const rock=$('sound').value==='rock';
     $('loopVerse').setAttribute('aria-pressed',String(!!loopTicks));
     s=previewSession={ctx,from,loopTicks,paused:false,tickSeconds:rock?60/(96*take.bpm):Math.round(60000000/take.bpm)/96000000};

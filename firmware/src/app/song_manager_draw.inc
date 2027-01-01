@@ -10,14 +10,28 @@ static void manager_draw(void)
 {
     int mode=ui.song_menu, a=manager.action;
     cv_begin(240,MAIN_H,K_BG);
-    const char *head=mode==LIB_MENU ? "SONG MANAGER" : mode==LIB_NAME ? "RENAME" :
+    const char *head=mode==LIB_RECENT ? "RECENT DJ" : mode==LIB_MENU ? "SONG MANAGER" : mode==LIB_NAME ? "RENAME" :
         mode==LIB_FULL ? "JAM MEMORY FULL" : mode==LIB_ASK ? actions[a] :
         mode==LIB_COPY ? "SAVE AS" : "MY SONGS";
     cv_text(6,1,&FONT_B,head,K_ACC);
-    if (mode==LIB_MENU) {
+    if (mode==LIB_RECENT) {
+        cv_text(118,5,&FONT_XS,"K1",K_DIM);
+        cv_text(138,5,&FONT_XS,dj_profiles[dj_profile],K_ACC);
+        if(!recent_count) text_c(120,68,&FONT_S,"START DJ WITH SEL + PLAY",K_TEXT);
+        int start=ui.song_index>4 ? ui.song_index-4 : 0;
+        for(int j=start;j<recent_count && j<start+5;j++){
+            dj_recent_t *a=recent_at(j);
+            int id=a->row.source-1,y=24+(j-start)*23,sel=j==ui.song_index;
+            cv_rect(4,y,232,21,sel ? K_ACC : K_PANEL);
+            if(favorite_has(id)) cv_text(7,y+4,&FONT_XS,"*",sel ? K_BG : K_ACC);
+            cv_text(18,y+4,&FONT_XS,a->title,sel ? K_BG : K_TEXT);
+            const char *genre=en_genre_name(id/NPIECES);
+            cv_text(230-text_w(&FONT_XS,genre),y+4,&FONT_XS,genre,sel ? K_BG : K_DIM);
+        }
+    } else if (mode==LIB_MENU) {
         for (int j=0;j<ACT_COUNT;j++) {
-            int y=22+j*20;
-            if (a==j) cv_rect(4,y,232,19,K_ACC);
+            int y=21+j*17;
+            if (a==j) cv_rect(4,y,232,17,K_ACC);
             cv_text(12,y+1,&FONT_S,j==ACT_DELETE && jr.dirty ? "Discard new JAM" : actions[j],j==a ? K_BG : K_TEXT);
         }
     } else if (mode==LIB_NAME) {
@@ -74,10 +88,10 @@ static void manager_draw(void)
 static void manager_hints(void)
 {
     int mode=ui.song_menu;
-    const char *top=mode==LIB_MENU ? "SELECT  Choose" : mode==LIB_NAME ? "SELECT  Move    K1  Letter" :
+    const char *top=mode==LIB_RECENT ? "PLAY  Song    SAVE  Take" : mode==LIB_MENU ? "SELECT  Choose" : mode==LIB_NAME ? "SELECT  Move    K1  Letter" :
         mode==LIB_ASK ? "SAVE  Confirm" : mode==LIB_FULL ? "SELECT  Recording" :
         mode==LIB_COPY ? "SAVE  Copy song" : "PLAY  Load song";
-    const char *mid=mode==LIB_MENU ? "SAVE  Open" : mode==LIB_NAME ? "EDIT  Clear    SAVE  Store" :
+    const char *mid=mode==LIB_RECENT ? "GLO  Favorite    K1  DJ mix" : mode==LIB_MENU ? "SAVE  Open" : mode==LIB_NAME ? "EDIT  Clear    SAVE  Store" :
         mode==LIB_FULL ? (ui.song_confirm ? "Replace? SAVE again" : "SAVE  Replace") :
         mode==LIB_ASK ? "" : ui.song_confirm==2 ? "Replace song + JAM? SAVE" :
         ui.song_confirm==1 ? "Lose unsaved edits? PLAY" : ui.song_confirm==4 ? "Empty slot" :

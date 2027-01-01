@@ -48,7 +48,7 @@ gold = '#FFDA55'
 box(0, 0, 409, 58, navy)
 label(24, 39, 'ROCK-1', 30, 'C', white)
 label(163, 25, 'LIVE CHEAT SHEET', 13, 'C', gold)
-label(163, 42, 'M-VAVE FM-1    /    v1.0.4', 10, 'B', white)
+label(163, 42, 'M-VAVE FM-1    /    v1.0.5', 10, 'B', white)
 c.saveState()
 clip = c.beginPath()
 clip.rect(409, h-49, w-409, 49)
@@ -117,13 +117,15 @@ for x in (214,365):
     box(x,189,0.8,28,'#A6BCC8')
 for x,key,action in [
         (119,'Hold OCT− / OCT+','Previous / next song'),
-        (290,'ARP','Jam screen'),
+        (290,'SEL + ARP','K2  ·  Notes or degrees'),
         (468,'Hold SEL + turn K1','HOME  ·  Humanize starts at 25–35')]:
     label(x,199,key,13,'B',blue,True,180)
     label(x,215,action,11,'M',navy,True,192)
 
-label(24,256,'Jam!!',18,'C',navy)
-label(305,255,'2 slots  ·  Up to 2,200 notes each',11,'B',blue,limit=260)
+label(24,241,'Keep a DJ take',12,'B',red)
+label(112,241,'Stop  /  Hold SAVE  /  Recently Played  /  SAVE  /  Turn SELECT  /  SAVE',11,'M',ink,limit=452)
+label(24,262,'Jam!!',18,'C',navy)
+label(305,261,'2 slots  ·  Up to 2,200 notes each',11,'B',blue,limit=260)
 for x,key,tip,color in [
         (24,'ARP','Press ARP and play the keys.',navy),
         (305,'REC','Tap REC to record your part.',red)]:

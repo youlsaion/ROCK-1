@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Songs own their performances. The two physical take slots are private. */
-enum { LIB_LOAD=1, LIB_MENU, LIB_COPY, LIB_FULL, LIB_NAME, LIB_ASK };
-enum { ACT_COPY, ACT_LOAD, ACT_NAME, ACT_RELOAD, ACT_DELETE, ACT_FACTORY, ACT_COUNT };
-static const char *const actions[]={"Save As","My Songs","Rename","Reload","Delete JAM","Restore Original"};
+enum { LIB_LOAD=1, LIB_MENU, LIB_COPY, LIB_FULL, LIB_NAME, LIB_ASK, LIB_RECENT };
+enum { ACT_COPY, ACT_LOAD, ACT_NAME, ACT_RELOAD, ACT_DELETE, ACT_FACTORY, ACT_RECENT, ACT_COUNT };
+static const char *const actions[]={"Save As","My Songs","Rename","Reload","Delete JAM","Restore Original","Recently Played"};
 enum { NAME_LEN=12 };
 static struct {
     uint32_t magic;
@@ -210,6 +210,7 @@ static void manager_select(void)
 {
     int a=manager.action;
     ui.song_confirm=0;
+    if (a==ACT_RECENT) { ui.song_index=0; ui.song_menu=LIB_RECENT; return; }
     if (a==ACT_LOAD || a==ACT_COPY) {
         ui.song_index=active_song ? active_song-1 : 0;
         if (a==ACT_COPY && free_song()>=0) ui.song_index=free_song();
@@ -251,6 +252,22 @@ static void load_song(int reload)
     jr.dirty=jr.seen=0;
     set_view(V_TEMPO);
     say(reload ? "RELOADED" : "LOADED",song_title(jr_source(),active_song));
+}
+static void recent_save(const dj_recent_t *a)
+{
+    int slot=free_song();
+    if(slot<0){say("MY SONGS FULL","NO EMPTY SLOT");return;}
+    int bank=slot/SONG_ROWS, i=slot%SONG_ROWS;
+    if (!song_read(bank) || song_bank.row[i].source) {say("SAVE FAILED","CHECK MY SONGS");return;}
+    for(int j=0;j<SONG_ROWS;j++)
+        if(song_bank.row[j].source!=song_source[bank*SONG_ROWS+j]){say("SAVE FAILED","CHECK LIBRARY");return;}
+    song_bank.row[i]=a->row;
+    memcpy(song_bank.charts[i],a->chart,sizeof a->chart);
+    memcpy(song_bank.lengths[i],a->lengths,3);
+    pending_song=slot+1;
+    if(song_commit()){pending_song=0;say("SAVE FAILED",0);return;}
+    char tag[4];song_tag(tag,slot+1);
+    say(set_title(SONG_BASE+slot,a->title) ? "SAVED DJ TAKE" : "SAVED / NAME FAILED",tag);
 }
 static void song_input(uint32_t btn,uint32_t keys)
 {
@@ -302,6 +319,25 @@ static void song_input(uint32_t btn,uint32_t keys)
         return;
     }
     if (pending_song || pending || pending_knd) { ui.song_menu=0; say("STORE BUSY","TRY AGAIN"); return; }
+    if (mode==LIB_RECENT) {
+        if(k) dj_profile=(dj_profile+k%DJ_PROFILES+DJ_PROFILES)%DJ_PROFILES;
+        if(!recent_count) return;
+        ui.song_index=(ui.song_index+d%recent_count+recent_count)%recent_count;
+        const dj_recent_t *a=recent_at(ui.song_index);
+        int src=a->row.source-1;
+        if(press==(1u<<B_GLO)){
+            glob.favorites[src>>3]|=1u<<(src&7);
+            project_globals(); ui.sig[1]=0;return;
+        }
+        if(!save && !play) return;
+        ui.song_menu=0;
+        if(save){recent_save(a);return;}
+        if(live_busy() || en_ext){say("CHECK SONG","SAVE FIRST / CLOCK");return;}
+        if(a->personal && song_source[a->personal-1]!=src+1){say("SONG CHANGED","SAVE TAKE INSTEAD");return;}
+        shuffle_off();
+        if(!live_load(title_id(src,a->personal))){say("LOAD FAILED",0);return;}
+        set_view(V_TEMPO);shuffle_play();return;
+    }
     if (mode==LIB_ASK) {
         if (!save) return;
         ui.song_menu=0;

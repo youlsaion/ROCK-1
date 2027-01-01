@@ -1,6 +1,6 @@
 # ROCK-1 quick reference
 
-<!-- footer: ROCK-1 v1.0.4 · I-ON SIDE-B · youlsa@i-on.net -->
+<!-- footer: ROCK-1 v1.0.5 · I-ON SIDE-B · youlsa@i-on.net -->
 
 [Watch the 60-second ROCK-1 1.0 tour on YouTube](https://www.youtube.com/watch?v=T1nXDHk6l-Y)
 
@@ -54,6 +54,8 @@ Use SEL shortcuts on HOME with FX closed. Count-in defaults to one bar, three cl
 Hold **SEL** and tap white key 1–6 to loop a section, or hold the key for a temporary change. Manual selection exits Song Mode. Return to **FULL** with K4.
 
 **Smart DJ** shuffles ALL, GENRE, FAV or MY SONGS. SETLIST plays in order. SMART (default) varies sounds within the genre. ORIGINAL keeps saved sounds. SHUFFLE uses the full bank. Look for **DJ** and the title during the count or first Intro bar. Each new count uses the incoming tempo. Hold **OCT− / OCT+** for 0.6 s for previous / next. Outside shuffle, these holds follow normal piece order. Close FX and leave the sequencer first.
+
+**Keep a DJ take.** Stop, hold SAVE, choose Recently Played and press SAVE. SELECT browses ten entries. PLAY restarts a song, GLO stars it, SAVE keeps the starting sounds and seeds in a free My Songs slot. K1 chooses the next DJ profile. History clears at power-off.
 
 ## Repeat a passage
 
@@ -115,7 +117,7 @@ Hold **SEL** and turn **SELECT** for details. Release SEL to move between groups
 
 ### Guitar solo
 
-**Full screen (v1.0.2)** — Hold **SEL** and tap **ARP**. Repeat to return to your previous page. In the emulator use **N + P**. K1 selects Pattern A–E, K2 switches SCALE / TONES, K3 sets LAND to OFF, 1 BEAT or 2 BEATS and K4 controls tempo. Play a green target as the next chord arrives. Tap **HOME** to exit.
+**Full screen (v1.0.2)** — Hold **SEL** and tap **ARP**. Repeat to return to your previous page. In the emulator use **N + P**. K1 selects Pattern A–E, K2 cycles SCALE / TONES / DEG / ARP DEG, K3 sets LAND to OFF, 1 BEAT or 2 BEATS and K4 controls tempo. Play a green target as the next chord arrives. Tap **HOME** to exit.
 
 **Play with the band.** Try CLASSIC 01 with HOME K4 on SOLO and K3 at 50. The keys start in bar one. Listen for changes in the bass every four bars. Set HOME K4 back to FULL to play the whole song.
 

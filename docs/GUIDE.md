@@ -1,10 +1,10 @@
 # Your first session with ROCK-1
 
-<!-- footer: ROCK-1 v1.0.4 · I-ON SIDE-B · youlsa@i-on.net -->
+<!-- footer: ROCK-1 v1.0.5 · I-ON SIDE-B · youlsa@i-on.net -->
 
 [Watch the 60-second ROCK-1 1.0 tour on YouTube](https://www.youtube.com/watch?v=T1nXDHk6l-Y)
 
-For the sounds and controls described here, use the v1.0.4 emulator. Press LFO for Vocal and again for Bass.
+For the sounds and controls described here, use the v1.0.5 emulator. See [Recently Played](MANUAL.md#recently-played) to keep a DJ take before powering off. Press LFO for Vocal and again for Bass.
 
 Start with the volume low. On the FM-1, plug in headphones or connect the output to a mixer. In the browser, click **Switch on**. ROCK-1 waits on HOME and recalls the last genre piece or My Songs slot you played.
 

@@ -16,9 +16,38 @@ function landingMask(current,next){
   }
   return next.tones&-next.tones;
 }
+const boardPrefs=['noteSet','noteLabel','tuning','capo','leftHand'];
+for(let n=0;n<=12;n++)$('capo').add(new Option(n?'Capo '+n:'No capo',n));
+for(const id of boardPrefs){
+  const el=$(id),key='rockBoard.'+id;
+  try{
+    const value=Number(localStorage.getItem(key));
+    if(id==='leftHand')el.checked=value===1;
+    else if(Number.isInteger(value)&&value>=0&&value<el.length)el.selectedIndex=value;
+  }catch{}
+  el.onchange=()=>{
+    try{localStorage.setItem(key,id==='leftHand'?Number(el.checked):el.selectedIndex)}catch{}
+    guitarPainted='';guitarUpdate(previewSession?.chartTick||0);
+  };
+}
+function boardMask(g,c,targets,mode){
+  if(mode===5)return c.tones;
+  if(mode===4)return g.scale;
+  if(!mode)return g.pool|g.scale|g.blue|c.tones|targets;
+  return [[],[0,2,4,7,9],[0,3,5,7,10],[0,3,5,6,7,10]][mode]
+    .reduce((mask,i)=>mask|(1<<((g.root+i)%12)),0);
+}
 function guitarBoard(c,box,targets,next){
   const g=song.guides?.[c.shift||0]||song.guide;
-  const {first,last,pairs}=box===5?{first:0,last:24}:guitarPosition(g,box);
+  const capo=+$('capo').value,tuning=$('tuning').selectedIndex,mirror=$('leftHand').checked;
+  const mode=$('noteSet').selectedIndex,mask=boardMask(g,c,targets,mode);
+  const strings=[[4,11,7,2,9,4],[4,11,7,2,9,2],[3,10,6,1,8,3]][tuning];
+  const degree=['R','♭2','2','♭3','3','4','♭5','5','♭6','6','♭7','7'];
+  const {first:start,last:end,pairs}=box===5?{first:0,last:24}:guitarPosition(g,box);
+  // Fret labels are absolute. Move a covered box up an octave, staying on the neck.
+  const shift=box===5?capo:start<capo?Math.min(12,24-end):0;
+  const first=start+shift,last=box===5?24:end+shift;
+  const column=f=>mirror?last-f:f-first;
   const root=pitchIndex(c.name.match(/^[A-G][#b]?/)?.[0]||g.names[g.root]);
   $('gKey').textContent=g.names[g.root]+' '+g.mode;
   const names=(song.guides?.[next?.shift||0]||song.guide).names;
@@ -35,24 +64,24 @@ function guitarBoard(c,box,targets,next){
   };
   const label=(x,y,str,color)=>draw('text',{x,y:y+6,fill:color,'text-anchor':'middle','font-size':18,'font-family':'sans-serif'},str);
   for(let f=first;f<=last;f++){
-    const x=40+(f-first)*step;
+    const x=40+column(f)*step;
     draw('rect',{x,y:32,width:step,height:264,fill:[3,5,7,9,0].includes(f%12)?'#202e32':'#172125',stroke:'#4c6064'});
     label(x+step/2,15,f,'#cfdddd');
   }
-  [4,11,7,2,9,4].forEach((open,i)=>{
+  strings.forEach((open,i)=>{
     const y=54+i*44;
-    label(16,y,'eBGDAE'[i],'#c7d5d7');
+    label(18,y,capo||tuning?g.names[(open+capo)%12]:'eBGDAE'[i],'#c7d5d7');
     draw('line',{x1:40,y1:y,x2:w-8,y2:y,stroke:'#546369','stroke-width':1+i*.32});
     for(let f=first;f<=last;f++){
-      const pc=(open+f)%12,bit=1<<pc,x=40+(f-first+.5)*step;
-      if(!((g.pool|g.scale|g.blue|c.tones|targets)&bit))continue;
-      const passing=(c.avoid&bit)&&!(c.tones&bit);
+      const pc=(open+f)%12,bit=1<<pc,x=40+(column(f)+.5)*step;
+      if(!(mask&bit))continue;
+      const passing=!mode&&(c.avoid&bit)&&!(c.tones&bit);
       const color=pc===root?'#ff9463':c.tones&bit?'#70e7db':passing?'#ffa9aa':
-        (pairs?pairs[i].includes(f):g.pattern&bit)?'#f7f5e9':'#9dabb3';
+        (mode||tuning||!pairs?g.pattern&bit:pairs[i].includes(f-shift))?'#f7f5e9':'#9dabb3';
       if(pc===g.root)draw('circle',{cx:x,cy:y,r:21,stroke:'#ffda65','stroke-width':2,fill:'none'});
       if(targets&bit)draw('circle',{cx:x,cy:y,r:18.5,stroke:'#7bf89b','stroke-width':3,fill:'none','data-target':names[pc]});
       if(!passing)draw('circle',{cx:x,cy:y,r:17,fill:color});
-      label(x,y,passing?'×':g.names[pc],passing?color:'#111b20');
+      label(x,y,passing?'×':$('noteLabel').selectedIndex?degree[(pc+12-g.root)%12]:g.names[pc],passing?color:'#111b20');
     }
   });
   $('gBoard').replaceChildren(svg);
@@ -182,7 +211,7 @@ function readBacking(text){
   }
   return {doc:parseSongFile(JSON.stringify(data.d)),fields,box,count,mix};
 }
-function openBacking(text){
+function openBacking(text,fromLink=false){
   if(busy||changed||worker)throw Error('Finish loading or save pending names first.');
   const data=readBacking(text);
   if(!canLeave())return;
@@ -190,23 +219,58 @@ function openBacking(text){
   stopPreview();
   $('sharePanel').close();$('guitar').close();
   beginDraft(doc.title,doc.values,true,doc.source);
-  loadSong(data);
+  loadSong({...data,fromLink});
 }
-function guitarLoaded({fields,box,count,mix}){
+function guitarLoaded({fields,box,count,mix,fromLink}){
   guitarFields.forEach((id,i)=>$(id).value=Math.min(fields[i],+$(id).max));
   practiceRange(+$('barA').value,+$('barB').value,false);
   $('leadIn').checked=count;$('gBox').selectedIndex=box;
   mix.forEach(([level,mute,solo],i)=>Object.assign(mixer[i],{level,mute,solo}));
-  applyMix();$('gOpen').click();
+  applyMix();
+  if(!fromLink){$('gOpen').click();return}
+  $('launchTitle').textContent=row.title;
+  $('launchInfo').textContent=song.key+' · '+$('bpmA').value+' BPM · Bars '+$('barA').value+'–'+$('barB').value;
+  $('launch').showModal();
+}
+$('launchGuitar').onclick=()=>{$('launch').close();$('gOpen').click()};
+$('playAlong').onclick=()=>{$('launch').close();$('gOpen').click();runPractice()};
+// Keep copied links compatible with 1.0.1. Shorten only the QR payload.
+async function qrLink(url){
+  if(!window.CompressionStream)return url;
+  const [base,fragment]=url.split('#jam=');
+  const stream=new Blob([fragment]).stream().pipeThrough(new CompressionStream('deflate'));
+  const packed=new Uint8Array(await new Response(stream).arrayBuffer());
+  return base+'#jamz='+btoa(String.fromCharCode(...packed)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+}
+async function qrFragment(hash){
+  if(!/^#jamz=[A-Za-z0-9_-]{1,2953}$/.test(hash))throw Error('Invalid ROCK-1 QR code.');
+  const bytes=Uint8Array.from(atob(hash.slice(6).replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
+  const reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate')).getReader();
+  let raw='';
+  for(;;){
+    const {done,value}=await reader.read();
+    if(done)return '#jam='+raw;
+    if(raw.length+value.length>16009){await reader.cancel();throw Error('Invalid backing size.')}
+    raw+=new TextDecoder('utf-8',{fatal:true}).decode(value);
+  }
+}
+function drawBackingQR(url){
+  const qr=qrcode(0,'L');qr.addData(url,'Byte');qr.make();
+  $('qrCode').src=qr.createDataURL(4,16);$('qrCode').hidden=false;
 }
 function sharePanel(copy){
+  $('qrCode').hidden=true;
   $('gURL').value='';
   $('gCopy').hidden=!copy;
   $('gImport').hidden=copy;
   $('gURL').readOnly=copy;
-  $('gMessage').textContent=copy?'Requires Song Manager 1.0.1 or later. For offline builds, paste into Open link.':'Paste a ROCK-1 backing link into the text box.';
+  $('gMessage').textContent=copy?'Scan with Song Manager 1.0.5 or later. Copied links also open in 1.0.1 and later.':'Paste a ROCK-1 backing link into the text box.';
   $('sharePanel').showModal();
   if(copy)try{$('gURL').value=backingURL()}catch(e){$('gMessage').textContent=e.message;$('gCopy').hidden=true}
+  const original=$('gURL').value;
+  if(copy&&original)qrLink(original).then(link=>{
+    if($('gURL').value===original)drawBackingQR(link);
+  }).catch(()=>{$('gMessage').textContent='QR unavailable for this arrangement. Copy the full link instead.'});
   $('gURL').focus();$('gURL').select();
 }
 $('gCopy').onclick=async()=>{
@@ -216,9 +280,16 @@ $('gCopy').onclick=async()=>{
 };
 $('gShare').onclick=$('gShare2').onclick=()=>sharePanel(true);
 $('gPaste').onclick=()=>sharePanel(false);
-$('gImport').onclick=()=>{try{openBacking($('gURL').value)}catch(e){$('gMessage').textContent=e.message}};
-function openFragment(){
-  if(location.hash.startsWith('#jam='))try{openBacking(location.hash)}catch(e){status(e.message,true)}
+$('gImport').onclick=async()=>{try{
+  const text=$('gURL').value.trim();
+  openBacking(text.includes('#jamz=')?await qrFragment(text.slice(text.indexOf('#'))):text)}catch(e){$('gMessage').textContent=e.message}};
+async function openFragment(){
+  const hash=location.hash;
+  if(!/^#jamz?=/.test(hash))return;
+  try{
+    const fragment=hash.startsWith('#jamz=')?await qrFragment(hash):hash;
+    if(hash===location.hash)openBacking(fragment,true);
+  }catch(e){status(e.message,true)}
 }
 window.addEventListener('hashchange',openFragment);
 openFragment();

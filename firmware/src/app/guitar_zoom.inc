@@ -31,12 +31,14 @@ static const char *const strings[]={"e","B","G","D","A","E"};
 static void draw_guitar_zoom(void)
 {
 
+    static const char *const degree[]={"R","b2","2","b3","3","4","b5","5","b6","6","b7","7"};
+    static const char *const display[]={"SCALE","TONES","DEG","ARP DEG"};
     static const char *const lead[]={"OFF","1 BEAT","2 BEATS"};
     static const char *const knobs[]={"PATTERN","SHOW","LAND","TEMPO"};
     char now[16],next[16]="-",bpm[12],num[8];
     unsigned tones=en_live_tones(), targets=guitar_next(tones,next);
     unsigned h=hash(0x47554954u,tones|(en_chord_root<<12)|(sound_root()<<20));
-    h=hash(h,targets|(ui.land_beats<<12)|(ui.tones_only<<15)|(ui.guitar[0]<<16)|(ui.theme<<20));
+    h=hash(h,targets|(ui.land_beats<<12)|(ui.tones_only<<15)|(ui.guitar[0]<<17)|(ui.theme<<20));
     h=hash(h,proj.pool|(proj.genre<<12)|(proj.par[P_MODE]<<20));
     int tempo=en_train_bpm?en_train_bpm:proj.par[P_TEMPO];
     h=hash(h,tempo);
@@ -67,18 +69,18 @@ static void draw_guitar_zoom(void)
             for (int j=0;j<5;j++) {
                 int x=43+42*j,pc=(solo_open_pc[i]+first+j)%12;
                 unsigned bit=1u<<pc;
-                if (!(bit&(tones|targets|(ui.tones_only?0:pool)))) continue;
+                if (!(bit&((ui.tones_only&1)?tones:(tones|targets|pool)))) continue;
                 int core=pair[i][0]==first+j || pair[i][1]==first+j;
                 uint16_t color=pc==en_chord_root%12?KC_MOVE:bit&tones?KC_CHORD:core?K_TEXT:K_DIM;
                 int passing=(bit&avoid)&&!(bit&tones);
                 if (bit&targets) cv_round(x-17,y-12,35,24,6,LAND_GREEN);
                 if (pc==sound_root()) cv_round(x-14,y-10,29,20,6,K_ACC);
                 cv_round(x-12,y-8,25,16,6,passing?K_BG:color);
-                text_c(x,y-FONT_XS.h/2,&FONT_XS,passing?"X":names[pc],passing?KC_MUTE:K_BG);
+                text_c(x,y-FONT_XS.h/2,&FONT_XS,passing?"X":ui.tones_only>=2?degree[(pc+12-sound_root())%12]:names[pc],passing?KC_MUTE:K_BG);
             }
         }
         if (half) {
-            const char *values[]={guitar_box[ui.guitar[0]],ui.tones_only?"TONES":"SCALE",lead[ui.land_beats],bpm};
+            const char *values[]={guitar_box[ui.guitar[0]],display[ui.tones_only],lead[ui.land_beats],bpm};
             for (int j=0;j<4;j++) {
                 text_c(30+60*j,85,&FONT_XS,knobs[j],K_DIM);
                 text_c(30+60*j,102,&FONT_XS,values[j],j==2&&ui.land_beats?LAND_GREEN:K_TEXT);

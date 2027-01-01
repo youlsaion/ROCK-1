@@ -152,9 +152,14 @@ int en_dj_sound(int g, int lane, unsigned pick)
     return pick ? alternate[i][pick-1] : r->kit;
 }
 
-void en_piece_g(int g, int i, int16_t *par, uint16_t *pool)
+int en_piece_bpm(int id)
 {
     static const int8_t tempo[] = {0, -6, 4, -3, 8, 2, -4, 6, -2, 1};
+    return score(id/EN_NPIECES)->bpm + tempo[(unsigned)id%EN_NPIECES];
+}
+
+void en_piece_g(int g, int i, int16_t *par, uint16_t *pool)
+{
     static const uint8_t keys[] = {4, 9, 2, 7, 0, 11, 5, 6, 3, 10};
     const rock_t *r = score(g);
     const int heavy = r->drive >= 50, space = r->room >= 55;
@@ -162,7 +167,7 @@ void en_piece_g(int g, int i, int16_t *par, uint16_t *pool)
     i = (unsigned)i < EN_NPIECES ? i : 0;
     for (p = 0; p < P_NPARAMS; p++)
         par[p] = PARAMS[p].def;
-    par[P_TEMPO] = r->bpm + tempo[i];
+    par[P_TEMPO] = en_piece_bpm((int)(r-ROCK)*EN_NPIECES+i);
     par[P_ROOT] = keys[i];
     par[P_MODE] = r->mode;
     *pool = EN_MODE_POOL[r->mode];

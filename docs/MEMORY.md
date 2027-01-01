@@ -1,5 +1,19 @@
 # ROCK-1 memory and stability checks
 
+## 1.0.5 · Smart DJ history
+
+Application CRC **0x38B80C61**. The ten-entry history uses fixed storage. Compared with 1.0.4, the image grew 3,372 bytes, RAM grew 16 bytes and POOL grew 4,392 bytes. History capture runs on the UI side after the audio thread starts a take. The flash format is unchanged.
+
+| Region | Used bytes | Free bytes |
+|---|---:|---:|
+| Image | 541,352 | 40,212 |
+| RAM | 89,552 | 8,752 |
+| POOL | 330,344 | 13,720 |
+| RAMTEXT | 22,368 | 2,208 |
+| NOINIT | 15,072 | 624 |
+
+All five regions meet the build thresholds. After installation, two USB reads from the FM-1 matched the application CRC at 13 and 15 seconds of uptime. Automated tests covered history wraparound, saved seeds, legacy recordings and two full 2,200-note slots. The maintainer completed a playing test on a physical FM-1. A second build produced the same firmware package. No overnight result is claimed for v1.0.5.
+
 ## 1.0.4 · Human Touch
 
 Application CRC **0x8CDC3C0D**. The image grew from 534,680 to 537,980 bytes compared with the tested JAM2 build. Static allocations are unchanged in bytes (RAM 89,536, POOL 325,952, RAMTEXT 22,368, NOINIT 15,072). The application is 13,944 bytes smaller than 1.0.3.

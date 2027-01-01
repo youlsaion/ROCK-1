@@ -1,6 +1,6 @@
 # ROCK-1 PC Song Manager
 
-**ROCK-1 1.0.4 · PC Song Manager and FM-1 firmware**
+**ROCK-1 1.0.5 · PC Song Manager and FM-1 firmware**
 
 Click **ROCK-1 ↗** in the header to open the [GitHub project](https://github.com/youlsaion/ROCK-1) in a new tab.
 
@@ -8,7 +8,22 @@ Choose **ROCK-1** to hear the v1.0.4 bass sounds, drum fills and keyboard respon
 
 ## Rehearsal and live performance
 
+### Quick Play
+
+![Quick Play with the Dorian filter and Painted Sky loaded](img/rock-quick-play.png)
+
+Press **▶** beside a title to load and play immediately. Selecting another play button cancels the previous load. Choose **Recently played** for the last ten library entries on this browser. The FM-1 keeps a separate DJ history.
+
+**Filters** combines tonic, major or minor family, BPM limits, scale and difficulty. Blues selects the blues genre. Pentatonic includes songs whose Verse roots fit the corresponding major or minor pentatonic scale, even in a seven-note mode. Use **I V vi IV** or **1 5 6 4** to find consecutive Verse degrees. Easy means up to 110 BPM and four different Verse degrees. Moderate goes up to 145 BPM and five degrees. Other songs fall under Fast / complex. **Random** starts one matching song.
+
 ### Guitar Practice
+
+![Drop D with minor pentatonic scale degrees over E minor](img/rock-guitar-degrees.png)
+
+Pick **Auto**, a pentatonic scale, **Blues**, **Full scale** or **Arpeggio** without restarting playback. Arpeggio shows only the current chord tones. **Degrees** counts from the tonic, so A minor pentatonic reads R, ♭3, 4, 5, ♭7. Green rings indicate suggested next notes within the selected view.
+
+Choose **Standard**, **Drop D** or **Half step down** and a capo from 0 to 12. Fret numbers count from the nut. The left edge labels show the pitches at the capo. A covered shape moves up the neck. **Left-handed** reverses the fret order. These preferences stay in your browser and do not transpose the band or change the printed chart.
+
 
 Choose **Load Song → Guitar Practice**. Use **Full screen** for a music stand. The large chord is playing now. NEXT follows the chart, including the jump back to A on a loop. **Close** returns to the chart while the music continues. **Stop** ends playback.
 
@@ -26,9 +41,13 @@ Try **PSYROCK 01 · Painted Sky** in Pattern A. Near the end of bar 2, the two g
 
 ### Share a backing
 
-Open **Share backing → Copy link**. The link holds one arrangement, including its title, key, tempo, section edits, mixer settings, pattern and trainer range. It excludes JAM notes, unrelated songs and the device backup. Anyone with the link can read the arrangement. No upload is needed.
+Open **Share backing** and scan the QR code or choose **Copy link**. The QR code is generated locally and requires the v1.0.5 web player. On a phone, **Play Along** starts the shared practice range. **Guitar Practice** opens the neck and **Open Song Manager** takes you to the editor. Playback waits for your tap.
 
-Open the link in Chrome or Edge to start [Song Manager](https://youlsaion.github.io/ROCK-1/manager/) with an editable copy. To use it offline, open the standalone HTML file, choose **Open link**, paste the entire URL and click **Open pasted link**. Both methods require version 1.0.1 or later. Neither starts playback or writes to the FM-1. Press **Play** for the whole song or **Loop** for the shared range. If a messaging app cuts off a long link, send the song file instead.
+![Play Along on a phone with the first four bars of Painted Sky](img/rock-play-along.png)
+
+The link holds one arrangement, including its title, key, tempo, section edits, mixer settings, pattern and trainer range. It excludes JAM notes, unrelated songs and the device backup. Anyone with the link can read the arrangement. No upload is needed.
+
+Open the link in Chrome or Edge to start [Song Manager](https://youlsaion.github.io/ROCK-1/manager/) with an editable copy. To use it offline, open the standalone HTML file, choose **Open link**, paste the entire URL and click **Open pasted link**. Plain copied links work from 1.0.1 onward. Neither starts playback or writes to the FM-1. Press **Play** for the whole song or **Loop** for the shared range. If a messaging app cuts off a long link, send the song file instead.
 
 ### Repeat and speed up
 
@@ -331,7 +350,7 @@ For a paper copy like the example below, return to Pattern A before printing. Th
 
 ## Downloads
 
-[Open PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/) in desktop Chrome or Edge. For offline use, [download the v1.0.4 PC Song Manager ZIP from Releases](https://github.com/youlsaion/ROCK-1/releases), extract it and open **ROCK-1-Song-Manager.html**. Both versions run the ROCK-1 engine locally. You choose when to download files or sync titles to the FM-1.
+[Open PC Song Manager](https://youlsaion.github.io/ROCK-1/manager/) in desktop Chrome or Edge. For offline use, [download the latest stable PC Song Manager ZIP from Releases](https://github.com/youlsaion/ROCK-1/releases), extract it and open **ROCK-1-Song-Manager.html**. Both versions run the ROCK-1 engine locally. You choose when to download files or sync titles to the FM-1.
 
 
 

@@ -28,8 +28,57 @@ function download(name,data){
   setTimeout(()=>URL.revokeObjectURL(link.href),60000);
 }
 let librarySource;
+let quickContext,quickRows=[];
+const modeNames=['Ionian','Dorian','Phrygian','Lydian','Mixolydian','Aeolian','Major pentatonic','Minor pentatonic'];
+const keyNames='C C#/Db D D#/Eb E F F#/Gb G G#/Ab A A#/Bb B'.split(' ');
+keyNames.forEach((k,i)=>$('rootFilter').add(new Option(k,i)));
+modeNames.slice(0,6).forEach(k=>$('flavor').add(new Option(k)));
+const extraFields=['rootFilter','quality','minBpm','maxBpm','flavor','challenge','degrees'];
+function resetExtra(){for(const id of extraFields)$(id).value=''}
+function indexSongs(items,data){
+  const e=engine(mod,data);
+  for(const r of items){
+    if(!e.edit_source(r.id)||!e.edit_decode(0))continue;
+    const v=new Uint8Array(e.memory.buffer,e.draft_data(),e.draft_size());
+    r.keyPc=v[1];r.mode=v[2];r.tempo=v[3];
+    r.steps=Array.from(v.slice(18,26)).filter(Boolean).join('');
+    const n=new Set(r.steps).size;
+    // Many modal pieces use a pentatonic Verse even when their mode has seven notes.
+    const allowed=[1,2,5].includes(r.mode)?'13457':'12356';
+    r.pentatonic=r.mode>=6||!!r.steps&&[...r.steps].every(step=>allowed.includes(step));
+    r.level=r.tempo<=110&&n<=4?'Easy':r.tempo<=145&&n<=5?'Moderate':'Fast / complex';
+  }
+}
+function recentKey(r){return r.m?'M'+r.id+'-'+r.src:String(r.id)}
+let historyKeys=[];
+try{const a=JSON.parse(localStorage.getItem('rockRecentlyPlayed'));if(Array.isArray(a))historyKeys=a.slice(0,10)}catch{}
+function rememberSong(r){
+  if(!r||draft)return;
+  const key=recentKey(r);
+  historyKeys=[key,...historyKeys.filter(k=>k!==key)].slice(0,10);
+  try{localStorage.setItem('rockRecentlyPlayed',JSON.stringify(historyKeys))}catch{}
+}
+function extraMatch(){
+  const [key,quality,lo,hi,scale,level,steps]=extraFields.map(id=>$(id).value);
+  const roman=['','I','II','III','IV','V','VI','VII'];
+  const path=steps.trim().toUpperCase().replace(/[IV]+/g,s=>String(Math.max(0,roman.indexOf(s)))).replace(/[\s,–→-]/g,'');
+  return r=>(!key||+key===r.keyPc)&&(!quality||quality===([1,2,5,7].includes(r.mode)?'Minor':'Major'))&&
+    (!lo||r.tempo>=+lo)&&(!hi||r.tempo<=+hi)&&(!level||level===r.level)&&(!path||r.steps?.includes(path))&&
+    (!scale||(scale==='Blues'?/blues/i.test(r.genre):scale==='Pentatonic'?r.pentatonic:scale===modeNames[r.mode]));
+}
+function quickPlay(r){
+  if(!r||busy||draft)return;
+  select(r);loadSong({quick:true});
+}
+$('moreFilters').onclick=()=>{
+  $('refine').hidden=!$('refine').hidden;
+  $('moreFilters').setAttribute('aria-expanded',String(!$('refine').hidden));
+};
+$('clearExtra').onclick=()=>{resetExtra();list()};
+for(const id of extraFields)$(id).oninput=list;
+$('randomPlay').onclick=()=>quickPlay(quickRows[Math.floor(Math.random()*quickRows.length)]);
 function showSource(source,suffix=''){
-  librarySource=source;
+  resetExtra();librarySource=source;
   $('origin').textContent=source+suffix;
   const savedLabel={'FM-1 USB':'Saved on FM-1','Backup file':'Saved in backup','Local copy':'Saved in copy','Emulator':'Saved in emulator'};
   $('filter').querySelector('[value="saved"]').textContent=savedLabel[source]||'Saved';
@@ -37,7 +86,7 @@ function showSource(source,suffix=''){
   $('filter').value=source==='Factory library'||source==='Local copy'?'all':'saved';
 }
 function library(data,label,live=false,metadata={}){
-  const items=catalogue(mod,data);
+  const items=catalogue(mod,data);indexSongs(items,data);
   const ignored=[...data].filter(([id,b])=>bkUnrelated(id,b,data)).map(([id])=>bkName(id));
   const suffix=ignored.length?' · Using defaults for '+ignored.join(', '):'';
   objects=data;rows=items;original=data.get(36)?.slice();online=live;changed=false;info=metadata;
@@ -49,15 +98,19 @@ function library(data,label,live=false,metadata={}){
 }
 function list(){
   const q=$('search').value.trim().toLowerCase(),g=$('genre').value,f=$('filter').value;
-  const hits=rows.filter(r=>(!g||r.genre===g)&&[r.title,r.base,r.genre,r.number].join(' ').toLowerCase().includes(q)&&
-    ({all:true,saved:r.saved||r.jam,my:r.m,jam:r.jam,fav:r.fav,set:r.sets.length})[f]);
+  const matches=extraMatch();
+  const hits=rows.filter(r=>matches(r)&&(!g||r.genre===g)&&[r.title,r.base,r.genre,r.number].join(' ').toLowerCase().includes(q)&&
+    ({all:true,recent:historyKeys.includes(recentKey(r)),saved:r.saved||r.jam,my:r.m,jam:r.jam,fav:r.fav,set:r.sets.length})[f]);
+  if(f==='recent')hits.sort((a,b)=>historyKeys.indexOf(recentKey(a))-historyKeys.indexOf(recentKey(b)));
+  quickRows=hits;$('randomPlay').disabled=!hits.length;
+  $('moreFilters').textContent=extraFields.some(id=>$(id).value)?'Filters •':'Filters';
   const shown=f==='set'?hits.flatMap(r=>r.sets.map(s=>({r,s}))).sort((a,b)=>a.s-b.s):hits.map(r=>({r}));
   $('results').replaceChildren();$('count').textContent=shown.length+' / '+rows.length;
   $('legend').hidden=!shown.some(item=>item.r.jam);
   $('selection').hidden=!shown.length;
   $('welcome').hidden=!!shown.length;
   if(!shown.length){
-    stopPreview();
+    stopPreview();if(worker)clearRender();
     const empty=f==='saved'&&!q&&!g;
     $('welcomeTitle').textContent=empty?$('filter').selectedOptions[0].textContent:'No matching songs';
     $('welcomeHint').textContent=!empty?'Try a different search or collection.':
@@ -74,14 +127,17 @@ function list(){
 
   for(const {r,s} of shown){
     const b=node('button',null,'song');b.setAttribute('aria-pressed',String(r===row));
-    const label=node('div');label.append(node('strong',(r.fav?'★ ':'')+r.title),node('small',r.genre+(s?' '+r.number:'')+(r.saved?'  ·  Saved':'')));
+    const label=node('div');label.append(node('strong',(r.fav?'★ ':'')+r.title),node('small',r.genre+(s?' '+r.number:'')+(r.tempo?' · '+keyNames[r.keyPc].split('/')[0]+' · '+r.tempo+' BPM':'')+(r.saved?'  ·  Saved':'')));
     b.append(node('span',s?'S'+pad2(s):r.number,'code'),label);
     if(r.jam){
       const badge=node('span','♪ '+r.jam.notes.length,'jam');
       badge.title=r.jam.notes.length+' recorded JAM notes';
       b.append(badge);
     }
-    b.onclick=()=>select(r);$('results').append(b);
+    b.onclick=()=>select(r);
+    const line=node('div',null,'quickRow'),play=node('button','▶','quickPlay');
+    play.setAttribute('aria-label','Play '+r.title);play.onclick=()=>quickPlay(r);
+    line.append(b,play);$('results').append(line);
   }
 }
 function heading(){
@@ -99,7 +155,7 @@ function select(r){
   $('empty').hidden=false;$('empty').textContent='Click Load Song to listen, view chords and export MIDI.';
   $('generate').textContent='Load Song';heading();list();controls();
 }
-$('browse').onclick=()=>{
+$('browse').onclick=()=>{resetExtra();
   $('search').value='';$('genre').value='';$('filter').value='all';list();
 };
 for(const id of ['search','filter','genre'])$(id).oninput=list;
@@ -213,6 +269,7 @@ $('wav').onclick=()=>{
   finally{URL.revokeObjectURL(url)}
 };
 function clearRender(){
+  quickContext?.close();quickContext=null;
   cancelWav();
   clearTimeout(reloadTimer);reloadTimer=null;
   worker?.terminate();worker=null;song=null;
@@ -228,6 +285,7 @@ function queueReload(){
 function loadSong(shared=null){
   if(!row)return;
   stopPreview();clearRender();
+  if(shared?.quick){quickContext=new AudioContext();quickContext.resume()}
   $('empty').hidden=false;
   heading();controls();
   const url=URL.createObjectURL(new Blob([$('workerSource').textContent],{type:'text/javascript'}));
@@ -235,7 +293,7 @@ function loadSong(shared=null){
   $('generate').textContent='Cancel';$('empty').textContent='Loading song…';
   function done(error){
     job.terminate();worker=null;$('generate').textContent='Load Song';
-    if(error){$('empty').textContent=error;status(error,true);controls()}
+    if(error){quickContext?.close();quickContext=null;$('empty').textContent=error;status(error,true);controls()}
   }
   job.onerror=e=>{if(worker===job)done(e.message||'Could not load song.')};
   job.onmessage=({data})=>{
@@ -244,6 +302,7 @@ function loadSong(shared=null){
     if(!data.song){$('empty').textContent='Loading song… '+data.bars+' bars';return}
     song=data.song;done();$('generate').textContent='Reload Song';
     heading();chart();controls();
+    if(shared?.quick){const ctx=quickContext;quickContext=null;startPreview(song,0,0,null,ctx)}
     if(shared?.doc && typeof guitarLoaded==="function")guitarLoaded(shared);
     if(draft&&!busy)status('Chart and MIDI ready. Play the song or loop the selected section.');
   };

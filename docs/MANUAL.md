@@ -1,6 +1,6 @@
 # ROCK-1
 
-**v1.0.4** · M-VAVE FM-1 · youlsa · I-ON SIDE-B
+**v1.0.5** · M-VAVE FM-1 · youlsa · I-ON SIDE-B
 
 **Human Touch** works automatically during song playback. Try Backroad King in CLASSIC. Listen to the hats and bass in the first verse, then compare the second verse. In automatic accompaniment, keys leave space around the vocal line. Listen for a cymbal accent and a higher keyboard part as the band enters the final chorus. The tempo and bar count stay fixed.
 
@@ -16,7 +16,7 @@ The band has four tracks. Keyboard supplies harmony, Bass follows the chords, Dr
 
 Turn **SELECT** all the way right, one click past JAM. The Midnight Stage cover shows the installed version at bottom left and the I-ON SIDE-B logo at bottom right. Turn one click left to return to JAM or tap **HOME** for the chord display.
 
-![Midnight Stage cover with v1.0.4 and the I-ON SIDE-B mark](img/rock-midnight-stage.png)
+![Midnight Stage cover with v1.0.5 and the I-ON SIDE-B mark](img/rock-midnight-stage.png)
 
 The cover stays on screen with the screensaver suspended. **PLAY** starts or stops the band. **SEL + PLAY** toggles Smart DJ. Hold **OCT−** or **OCT+** for 0.6 seconds to skip songs in Smart DJ. To check the DJ indicator or the current song, tap **HOME**. Leave the cover before adjusting K1–K4. Finish any JAM recording before leaving JAM.
 
@@ -36,7 +36,7 @@ The cover stays on screen with the screensaver suspended. **PLAY** starts or sto
 
 ## 1. Installation and recovery
 
-**Check the version first.** Choose the installer that matches your firmware on [GitHub Releases](https://github.com/youlsaion/ROCK-1/releases). This guide covers v1.0.4. The full-screen neck and green targets require v1.0.2. Check the installed version on the second startup screen. Shared backing links require PC Song Manager 1.0.1 or later.
+**Check the version first.** Choose the installer that matches your firmware on [GitHub Releases](https://github.com/youlsaion/ROCK-1/releases). This guide covers v1.0.5. The full-screen neck and green targets require v1.0.2. Check the installed version on the second startup screen. Shared backing links require PC Song Manager 1.0.1 or later.
 
 **Back up before installing.** If you already run ROCK-1, stop playback and save any pending JAM. In the matching PC Song Manager, choose **Connect FM-1 → Save backup**. Keep the downloaded file. Close the manager before opening the installer. Flashing can erase data or leave the FM-1 unable to start.
 
@@ -349,14 +349,16 @@ On HOME, K1 adjusts TEMPO, K2 transposes KEY by semitones, K3 adjusts DYNAM and 
 
 ![TONES keeps the Em chord tones and the upcoming C sharp target](img/rock-neck-tones.png)
 
-In *Painted Sky*, turn K2 from SCALE to TONES. The E, G and B of Em remain visible. On the last beat before A, C♯ appears in green in both views. Try moving from B at fret 12 on the B string to C♯ at fret 14 as the chord changes.
+In *Painted Sky*, turn K2 from SCALE to TONES. The E, G and B of Em remain visible. On the last beat before A, SCALE shows C♯ in green. TONES only marks targets that also belong to Em. Try moving from B at fret 12 on the B string to C♯ at fret 14 as the chord changes.
 
 | Full-screen knob | Action |
 |---|---|
 | K1 Pattern | Cycle through A–E. MIDI CC 113 and 114 also change position. |
-| K2 Show | Turn right for chord tones only, left for the scale. Upcoming targets can appear in either view. |
+| K2 Show | Cycle SCALE, TONES, DEG and ARP DEG. DEG labels intervals from the song tonic. ARP DEG labels only current chord tones. R is the tonic, b3 the minor third. |
 | K3 Land | Choose OFF, 1 BEAT (default) or 2 BEATS. |
 | K4 Tempo | Change the playback tempo. |
+
+![DEG and ARP DEG in the same position over E flat minor](img/rock-neck-degrees.png)
 
 Follow the current chord at the top left. NEXT shows the upcoming chord when known. A dash means there is no confirmed change to show. Just before the change, green outlines suggest where to land. The compact guide uses two green dots beside the note. A red X still applies to the current chord. Wait for the change before sustaining that note.
 
@@ -391,6 +393,23 @@ At 104 BPM in 4/4 the song lasts about 3 minutes 5 seconds. Each genre has its o
 
 On a factory piece, **SEL + E4** switches from Song Mode to a four-bar Intro followed by a repeating Verse. For an immediate Verse loop, choose **VERSE** with HOME K4. Hold **HOME** and turn **SELECT** to adjust tempo. Keyboard Comp set to Auto and Bass set to Riff follow the arrangement. Custom comping and independent bass figures can override it.
 
+### Recently Played
+
+![Open Recently Played and turn K1 to select Radio in the DJ history](img/rock-recent.png)
+
+Stop playback, release the keys and hold **SAVE**. Turn **SELECT** to **Recently Played** and press **SAVE**. Browse the last ten Smart DJ starts with SELECT, newest first. Songs skipped during count-in do not enter the list. HOME exits.
+
+| Action | Result |
+|---|---|
+| PLAY | Start the source song in normal playback. Random parts can change. |
+| GLO | Star the underlying genre piece. |
+| SAVE | Copy the captured arrangement, instrument sounds, singer and four locked seeds to the first empty My Songs slot. A full library stays untouched. |
+| K1 | Pick a profile for the next DJ session, even before the first song. |
+
+History and the profile reset at power-off. Save a take before switching off. The copy captures the start of the performance. Later knob moves, live playing and JAM recordings stay out of the copy.
+
+In **ALL**, SMART balances tempo and style. RADIO spreads genres out further. CHILL selects up to 105 BPM, DRIVE starts at 120 BPM, HEAVY focuses on hard rock and metal, and BLUES CLUB draws from blues and southern rock. Selection uses factory tempos. INSTRUMENTAL mutes the singer during DJ playback in any scope. The profile controls song choice independently of the SMART / ORIGINAL / SHUFFLE sound setting. SETLIST retains its order.
+
 ### Smart DJ and song navigation
 
 ![Smart DJ count-in, playback and the next title](img/rock-dj.png)
@@ -399,7 +418,7 @@ On HOME the genre and song title stay visible throughout the count-in. When you 
 
 Open **SET LIST** with GLO and hold **SEL** while turning **K1**. Select **ALL** (default), **GENRE** (the current ten pieces), **FAV** (stars), **MY SONGS** (occupied personal slots) or **SETLIST** (performance order). Empty selections show EMPTY. Hold **SEL** and turn **K2** to cycle through SMART (default), ORIGINAL and SHUFFLE. Earlier two-mode builds stored SHUFFLE as the default, which now opens as SMART. Select SHUFFLE again for the full sound bank. The scope and sound option apply at the next DJ start.
 
-On HOME, hold **SEL** and tap **PLAY** to start Smart DJ. In ALL, the current piece starts from the beginning. Look for the yellow **DJ** badge beside the guitar in the header. The SONG knob also reads **DJ**. At the end of each full arrangement the count-in uses the incoming song’s tempo and your selected number of bars. OFF skips the count. This also applies to OCT song skips and immediate PRESETS changes during FULL playback. SEL + PRESETS keeps the next-bar transition without a count-in. In ALL, the 220 genre slots play in shuffled order, once each before the order repeats. If you start on an M slot, that copy takes its source piece’s place in the shuffle.
+On HOME, hold **SEL** and tap **PLAY** to start Smart DJ. In ALL, the current piece starts first if it matches the selected profile. Look for the yellow **DJ** badge beside the guitar in the header. The SONG knob also reads **DJ**. At the end of each full arrangement the count-in uses the incoming song’s tempo and your selected number of bars. OFF skips the count. This also applies to OCT song skips and immediate PRESETS changes during FULL playback. SEL + PRESETS keeps the next-bar transition without a count-in. In ALL, matching genre slots play in shuffled order, once each before the order repeats. If you start on an M slot, that copy takes its source piece’s place in the shuffle.
 
 - Hold **OCT−** or **OCT+** for 0.6 seconds to move back or forward. Each hold moves one song. Returning to a song in the same shuffle recalls its sound choices.
 - With Smart DJ off, the same holds follow the enabled Set list or genre and piece order. While stopped they just select a song. During playback they restart the selected piece in FULL mode. Close FX and leave the sequencer to use these shortcuts.

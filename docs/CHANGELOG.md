@@ -1,5 +1,20 @@
 # ROCK-1 release notes
 
+## 1.0.5 — Play, Practice & Share
+
+Heard something you like? Save the exact performance from Smart DJ. Find backing tracks by key, tempo or chord progression. Practice with an interactive guitar fretboard, then share your backing track with a QR code.
+
+**Your band is just a scan away.**
+
+- **Smart DJ** keeps the last ten performances in memory. Replay the song, star its source or save its sound choices and four seeds in a free My Songs slot. Seven DJ profiles and smoother changes of tempo and style keep the set moving.
+- **Guitar** adds scale degrees on FM-1. Song Manager adds major and minor pentatonic, blues, full scale and arpeggio views, left-handed layout, alternate tunings and capo positions.
+- **Quick Play** starts any library row. Filter by key, mode, BPM, Verse progression or difficulty. Random stays inside your results.
+- **Share backing** generates a QR code locally. The mobile player opens on the song title and waits for Play Along. Older backing links still work.
+
+To keep a DJ take, stop playback, hold SAVE, choose Recently Played and press SAVE. Turn SELECT to find the take, then press SAVE again. The copy stores the opening arrangement, sounds and seeds. Live JAM notes and later knob movements are separate. History clears at power-off.
+
+Tested on a physical FM-1. The storage format is unchanged. Back up your songs before upgrading.
+
 ## 1.0.4 — Human Touch
 
 - All nine bass tones have a more defined attack and stronger midrange. Muted and Upright sit closer to the other bass tones in level. Amp Grit and Soft OD have more drive.
